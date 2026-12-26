@@ -1746,29 +1746,37 @@
  function caseInteriorInteract(){
   const spot=CI?.nearest(game),actor=ACT?.nearby(game,37);
   if(spot?.id==="exit"&&spot.d<24){leaveCaseInterior();return;}
-  if(actor){
-   if(actor.id==="bapthiste")caseBapthisteEncounter();
-   else ACT.talk(actor.id);
+  const talk=()=>{if(actor.id==="bapthiste")caseBapthisteEncounter();else ACT.talk(actor.id);};
+  if(actor&&spot&&spot.id!=="exit"){
+   askMenu("Elegir interacción","Tenés a una persona y un objeto al alcance.",[
+    {label:"Hablar con "+actor.name,action:talk},{label:"Examinar · "+spot.name,action:()=>caseInteriorObject(spot)},
+    {label:"Cancelar",action:()=>{}}],"INTERACCIÓN");
    return;
   }
+  if(actor){talk();return;}
   if(!spot){notice("Acercate a una pista, a una persona o a la salida.");return;}
   if(spot.id==="exit"){leaveCaseInterior();return;}
-  if(game.scene==="case-apartment"&&spot.id==="desk"&&!ELI.canAttempt(game,"apartment")){ELI.investigate("apartment");return;}
-  if(game.scene==="case-garage"&&spot.id==="ledger"&&!ELI.canAttempt(game,"garage")){ELI.investigate("garage");return;}
+  caseInteriorObject(spot);
+ }
+ function caseInteriorObject(spot){
+  const apartment=game.scene==="case-apartment",garage=game.scene==="case-garage";
+  const known=new Set(game.elizabeth?.evidence||[]),alternatives=ELI.interiorChoices?.(game,spot.id)||[];
+  const source=apartment&&spot.id==="desk"?"apartment":garage&&spot.id==="ledger"?"garage":null;
+  if(source&&!ELI.canAttempt(game,source))alternatives.unshift({label:"Contrastar la fuente por investigación convencional",action:()=>ELI.investigate(source)});
   if(game.scene==="case-hideout"&&spot.id==="bapthiste"){
    if(game.combat?.records?.bapthiste==="won")caseBapthisteEncounter();
    else notice("Bapthiste se está moviendo. Acercate a él para hablar.");
    return;
   }
   const clues={
-    desk:"En la agenda aparecen anotaciones sobre contactos insistentes y un recibo de transporte. Ya contrastaste este lugar.",
-    phone:"Los mensajes indican que Elizabeth quería que una persona dejara de buscarla. Su identidad exige corroboración.",
+    desk:known.has("apartment")?"Ya cotejaste las notas y mensajes del apartamento. El recibo apunta a un viaje nocturno.":"Sobre el escritorio hay notas y papeles de uso personal. Todavía falta contrastarlos.",
+    phone:known.has("apartment")?"Los mensajes cotejados reflejan la preocupación de Elizabeth por las visitas insistentes. No prueban el asesinato.":"El teléfono forma parte de los objetos pendientes de comprobar. Un mensaje aislado no identifica al autor de un crimen.",
     photos:"Fotografías personales muestran a Elizabeth con amigos. Era ajena al mundo de los Vástagos.",
     window:"Desde la ventana al patio podían oírse discusiones. Un vecino podría aportar información.",
-    car:"El automóvil coincide con la descripción parcial de Mathieu. No basta por sí solo para incriminar al responsable.",
+    car:known.has("mathieu")?"Tenés una descripción parcial de Mathieu para comparar con el vehículo. No basta para incriminar a nadie.":"El vehículo debe cotejarse con las referencias del caso; no podés atribuirle un recorrido sin contrastarlo.",
     ledger:"Los registros del garaje requieren ser contrastados con otros testimonios.",
     camera:"La cámara apunta al acceso de servicio. Sin una cadena documental, no prueba quién ordenó el asesinato.",
-    service:"Esta puerta sirve como salida secundaria. Vasseur pudo utilizarla para evitar a sus perseguidores.",
+    service:"El acceso de servicio conecta con el exterior. No sabés qué uso tuvo durante los hechos.",
     documents:"Quedan documentos sobre comunicaciones y visitas. No prueban por sí solos quién organizó el asesinato.",
     escape:"Una ruta de retirada permite escapar del refugio sin utilizar la puerta principal."
   };
@@ -1778,7 +1786,7 @@
     game.elizabeth.spotsSeen.push(key);log("Examinaste "+spot.name+".");save();
   }
   askMenu(spot.name,clues[spot.id]||"No encontrás nada concluyente.",
-   [{label:"Seguir investigando",action:()=>{}}],"EXPEDIENTE · OBJETO");
+   [...alternatives,{label:"Seguir investigando",action:()=>{}}],"EXPEDIENTE · OBJETO");
  }
  function enterVenue(location){
    game.venueReturn=game.scene==="district"?{scene:"district",district:game.district,x:game.x,y:game.y}:null;
