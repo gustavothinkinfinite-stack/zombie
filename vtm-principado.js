@@ -27,6 +27,8 @@ window.VTM_PRINCIPADO=(()=>{
    fail:"Los testimonios son contradictorios y todavía no podés distinguir una ruta real de un rumor.",
    context:"Acceso a los túneles"}
  ]);
+ const incapacitated=g=>g?.mechanics?.health===0;
+ const incapacityText="Estás incapacitado. Podés consultar el expediente, pero necesitás recuperarte antes de actuar.";
  let bridge=null;
  const byId=Object.fromEntries(THREADS.map(t=>[t.id,t]));
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -52,6 +54,7 @@ window.VTM_PRINCIPADO=(()=>{
  function count(g){return THREADS.filter(t=>init(g).threads[t.id].confirmed).length;}
  function record(g,message){const s=init(g);s.history.unshift("Noche "+g.clock.night+": "+message);s.history=s.history.slice(0,20);bridge?.log?.(message);}
  function start(g){
+  if(incapacitated(g))return false;
   const s=init(g);if(s.accepted||g.combat?.active)return false;
   s.accepted=true;record(g,"Comenzaste a contrastar documentos incongruentes del Principado, sin acusar todavía a nadie.");
   bridge?.save?.();bridge?.refresh?.();return true;
@@ -61,6 +64,7 @@ window.VTM_PRINCIPADO=(()=>{
  const guardianaPresent=g=>window.VTM_ARCS?.presence?.("guardiana",g.clock)??true;
  const guardianaMeeting=g=>window.VTM_ARCS?.waitPlan?.("guardiana",g.clock)||null;
  function investigate(g,id){
+  if(incapacitated(g))return {error:incapacityText};
   const s=init(g),t=byId[id];
   if(!s.accepted||!t||!present(g,t)||s.threads[id].confirmed||g.combat?.active)return {error:"No podés seguir esa pista aquí."};
   const marker=g.clock.night+":"+id;
@@ -89,6 +93,7 @@ window.VTM_PRINCIPADO=(()=>{
   return {success:found,thread:id,found:count(g)};
  }
  function submit(g){
+  if(incapacitated(g))return {error:incapacityText};
   const s=init(g);
   if(!s.accepted||s.dossier)return {error:"No hay un nuevo dossier pendiente."};
   if(count(g)<3)return {error:"Necesitás al menos tres fuentes independientes."};
@@ -148,8 +153,8 @@ window.VTM_PRINCIPADO=(()=>{
    "Prólogo de investigación documental. Las fechas y firmas discrepantes podrían no tener un origen común: no hay todavía una acusación fundamentada.\n\n"+
    "Fuentes corroboradas: "+progress.found+"/"+progress.total+
    " · dossier: "+(s.dossier?"entregado":"sin presentar")+
-   "\n\n"+report+"\n\n"+nextObjective(g),
-   options,"CONSPIRACIÓN · PRÓLOGO");
+   "\n\n"+report+"\n\n"+nextObjective(g)+(incapacitated(g)?"\n\n"+incapacityText:""),
+   incapacitated(g)?[{label:"Cerrar",action:()=>{}}]:options,"CONSPIRACIÓN · PRÓLOGO");
  }
  return Object.freeze({THREADS,bind,init,present,start,count,investigate,submit,summary,nextObjective,menu,sourceDifficulty,submissionDifficulty,version:"20.2"});
 })();

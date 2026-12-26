@@ -1,0 +1,3 @@
+# C26A · puertas de contexto y recuperación
+
+Base Túneles b3b48d960fc5a1df071b592ef2a1ed582b0fa596 exacta verde Quality129/129 y Chromium51995163464. Snapshot RPG aislado 88df263c14cb859c22a4db2263e46abc02d9de3c. Tres módulos, sin tocar física, Cuaderno, XP, otros premios ni cronología. Caso ELI apartamento: workfield Hemeroteca o mesa interior. PRINC/CONSP Salud0 consulta sin ejecutar hasta recuperar. Node seis etapas golden orquestadas como regresión nueva, navegador lectura incapacidad, descanso real, inicio sano, ancla ELI lejos/cerca y entrada mesa real. Sin afirmar gate antes de finalizar ni publicación.

@@ -38,6 +38,7 @@ jobs:
           done
           node tools/notebook-runtime-node.cjs
           node tools/browser-notebook-runtime-probe.cjs
+          node tools/browser-c26a-guard-probe.cjs
           node tools/browser-fresh-prologue-probe.cjs
           node tools/browser-title-probe.cjs
           node tools/browser-painted-civilians-probe.cjs
@@ -116,6 +117,7 @@ jobs:
             browser-smoke-report.json
             fresh-prologue-trace.json
             notebook-runtime-qa/
+            browser-c26a-guard-probe.json
             browser-smoke-trace.zip
             browser-smoke-failure.png
             paris-map-preview.png
