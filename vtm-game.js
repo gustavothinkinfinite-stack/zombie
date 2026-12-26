@@ -659,6 +659,9 @@
   const clan=D.clans[game.character.clan],name=clan.master;
   const choices=[];
   if(game.embraced)choices.push({label:"Aprender Disciplinas con tu Domitor",action:SU.training});
+  const bond=ST.mentorStatus?.(game);
+  if(bond&&bond.stage!=="done")choices.push({label:bond.stage==="first"?"Hablar de tu vínculo después del Abrazo":"Retomar el compromiso con tu Domitor",disabled:!bond.available,action:mentorBondMenu});
+  else if(bond?.stage==="done")choices.push({label:"Recordar el vínculo con tu Domitor",action:()=>askMenu("Tu vínculo",ST.mentorGuidance(game),[{label:"Continuar",action:()=>{}}],"DOMITOR")});
   if(game.appreciation>=100&&!game.embraced)choices.push({label:"Solicitar el Abrazo",action:offerEmbrace});
   if(game.readyReport)choices.push({label:"Informar del encargo concluido",action:reportQuest});
   if(!game.activeQuest&&!game.readyReport)choices.push({label:"Solicitar un nuevo encargo",action:requestQuest});
@@ -701,6 +704,26 @@
   }});
   choices.push({label:"Responder de forma desafiante",action:()=>{addAppreciation(-4,"Una insolencia delante del maestro.");askMenu(name,"La confianza se gana. Tus palabras, por ahora, te alejan de ella.",[{label:"Retirarme.",action:()=>{}}],"REPRIMENDA");}});
   askMenu(name,clan.opening,choices,"TU DOMITOR · "+game.character.clan.toUpperCase());
+ }
+ function mentorBondMenu(){
+  const owner=game,status=ST.mentorStatus?.(game);if(!status)return;
+  if(!status.available){askMenu("Tu vínculo",ST.mentorGuidance(game)||"Regresá a la residencia cuando puedas hablar tras completar los dones iniciales.",[{label:"Continuar",action:()=>{}}],"DOMITOR");return;}
+  const n=game.clock.night,c=status.config,opts=[],current=()=>game===owner&&game.clock.night===n&&ST.mentorStatus(game)?.available;
+  const resolve=(result)=>{if(!result)return;log(result.message);advanceClock(result.minutes);hud();save();askMenu("El peso de una promesa",result.message+(result.reference?"\\nReferencia reconocida: "+favorDescription(result.reference):""),[{label:"Continuar",action:()=>{}}],"VÍNCULO PERSONAL");};
+  if(status.stage==="first"){
+   const labels=c.group==="court"?["Aceptar la responsabilidad del protocolo","Defender mi independencia política"]:c.group==="knowledge"?["Aceptar contrastar mis certezas","Conservar mi criterio sin comprometerme"]:["Aceptar la responsabilidad ante otros","Defender mi autonomía"];
+   opts.push({label:labels[0]+" · compromiso voluntario",action:()=>{if(current())resolve(ST.mentorFirst(game,"responsibility"));}});
+   opts.push({label:labels[1]+" · sin obligación nueva",action:()=>{if(current())resolve(ST.mentorFirst(game,"independence"));}});
+   opts.push({label:"No hablar de esto todavía",action:()=>{}});
+   askMenu(c.theme,c.question+"\\n\\n"+ST.mentorContext(game)+"\\nPodés aceptar o no; esto no modifica tu condición de Vástago ni crea una deuda de la Corte.",opts,"VÍNCULO TRAS EL ABRAZO");return;
+  }
+  for(const o of ST.mentorSecondOptions(game)){
+   let forecast="";
+   if(o.attr){const profile=diceProfile(JSON.parse(JSON.stringify(game)),o.attr,o.skill,o.bonus||0);forecast=" · "+profile.count+" dados · "+Math.round(M.huntForecast(profile.count,o.difficulty,3).success*100)+"%";}
+   opts.push({label:o.label+" · "+o.minutes+" min"+forecast,action:()=>{if(current())resolve(ST.mentorSecond(game,o.id,o.id==="decline"?null:dicePool(o.attr,o.skill,o.difficulty,o.bonus||0)));}});
+  }
+  opts.push({label:"Posponer hasta otra noche",action:()=>{}});
+  askMenu(c.theme,(status.commitment==="pending"?"Aceptaste una obligación personal. No es un favor formal; podés cumplirla o renunciar.":"Volviste por decisión propia, sin ninguna obligación de favor.")+"\\n"+c.service+" puede reforzar el vínculo. Una acción por noche; sin PX ni favor adicional.",opts,"VÍNCULO TRAS EL ABRAZO");
  }
  function requestQuest(){
   if(!game||game.activeQuest||game.readyReport)return;
@@ -1872,17 +1895,18 @@
   const r=game.readyReport,owner=game,expectedIndex=game.questIndex,master=D.clans[game.character.clan].master;
   const current=()=>game===owner&&game.questIndex===expectedIndex&&game.readyReport===r&&game.activeQuest===r.id;
   askMenu("Tu informe al Domitor",r.detail+" ¿Cómo lo presentarás a "+master+"?",
-    [{label:"Informar con honestidad (aprecio "+(r.praise>=0?"+":"")+r.praise+")",action:()=>{if(current())endQuest(r.praise,"Presentaste un informe veraz.");}},
+    [{label:"Informar con honestidad (aprecio "+(r.praise>=0?"+":"")+r.praise+")",action:()=>{if(current())endQuest(r.praise,"Presentaste un informe veraz.","honest");}},
      {label:"Disimular las dificultades (arriesgado)",action:()=>{
       if(!current())return;
       const test=dicePool("Manipulación","Subterfugio",7),n=test.success?Math.round(r.praise*.7)-2:-19;
       const detail="Tu versión "+(test.success?"resultó convincente.":"fue cuestionada.")+" Dados: "+test.dice.join(", ")+".";
-      endQuest(n,detail);
+      endQuest(n,detail,"conceal");
      }}],"INFORME FINAL");
  }
- function endQuest(points,reason){
+ function endQuest(points,reason,reportChoice=null){
   if(!game?.readyReport||game.readyReport.id!==game.activeQuest)return;
   const last=game.readyReport.id;
+  if(reportChoice)ST.recordMentorReport?.(game,reportChoice,game.readyReport.success);
   if(last){const honorarium=ECON.creditOnce(game,"main:"+game.questIndex+":"+last,points>=0?30:10,"Servicio para el Domitor");if(honorarium)log("Compensación por el encargo: +"+honorarium+" €.");}
   game.activeQuest=null;game.readyReport=null;game.questIndex++;addAppreciation(points,reason);
   askMenu("Una sentencia del maestro",reason+(game.appreciation>=100&&!game.embraced?"\n\nHas ganado su favor. El Abrazo es ahora una posibilidad, nunca una obligación.":"\n\nTodavía quedan pruebas por superar."),
@@ -2484,6 +2508,7 @@
   const root=$("journalDetail");root.innerHTML="";
   const p=document.createElement("p");p.textContent="Domitor: "+D.clans[game.character.clan].master+" · Aprecio: "+game.appreciation+"/100 · Encargos completados: "+game.questIndex+" · Estado: "+(game.embraced?"Vástago":"Ghoul");root.appendChild(p);
   const priorities=document.createElement("p");priorities.textContent="Prioridad de esta noche: "+domitorObjective()+" "+(ST.noviceGuidance?.(game)||"");root.appendChild(priorities);
+  if(ST.mentorGuidance?.(game)){const mentor=document.createElement("p");mentor.textContent=ST.mentorGuidance(game);root.appendChild(mentor);}
   if(ST.developmentGuidance?.(game)){const development=document.createElement("p");development.textContent=ST.developmentGuidance(game);root.appendChild(development);const learn=document.createElement("button");learn.textContent="Consultar aprendizaje pendiente";learn.addEventListener("click",()=>{$("journalModal").classList.add("hidden");SU.disciplineProgress?.();});root.appendChild(learn);}
   if(game.activeQuest){const q=questObj(game.activeQuest),r=document.createElement("p");r.textContent="Misión actual: "+q.title+" — "+q.summary+(game.readyReport?" / Regresá a informar.":"");root.appendChild(r);}
   if(game.activeQuest==="archivos"||game.arc.outcome){

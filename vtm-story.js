@@ -324,6 +324,90 @@ window.VTM_STORY=(()=>{
   if(category==="Voluntad")return cur;
   return null;
  }
+ // Un vínculo personal con el Domitor después del Abrazo, separado de los
+ // favores políticos formales. Escenas originales del juego; no atribuyen
+ // designios nuevos a los personajes ni cambian acontecimientos de campaña.
+ const MENTOR_GROUPS={
+  Brujah:{group:"solidarity",theme:"La responsabilidad ante tu clan",question:"¿Qué vale más cuando otros te miran: defender a los tuyos o sostener una versión que pueda comprobarse?",service:"Acompañar una conversación responsable con los tuyos",attr:"Carisma",skill:"Empatía",reference:"brujahContact"},
+  Gangrel:{group:"solidarity",theme:"La responsabilidad en solitario",question:"¿Cómo conservás tu libertad sin convertir los efectos de tus decisiones en problema de otros?",service:"Revisar las consecuencias de tu propia actuación",attr:"Percepción",skill:"Supervivencia"},
+  Nosferatu:{group:"solidarity",theme:"La confianza en la red",question:"¿Qué estás dispuesto a deber a quienes te ayudaron sin exigir que revelen sus secretos?",service:"Ordenar las referencias de tus contactos",attr:"Inteligencia",skill:"Investigación",reference:"tunnelContact"},
+  Toreador:{group:"court",theme:"El lugar que ocupás en la corte",question:"¿Cómo defenderás tu criterio sin olvidar la responsabilidad de quien te presentó?",service:"Repasar el protocolo de presentación",attr:"Carisma",skill:"Etiqueta",reference:"courtProtocol"},
+  Ventrue:{group:"court",theme:"Autoridad y responsabilidad",question:"¿Aceptarás responder por tus propios errores, aun cuando cuestionar una orden sea incómodo?",service:"Preparar una explicación conforme al protocolo",attr:"Manipulación",skill:"Política",reference:"sheriffWarning"},
+  Tremere:{group:"knowledge",theme:"Disciplina ante el conocimiento",question:"¿Podés distinguir lo que sabés de lo que sólo deseás demostrar?",service:"Contrastar las anotaciones sin alterar su contenido",attr:"Inteligencia",skill:"Ocultismo",reference:"tremereReference"},
+  Malkavian:{group:"knowledge",theme:"Percepción y certeza",question:"¿Cómo distinguirás una impresión profunda de un hecho que otros también puedan comprobar?",service:"Ordenar lo observado y lo imaginado",attr:"Percepción",skill:"Investigación"}
+ };
+ function mentorBond(g){
+  return g?.story?.mentorBond&&typeof g.story.mentorBond==="object"&&!Array.isArray(g.story.mentorBond)?g.story.mentorBond:null;
+ }
+ function mentorStatus(g){
+  const config=MENTOR_GROUPS[g?.character?.clan];if(!config||!g?.embraced||initialDisciplinesPending(g))return null;
+  const b=mentorBond(g),night=g.clock?.night||1;
+  if(b&&b.clan!==g.character.clan)return null;
+  const available=g.scene==="house"&&g.hasSpoken&&!g.combat?.active&&g.mechanics?.health!==0;
+  const stage=b?.stage||"first";
+  return {stage,config,trust:b?.trust||0,commitment:b?.commitment||null,
+   choice:b?.choice||null,due:b?.dueNight||null,
+   available:!!(available&&stage!=="done"&&(stage==="first"||night>=b.dueNight)&&b?.attemptNight!==night)};
+ }
+ function mentorContext(g){
+  const report=g.story?.lastMentorReport,known=g.arc?.outcome,pressure=window.VTM_CITY_CONSEQUENCES?.repressionStatus?.(g,"paris");
+  const notes=[];
+  if(report?.choice==="honest")notes.push("Tu último informe al Domitor fue honesto"+(report.success?" y favorable.":"; reconociste las dificultades."));
+  if(report?.choice==="conceal")notes.push("En el último informe elegiste disimular las dificultades. El mentor no conoce por ello hechos que no le hayas contado.");
+  if(known)notes.push("Ya tomaste una decisión sobre el caso Dupont. No estás obligado a revelar sus detalles otra vez.");
+  if(pressure?.stage==="pressure"||Number(g.exposure)>=60)notes.push("La presión pública acumulada obliga a hablar de responsabilidad, no de identidades sin confirmar.");
+  return notes.join("\\n");
+ }
+ function recordMentorReport(g,choice,success){
+  if(!["honest","conceal"].includes(choice))return;
+  const s=init(g);s.lastMentorReport={choice,success:!!success,night:g.clock.night};
+ }
+ function mentorFirst(g,choice){
+  const status=mentorStatus(g);if(!status?.available||status.stage!=="first"||!["responsibility","independence"].includes(choice))return null;
+  const s=init(g),n=g.clock.night;
+  const commit=choice==="responsibility";
+  const b=s.mentorBond={clan:g.character.clan,stage:"second",startedNight:n,dueNight:n+1,choice,commitment:commit?"pending":null,trust:commit?1:0,attemptNight:n};
+  // No se crea una deuda formal de favor sin consentimiento. La obligación
+  // personal existe sólo si el jugador la acepta y no vence automáticamente.
+  const message=commit?"Aceptaste una obligación personal acotada. Regresá desde la próxima noche para cumplirla. No debés ningún favor político por esta conversación.":
+   "Declaraste que responderás por tus actos sin aceptar una nueva obligación personal. El Domitor reconoce la decisión, aunque la relación sigue siendo cautelosa. Podrás retomar la conversación otra noche.";
+  s.history.unshift({night:n,mentor:message});
+  return {stage:b.stage,message,minutes:12};
+ }
+ function mentorSecondOptions(g){
+  const status=mentorStatus(g);if(!status?.available||status.stage!=="second")return[];
+  const options=[{id:"review",label:status.config.service,attr:status.config.attr,skill:status.config.skill,difficulty:6,minutes:25,will:0}];
+  if((Number(g.mechanics?.will)||0)>=1)options.push({id:"focus",label:"Asumir el deber con determinación · 1 Voluntad",attr:status.config.attr,skill:status.config.skill,difficulty:6,minutes:25,will:1,bonus:1});
+  options.push({id:"decline",label:status.commitment==="pending"?"Renunciar a la obligación personal":"Cerrar la conversación, conservar tu independencia",minutes:5,will:0});
+  return options;
+ }
+ function mentorSecond(g,choice,roll){
+  const option=mentorSecondOptions(g).find(x=>x.id===choice),status=mentorStatus(g);
+  if(!option||!status?.available||(choice!=="decline"&&typeof roll?.success!=="boolean"))return null;
+  const b=mentorBond(g),s=init(g),n=g.clock.night;b.attemptNight=n;
+  if(option.will)g.mechanics.will-=option.will;
+  let message,reference=null;
+  if(choice==="decline"){
+   b.stage="done";b.outcome="independent";b.trust=b.commitment==="pending"?0:b.trust;b.commitment=b.commitment==="pending"?"released":null;
+   message="El pacto personal se da por terminado. No se genera deuda, sanción ni un nuevo derecho; conservás todas las referencias que ya tenías.";
+  }else if(roll.success){
+   b.stage="done";b.outcome="trusted";b.trust=Math.min(2,b.trust+1);if(b.commitment==="pending")b.commitment="fulfilled";
+   // Sólo referencias ya estructuradas y vinculadas a los mentores conocidos.
+   if(status.config.reference&&!g.access?.[status.config.reference]){g.access=g.access||{};g.access[status.config.reference]=true;reference=status.config.reference;}
+   b.guidance=true;
+   message="El Domitor reconoce tu esfuerzo y tu criterio. La relación gana confianza; si faltaba una referencia ya existente de este interlocutor, la obtenés sin asumir un nuevo favor. No equivale a un cargo, permiso de caza ni una sentencia.";
+  }else{
+   b.trust=Math.max(-1,b.trust-1);
+   message="El Domitor no considera suficiente tu respuesta. La obligación voluntaria, si existe, sigue abierta; podés volver otra noche o renunciar a ella. No hay pérdida automática de referencias ni deuda formal.";
+  }
+  if(b.stage==="done")b.finishedNight=n;
+  s.history.unshift({night:n,mentor:message});
+  return {message,reference,trust:b.trust,outcome:b.outcome||null,minutes:option.minutes,success:choice==="decline"?null:roll.success};
+ }
+ function mentorGuidance(g){
+  const status=mentorStatus(g),b=mentorBond(g);if(!status||!b)return "";
+  return b.stage==="done"?"Vínculo con el Domitor: "+(b.outcome==="trusted"?"confianza "+b.trust:"independencia acordada")+".":b.stage==="second"?"Vínculo con el Domitor: "+(b.commitment==="pending"?"obligación personal pendiente":"conversación pendiente")+" · desde noche "+b.dueNight+".":"";
+ }
  // Desarrollo de Disciplinas: una sesión supervisada/privada y consolidación
  // posterior. Los PX se comprometen una sola vez; el círculo no existe hasta
  // concluir. Las partidas antiguas mantienen todos sus círculos y PX.
@@ -356,7 +440,9 @@ window.VTM_STORY=(()=>{
   s.xp-=cost;g.mechanics.blood--;s.lastDisciplineTrainingNight=g.clock.night;
   s.disciplineTraining={status:"pending",name,clan:c.clan,from,cost,route:clanPowers(g).includes(name)?"domitor":"practice",startedNight:g.clock.night,dueNight:g.clock.night+1};
   s.history.unshift({night:g.clock.night,training:"Sesión de "+name+" (en aprendizaje)",price:cost});
-  return {...s.disciplineTraining,minutes:25};
+  const b=mentorBond(g),guidance=s.disciplineTraining.route==="domitor"&&b?.guidance===true;
+  if(guidance)b.guidance=false;
+  return {...s.disciplineTraining,minutes:guidance?20:25,guidance};
  }
  function finishTrainingReason(g){
   const t=trainingPlan(g);if(!t)return "No hay aprendizaje pendiente.";
@@ -428,5 +514,5 @@ window.VTM_STORY=(()=>{
   if(!roll.success)g.mechanics.will=Math.max(0,g.mechanics.will-1);
   return {roll,afraid:!roll.success};
  }
- return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
+ return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
 })();
