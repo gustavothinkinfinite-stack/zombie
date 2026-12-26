@@ -1,0 +1,238 @@
+{
+  "unitScale": 10,
+  "radius": 5,
+  "clearance": 8,
+  "actorScale": 0.43,
+  "civilianScale": 0.39,
+  "carScale": 1.35,
+  "roads": [
+    {
+      "x": 120,
+      "y": 0,
+      "w": 64,
+      "h": 126,
+      "id": "north"
+    },
+    {
+      "x": 120,
+      "y": 126,
+      "w": 360,
+      "h": 68,
+      "id": "east"
+    }
+  ],
+  "plaza": {
+    "x": 106,
+    "y": 194,
+    "w": 158,
+    "h": 91
+  },
+  "obstacles": [
+    {
+      "x": 230,
+      "y": 35,
+      "w": 228,
+      "h": 73,
+      "id": "archive"
+    },
+    {
+      "x": 22,
+      "y": 44,
+      "w": 76,
+      "h": 66,
+      "id": "service-office"
+    },
+    {
+      "x": 22,
+      "y": 236,
+      "w": 96,
+      "h": 49,
+      "id": "cafeteria"
+    },
+    {
+      "x": 270,
+      "y": 222,
+      "w": 188,
+      "h": 63,
+      "id": "copisteria"
+    },
+    {
+      "x": 31,
+      "y": 176,
+      "w": 47,
+      "h": 19,
+      "id": "parked-service"
+    },
+    {
+      "x": 203,
+      "y": 67,
+      "w": 19,
+      "h": 47,
+      "id": "delivery-van"
+    },
+    {
+      "x": 202,
+      "y": 245,
+      "w": 26,
+      "h": 6,
+      "id": "plaza-bench"
+    },
+    {
+      "x": 232,
+      "y": 258,
+      "w": 20,
+      "h": 12,
+      "id": "planter"
+    }
+  ],
+  "spawn": {
+    "x": 188,
+    "y": 216
+  },
+  "anchors": {
+    "venue": {
+      "x": 344,
+      "y": 119,
+      "range": 23
+    },
+    "patrulla": {
+      "x": 55,
+      "y": 163,
+      "range": 18,
+      "marker": {
+        "x": 55,
+        "y": 170
+      }
+    },
+    "expedientes": {
+      "x": 403,
+      "y": 119,
+      "range": 18,
+      "marker": {
+        "x": 402,
+        "y": 94
+      }
+    },
+    "policia-cafeteria": {
+      "x": 72,
+      "y": 225,
+      "range": 18
+    },
+    "policia-copisteria": {
+      "x": 390,
+      "y": 211,
+      "range": 18
+    },
+    "map": {
+      "x": 163,
+      "y": 267,
+      "range": 20
+    }
+  },
+  "exits": {
+    "north": {
+      "x": 152,
+      "y": 62,
+      "range": 20
+    },
+    "east": {
+      "x": 441,
+      "y": 160,
+      "range": 20
+    }
+  },
+  "walkers": [
+    {
+      "lo": 250,
+      "hi": 446,
+      "y": 119,
+      "vertical": false
+    },
+    {
+      "lo": 273,
+      "hi": 446,
+      "y": 211,
+      "vertical": false
+    },
+    {
+      "lo": 64,
+      "hi": 127,
+      "x": 109,
+      "vertical": true
+    },
+    {
+      "lo": 144,
+      "hi": 222,
+      "x": 95,
+      "vertical": true
+    }
+  ],
+  "events": [
+    {
+      "x": 91,
+      "y": 164
+    },
+    {
+      "x": 435,
+      "y": 119
+    }
+  ],
+  "cars": [
+    [
+      [
+        139,
+        -22
+      ],
+      [
+        139,
+        175
+      ],
+      [
+        502,
+        175
+      ]
+    ],
+    [
+      [
+        502,
+        144
+      ],
+      [
+        165,
+        144
+      ],
+      [
+        165,
+        -22
+      ]
+    ]
+  ],
+  "consequences": {
+    "witness": {
+      "x": 255,
+      "y": 215
+    },
+    "patrol": {
+      "x": 322,
+      "y": 210
+    }
+  },
+  "regional": {
+    "clue": {
+      "x": 215,
+      "y": 123
+    },
+    "witness": {
+      "x": 194,
+      "y": 88
+    },
+    "authority": {
+      "x": 275,
+      "y": 119
+    },
+    "person": {
+      "x": 241,
+      "y": 119
+    }
+  }
+}
