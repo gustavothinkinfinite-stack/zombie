@@ -132,6 +132,7 @@ window.VTM_VITAE=(()=>{
   else if(blood<=2)parts.push("El hambre amenaza con imponerse a tu voluntad. Podrías entrar en Frenesí.");
   if(pressure?.stage==="pressure")parts.push("La inquietud del lugar no ha cedido. Cazar ahora llevará más tiempo.");
   else if(pressure?.stage==="warning")parts.push("Los rumores del barrio todavía no están confirmados.");
+  if(g.scene==="paris")parts.push("Desde el atlas la tensión es general; no señala a ningún testigo ni distrito concreto.");
   if(g.scene==="district")parts.push("Desde la calle podés observar el barrio. Para iniciar la caza, consultá el entorno dentro del edificio o regresá al mapa de París.");
   if(g.scene==="venue")parts.push("Observá el entorno para consultar las opciones de caza. Esta acción no se dirige al interlocutor.");
   return {label,message:parts.join(" "),district:d};
@@ -192,7 +193,8 @@ window.VTM_VITAE=(()=>{
    const tension=window.VTM_CITY_CONSEQUENCES?.repressionStatus?.(g);
    if(tension?.stage==="pressure")warnings.push("Tensión sostenida en este lugar: cada intento consume "+tension.extraMinutes+" minutos adicionales. Podés abordar la tensión en La ciudad recuerda, sin alterar permisos ni expedientes.");
    costs.push("Cada enfoque consume el único intento de caza del lugar por esta noche.");
-   costs.push("El riesgo de exposición se aplica al motor de testigos, vigilancia y Corte; la cobertura disponible puede reducirlo.");
+   if(g.scene==="paris")costs.push("Caza desde el atlas: suma exposición y tensión general de París cuando corresponde, sin atribuir un testigo ni vigilancia a un barrio concreto.");
+   else costs.push("Caza en un local: la exposición puede producir avisos y testigos del barrio. Si los incidentes se repiten en varias noches y la tensión no cede, puede aparecer una silueta desconocida; no es una identidad comprobada.");
    if(g.elizabeth?.hunters===true)warnings.push("Ya investigaste vigilancia humana: si aumenta la exposición, las señales de seguimiento pueden intensificarse. No prueba identidades.");
   }
   return {allowed:!blocked,blocked,blood,will,place,domain:context.domain||null,requiresReview:!!context.requiresReview,warnings,costs,
