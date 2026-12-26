@@ -1,6 +1,7 @@
 "use strict";
 (() => {
  const D=window.VTM_DATA, C=window.VTM_CONTENT, N=window.VTM_NPCS, A=window.VTM_ARCS, G=window.VTM_GRAPHICS||null, P=window.VTM_PHYSICS||null, V=window.VTM_APPEARANCE, M=window.VTM_MECHANICS, TACT=window.VTM_TACTICS, EQUIP=window.VTM_EQUIPMENT, ECON=window.VTM_ECONOMY, ECONUI=window.VTM_ECONOMY_UI, POL=window.VTM_POLITICS, POLUI=window.VTM_POLITICS_UI, COURT=window.VTM_COURT, COURTUI=window.VTM_COURT_UI, WORLD=window.VTM_WORLD_POWERS, WORLDUI=window.VTM_WORLD_POWERS_UI, TACTUI=window.VTM_TACTICS_UI, ST=window.VTM_STORY, SU=window.VTM_STORY_UI, B=window.VTM_AMBIENCE||null, T=window.VTM_DISTRICTS||null, K=window.VTM_SHOPS||null, H=window.VTM_CONTACTS||null, CASES=window.VTM_LOCAL_CASES||null, ELI=window.VTM_ELIZABETH||null, CI=window.VTM_CASE_INTERIORS||null, ACT=window.VTM_CASE_ACTORS||null, VIS=window.VTM_CASE_VISUALS||null, CITY=window.VTM_CITY_LIFE||null, REACT=window.VTM_REACTIVE_CITY||null, REGION=window.VTM_REACTIVE_DISTRICTS||null, CIV=window.VTM_CITY_CONSEQUENCES||null, CHASE=window.VTM_STEALTH_CHASE||null, HUNTERS=window.VTM_HUNTERS||null, HCASE=window.VTM_HUNTERS_CASE||null, ADV=window.VTM_ADVANCED_TACTICS||null, VITAE=window.VTM_VITAE||null, PRINC=window.VTM_PRINCIPADO||null, CONSP=window.VTM_CONSPIRACY||null, SAVER=window.VTM_SAVE||null, SAVE_KEY="cronicas-paris-ghoul-v1", $=id=>document.getElementById(id);
+ const POST=window.VTM_POST_VERDICT||null;
  const groupsA=Object.keys(D.attributes),groupsH=Object.keys(D.abilities),CLANS=Object.keys(D.clans);
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
@@ -1513,12 +1514,56 @@
      "«Escuché tu informe. Tendremos que lidiar con las consecuencias.»\n\nReputación con "+A.factions[arc.faction].name+" "+factionPoints+".",
      [{label:"Continuar mi camino",action:()=>{}}],"CONSECUENCIAS POLÍTICAS");
  }
+ // Un puente común para capítulos posteriores. Diario lee/activa, sólo los
+ // roles físicos y el refugio habilitan las acciones de resolución.
+ function postVerdictAt(){
+  if(!POST)return [];
+  const owner=game;
+  return POST.ids.filter(id=>POST.choices(owner,id).length).map(id=>({label:POST.summary(owner,id).title,action:()=>{if(game===owner&&POST.choices(game,id).length)postVerdictMenu(id);}}));
+ }
+ function postVerdictMenu(id){
+  const owner=game,summary=POST?.summary(owner,id),options=POST?.choices(owner,id)||[];
+  if(summary?.status!=="active"||!options.length)return;
+  const voices=[...new Set(options.map(o=>o.voice).filter(Boolean))];
+  const choices=options.map(o=>({label:o.label+(o.attr?" · "+o.attr+" + "+o.skill+" (dif. "+o.difficulty+")":"")+" · "+o.minutes+" min"+(o.reason?" · "+o.reason:""),disabled:!!o.reason,action:()=>{
+   if(game!==owner)return;
+   const fresh=POST.plan(game,id,o.kind,o.key,o.method);
+   if(!fresh||fresh.reason||fresh.night!==o.night||fresh.minute!==o.minute)return;
+   const roll=fresh.attr?dicePool(fresh.attr,fresh.skill,fresh.difficulty):null;
+   const r=POST.resolve(game,fresh,roll);if(!r)return;
+   log(summary.title+": "+r.message);
+   advanceClock(r.minutes);
+   const feedback=(roll?"\n\nDados: ["+roll.dice.join(", ")+"] · éxitos netos "+roll.net+".":"")+(r.xp?"\nExperiencia +"+r.xp+" PX.":"")+(r.relation?"\nRelación con Lucien +"+r.relation+".":"");
+   askMenu(summary.title,r.message+feedback+(r.success?"":"\nPodés consultar otra fuente o volver otra noche."),[{label:"Continuar",action:()=>{}}],"CRÓNICA · "+(r.complete?"CIERRE":r.success?"REFERENCIA":"CONSULTA INCONCLUSA"));
+  }}));
+  choices.push({label:"Retirarte por ahora",action:()=>{}});
+  askMenu(summary.title,voices.join("\n\n")+"\n\n"+summary.count+"/2 referencias necesarias · una tercera es opcional.",choices,"CRÓNICA");
+ }
+ function postVerdictJournal(root){
+  if(!POST)return;
+  const owner=game;
+  for(const id of POST.ids){
+   const info=POST.summary(owner,id);if(!info)continue;
+   const title=document.createElement("h3");title.textContent=info.title;root.appendChild(title);
+   const note=document.createElement("p");note.textContent=info.message||[info.context,info.objective].filter(Boolean).join(" ");root.appendChild(note);
+   if(info.status==="available"){
+    const button=document.createElement("button");button.textContent="Abrir capítulo · "+info.title;
+    button.addEventListener("click",()=>{if(game!==owner||!POST.begin(game,id))return;log("Abriste una nueva investigación: "+info.title+".");save();hud();journalModal();});root.appendChild(button);
+   }else if(info.status==="active"||info.status==="done"){
+    const details=document.createElement("p");details.textContent=(info.status==="done"?"Cerrado: "+(info.closure||"registro conservado")+". ":"")+info.sources.map(s=>s.label+" · "+(s.verified?"verificada. "+s.known:"pendiente")).join(" · ");root.appendChild(details);
+    if(info.status==="active"&&["house","study","quarters"].includes(owner.scene)){
+     const archive=POST.choices(owner,id).find(x=>x.kind==="closure"&&x.key==="archive");
+     if(archive){const button=document.createElement("button");button.textContent="Conservar en archivo privado · "+info.title;button.disabled=!!archive.reason;if(archive.reason)button.title=archive.reason;button.addEventListener("click",()=>{if(game!==owner)return;$("journalModal").classList.add("hidden");postVerdictMenu(id);});root.appendChild(button);}
+    }
+   }
+  }
+ }
  function inspectLocationActions(location){
    const tasks=personalAtLocation(location.id);
    const q=game.activeQuest?questObj(game.activeQuest):null;
    const mainHere=!!q&&q.place===location.id&&!game.readyReport;
    const dupontHere=game.activeQuest==="archivos"&&!game.readyReport&&["policia","stjuly","hemeroteca"].includes(location.id);
-   const actions=[];
+   const actions=postVerdictAt();
    if(location.id==="hemeroteca"&&ST.archiveWalkReady?.(game)&&!game.conspiracy.attempts?.[game.clock.night+":prensa"]){const owner=game,night=game.clock.night;actions.push({label:"Cotejar las ediciones observadas · Inteligencia + Academicismo · 18 min",action:()=>{if(game===owner&&game.clock.night===night&&ST.archiveWalkReady(game))CONSP.investigate(game,"prensa","archive-walk");}});}
    if(location.id==="elysee")actions.push({label:"Participar en la corte de Pierre Duvalier",action:COURTUI.page});
    if(game.embraced&&["policia","stjuly","passy","tuneles"].includes(location.id))actions.push({label:"Contrastar irregularidades documentales para la corte",action:()=>COURTUI.archive(location.id)});
@@ -1573,7 +1618,7 @@
   const npcFaction={"ingrid":"nosferatu","lucien":"brujah","isabelle":"tremere","marcus":"tremere","john":"camarilla","guardiana":"camarilla"}[npc.id];
   const standing=npcFaction?(game.factions[npcFaction]||0):0;
   const trust=clamp(baseTrust+(standing>=20?1:standing<=-20?-1:0),-3,3);
-  const opts=[];
+  const opts=postVerdictAt();
   if(game.embraced&&POL.PLAYERS[npc.id])opts.push({label:"Negociar favores, deudas y servicios políticos",action:()=>POLUI.npcMenu(npc.id)});
   if(CIV?.repressionStatus?.(game)?.stage!=="quiet"&&CIV?.pressureChoices?.(game)?.length)opts.push({label:"Hablar de la tensión del dominio",action:()=>{if(game===owner&&npcAtVenue(npc))CIV.menu();}});
   if(npc.id==="guardiana")opts.push({label:"Pedir acceso a los asuntos de la corte de Pierre Duvalier",action:COURTUI.page});
@@ -2658,6 +2703,7 @@
     const row=document.createElement("p");row.textContent=description;root.appendChild(row);
    }
   }
+  postVerdictJournal(root);
   if(PRINC){
    const state=PRINC.summary(game),line=document.createElement("p");
    line.textContent="Conspiración del Principado: "+state.found+"/"+state.total+
