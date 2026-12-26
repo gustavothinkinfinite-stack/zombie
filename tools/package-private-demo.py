@@ -52,17 +52,25 @@ def digest(b): return hashlib.sha256(b).hexdigest()
 def collect(revision):
     names={"index.html"}
     p=Entry();p.feed((ROOT/"index.html").read_text(encoding="utf8")); names.update(p.names)
+    # Keep original PNG sources in GitHub; the runtime-only demo can use the
+    # matching WebP when the entrypoint scripts/styles do not reference PNG.
+    runtime_text="\n".join((ROOT/n).read_text(encoding="utf8") for n in sorted(names))
+    excluded=[]
     for folder in ("assets","art-prototype"):
         for f in (ROOT/folder).rglob("*"):
             if f.is_file() and f.suffix.lower() in EXTS:
-                names.add(f.relative_to(ROOT).as_posix())
+                name=f.relative_to(ROOT).as_posix()
+                if folder=="art-prototype" and f.suffix.lower()==".png" and f.with_suffix(".webp").is_file() and f.name not in runtime_text:
+                    excluded.append(name)
+                    continue
+                names.add(name)
     data={}
     for name in sorted(names):
         f=(ROOT/name).resolve()
         if ROOT not in f.parents or not f.is_file():raise ValueError("Missing/unsafe asset: "+name)
         data[name]=f.read_bytes()
     data.update({"INICIAR_DEMO.bat":WIN,"start_demo.py":LAUNCH,"LEEME.txt":README})
-    record={"revision":revision,"scope":"static demo only; no player storage or private documentation","files":{k:{"sha256":digest(v),"bytes":len(v)} for k,v in sorted(data.items())}}
+    record={"revision":revision,"scope":"static demo only; no player storage or private documentation","excludedSourceDuplicates":sorted(excluded),"files":{k:{"sha256":digest(v),"bytes":len(v)} for k,v in sorted(data.items())}}
     data[MANIFEST]=(json.dumps(record,ensure_ascii=False,sort_keys=True,indent=2)+"\n").encode()
     return data
 

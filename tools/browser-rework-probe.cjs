@@ -126,7 +126,7 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
     await page.evaluate(()=>document.activeElement?.blur());await page.keyboard.press("e");
     await page.locator("#dialogOptions button").filter({hasText:"Explorar las calles de"}).click();
     const state=await page.waitForFunction(id=>{const s=window.VTM_NOIR_BACKPLATE?.status(id);return s&&s!=="loading"?s:false;},id,{timeout:12000}).then(x=>x.jsonValue());
-    const expected=["stjuly","passy","bastilla","hemeroteca","policia"].includes(id);
+    const expected=await page.evaluate(()=>!!window.VTM_NOIR_SCENES)||["stjuly","passy","bastilla","hemeroteca","policia"].includes(id);
     assert.ok(state==="ready"||(!expected&&state==="unavailable"),"Backplate inválida "+id+":"+state);
     const entered=await read();assert.equal(entered.scene,"district");assert.equal(entered.district,id);
     assert.equal(await page.evaluate(()=>window.VTM_NOIR_BACKPLATE.active()),state==="ready");
