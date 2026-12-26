@@ -17,6 +17,10 @@ window.VTM_HUNTERS=(()=>{
   const s=g.hunters&&typeof g.hunters==="object"&&!Array.isArray(g.hunters)?g.hunters:(g.hunters={});
   if(!s.resolved||typeof s.resolved!=="object"||Array.isArray(s.resolved))s.resolved={};
   s.history=Array.isArray(s.history)?s.history.filter(v=>typeof v==="string").slice(-12):[];
+  // Una preocupación nueva sólo nace de un episodio reconocido durante juego.
+  // No se interpreta un seguidor o una resolución antigua como evidencia.
+  const n=g.clock?.night,old=s.concerns&&typeof s.concerns==="object"&&!Array.isArray(s.concerns)?s.concerns:{};
+  s.concerns=Object.fromEntries(Object.entries(old).filter(([id,v])=>validConcern(v,id,n)&&v.night>=n-6).slice(-12));
   const p=s.follower;
   if(p){
    if(!districts.has(p.district)||!Number.isInteger(p.night)||p.night<2||
@@ -37,6 +41,36 @@ window.VTM_HUNTERS=(()=>{
    }
   }
   return s;
+ }
+ function validConcern(v,id,now){
+  return !!(v&&v.origin==="feeding-pressure"&&districts.has(v.district)&&Number.isInteger(v.night)&&v.night>=2&&v.night<=now&&id===(v.night-1)+":"+v.district&&v.source===id&&Number.isInteger(v.lastSupportNight)&&v.lastSupportNight>=0&&v.lastSupportNight<=now&&["pending","helped"].includes(v.status));
+ }
+ function markConcern(g,p){
+  if(p.origin!=="feeding-pressure"||source(g)?.origin!=="feeding-pressure")return;
+  const s=init(g);if(s.concerns[p.source])return;
+  s.concerns[p.source]={source:p.source,district:p.district,night:p.night,origin:"feeding-pressure",status:"pending",lastSupportNight:0};
+  s.history.push("Noche "+g.clock.night+": te inquietó el seguimiento sin identificar. Podés comentar lo ocurrido con un vínculo local de confianza.");
+  s.history=s.history.slice(-12);return true;
+ }
+ function concern(g,d=g?.venue||g?.district){
+  const n=g?.clock?.night,s=g?.hunters;
+  if(!Number.isInteger(n)||!districts.has(d)||!s?.concerns)return null;
+  return Object.entries(s.concerns).filter(([id,v])=>validConcern(v,id,n)&&v.district===d&&v.status==="pending"&&n<=v.night+1&&v.lastSupportNight!==n).map(([,v])=>v).sort((a,b)=>b.night-a.night)[0]||null;
+ }
+ function support(g,id,success){
+  const n=g.clock?.night,v=concern(g,g.venue);
+  if(g.scene!=="venue"||window.VTM_NPCS?.nearby?.(g)?.role!=="npc"||!v||v.source!==id||typeof success!=="boolean")return null;
+  // init() can normalize the record container; reacquire the real entry.
+  const s=init(g),item=s.concerns[id];if(!item||item.status!=="pending")return null;
+  item.lastSupportNight=n;
+  if(success){
+   item.status="helped";item.supportNight=n;
+   if(s.follower?.source===id&&s.follower.night===n&&s.follower.mode==="tail"&&!s.resolved[id])
+    finish(g,"supported","El episodio de vigilancia quedó concluido tras pedir apoyo local. No se identificó al desconocido.");
+  }
+  const message=success?"Tu vínculo escucha lo ocurrido y acepta orientarte sobre la inquietud del barrio. No implica que conozca al observador ni que pueda acusar a nadie.":"Tu vínculo no alcanza a ofrecer una orientación útil por ahora. Lo ocurrido sigue registrado; podés retomarlo en otra noche o elegir otra vía.";
+  s.history.push("Noche "+n+": "+message);s.history=s.history.slice(-12);
+  return {success,message,source:id};
  }
  function physicalScene(g,physics){return physics.sceneFor?.(g)||"district";}
  function sight(physics,scene,x1,y1,x2,y2){
@@ -61,7 +95,7 @@ window.VTM_HUNTERS=(()=>{
    .sort((a,b)=>Math.hypot(g.x-b.x,g.y-b.y)-Math.hypot(g.x-a.x,g.y-a.y));
   if(!possible.length)return null;
   const p=possible[0];
-  s.follower={district:g.district,night:g.clock.night,source:id,x:p.x,y:p.y,mode:"watch",alert:0,lost:0,elapsed:0};
+  s.follower={district:g.district,night:g.clock.night,source:id,origin:episode.origin==="feeding-pressure"?"feeding-pressure":"voluntary",x:p.x,y:p.y,mode:"watch",alert:0,lost:0,elapsed:0};
   s.history.push("Noche "+g.clock.night+": una silueta apareció en "+g.district+".");
   s.history=s.history.slice(-12);
   return s.follower;
@@ -79,7 +113,7 @@ window.VTM_HUNTERS=(()=>{
  }
  function finish(g,type,message){
   const s=init(g),p=s?.follower;if(!p)return[];
-  s.resolved[p.source]=type;s.follower=null;routes.delete(g);
+  s.resolved[p.source]=type;if(s.concerns[p.source])s.concerns[p.source].outcome=type;s.follower=null;routes.delete(g);
   s.history.push("Noche "+g.clock.night+": "+message);s.history=s.history.slice(-12);
   return [{type,text:message}];
  }
@@ -113,8 +147,8 @@ window.VTM_HUNTERS=(()=>{
   else{p.alert=clamp(p.alert-time*25,0,100);if(p.mode==="tail")p.lost+=time;}
   const events=[];
   if(p.mode==="watch"&&p.alert>=45){
-   p.mode="tail";p.lost=0;
-   events.push({type:"follow",text:"Una silueta sin insignias parece seguirte. Podés perderla entre las calles."});
+   p.mode="tail";p.lost=0;const canDiscuss=markConcern(g,p);
+   events.push({type:"follow",text:"Una silueta sin insignias parece seguirte. Su identidad sigue sin confirmar."+(canDiscuss?" Podés retirarte o comentar lo ocurrido con un vínculo local en su horario.":" Podés retirarte o decidir si querés hablar.")});
   }
   if(p.mode==="tail"){
    if(!observable&&p.lost>=4)return events.concat(finish(g,"escaped","Perdiste a quien parecía seguirte. No conocés su identidad."));
@@ -188,5 +222,5 @@ window.VTM_HUNTERS=(()=>{
   if(p.mode==="tail"){ctx.fillStyle="#d6c0ac";ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.fillText("¿SEGUIMIENTO?",p.x,p.y-30);}
  }
  function summary(g){const p=position(g),s=g?.hunters;return {active:!!p,mode:p?.mode||"sin seguimiento",history:Array.isArray(s?.history)?s.history.slice(-5):[]};}
- return Object.freeze({source,init,ensure,position,sight,step,canConfront,canFight,finishFight,decide,draw,summary,version:"27C.2"});
+ return Object.freeze({source,init,ensure,position,sight,step,canConfront,canFight,finishFight,decide,concern,support,draw,summary,version:"27C.2"});
 })();
