@@ -36,6 +36,7 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
             sleep 1
           done
+          node tools/browser-fresh-prologue-probe.cjs
           node tools/browser-title-probe.cjs
           node tools/browser-painted-civilians-probe.cjs
           node tools/browser-passy-metric-probe.cjs
@@ -110,6 +111,7 @@ jobs:
           name: chromium-local-diag
           path: |
             browser-smoke-report.json
+            fresh-prologue-trace.json
             browser-smoke-trace.zip
             browser-smoke-failure.png
             paris-map-preview.png

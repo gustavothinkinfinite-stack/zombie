@@ -83,6 +83,7 @@ window.VTM_TACTICS_UI=(()=>{
  }
  function battleRound(move){
   const game=g();if(!game?.combat?.active)return;
+  const encounterId=game.combat.active.encounterId;
   const result=E.action(game,move);
   if(result.error)return;
   let extra="";
@@ -117,7 +118,8 @@ window.VTM_TACTICS_UI=(()=>{
       window.VTM_DATA.quests.find(q=>q.id===game.activeQuest)?.place===result.place){
       const q=window.VTM_DATA.quests.find(q=>q.id===game.activeQuest);
       game.readyReport={id:q.id,success:true,praise:q.praise,detail:"El conflicto quedó controlado tras un enfrentamiento.",dice:[],net:1,
-       skill:"Pelea",attribute:"Destreza",difficulty:6};
+       skill:"Pelea",attribute:"Destreza",difficulty:6,
+       battleSource:{questIndex:game.questIndex,place:result.place,encounterId,credited:!!game.combat.rewards[result.place]}};
       extra+="\nEncargo principal completado; regresá con tu Domitor.";
     }
     for(const q of Object.values(game.sideQuests||{})){
