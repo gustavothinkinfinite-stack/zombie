@@ -21,5 +21,6 @@ imgs[0].onload();assert(art.draw(mock,240,98,{master:true,clan:"Toreador",seated
 assert.equal(art.draw(mock,240,165,{appearance:{coat:"borgona"}}),false);
 assert.equal(art.draw(mock,240,104,{npc:{id:"isabelle"},walking:true}),false);
 assert.equal(art.draw(mock,240,104,{npc:{id:"isabelle"}}),false);imgs[1].onload();assert(art.draw(mock,240,104,{npc:{id:"isabelle"}}));
+for(const clan of ["Ventrue","Tremere","Nosferatu","Brujah","Gangrel","Malkavian"]){const o={master:true,clan,seated:true};assert.equal(art.draw(mock,240,98,o),false);imgs.at(-1).onload();assert(art.draw(mock,240,98,o));assert.equal(art.idFor(o),"domitor-"+clan.toLowerCase());}
 assert.equal(stack,0);
 console.log("OK: cached scene atmosphere, FX switch, glyphs, known fixed cutout and customizable avatar fallback");

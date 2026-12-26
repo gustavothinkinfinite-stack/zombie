@@ -3,11 +3,11 @@
  * protagonist and moving actors keep the articulated renderer, never a single skin.
  */
 window.VTM_NOIR_CHARACTER_ART=(()=>{
- const assets=new Map(),files={"domitor-toreador":"duvalier-seated.webp",isabelle:"isabelle-standing.webp"};
+ const assets=new Map(),files={"domitor-toreador":"duvalier-seated.webp","domitor-ventrue":"wyndham-seated.webp","domitor-tremere":"marcus-seated.webp","domitor-nosferatu":"erebos-seated.webp","domitor-brujah":"lucien-seated.webp","domitor-gangrel":"gabriel-seated.webp","domitor-malkavian":"marianne-seated.webp",isabelle:"isabelle-standing.webp"};
  function idFor(o){
   if(o?.walking||o?.mapScale||o?.districtScale)return null;
   if(o?.npc?.id==="isabelle")return "isabelle";
-  if(o?.master&&o?.clan==="Toreador"&&o?.seated&&!o?.npc)return "domitor-toreador";
+  if(o?.master&&o?.clan&&o?.seated&&!o?.npc){const id="domitor-"+String(o.clan).toLowerCase();if(files[id])return id;}
   return null;
  }
  function get(id){
@@ -19,9 +19,9 @@ window.VTM_NOIR_CHARACTER_ART=(()=>{
  function draw(c,x,y,o={}){
   const id=idFor(o);if(!id||!c?.drawImage||!c.save)return false;
   const a=get(id);if(a?.state!=="ready")return false;
-  const scale=Number(o.scale)||.83,h=(id==="domitor-toreador"?49:47)*scale,w=h*a.img.naturalWidth/a.img.naturalHeight,bottom=y+(id==="domitor-toreador"?27:21);
+  const seated=id.startsWith("domitor-"),scale=Number(o.scale)||.83,h=(seated?49:47)*scale,w=h*a.img.naturalWidth/a.img.naturalHeight,bottom=y+(seated?27:21);
   c.save();c.imageSmoothingEnabled=true;
-  if(id!=="domitor-toreador"&&c.ellipse){c.beginPath();c.ellipse(x,bottom-.4,w*.64,2.2,0,0,Math.PI*2);c.fillStyle="#080d135e";c.fill();}
+  if(!seated&&c.ellipse){c.beginPath();c.ellipse(x,bottom-.4,w*.64,2.2,0,0,Math.PI*2);c.fillStyle="#080d135e";c.fill();}
   c.drawImage(a.img,x-w/2,bottom-h,w,h);c.restore();return true;
  }
  return Object.freeze({draw,idFor,status:id=>get(id)?.state||"unavailable"});
