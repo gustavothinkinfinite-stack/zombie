@@ -432,7 +432,7 @@ window.VTM_DISTRICTS=(()=>{
   else {rect(c,0,0,480,39,"#151b28d8");text(c,districtCaption(d),240,24,8,"#dfc6ab");}
  }
  function backplate(c,id){
-  const quality=id==='stjuly'&&window.VTM_NOIR_BACKPLATE?.status()==='ready'?'pictorial':'legacy';
+  const quality=window.VTM_NOIR_BACKPLATE?.status(id)==='ready'?'pictorial':'legacy';
   const cacheKey=id+':'+quality;
   let cached=background.get(cacheKey);
   if(!cached&&typeof document!=="undefined"&&document.createElement){
@@ -463,8 +463,9 @@ window.VTM_DISTRICTS=(()=>{
  }
  function draw(c,game,time,fx=true){
   const d=byId[game.district];if(!d)return;
+  window.VTM_NOIR_BACKPLATE?.markDistrict(d.id);
   backplate(c,d.id);
-  const pictorial=d.id==="stjuly"&&window.VTM_NOIR_BACKPLATE?.status()==="ready";
+  const pictorial=window.VTM_NOIR_BACKPLATE?.status(d.id)==="ready";
   const observed=game.districtNotes||{};
   for(const spot of d.details){
    const found=!!observed[d.id+":"+spot.id];
@@ -490,7 +491,7 @@ window.VTM_DISTRICTS=(()=>{
     light(c,x,y,30,"248,200,141",.09+.03*Math.sin(time*1.3+x));
    }
    // Keep real interactive city actors; ambient legacy block silhouettes not used with pictorial plate.
-   for(let i=0;i<(d.id==='stjuly'&&window.VTM_NOIR_BACKPLATE?.status()==='ready'?0:5);i++){
+   for(let i=0;i<(window.VTM_NOIR_BACKPLATE?.status(d.id)==='ready'?0:5);i++){
     const x=18+((time*(4+i)+i*83)%445),y=i%2?182:136;
     if(Math.hypot(x-game.x,y-game.y)<28)continue;
     rect(c,x-4,y+9,10,3,"#10172498");

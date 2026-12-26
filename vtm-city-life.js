@@ -149,18 +149,28 @@ window.VTM_CITY_LIFE=(()=>{
  }
  function districtDraw(c,g,time=0,fx=true){
   if(g?.scene!=="district"||!byId[g.district])return;
-  const h=current(g),vehicles=h>=27*60?1:h>=24*60?2:3;
+  const h=current(g),vehicles=h>=27*60?1:h>=24*60?2:3,people=walkers(g,time);
   // Carriles visuales: el tráfico no impone colisiones nuevas a partidas viejas.
   for(let i=0;i<vehicles;i++){
    const direction=i%2===0?1:-1,progress=(time*(i===0?21:17)+i*179+g.clock.night*13)%550;
    const x=direction>0?progress-38:510-progress,y=i%2===0?155:182;
    if(x<14||x>468)continue;
+   if(window.VTM_NOIR_BACKPLATE?.active()&&window.VTM_NOIR_ACTORS){
+    // These cars are decorative, not collidable. Fade near a true actor rather than painting a person inside a car.
+    let fade=1;for(const p of [g,...people])fade=Math.min(fade,Math.max(0,Math.min(1,(Math.hypot((p.x-x)/1.8,p.y-y)-8)/9)));
+    c.save();c.globalAlpha*=fade;const drawn=window.VTM_NOIR_ACTORS.car(c,x,y,direction,["#455b72","#6a4b5e","#595d54"][i%3]);c.restore();if(drawn)continue;
+   }
    rect(c,x-15,y-5,30,11,["#455b72","#6a4b5e","#595d54"][i%3]);
    rect(c,x-9,y-6,16,3,"#a2a2ad");rect(c,x-7,y-4,14,5,"#2c3844");
    rect(c,x+(direction>0?12:-17),y-2,4,3,"#e6d1b0");
    rect(c,x+(direction>0?-15:12),y+1,3,2,"#ab565a");
   }
-  for(const w of walkers(g,time))human(c,w.x,w.y,w.coat,w.face,time);
+  for(let j=0;j<people.length;j++){
+   const w=people[j],prior=pedestrian(g,j,time-.12),dx=w.x-prior.x,dy=w.y-prior.y;
+   const facing=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
+   if(window.VTM_NOIR_BACKPLATE?.active()&&window.VTM_NOIR_ACTORS?.draw(c,w.x,w.y-3,{coat:w.coat,skin:w.face,scale:.52,walking:true,facing,cycle:time*.38+j, time}))continue;
+   human(c,w.x,w.y,w.coat,w.face,time);
+  }
   for(const s of active(g)){
    const seen=!!init(g).seen[s.id];
    const pulse=Math.sin(time*3+s.x)*1.8;

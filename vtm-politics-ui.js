@@ -18,11 +18,22 @@ window.VTM_POLITICS_UI=(()=>{
     (known?" · conocido":"");
   }).join("\n");
   const recent=data.history.slice(0,8).map(h=>"Noche "+h.night+": "+(P.PLAYERS[h.npc]?.name||"Corte")+" — "+h.reason).join("\n");
+  const agenda=P.agenda(game),placeName=id=>D.locations.find(x=>x.id===id)?.name||id;
+  const options=[];
+  for(const row of agenda){
+   if(row.kind==="debt"&&row.canSettle)options.push({label:"Saldar ahora la deuda con "+row.name,action:()=>settle(row.npc)});
+   if(row.kind==="errand"&&row.canAct){
+    if(row.ready)options.push({label:"Informar del encargo a "+row.name,action:()=>npcMenu(row.npc)});
+    else options.push({label:"Investigar ahora: "+row.title,action:()=>investigate(row.npc)});
+   }
+  }
+  options.push({label:"Cerrar el libro",action:()=>{}});
+  const upcoming=agenda.map(row=>row.kind==="debt"?row.name+" · "+row.status+" · noche "+row.dueNight+" · "+placeName(row.place)+" · "+row.task:row.title+" · "+row.status+" · "+placeName(row.place)).join("\n");
   dialog("Libro de favores y deudas",
    "Prestigio social local: "+rep.rank+" ("+rep.score+"). No equivale a un cargo formal de la Camarilla.\n\n"+
-   credits+"\n\nMovimientos recientes:\n"+(recent||"No se han establecido compromisos.")+
+   "Prioridades de la noche:\n"+(upcoming||"No tenés obligaciones activas.")+"\n\n"+credits+"\n\nMovimientos recientes:\n"+(recent||"No se han establecido compromisos.")+
    "\n\nLas deudas no saldadas durante tres noches acaban deteriorando la confianza y la reputación.",
-   [{label:"Cerrar el libro",action:()=>{}}],"OBLIGACIONES DEL PRINCIPADO");
+   options,"OBLIGACIONES DEL PRINCIPADO");
  }
  function npcMenu(id){
   const game=g(),n=P.PLAYERS[id];
