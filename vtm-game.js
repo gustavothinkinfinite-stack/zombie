@@ -712,13 +712,13 @@
   const owner=game,status=ST.mentorStatus?.(game);if(!status)return;
   if(!status.available){askMenu("Tu vínculo",ST.mentorGuidance(game)||"Regresá a la residencia cuando puedas hablar tras completar los dones iniciales.",[{label:"Continuar",action:()=>{}}],"DOMITOR");return;}
   const n=game.clock.night,c=status.config,opts=[],current=()=>game===owner&&game.clock.night===n&&ST.mentorStatus(game)?.available;
-  const resolve=(result)=>{if(!result)return;log(result.message);advanceClock(result.minutes);hud();save();askMenu("El peso de una promesa",result.message+(result.reference?"\\nReferencia reconocida: "+favorDescription(result.reference):""),[{label:"Continuar",action:()=>{}}],"VÍNCULO PERSONAL");};
+  const resolve=(result)=>{if(!result)return;log(result.message);advanceClock(result.minutes);hud();save();askMenu("El peso de una promesa",result.message+(result.reference?"\n\nTu Domitor te ofrece: "+favorDescription(result.reference):""),[{label:"Continuar",action:()=>{}}],"VÍNCULO PERSONAL");};
   if(status.stage==="first"){
    const labels=c.group==="court"?["Aceptar la responsabilidad del protocolo","Defender mi independencia política"]:c.group==="knowledge"?["Aceptar contrastar mis certezas","Conservar mi criterio sin comprometerme"]:["Aceptar la responsabilidad ante otros","Defender mi autonomía"];
    opts.push({label:labels[0]+" · compromiso voluntario",action:()=>{if(current())resolve(ST.mentorFirst(game,"responsibility"));}});
    opts.push({label:labels[1]+" · sin obligación nueva",action:()=>{if(current())resolve(ST.mentorFirst(game,"independence"));}});
    opts.push({label:"No hablar de esto todavía",action:()=>{}});
-   askMenu(c.theme,c.question+"\\n\\n"+ST.mentorContext(game)+"\\nPodés aceptar o no; esto no modifica tu condición de Vástago ni crea una deuda de la Corte.",opts,"VÍNCULO TRAS EL ABRAZO");return;
+   askMenu(c.theme,c.question+"\n\n"+ST.mentorContext(game)+"\nPodés aceptar o no; esto no modifica tu condición de Vástago ni crea una deuda de la Corte.",opts,"VÍNCULO TRAS EL ABRAZO");return;
   }
   for(const o of ST.mentorSecondOptions(game)){
    let forecast="";
@@ -726,7 +726,7 @@
    opts.push({label:o.label+" · "+o.minutes+" min"+forecast,action:()=>{if(current())resolve(ST.mentorSecond(game,o.id,o.id==="decline"?null:dicePool(o.attr,o.skill,o.difficulty,o.bonus||0)));}});
   }
   opts.push({label:"Posponer hasta otra noche",action:()=>{}});
-  askMenu(c.theme,(status.commitment==="pending"?"Aceptaste una obligación personal. No es un favor formal; podés cumplirla o renunciar.":"Volviste por decisión propia, sin ninguna obligación de favor.")+"\\n"+c.service+" puede reforzar el vínculo. Una acción por noche; sin PX ni favor adicional.",opts,"VÍNCULO TRAS EL ABRAZO");
+  askMenu(c.theme,(status.commitment==="pending"?"Aceptaste una obligación personal. No es un favor formal; podés cumplirla o renunciar.":"Volviste por decisión propia, sin ninguna obligación de favor.")+"\n"+c.service+" puede reforzar el vínculo. Podés volver otra noche si aún necesitás preparar tu respuesta.",opts,"VÍNCULO TRAS EL ABRAZO");
  }
  function requestQuest(){
   if(!game||game.activeQuest||game.readyReport)return;
