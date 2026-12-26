@@ -19,6 +19,7 @@ window.VTM_POST_VERDICT=(()=>{
     }},
     communiqueScope:{place:"hemeroteca",label:"Versiones del comunicado · Hemeroteca",voice:"Dos versiones del comunicado tratan el mismo asunto. Todavía no sabés quién las hizo circular ni por qué difieren.",methods:{
      compare:{role:"workfield",label:"Comparar los dos textos públicos",attr:"Inteligencia",skill:"Investigación",difficulty:6,minutes:20,scope:"document",success:"Los textos coinciden en el asunto, pero no en el alcance de la declaración. La diferencia no demuestra autoría.",failure:"Sin un cotejo más firme no conviene atribuir la diferencia a una modificación deliberada."},
+     chaos:{role:"workfield",label:"Los Ojos del Caos · reconocer patrones en las versiones",attr:"Percepción",skill:"Investigación",difficulty:6,minutes:20,scope:"document",powerRef:{discipline:"Dementación",rank:3,cost:1},voice:"Las relaciones aparentes entre los textos orientan un cotejo material. La percepción no puede atribuir quién los difundió.",success:"Los patrones te permiten localizar una diferencia de alcance. La referencia queda corroborada por los propios textos; no identificaste autor, intención ni responsable.",failure:"Los patrones no sostienen una comparación defendible. Conservás las referencias previas y la posibilidad de consultar otra noche."},
      consult:{role:"npc",npc:"dupont",label:"Pedir a Dupont un cotejo profesional",attr:"Carisma",skill:"Empatía",difficulty:6,minutes:20,scope:"document",voice:"Dupont: «No me digas quién lo hizo: señalame dónde se apartan los textos».",success:"«Hasta acá coinciden. Más allá, no». Dupont corrobora una diferencia de alcance, no su causa.",failure:"Dupont prefiere no atribuir significado a una comparación incompleta."}
     }},
     meetingRegister:{place:"stjuly",label:"Constancia de reunión · St. July",voice:"Isabelle: «Una reunión puede tener fecha sin que todo el que pase por la puerta sepa de qué se habló. No confundas un registro con una confesión».",methods:{
@@ -48,6 +49,7 @@ window.VTM_POST_VERDICT=(()=>{
     }},
     archiveCopy:{place:"hemeroteca",label:"Copia incompleta · Hemeroteca",voice:"La copia conserva rasgos documentales, pero no permite completar sus partes faltantes.",methods:{
      compare:{role:"workfield",label:"Cotejar los márgenes de procedencia de la copia",attr:"Inteligencia",skill:"Investigación",difficulty:6,minutes:20,scope:"document",success:"Coinciden ciertos rasgos de procedencia; la copia sigue incompleta y no establece identidad ni responsabilidad.",failure:"El cotejo no alcanza para interpretar las partes faltantes."},
+     touch:{role:"workfield",label:"El Toque del Espíritu · contrastar los rasgos materiales de la copia",attr:"Percepción",skill:"Ocultismo",difficulty:7,minutes:20,scope:"document",powerRef:{discipline:"Auspex",rank:3,cost:1},voice:"La impresión del ejemplar orienta el cotejo de los rasgos que todavía conserva. No completa lo ausente ni revela nombres.",success:"Las impresiones del objeto orientan una comparación de sus rasgos materiales; la copia permanece incompleta. La fuente documental queda contrastada sin atribuir propietario, custodio ni autor.",failure:"La impresión fragmentaria no permite corroborar la procedencia. No deducís una identidad ni perdés las referencias previas."},
      consult:{role:"npc",npc:"dupont",label:"Pedir una lectura del contexto archivístico",attr:"Carisma",skill:"Empatía",difficulty:6,minutes:20,scope:"document",voice:"Dupont: «Una copia incompleta vale por lo que conserva. Marcá hasta dónde llega tu certeza; lo demás queda en blanco».",success:"«Hasta acá coincide. Después, el papel no alcanza». Dupont confirma únicamente el límite documental.",failure:"Dupont no puede sostener una comparación concluyente. La copia conserva sus límites."}
     }}
    },
@@ -104,6 +106,19 @@ window.VTM_POST_VERDICT=(()=>{
   const min=((clock.minutes%1440)+1440)%1440,start=h.start*60,end=h.end*60,close=end<=start&&min>=start?end+1440:end;
   return close-min;
  }
+ // Mismo registro de círculo por noche que las acciones sobrenaturales
+ // existentes de Conspiración/TACT. No retrotrae efectos a guardados anteriores.
+ const circleKey=(g,p)=>g.clock.night+"|"+p.discipline+"|"+p.rank;
+ function powerReason(g,p){
+  if(!p)return null;
+  if(!g.embraced||window.VTM_STORY?.initialDisciplinesPending?.(g))return "Requiere el Abrazo y los círculos iniciales confirmados.";
+  if((Number(g.character?.disciplines?.[p.discipline])||0)<p.rank)return "Necesitás "+p.discipline+" "+p.rank+".";
+  if(!Number.isFinite(g.mechanics?.blood)||g.mechanics.blood<p.cost)return "Reserva de Vitae insuficiente.";
+  const history=g.mechanics.powerHistory;
+  if(history!=null&&!record(history))return "El registro de poderes requiere revisión; podés usar la vía ordinaria.";
+  if(history?.[circleKey(g,p)])return "Ya utilizaste este círculo esta noche.";
+  return null;
+ }
  function why(g,c,s,kind,id,desc){
   if(invalidState(g,c.id)||!s||s.status!=="active"||!ending(g))return "El capítulo no está activo.";
   if(g.combat?.active||g.mechanics?.health===0||window.VTM_STORY?.initialDisciplinesPending?.(g))return "Primero resolvé tu situación y recuperate.";
@@ -113,6 +128,7 @@ window.VTM_POST_VERDICT=(()=>{
   if(desc.npc){const left=remaining(desc.npc,g.clock);if(left<0)return "El interlocutor no está presente en este horario.";if(left<desc.minutes)return "No queda tiempo suficiente antes de que termine la atención.";}
   if(kind==="source"&&proof.includes(id))return "Referencia ya verificada.";
   const k=kind+":"+id;if(s.attempts[k]===g.clock.night)return "Ya intentaste esta vía esta noche.";
+  const powerError=powerReason(g,desc.powerRef);if(powerError)return powerError;
   if(kind==="closure"){
    if(new Set(proof.map(x=>c.sources[x].place)).size<2)return "Necesitás dos referencias de lugares distintos; la tercera es opcional.";
    const need=desc.needs||{};
@@ -126,14 +142,14 @@ window.VTM_POST_VERDICT=(()=>{
   const c=getChapter(id);if(!c)return null;
   const desc=descriptor(c,kind,key,method);if(!desc)return null;
   const reason=why(g,c,state(g,id),kind,key,desc);
-  return {chapter:id,kind,key,method,night:g.clock?.night,minute:g.clock?.minutes,label:desc.label,reason,attr:desc.attr||null,skill:desc.skill||null,difficulty:desc.difficulty||null,minutes:desc.minutes,voice:desc.voice};
+  return {chapter:id,kind,key,method,night:g.clock?.night,minute:g.clock?.minutes,label:desc.label,reason,attr:desc.attr||null,skill:desc.skill||null,difficulty:desc.difficulty||null,minutes:desc.minutes,blood:desc.powerRef?.cost||0,power:desc.powerRef?{discipline:desc.powerRef.discipline,rank:desc.powerRef.rank}:null,voice:desc.voice};
  }
  function choices(g,id){
   const c=getChapter(id),s=state(g,id);if(!c||s?.status!=="active"||invalidState(g,id))return [];
   const here=context(g),out=[];
   for(const [key,source] of Object.entries(c.sources)){
    if(source.place!==here.place)continue;
-   for(const [method,o] of Object.entries(source.methods))if(o.role===here.role&&(!o.npc||o.npc===here.npc))out.push(plan(g,id,"source",key,method));
+   for(const [method,o] of Object.entries(source.methods))if(o.role===here.role&&(!o.npc||o.npc===here.npc)&&(!o.powerRef||g.embraced))out.push(plan(g,id,"source",key,method));
   }
   for(const [key,o] of Object.entries(c.closures))if(o.place===here.place&&o.role===here.role&&(!o.npc||o.npc===here.npc))out.push(plan(g,id,"closure",key,key));
   return out;
@@ -145,6 +161,13 @@ window.VTM_POST_VERDICT=(()=>{
   // XP always uses the existing story module; do not finalize if its state service is unavailable.
   if(fresh.kind==="closure"&&success&&!window.VTM_STORY?.init)return null;
   s.attempts[fresh.kind+":"+fresh.key]=fresh.night;
+  let blood=0;
+  if(d.powerRef){
+   const p=d.powerRef;
+   g.mechanics.powerHistory=g.mechanics.powerHistory||{};
+   g.mechanics.powerHistory[circleKey(g,p)]=true;
+   g.mechanics.blood-=p.cost;blood=p.cost;
+  }
   let xp=0,relation=0,relationName=null;
   if(success&&fresh.kind==="source")s.sources[fresh.key]={method:fresh.method,scope:d.scope,night:fresh.night,verified:true};
   if(success&&fresh.kind==="closure"){
@@ -153,7 +176,7 @@ window.VTM_POST_VERDICT=(()=>{
    if(recipient){g.npcRelations=g.npcRelations||{};const before=clamp(Number(g.npcRelations[recipient.id])||0,-3,3);g.npcRelations[recipient.id]=clamp(before+1,-3,3);relation=g.npcRelations[recipient.id]-before;relationName=recipient.name;}
    if(!s.rewardGranted){const st=window.VTM_STORY.init(g);st.xp+=2;st.totalXp+=2;s.rewardGranted=true;xp=2;}
   }
-  return {success,minutes:d.minutes,message:success?d.success:d.failure,xp,relation,relationName,complete:s.status==="done"};
+  return {success,minutes:d.minutes,blood,message:success?d.success:d.failure,xp,relation,relationName,complete:s.status==="done"};
  }
  return Object.freeze({summary,begin,choices,plan,resolve,ids:Object.freeze(Object.keys(chapters))});
 })();
