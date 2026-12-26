@@ -1,0 +1,32 @@
+# Checkpoint RPG 34 — Auditoría independiente de ritmo y contenido (baseline C33)
+
+## Veredicto
+La progresión se puede recorrer, pero el jugador puede eludir el espacio/horario, algunas consecuencias anunciadas son sólo texto y ciertos poderes de rango alto no encuentran un blanco narrativo. Estos son los **cinco problemas de mayor impacto reproducidos**. No se proponen nuevos menús ni se aplicó un parche de gameplay durante la ventana de integración C11–C12.
+
+Ejecutar en checkout de este checkpoint: `node docs/qa/rpg-c33-baseline-audit.js`. El programa es una **sonda diagnóstica fuera del gate CI**: sus cinco líneas GAP describen síntomas observados, no comportamientos correctos a perpetuar. Las verificaciones se convertirán en pruebas de regresión inversas al solucionar cada defecto. Se ejecutó en Node con nueve módulos completos y código exacto de `questAction` extraído del archivo grande. La sonda usa RNG controlado/resultado de tirada simulado donde corresponde; no representa una partida humana ni Chromium.
+
+| Prioridad | Escena y resultado reproducido | Corrección posterior recomendada |
+|---|---|---|
+| P0, ubicación/horario | **Elizabeth, John Winthrop**: a las 20:15, antes de su horario desde 22:00, personaje aún en calle de Passy, lejos de la entrada. Menú global de expediente permite aceptar encargo y ejecutar «Reconstruir el altercado»; prueba John confirmada y persiste al recargar. El presupuesto de 10+20 min sí se aplica. `localPlace` sólo verifica barrio, no presencia ni ancla. | Distinguir fuente física documental e interlocutor mediante anclas de técnica, comprobar presencia en confirmación y ofrecer alternativa/espera del horario. Conservar API de lectura y partidas antiguas; no añadir posiciones fijas. Extender revisión a las fuentes documentales Caso03, que también aceptan barrio o interior. |
+| P0, incapacitación | **Saint-Denis/Claire Renaud**: Salud 0 no impide resolver encargo normal ni adquirir evidencia policial de Elizabeth. El handler admite éxito y guarda evidencia, aun incapacitado; en cambio poderes y caza sí la bloquean. `diceProfile` tiene mínimo 1 dado, por lo que el motor puede permitir éxito pese a penalización. | Unificar motivo de bloqueo de acción que exige capacidad; mantener diálogo/lectura y retorno al refugio, descanso y recuperación disponibles. No bloquear movimiento sin vía de retorno. |
+| P1, ritmo y consecuencias | **El altercado de Saint-Denis**, fracaso modo normal y discreto: el texto anuncia testigos y consecuencias; el handler registra informe y futuro aprecio adverso, pero 0 minutos, 0 exposición, Salud igual. Contradice el resto de los flujos de ciudad y reduce el peso de la decisión. | Coste temporal y consecuencias abstractas iguales a su intención narrativa, usando los sistemas existentes. Diseñar valores explícitos y pruebas comparativas, no introducir daño arbitrario. |
+| P1, poderes sin objetivo | **Vástago Toreador, Presencia 4 – Invocación**, habitaciones privadas: catálogo permite activar sin interlocutor; cobra 2 Vitae y otorga +2 influencia; no llama a nadie, no cambia conversación ni tiene resistencia. Es una representación genérica, no una acción de invocación realmente jugable. | Habilitar sólo ante un contacto conocido y contexto disponible; ajustar respuesta persistente y coste sin regalar acceso/respaldos. La versión genérica bonifica una tirada, pero no debe narrarse como si hubiera convocado a un personaje. Revisar los demás rangos social/read/calm sin blanco. |
+| P2, profundidad/rejugabilidad | **Caso03**, diez fuentes (3+4+3), tres decisiones y dos rutas completas con recarga: archive/protect/secure y warn/shadow/alert abren exactamente las mismas etapas y llegan al mismo objetivo final, recursos iguales. Segunda ruta acumula +12 exposición de las respuestas; no aparece una contrapartida intrínseca. Las historias y mensajes temporales sí cambian. Revisión de 8 consumidores RPG (conspiracy, principado, city consequences, court, game, story, politics, Parker) no halló ramificación de esos IDs salvo el diario. | Dar un efecto concreto y diferenciado a **una** decisión ya existente sobre cooperación de un vínculo/ciudad, sin crear una pista o identidad, preservar cierre del caso; balancear el coste y evitar rutas estrictamente dominantes. |
+
+## Controles positivos / cobertura
+- 7 clanes, 21 pertenencias y 105 combinaciones clan/rango 1–5; 11 disciplinas registradas en los tres motores M/T/W; 55 entradas T. Las puertas de ghoul y círculos iniciales pendientes niegan catálogo táctico. Cada combinación se guardó y cargó v1 sin pérdida. **Registrar 55 rangos no equivale a afirmar 55 poderes únicos implementados** (P4 demuestra por qué).
+- Matriz nativa:
+  - Brujah: Celeridad, Potencia, Presencia.
+  - Gangrel: Animalismo, Fortaleza, Protean.
+  - Malkavian: Auspex, Dementación, Ofuscación.
+  - Nosferatu: Animalismo, Ofuscación, Potencia.
+  - Toreador: Auspex, Celeridad, Presencia.
+  - Tremere: Auspex, Dominación, Taumaturgia.
+  - Ventrue: Dominación, Fortaleza, Presencia.
+- 8 horarios, límites exactos de inicio/fin y espera a próxima noche: correctos. P1: la incoherencia está en el puente de expediente, no en el reloj/tabla.
+- Prólogo Dupont: C33 regresión Node previa confirma fuente única por noche, prueba parcial, negociación con dos fuentes verificadas, entrega idempotente/arco y Abrazo. C09 prueba navegador real de la primera trayectoria de 3 noches; C33 no se probó en navegador todavía.
+- Caso Elizabeth: inicio y evidencia persistida, pero P0 en la escena John y P0 en incapacidad. Caso03: ambas ramas completan y sobreviven recarga; no se revelan culpables.
+- C33 diálogo: siete voces, opciones y aprecio auditados; 3×2 caza con coste/resultado exacto, guarda de intento; sin escapes de salto literal. La sonda de C34 complementa, no reemplaza esos tests.
+
+## Coordinación C11
+Arte/técnica conservan IDs de Hemeroteca (prensa, biblioteca, venue/Dupont, librería, encuadernación) y cruces norte/este/sur, con anclas semánticas. RPG no modifica geometría, marcha, colisiones ni posiciones. C29 (dirección de llegada) sólo con piloto C11, C30 encuentro semántico `N.nearby`. La QA de P1 posterior debe comprobar desde acera lejana y próxima, entrada/retorno, NPC presente/ausente y recuperación desde guardado v1; no reemplazar por coordenadas antiguas. El piloto aún no fue validado por este frente. Todo el gameplay permanece congelado en C33 para C12+.

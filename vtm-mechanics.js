@@ -86,6 +86,7 @@ window.VTM_MECHANICS=(()=>{
  function mark(game,key){init(game).used[game.clock.night+"|"+key]=true;}
  function used(game,key){return !!init(game).used[game.clock.night+"|"+key];}
  function allowed(game,action){
+  if(game?.mechanics?.health===0&&action.skill!=="Medicina")return false;
   const s=game.scene;
   if(action.scene==="urban")return s==="paris"||s==="venue";
   if(action.scene==="social")return s==="venue"||s==="house";
@@ -128,6 +129,7 @@ window.VTM_MECHANICS=(()=>{
   return {bonus:passive+extra,description:details.join("; ")||"sin modificadores"};
  }
  function actionResult(game,action,roll){
+  if(game?.mechanics?.health===0&&action.skill!=="Medicina")return null;
   const m=init(game),key="ability:"+(game.scene==="venue"?game.venue:game.scene)+":"+action.skill;
   if(used(game,key))return null;
   mark(game,key);
@@ -186,13 +188,13 @@ window.VTM_MECHANICS=(()=>{
   if(!Object.prototype.hasOwnProperty.call(HUNT_APPROACHES,approach)||typeof roll?.success!=="boolean")return null;
   const a=HUNT_APPROACHES[approach];
   const m=init(game),key="hunt:"+(game.venue||game.scene);
-  if(!game.embraced||!["paris","venue"].includes(game.scene)||game.combat?.active||used(game,key)||m.blood===10||window.VTM_VITAE?.feedingRestriction?.(game))return null;
+  if(!game.embraced||m.health===0||!["paris","venue"].includes(game.scene)||game.combat?.active||used(game,key)||m.blood===10||window.VTM_VITAE?.feedingRestriction?.(game))return null;
   mark(game,key);
   m.huntHistory=Array.isArray(m.huntHistory)?m.huntHistory.filter(x=>x&&typeof x==="object").slice(-23):[];
   m.huntHistory.push({night:game.clock.night,place:game.venue||game.scene,approach,success:roll.success});
-  if(roll.success){m.blood=clamp(m.blood+Math.max(1,Math.min(a.maxBlood,Number(roll.net)||1)),0,10);return {exposure:a.successHeat,minutes:a.minutes,approach,moral:a.moral,description:"Te alimentás sin matar a la víctima. Recuperás sangre, pero siempre queda algún riesgo."};}
+  if(roll.success){m.blood=clamp(m.blood+Math.max(1,Math.min(a.maxBlood,Number(roll.net)||1)),0,10);return {exposure:a.successHeat,minutes:a.minutes,approach,moral:a.moral,description:"La sed afloja. La persona sobrevive y la Bestia deja de reclamar por un instante.\n\nRecuperás Vitae; el riesgo para la Mascarada no desaparece."};}
   m.will=clamp(m.will-1,0,game.character.willpower);
-  return {exposure:a.failureHeat,minutes:a.minutes,approach,moral:a.moral,description:"La presa escapa y los testigos advierten movimientos extraños. Perdés 1 Voluntad."};
+  return {exposure:a.failureHeat,minutes:a.minutes,approach,moral:a.moral,description:"El encuentro se interrumpe. La persona se aleja; otras miradas han advertido algo extraño. Seguís teniendo sed.\n\nPerdés 1 Voluntad."};
  }
  // La convalecencia sólo trata heridas ordinarias; no crea Vitae, PX ni ventajas.
  function refugeRecoveryReason(game){

@@ -58,7 +58,8 @@ window.VTM_NPCS = Object.freeze({
  // modificar capítulos, pistas ni las comprobaciones de proximidad.
  nearby(game){
    if(game?.scene!=="venue"||!this.byLocation?.[game.venue])return null;
-   const anchors=[{role:"exit",x:240,y:270,r:42},{role:"workfield",x:130,y:143,r:55},{role:"npc",x:240,y:104,r:60},{role:"display",x:350,y:146,r:55}];
+   const room=window.VTM_URBAN_LAYOUT?.rooms?.["venue:"+game.venue];
+   const anchors=room?["exit","workfield","npc","display"].map(role=>{const a=room.anchors?.[role]||(role==="exit"?room.door:null);return a?{role,x:a.x,y:a.y,r:a.r??a.range??(role==="exit"?24:30)}:null;}).filter(Boolean):[{role:"exit",x:240,y:270,r:42},{role:"workfield",x:130,y:143,r:55},{role:"npc",x:240,y:104,r:60},{role:"display",x:350,y:146,r:55}];
    for(const a of anchors){const d=Math.hypot(game.x-a.x,game.y-a.y);if(d<a.r)return {...a,d};}
    return null;
  },

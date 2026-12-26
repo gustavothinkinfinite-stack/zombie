@@ -731,11 +731,12 @@ function venueBase(c,id,env){
 }
 function drawVenue(c,id,N,game,time,fx=true){
  const env=N.environments[id];if(!env)return;
- const noir=window.VTM_NOIR_INTERIORS?.draw(c,"venue:"+id)===true;
+ const key="venue:"+id,spatial=window.VTM_URBAN_LAYOUT?.rooms?.[key];let noir=window.VTM_NOIR_INTERIORS?.draw(c,key)===true;
+ if(!noir&&spatial)noir=window.VTM_URBAN_LAYOUT.drawRoomFallback(c,key);
  if(!noir){if(!renderBackplate(c,"venue:"+id))drawCached(c,"venue:"+id,ctx=>venueBase(ctx,id,env));window.VTM_ART_POLISH?.venue(c,id,time,fx);text(c,env.label.toUpperCase(),240,24,12);}
- else{window.VTM_NOIR_INTERIORS.title(c,env.label.toUpperCase());window.VTM_NOIR_INTERIORS.door(c,240,278,"SALIR");}
+ else{const A=window.VTM_NOIR_INTERIORS;A.title(c,env.label.toUpperCase());A.door(c,240,278,"SALIR");if(spatial){for(const id of ["workfield","display"]){const p=spatial.anchors[id];if(p)A.marker(c,p.x,p.y-24,"?");}}}
  if(game.activeQuest||Object.values(game.sideQuests||{}).some(q=>q.status==="active")){
-  const pul=.1+.05*Math.sin(time*3);glow(c,130,140,25,"236,183,121",pul);
+  const pul=.1+.05*Math.sin(time*3),p=spatial?.anchors?.workfield;glow(c,p?.x||130,p?p.y-25:140,25,"236,183,121",pul);
  }
 }
 
@@ -744,9 +745,9 @@ function character(c,x,y,opts={}){
  // Use the same character family in every scene. Original atlas stays as compatibility fallback.
  if(opts.mapScale&&!opts.npc&&!opts.master&&window.VTM_NOIR_CITY_MAP?.token(c,x,y,opts))return;
  const scale=opts.mapScale?.40:opts.streetScale?.43:opts.districtScale?.60:opts.seated?.98:.83;
- const groundAnchor=!!opts.groundAnchor||!!opts.streetScale;const art=window.VTM_NOIR_CHARACTER_ART?.draw(c,x,y,{...opts,scale});
+ const groundAnchor=!!opts.groundAnchor||!!opts.streetScale;const art=window.VTM_NOIR_CHARACTER_ART?.draw(c,x,y,{...opts,scale,groundAnchor});
  if(art||window.VTM_NOIR_ACTORS?.draw(c,x,y,{...opts,appearance:opts.appearance||(!opts.npc&&!opts.master?window.VTM_APPEARANCE?.defaults:null),scale,groundAnchor})){
-  if((opts.npc||opts.master)&&!opts.hideNoirName&&!opts.mapScale){c.save();c.fillStyle="#e8d2ae";c.font="7px Georgia";c.textAlign="center";c.fillText(opts.npc?.name||"DOMITOR",x,y-(opts.seated?26:24));c.restore();}
+  if((opts.npc||opts.master)&&!opts.hideNoirName&&!opts.mapScale){c.save();c.fillStyle="#e8d2ae";c.font="7px Georgia";c.textAlign="center";c.fillText(opts.npc?.name||"DOMITOR",x,y-(groundAnchor&&!opts.seated?47*scale+6:opts.seated?26:24));c.restore();}
   return;
  }
  // En el mapa general una persona ocupa menos de una manzana. Mantener los

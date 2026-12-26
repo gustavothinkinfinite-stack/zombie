@@ -70,7 +70,7 @@ for(const [id,layout] of Object.entries(window.VTM_URBAN_LAYOUT?.rooms||{})){
  districtGeometry[key]={unitsPerMeter:layout.unitScale,radius:layout.radius,clearance:layout.clearance,spawn:{x:layout.spawn.x,y:layout.spawn.y}};
 }
 const sceneKey=(scene)=>furniture[scene]?scene:"paris";
-function sceneFor(game){const scene=typeof game==="string"?game:game?.scene;const specific=scene==="district"?"district:"+game?.district:["house","study","quarters"].includes(scene)?"room:"+game?.character?.clan+":"+scene:null;return specific&&districtGeometry[specific]?specific:scene;}
+function sceneFor(game){const scene=typeof game==="string"?game:game?.scene;const specific=scene==="district"?"district:"+game?.district:["house","study","quarters"].includes(scene)?"room:"+game?.character?.clan+":"+scene:scene==="venue"?"room:venue:"+game?.venue:null;return specific&&districtGeometry[specific]?specific:scene;}
 function radius(scene){return districtGeometry[sceneKey(scene)]?.radius??R;}
 function clearanceFor(scene){return districtGeometry[sceneKey(scene)]?.clearance??R+3;}
 function sceneInfo(scene){const p=districtGeometry[sceneKey(scene)];return p?{unitsPerMeter:p.unitsPerMeter,radius:p.radius,clearance:p.clearance}:{unitsPerMeter:null,radius:R,clearance:R+3};}

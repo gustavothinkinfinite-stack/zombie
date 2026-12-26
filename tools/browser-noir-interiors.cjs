@@ -25,7 +25,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
   const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
   const reload=async()=>{await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();};
   async function position(p){await page.evaluate(({key,p})=>{
-   const game=JSON.parse(localStorage.getItem(key));Object.assign(game,p);
+   const game=JSON.parse(localStorage.getItem(key));Object.assign(game,p);if(p.scene==="venue"&&p.venue==="hemeroteca"&&p.x===240&&p.y===145){const a=window.VTM_URBAN_LAYOUT.rooms["venue:hemeroteca"].anchors.npc;game.x=a.x;game.y=a.y;}
    if(p.mapLocation){const loc=window.VTM_DATA.locations.find(d=>d.id===p.mapLocation);game.x=(loc.x+loc.w/2)/2.1;game.y=(loc.y+loc.h/2)/2;game.cityPos={x:game.x,y:game.y};delete game.mapLocation;}
    sessionStorage.setItem("__interior_qa_pending",JSON.stringify(game));
   },{key,p});await reload();}
@@ -54,7 +54,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
   const portraits=[["stjuly","isabelle","Isabelle Dubois"],["passy","marcus","Marcus von Württemberg"],["hemeroteca","dupont","Pierre Dupont"],["bastilla","lucien","Lucien"]];
   if(await page.evaluate(()=>!!window.VTM_NOIR_PORTRAITS.known("ingrid")))portraits.push(["tuneles","ingrid","Ingrid"],["saintdenis","john","John Winthrop"],["elysee","guardiana","Guardiana del Elíseo"]);
   for(const [venue,slug,name] of portraits){
-   await position({scene:"venue",venue,district:null,x:240,y:145,clock:{night:1,minutes:1380}});if(venue==="stjuly"&&await page.evaluate(()=>!!window.VTM_NOIR_CHARACTER_ART))await page.waitForFunction(()=>window.__qaPaintedActors["isabelle-standing.webp"]>0,null,{timeout:12000});await interact();await portrait(slug,name);await page.locator("#dialogClose").click();
+   await position({scene:"venue",venue,district:null,x:240,y:145,clock:{night:1,minutes:1380}});if(venue==="stjuly"&&await page.evaluate(()=>!!window.VTM_NOIR_CHARACTER_ART))await page.waitForFunction(()=>window.__qaPaintedActors["isabelle-standing.webp"]>0,null,{timeout:12000});if(venue==="hemeroteca")await page.waitForFunction(()=>window.__qaPaintedActors["dupont-standing.webp"]>0,null,{timeout:12000});await interact();await portrait(slug,name);await page.locator("#dialogClose").click();
   }
   await position({scene:"venue",venue:"policia",district:null,x:240,y:145,clock:{night:1,minutes:1380}});await interact();
   await page.locator("#dialogTitle").filter({hasText:"Encargado del archivo policial"}).waitFor();

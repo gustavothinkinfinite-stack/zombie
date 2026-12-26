@@ -6,9 +6,9 @@ window.VTM_ELIZABETH=(()=>{
  const scenes=[
   {id:"john",place:"passy",label:"Reconstruir el altercado con John Winthrop",
    attr:"Percepción",skill:"Empatía",diff:6,
-   intro:"John explica que el incidente del Elíseo terminó con su expulsión. Su recuerdo de Bapthiste debe contrastarse con testigos independientes.",
-   success:"John describe el instante en que Bapthiste se acercó a Elizabeth. La versión permite buscar testigos del mechón de cabello.",
-   failure:"John está a la defensiva. Confirmás el conflicto y su expulsión, pero aún no conseguís un relato verificable."},
+   intro:"John tarda un momento en responder. «Desde aquella noche no puedo entrar al Elíseo. Pero mi expulsión no explica lo que le pasó a Elizabeth».\n\nContrastá su recuerdo de Bapthiste con testigos independientes.",
+   success:"John reconstruye el momento en que Bapthiste se acercó a Elizabeth. Su relato ofrece un punto de partida para buscar testigos del mechón de cabello.",
+   failure:"John vuelve una y otra vez a su expulsión. El conflicto queda confirmado; su relato todavía no puede contrastarse."},
   {id:"apartment",place:"hemeroteca",label:"Examinar el apartamento de Elizabeth",
    attr:"Percepción",skill:"Investigación",diff:6,
    intro:"Desde el barrio de la hemeroteca llegás al domicilio de Elizabeth. Era una mortal que no conocía el mundo de los Vástagos.",
@@ -16,9 +16,9 @@ window.VTM_ELIZABETH=(()=>{
    failure:"Percibís que Elizabeth tenía miedo de alguien insistente, pero los documentos no permiten identificar con seguridad a esa persona."},
   {id:"police",place:"policia",label:"Contrastar el informe con Claire Renaud",
    attr:"Inteligencia",skill:"Investigación",diff:7,
-   intro:"La inspectora Claire Renaud intenta resolver el homicidio sin ceder a presiones. Una denuncia anónima dirigió el registro de un vehículo relacionado con John.",
-   success:"El cabello se recuperó tras una pista anónima demasiado específica. El hallazgo sugiere contacto, no prueba por sí solo quién cometió el crimen.",
-   failure:"La inspectora confirma que hubo una denuncia y material capilar. No permite todavía revisar la cadena documental."},
+   intro:"Claire Renaud no aparta la mirada del informe. «Una denuncia anónima nos llevó hasta un vehículo relacionado con John. Quiero resolver este homicidio, no satisfacer a quien me envió esa denuncia».",
+   success:"La inspectora confirma que el cabello apareció tras una pista anónima demasiado específica. El hallazgo sugiere contacto; por sí solo, no determina quién cometió el crimen.",
+   failure:"«Hubo una denuncia y encontramos cabello». Claire cierra el informe. No te permite revisar todavía la cadena documental."},
   {id:"elodie",place:"elysee",label:"Pedir testimonio a Élodie Charpentier",
    attr:"Carisma",skill:"Etiqueta",diff:7,
    intro:"El personal del Elíseo protege el protocolo. Élodie recuerda movimientos bruscos durante el conflicto; la sanción impuesta a John permanece vigente.",
@@ -31,8 +31,8 @@ window.VTM_ELIZABETH=(()=>{
    failure:"Mathieu confirma el trayecto, pero no confía en vos lo suficiente para compartir la matrícula. Alguien lo ha amenazado."},
   {id:"lucien",place:"bastilla",label:"Negociar información con Lucien",
    attr:"Manipulación",skill:"Política",diff:7,
-   intro:"Lucien rechaza que todo su clan pague por los actos de Bapthiste. Exige un intercambio discreto y verificable.",
-   success:"Lucien admite que Adrien Vasseur trabaja para Bapthiste y ofrece una referencia sobre un garaje, sin apoyar una cacería indiscriminada.",
+   intro:"«Si Bapthiste tiene algo que responder, que responda él. Los Brujah no van a pagar en su lugar». Lucien quiere hechos comprobables y discreción.",
+   success:"Lucien acepta que Adrien Vasseur trabaja para Bapthiste y te da una referencia sobre un garaje. «No confundas esto con permiso para perseguir a todo mi clan».",
    failure:"Lucien reconoce el peligro político del caso, pero no acepta entregar nombres sin mayores garantías."},
   {id:"erebos",place:"tuneles",label:"Consultar los movimientos en la red Nosferatu",
    attr:"Percepción",skill:"Callejeo",diff:7,
@@ -78,17 +78,35 @@ window.VTM_ELIZABETH=(()=>{
  }
  const has=(s,id)=>s.evidence.includes(id);
  const localPlace=g=>g.scene==="venue"?g.venue:g.scene==="district"?g.district:(window.VTM_CASE_INTERIORS?.byId(g.scene)?.district||null);
+ const incapacity=g=>g?.mechanics?.health===0?"Estás incapacitado. Conservás el expediente; buscá atención antes de investigar.":null;
+ // John atiende esta diligencia en Passy, no sustituye a Marcus en el ancla de PNJ.
+ // El proveedor de anclas (N.nearby) es compartido con la interacción y admite nuevos interiores.
+ function johnReason(g){
+  if(g?.scene!=="venue"||g.venue!=="passy")return "Entrá en la Casa de Passy y acercate a la zona de investigación para hablar con John.";
+  if(window.VTM_NPCS?.nearby&&window.VTM_NPCS.nearby(g)?.role!=="workfield")return "Acercate a la zona de investigación (E · Trabajo de campo); John atiende esta diligencia allí, no en el puesto del Regente.";
+  const schedule=window.VTM_ARCS?.waitPlan?.("john",g.clock);
+  if(schedule&&!schedule.present)return "John no atiende ahora. Volvé la noche "+schedule.night+" a las "+String(Math.floor(schedule.target/60)).padStart(2,"0")+":00; podés investigar otra fuente mientras tanto.";
+  return null;
+ }
+ function assignmentReason(g){
+  if(incapacity(g))return incapacity(g);
+  if(g.scene!=="venue"||g.venue!=="passy")return "Entrá en la Casa de Passy para recibir el encargo.";
+  if(window.VTM_NPCS?.nearby&&window.VTM_NPCS.nearby(g)?.role!=="workfield")return "Acercate a la zona de investigación (E · Trabajo de campo).";
+  return null;
+ }
  function canAttempt(g,id){
   const s=init(g),d=byId[id];
   if(!d)return "Pista inexistente.";
   if(s.status==="dormant")return "Recibí primero el encargo en Passy.";
+  if(incapacity(g))return incapacity(g);
   if(has(s,id))return "Prueba ya contrastada.";
   if(d.any&&!d.any.some(k=>has(s,k)))return "Necesitás localizar primero una referencia al garaje.";
   if(s.attempts[id]===g.clock.night)return "Ya investigaste esta pista esta noche.";
+  if(id==="john")return johnReason(g);
   return null;
  }
  function start(g){
-  const s=init(g);if(s.status!=="dormant")return false;
+  const s=init(g);if(s.status!=="dormant"||assignmentReason(g))return false;
   s.status="active";s.startedNight=g.clock.night;
   s.history.push("Noche "+g.clock.night+": Wyndham solicita investigar sin prejuzgar a John Winthrop.");
   return true;
@@ -181,7 +199,7 @@ window.VTM_ELIZABETH=(()=>{
  }
  function report(g,mode){
   const s=init(g);
-  if(!canReport(g)||!endings[mode])return null;
+  if(!canReport(g)||!endings[mode]||incapacity(g))return null;
   s.status="reported";s.outcome=mode;
   s.history.push("Noche "+g.clock.night+": el expediente fue presentado mediante "+endings[mode].label.toLowerCase()+".");
   s.history=s.history.slice(-20);
@@ -189,21 +207,21 @@ window.VTM_ELIZABETH=(()=>{
  }
  function court(g,choice){
   const s=init(g);
-  if(s.status!=="reported"||s.court||!["custody","inquiry","witness"].includes(choice))return false;
+  if(s.status!=="reported"||s.court||incapacity(g)||!["custody","inquiry","witness"].includes(choice))return false;
   s.court=choice;
   s.history.push("Noche "+g.clock.night+": audiencia en la corte; se solicita "+({custody:"custodia del sospechoso",inquiry:"investigación imparcial",witness:"protección de testigos"})[choice]+".");
   s.history=s.history.slice(-20);return true;
  }
  function hunters(g){
   const s=init(g);
-  if(s.status!=="reported"||s.hunters)return false;
+  if(s.status!=="reported"||s.hunters||incapacity(g))return false;
   s.hunters=true;
   s.history.push("Noche "+g.clock.night+": detectada vigilancia humana cerca de un refugio de Bapthiste.");
   s.history=s.history.slice(-20);return true;
  }
  function mediation(g,choice){
   const s=init(g);
-  if(s.status==="dormant"||s.evidence.length<2||s.interviewedEtienne||localPlace(g)!=="stjuly"||!["listen","summary"].includes(choice))return null;
+  if(s.status==="dormant"||incapacity(g)||s.evidence.length<2||s.interviewedEtienne||localPlace(g)!=="stjuly"||!["listen","summary"].includes(choice))return null;
   s.interviewedEtienne=true;s.mediationChoice=choice;
   if(choice==="summary"){g.npcRelations=g.npcRelations||{};g.npcRelations.etienne=clamp((g.npcRelations.etienne||0)+1,-3,3);}
   const message=choice==="summary"?"La Senescal recibe un resumen limitado y reconoce tu disposición a colaborar. Conservás las pruebas originales; no has demostrado culpabilidad ni identidad alguna.":"Escuchás la propuesta, pero no revelás nuevas pruebas ni comprometés su custodia. Podrás elegir a quién presentar el informe.";
@@ -211,6 +229,7 @@ window.VTM_ELIZABETH=(()=>{
   return {choice,message};
  }
  function hearingReason(g){
+  if(incapacity(g))return incapacity(g);
   const s=init(g);if(s.status!=="reported"||s.court)return "No hay una petición pendiente de este expediente.";
   if(g.scene!=="venue"||g.venue!=="elysee"||!g.access?.elysee||g.combat?.active)return "Necesitás entrar al Elíseo con permiso, fuera de combate.";
   if(!(window.VTM_ARCS?.presence?.("guardiana",g.clock)??true))return "La Guardiana no atiende en este horario.";
@@ -289,7 +308,8 @@ window.VTM_ELIZABETH=(()=>{
    });
  }
  function investigate(id){
-  const g=get(),d=byId[id];if(!g||!d||canAttempt(g,id))return;
+  const g=get(),d=byId[id];if(!g||!d)return;
+  const reason=canAttempt(g,id);if(reason){api.ask(d.label,reason,[{label:"Volver al expediente",action:menu}],"ELIZABETH PARKER · CONSULTA");return;}
   api.ask(d.label,d.intro+"\n\nEl contraste consume tiempo aun si falla. Exposición base: éxito 0, fallo +3. Podés aplazarlo o usar otra vía disponible.",[
    {label:window.VTM_STORY?.decisionLabel?.({label:"Contrastar la pista",attr:d.attr,skill:d.skill,difficulty:d.diff,forecast:api.forecastInfo?.(d.attr,d.skill,d.diff),minutes:20,successRisk:0,failureRisk:3})||"Contrastar la pista",action:()=>{
     if(canAttempt(g,id)||localPlace(g)!==d.place||g.combat?.active)return;
@@ -414,14 +434,15 @@ window.VTM_ELIZABETH=(()=>{
   const g=get();if(!g||!api)return;
   const s=init(g),place=localPlace(g);
   const options=[];
+  if(incapacity(g)){api.ask("Expediente: Elizabeth Parker",detail(g)+"\n\n"+incapacity(g),[{label:"Cerrar expediente",action:()=>{}}],"CRÓNICAS DE PARÍS · CONSULTA");return;}
   if(s.status==="dormant"){
-   if(place==="passy")options.push({label:"Aceptar el encargo del Sheriff",action:()=>{
+   if(place==="passy"){const reason=assignmentReason(g);options.push({label:"Aceptar el encargo del Sheriff"+(reason?" · "+reason:""),disabled:!!reason,action:()=>{
     if(!start(g))return;
     api.advance(10);refresh("Wyndham encargó esclarecer el asesinato de Elizabeth Parker.");
     api.ask("Un encargo delicado",
-     "Wyndham exige investigar imparcialmente la muerte de Elizabeth. Bapthiste obtuvo cabello suyo en el Elíseo y John está bajo sospecha. La investigación no autoriza destruir a ningún Vástago.",
+     "«Elizabeth Parker está muerta. John Winthrop está bajo sospecha y Bapthiste obtuvo cabello de ella durante el incidente del Elíseo. Quiero hechos, no una acusación conveniente. No te autorizo a destruir a ningún Vástago».\n\nInvestigá imparcialmente y regresá con pruebas.",
      [{label:"Comenzar la investigación",action:menu}],"ELIZABETH PARKER · NUEVO CASO");
-   }});
+   }});}
   } else {
    if(!window.VTM_CASE_INTERIORS?.byId(g.scene)){
     const portals={hemeroteca:["case-apartment","Entrar al apartamento de Elizabeth"],saintdenis:["case-garage","Entrar al garaje de Vasseur"],bastilla:["case-hideout","Entrar al refugio de Bapthiste"]};
@@ -467,5 +488,5 @@ window.VTM_ELIZABETH=(()=>{
    (s.status==="reported"&&!!window.VTM_PARKER_POLITICS?.next?.(g)?.some(path=>path.place===id&&!path.done))||
    (s.status==="reported"&&window.VTM_PARKER_POLITICS?.closureStatus?.(g)?.place===id);
  }
- return Object.freeze({bind,init,summary,nextObjective,hearingReason,start,canAttempt,attempt,interiorRoutes,interiorRouteReason,interiorAttempt,interiorChoices,canConfront,confront,confrontationPaths,resolveConfrontation,encounterBonus,encounterReward,prepareEncounter,canBattle,markBattle,withdrawEncounter,canReport,report,court,hunters,mediation,followupParker,parkerClosureMenu,atPlace,menu,scenes,endings,investigate,confrontation});
+ return Object.freeze({bind,init,summary,nextObjective,hearingReason,johnReason,assignmentReason,start,canAttempt,attempt,interiorRoutes,interiorRouteReason,interiorAttempt,interiorChoices,canConfront,confront,confrontationPaths,resolveConfrontation,encounterBonus,encounterReward,prepareEncounter,canBattle,markBattle,withdrawEncounter,canReport,report,court,hunters,mediation,followupParker,parkerClosureMenu,atPlace,menu,scenes,endings,investigate,confrontation});
 })();
