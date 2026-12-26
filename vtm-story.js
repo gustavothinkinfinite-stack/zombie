@@ -491,6 +491,23 @@ window.VTM_STORY=(()=>{
   if(f?.night===g.clock.night&&a.clues?.includes(id))return "Ya consultaste esta fuente esta noche.";
   return null;
  }
+ // La lectura de objetivos permanece independiente de la posición.
+ // N.nearby ya selecciona geometría métrica por recinto o su fallback legacy;
+ // si existe una planta nueva incompleta, no habilitar un ancla antigua oculta.
+ function earlyAnchorReason(g,id,role){
+  if(g?.scene!=="venue"||g.venue!==id)return "Entrá en "+(window.VTM_DATA?.locations?.find(l=>l.id===id)?.name||"el lugar indicado")+".";
+  if(incapacityReason(g))return incapacityReason(g);
+  if(g.combat?.active||initialDisciplinesPending(g))return "Primero resolvé tus acciones pendientes.";
+  if(!Number.isFinite(g.x)||!Number.isFinite(g.y)||window.VTM_NPCS?.nearby?.(g)?.role!==role)
+   return role==="npc"?"Acercate a Pierre Dupont en la Hemeroteca (E · Hablar). El horario y las pistas se pueden consultar desde el Diario.":"Acercate al punto de investigación de este recinto (E · Examinar archivos / Investigar el encargo).";
+  return null;
+ }
+ function earlySourceActionReason(g,id){return earlySourceReason(g,id)||earlyAnchorReason(g,id,"workfield");}
+ function dupontConversationReason(g){
+  if(g?.activeQuest!=="archivos"||g.readyReport||g.arc?.outcome)return "La confrontación no está pendiente.";
+  if((g.arc?.clues?.length||0)<2)return "Reuní al menos dos referencias antes de conversar con Dupont.";
+  return earlyAnchorReason(g,"hemeroteca","npc");
+ }
  function earlySourcePaths(g,id){
   if(earlySourceReason(g,id))return[];
   const src=window.VTM_CONTENT.investigation.sources[id],recheck=g.arc.clues.includes(id);
@@ -713,5 +730,5 @@ window.VTM_STORY=(()=>{
   if(!roll.success)g.mechanics.will=Math.max(0,g.mechanics.will-1);
   return {roll,afraid:!roll.success};
  }
- return {scenes,init,migrateProgress,qualifications,incapacityReason,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,nightMinutesRemaining,nightIntent,nightChoices,selectNightIntent,nightBonus,consumeNightBonus,nightSnapshot,nightTransition,decisionLabel,decisionOutcome,archiveWalk,archiveObservation,archiveWalkReady,markArchiveWalk,archiveGuidance,spatialDiscovery,spatialNote,spatialCrossing,spatialGuidance,earlySourceReason,earlySourcePaths,recordEarlySource,earlyObjectives,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
+ return {scenes,init,migrateProgress,qualifications,incapacityReason,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,nightMinutesRemaining,nightIntent,nightChoices,selectNightIntent,nightBonus,consumeNightBonus,nightSnapshot,nightTransition,decisionLabel,decisionOutcome,archiveWalk,archiveObservation,archiveWalkReady,markArchiveWalk,archiveGuidance,spatialDiscovery,spatialNote,spatialCrossing,spatialGuidance,earlySourceReason,earlyAnchorReason,earlySourceActionReason,dupontConversationReason,earlySourcePaths,recordEarlySource,earlyObjectives,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
 })();
