@@ -26,6 +26,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
   const reload=async()=>{await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();};
   async function position(p){await page.evaluate(({key,p})=>{
    const game=JSON.parse(localStorage.getItem(key));Object.assign(game,p);if(p.scene==="venue"&&p.venue==="hemeroteca"&&p.x===240&&p.y===145){const a=window.VTM_URBAN_LAYOUT.rooms["venue:hemeroteca"].anchors.npc;game.x=a.x-22;game.y=a.y;}
+   if(p.scene==="venue"&&p.venue==="bastilla"&&p.x===240&&p.y===145){const a=window.VTM_URBAN_LAYOUT.rooms["venue:bastilla"].anchors.npc;game.x=a.x;game.y=a.y+22;}
    if(p.scene==="venue"&&p.venue==="policia"&&p.x===240&&p.y===145){const a=window.VTM_URBAN_LAYOUT.rooms["venue:policia"].anchors.npc;game.x=a.x;game.y=a.y+24;}
    if(p.scene==="venue"&&p.venue==="elysee"&&p.x===240&&p.y===145){const a=window.VTM_URBAN_LAYOUT.rooms["venue:elysee"].anchors.npc;game.x=a.x;game.y=a.y+22;}
    if(p.mapLocation){const loc=window.VTM_DATA.locations.find(d=>d.id===p.mapLocation);game.x=(loc.x+loc.w/2)/2.1;game.y=(loc.y+loc.h/2)/2;game.cityPos={x:game.x,y:game.y};delete game.mapLocation;}
