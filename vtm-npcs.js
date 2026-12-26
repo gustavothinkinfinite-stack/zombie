@@ -53,6 +53,15 @@ window.VTM_NPCS = Object.freeze({
    rebuke:"«El Elíseo no recompensa las exigencias de un invitado.»",
    check:{attr:"Carisma",skill:"Etiqueta",difficulty:7},aidKey:"courtProtocol"}
  },
+ // Semántica única de interacción de venue, basada en las zonas existentes.
+ // El futuro proveedor de anclas interiores podrá cambiar coordenadas sin
+ // modificar capítulos, pistas ni las comprobaciones de proximidad.
+ nearby(game){
+   if(game?.scene!=="venue"||!this.byLocation?.[game.venue])return null;
+   const anchors=[{role:"exit",x:240,y:270,r:42},{role:"workfield",x:130,y:143,r:55},{role:"npc",x:240,y:104,r:60},{role:"display",x:350,y:146,r:55}];
+   for(const a of anchors){const d=Math.hypot(game.x-a.x,game.y-a.y);if(d<a.r)return {...a,d};}
+   return null;
+ },
  environments:{
   stjuly:{label:"Club St. July",accent:"#965b79",room:"#462c3d",object:"barra",description:"Música suave, madera oscura y una discreta vigilancia que nunca pierde de vista las puertas."},
   tuneles:{label:"Túneles Nosferatu",accent:"#658a7e",room:"#293a39",object:"terminal",description:"Goteos, cables e intercambios de información bajo la ciudad."},

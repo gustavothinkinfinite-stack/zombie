@@ -56,6 +56,7 @@ jobs:
           node tools/browser-atmosphere-probe.cjs
           node tools/browser-avatar-probe.cjs
           node tools/browser-ep47-closure-probe.cjs
+          node tools/browser-geometry-pilot-probe.cjs
           node tools/browser-budget-probe.cjs
       - name: Empaquetar y probar demo privada extraída
         shell: bash
@@ -115,6 +116,7 @@ jobs:
             browser-atmosphere-probe.json
             browser-avatar-probe.json
             browser-ep47-closure-probe.json
+            browser-geometry-pilot-probe.json
             browser-budget-probe.json
             rework-*.png
           if-no-files-found: warn

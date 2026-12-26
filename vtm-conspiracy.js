@@ -213,22 +213,69 @@ window.VTM_CONSPIRACY=(()=>{
   bridge?.ask?.(r.name,message,[{label:"Volver al expediente",action:menu}],"CAMPAÑA · MEMORIA DE TESTIGOS");
   return {success:choice==="listen"||!!roll?.success,choice,trust:w.trust};
  }
+ // Poderes como alternativas de escena completa, con costes y límites
+ // compartidos. No crean fuentes ni identidades que no existían en la campaña.
+ const supernaturalPaths=Object.freeze([
+  {id:"chaos",lead:"prensa",discipline:"Dementación",rank:3,cost:1,attr:"Percepción",skill:"Investigación",difficulty:6,minutes:16,label:"Los Ojos del Caos · reconocer patrones en las ediciones",
+   text:"Las conexiones que percibís orientan el cotejo de las ediciones originales. La divergencia queda comprobada por sus documentos, no por una visión aislada.",failure:"Los patrones no producen un contraste documental defendible."},
+  {id:"communion",lead:"sendero",discipline:"Animalismo",rank:4,cost:2,attr:"Percepción",skill:"Trato con Animales",difficulty:7,minutes:20,label:"Comunión de Espíritus · percibir el entorno desde la fauna",
+   text:"La percepción prestada permite reconocer un entorno que contrastás con el registro de mantenimiento. No identifica personas ni añade una ruta nueva.",failure:"La percepción fragmentaria no permite corroborar la referencia."}
+ ]);
+ const circleKey=(g,p)=>g.clock.night+"|"+p.discipline+"|"+p.rank;
+ function circleAvailable(g,p){return !g.mechanics?.powerHistory?.[circleKey(g,p)];}
+ function spendCircle(g,p){const m=g.mechanics;m.powerHistory=m.powerHistory||{};m.powerHistory[circleKey(g,p)]=true;m.blood-=p.cost;}
+ function disciplinePaths(g,id){
+  const s=init(g),lead=BY_ID[id];
+  if(!s.started||s.ending||!lead||lead.act>Math.min(s.chapter,3)||!at(g,lead.place)||has(g,id)||s.attempts[g.clock.night+":"+id]||!g.embraced||g.combat?.active||!(g.mechanics?.health>0)||window.VTM_STORY?.initialDisciplinesPending?.(g))return[];
+  return supernaturalPaths.filter(p=>p.lead===id&&(g.character?.disciplines?.[p.discipline]||0)>=p.rank&&(g.mechanics?.blood||0)>=p.cost&&circleAvailable(g,p));
+ }
+ function investigateDiscipline(g,id,pathId){
+  const p=disciplinePaths(g,id).find(x=>x.id===pathId);if(!p)return {error:"El poder o la fuente no están disponibles."};
+  const s=init(g),lead=BY_ID[id],night=g.clock.night;
+  s.attempts[night+":"+id]=true;
+  spendCircle(g,p);
+  const difficulty=clamp(p.difficulty+(s.pressure>=75?1:0),4,10);
+  const roll=bridge?.roll?.(p.attr,p.skill,difficulty)||{success:false,dice:[]};
+  let px=0,message;
+  if(roll.success){
+   s.clues[id]={confirmed:true,night,method:"discipline:"+p.id,quality:2};
+   px=award(g,"clue:"+id,2);
+   message=p.text+" Referencia documental corroborada."+(px?" +"+px+" PX.":"");
+  }else{
+   s.pressure=clamp(s.pressure+(p.id==="communion"?6:4),0,100);
+   message=p.failure+" El coste de Vitae permanece. Podés usar otra vía otra noche.";
+  }
+  record(g,lead.title+" · "+p.discipline+": "+(roll.success?"contraste corroborado.":"intento inconcluso."));
+  bridge?.advance?.(p.minutes);bridge?.save?.();bridge?.refresh?.();
+  bridge?.ask?.(roll.success?"Prueba incorporada":"Percepción inconclusa",message+"\\nVitae gastada: "+p.cost+" · Dados: "+(roll.dice||[]).join(", "),
+   [{label:"Revisar las pistas",action:menu}],"CONSPIRACIÓN · "+p.discipline.toUpperCase());
+  return {success:roll.success,id,method:"discipline:"+p.id,px,cost:p.cost};
+ }
+ function clueText(g,lead){
+  const method=init(g).clues[lead.id]?.method;
+  if(method==="witness")return lead.social;
+  if(method==="archive-walk"&&lead.id==="prensa")return "Las observaciones de ambos lugares orientaron el cotejo de las ediciones. La fotografía y la fecha discrepantes quedaron corroboradas por los ejemplares, no por rumores.";
+  return supernaturalPaths.find(p=>method==="discipline:"+p.id&&p.lead===lead.id)?.text||lead.proof;
+ }
  function investigate(g,id,method="document"){
   const s=init(g),lead=BY_ID[id];
-  if(!s.started||s.ending||!lead||lead.act>Math.min(s.chapter,3))return {error:"La fuente no está disponible en este capítulo."};
+  if(!s.started||s.ending||!lead||lead.act>Math.min(s.chapter,3)||g.combat?.active)return {error:"La fuente no está disponible en este capítulo."};
   if(!at(g,lead.place))return {error:"Tenés que visitar "+lead.place+" para contrastar esta pista."};
   if(has(g,id))return {error:"Esta prueba ya está incorporada al dossier."};
-  if(!["document","witness"].includes(method))return {error:"Método desconocido."};
+  if(!["document","witness","archive-walk"].includes(method))return {error:"Método desconocido."};
+  const physical=method==="archive-walk";
+  if(physical&&(id!=="prensa"||!window.VTM_STORY?.archiveWalkReady?.(g)))return {error:"Necesitás acercarte a la mesa de trabajo después de observar ambos lugares."};
   if(method==="witness"&&!witnessPresent(g,lead))return {error:"El testigo no está atendiendo en este horario. Podés examinar documentos si están disponibles."};
   const key=g.clock.night+":"+id;if(s.attempts[key])return {error:"Ya trabajaste esta pista esta noche."};
+  if(physical&&!window.VTM_STORY.markArchiveWalk(g))return {error:"La orientación física no está disponible."};
   s.attempts[key]=true;
   const alt=method==="witness",difficulty=clamp(lead.dif+(alt?0:0)+(s.pressure>=75?1:0),4,10);
-  const roll=bridge?.roll?.(alt?lead.altAttr:lead.attr,alt?lead.altSkill:lead.skill,difficulty)||{success:false,dice:[]};
+  const roll=bridge?.roll?.(physical?"Inteligencia":alt?lead.altAttr:lead.attr,physical?"Academicismo":alt?lead.altSkill:lead.skill,difficulty)||{success:false,dice:[]};
   if(!roll.success){
    const delta=alt?7:4;s.pressure=clamp(s.pressure+delta,0,100);
    record(g,lead.title+": la fuente todavía no puede sostener la afirmación.");
    bridge?.exposure?.(alt?4:2,"Una consulta delicada produjo nuevas sospechas.");
-   bridge?.advance?.(14);bridge?.save?.();bridge?.refresh?.();
+   bridge?.advance?.(physical?18:14);bridge?.save?.();bridge?.refresh?.();
    bridge?.ask?.("Fuente inconclusa",
     "No hay una declaración verificable. Podés regresar otra noche y cambiar de método. Tirada: ["+(roll.dice||[]).join(", ")+"].",
     [{label:"Revisar el expediente",action:menu}],"FASE XXI · INVESTIGACIÓN");
@@ -243,9 +290,9 @@ window.VTM_CONSPIRACY=(()=>{
    s.witnesses[lead.witness]=w;
   }
   const px=award(g,"clue:"+id,2);
-  const text=alt?lead.social:lead.proof;
-  record(g,lead.title+": "+(alt?"declaración confirmada.":"documento contrastado."));
-  bridge?.advance?.(14);bridge?.save?.();bridge?.refresh?.();
+  const text=physical?clueText(g,lead):alt?lead.social:lead.proof;
+  record(g,lead.title+": "+(alt?"declaración confirmada.":physical?"ediciones cotejadas tras recorrido físico.":"documento contrastado."));
+  bridge?.advance?.(physical?18:14);bridge?.save?.();bridge?.refresh?.();
   bridge?.ask?.("Prueba incorporada",
    text+"\n\nReferencia "+(alt?"testimonial":"documental")+" registrada. "+
    (px?"Experiencia +"+px+" PX. ":"")+
@@ -261,14 +308,45 @@ window.VTM_CONSPIRACY=(()=>{
   if(d?.night===g.clock.night)return "El testigo ya recibió una propuesta esta noche.";
   return null;
  }
+ const witnessPowers=Object.freeze([
+  {id:"group-veil",discipline:"Ofuscación",rank:5,cost:2,attr:"Astucia",skill:"Sigilo",difficulty:7,minutes:18,label:"Encubrir a los Reunidos · amparo sobrenatural consentido",relief:3},
+  {id:"majesty",discipline:"Presencia",rank:5,cost:2,attr:"Carisma",skill:"Liderazgo",difficulty:7,minutes:18,label:"Majestad · contener la hostilidad de la reunión",relief:2}
+ ]);
+ function protectionPowers(g,id){
+  const s=init(g),lead=BY_ID[id];
+  if(!lead||!has(g,id)||!at(g,lead.place)||s.ending||!g.embraced||g.combat?.active||!(g.mechanics?.health>0)||window.VTM_STORY?.initialDisciplinesPending?.(g)||witnessDecisionReason(g,id)||(Number(s.witnesses[lead.witness]?.trust)||0)<1)return[];
+  return witnessPowers.filter(p=>(g.character?.disciplines?.[p.discipline]||0)>=p.rank&&(g.mechanics?.blood||0)>=p.cost&&circleAvailable(g,p));
+ }
+ function protectDiscipline(g,id,pathId){
+  const p=protectionPowers(g,id).find(x=>x.id===pathId);if(!p)return {error:"No hay poder disponible o consentimiento suficiente."};
+  const s=init(g),lead=BY_ID[id],night=g.clock.night,w=s.witnesses[lead.witness];
+  spendCircle(g,p);
+  const roll=bridge?.roll?.(p.attr,p.skill,p.difficulty)||{success:false,dice:[]};
+  s.witnessDecisions[id]={status:roll.success?"protected":"retry",night,method:"discipline:"+p.id};
+  let msg;
+  if(roll.success){
+   s.credits["witness:"+id]=true;w.protected=true;w.trust=clamp(w.trust+1,-3,3);
+   s.pressure=clamp(s.pressure-p.relief,0,100);
+   if(lead.faction){
+    s.support[lead.faction]=Math.max(1,s.support[lead.faction]||0);
+    g.npcRelations=g.npcRelations||{};g.npcRelations[lead.witness]=clamp((g.npcRelations[lead.witness]||0)+1,-3,3);
+    bridge?.faction?.(lead.faction,2,"Custodia sobrenatural aceptada por una fuente.");
+   }
+   msg=p.id==="group-veil"?"El amparo sobrenatural de la escena permite que la fuente acepte una custodia compartida. Su testimonio original no cambia.":"La hostilidad disminuye y la fuente acepta voluntariamente sostener su declaración bajo custodia. No estás imponiéndole un relato.";
+  }else{s.pressure=clamp(s.pressure+3,0,100);msg="La manifestación no ofrece garantías suficientes. La fuente conserva su decisión; podés intentar otra vía otra noche.";}
+  record(g,lead.title+" · "+p.discipline+": "+msg);
+  bridge?.advance?.(p.minutes);bridge?.save?.();bridge?.refresh?.();
+  bridge?.ask?.("El destino de una fuente",msg+"\\nVitae gastada: "+p.cost+". No se agregan pruebas ni se borran testimonios.",[{label:"Continuar",action:menu}],"CONSPIRACIÓN · TESTIGOS");
+  return {success:roll.success,protected:w.protected===true,id,method:p.id,cost:p.cost};
+ }
  function protect(g,id,choice){
   const s=init(g),lead=BY_ID[id];
-  if(!lead||!has(g,id)||!at(g,lead.place)||!["protect","pressure"].includes(choice)||s.ending)
+  if(!lead||!has(g,id)||!at(g,lead.place)||!["protect","pressure"].includes(choice)||s.ending||g.combat?.active)
    return {error:"No podés intervenir sobre este testimonio aquí."};
   const key="witness:"+id,reason=witnessDecisionReason(g,id);if(reason)return {error:reason};
   const trust=Number(s.witnesses[lead.witness]?.trust)||0;
   const roll=bridge?.roll?.(choice==="protect"?"Carisma":"Manipulación",
-   choice==="protect"?"Empatía":"Intimidación",choice==="protect"?clamp(6+(trust<0?1:trust>=2?-1:0),5,7):7)||{success:false,dice:[]};
+   choice==="protect"?"Empatía":"Intimidación",choice==="protect"?clamp(6+(trust<0?1:trust>=2?-1:0),5,7):7,choice==="protect"?(window.VTM_STORY?.consumeNightBonus?.(g,"witness:"+id)||0):0)||{success:false,dice:[]};
   const terminal=choice==="pressure"||roll.success;
   if(terminal)s.credits[key]=true;
   s.witnessDecisions[id]={status:choice==="pressure"?"pressured":roll.success?"protected":"retry",night:g.clock.night};
@@ -440,7 +518,7 @@ window.VTM_CONSPIRACY=(()=>{
    for(const lead of LEADS.filter(x=>x.act===s.chapter)){
     const proved=has(g,lead.id);
     body+=(proved?"✓ ":"○ ")+lead.title+" · "+lead.place+"\n"+
-     (proved?(s.clues[lead.id].method==="witness"?lead.social:lead.proof):lead.lead)+"\n\n";
+     (proved?clueText(g,lead):lead.lead)+"\n\n";
     const meeting=witnessMeeting(g,lead);if(meeting&&!meeting.present)body+="Testigo disponible desde noche "+meeting.night+" a las "+String(Math.floor(meeting.target/60)).padStart(2,"0")+":00. El examen documental sigue disponible.\n\n";
     if(!proved&&at(g,lead.place)&&!s.attempts[g.clock.night+":"+lead.id]){
      opts.push({label:"Examinar pruebas · "+lead.title+" ("+lead.attr+" + "+lead.skill+")",
@@ -449,7 +527,7 @@ window.VTM_CONSPIRACY=(()=>{
       action:()=>investigate(g,lead.id,"witness")});
     }
     if(proved&&at(g,lead.place)&&!witnessDecisionReason(g,lead.id)){
-     opts.push({label:"Proteger una fuente · "+lead.title,action:()=>protect(g,lead.id,"protect")});
+     opts.push({label:"Proteger una fuente · "+lead.title+(window.VTM_STORY?.nightBonus?.(g,"witness:"+lead.id)?" · preparación +1 dado":""),action:()=>protect(g,lead.id,"protect")});
      opts.push({label:"Presionar a la fuente · "+lead.title,action:()=>protect(g,lead.id,"pressure")});
     }
    }
@@ -484,7 +562,7 @@ window.VTM_CONSPIRACY=(()=>{
       body+="✓ "+lead.title+" · "+lead.place+" · "+(decision?.status==="retry"?"protección pendiente de nuevo intento":"testigo disponible para proteger")+"\n";
      }
      if(proved&&here&&!witnessDecisionReason(g,lead.id)){
-      opts.push({label:"Proteger una fuente anterior · "+lead.title,action:()=>protect(g,lead.id,"protect")});
+      opts.push({label:"Proteger una fuente anterior · "+lead.title+(window.VTM_STORY?.nightBonus?.(g,"witness:"+lead.id)?" · preparación +1 dado":""),action:()=>protect(g,lead.id,"protect")});
       opts.push({label:"Presionar a una fuente anterior · "+lead.title,action:()=>protect(g,lead.id,"pressure")});
      }
     }
@@ -494,10 +572,15 @@ window.VTM_CONSPIRACY=(()=>{
    if(s.chapter===4)body+="\nAntes de elegir final: regresá al Elíseo con permiso. Para una presentación pública necesitás dos testigos protegidos y presión inferior a 75; podés volver a las fuentes si faltan garantías.";
   }
   for(const lead of LEADS){const r=witnessReaction(g,lead.id);if(!r)continue;if(r.available||r.aftermath){body+="\n"+r.name+" · "+r.mood+": "+r.text+"\n";if(r.aftermath)opts.push({label:"Hablar sobre las consecuencias · "+r.name,action:()=>witnessConversation(g,lead.id,"aftermath")});else{opts.push({label:"Escuchar sin exigir nada · "+r.name,action:()=>witnessConversation(g,lead.id,"listen")});opts.push({label:"Ofrecer garantías · "+r.name+" (Empatía)",action:()=>witnessConversation(g,lead.id,"reassure")});}}}
+  if(!s.ending)for(const lead of LEADS.filter(x=>x.act<=Math.min(s.chapter,3))){
+   const night=g.clock.night;
+   for(const p of disciplinePaths(g,lead.id))opts.push({label:p.label+" · "+p.discipline+" "+p.rank+" · "+p.cost+" Vitae · "+p.minutes+" min",action:()=>{if(bridge.getGame()===g&&g.clock.night===night)investigateDiscipline(g,lead.id,p.id);}});
+   for(const p of protectionPowers(g,lead.id))opts.push({label:p.label+" · "+lead.title+" · "+p.cost+" Vitae · "+p.minutes+" min",action:()=>{if(bridge.getGame()===g&&g.clock.night===night)protectDiscipline(g,lead.id,p.id);}});
+  }
   opts.push({label:"Cerrar",action:()=>{}});
   bridge?.ask?.(s.ending?"El destino del Principado":"Crónicas de París · "+chapter.name,body,
     opts,"FASE XXI · LA CONSPIRACIÓN");
  }
  return Object.freeze({LEADS,ACTS,ENDINGS,bind,init,start,tick,count,secured,supporters,
-  investigate,protect,nextObjective,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,proofComplete,canReadRevelation,recheckFinale,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
+  investigate,disciplinePaths,investigateDiscipline,protect,protectionPowers,protectDiscipline,nextObjective,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,proofComplete,canReadRevelation,recheckFinale,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
 })();

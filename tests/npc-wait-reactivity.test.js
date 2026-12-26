@@ -21,10 +21,11 @@ function scenario(start,id){
  const CITY={tick:(g,complete=false)=>events.push(["city",g.clock.night,g.clock.minutes,complete])};
  const M={nextNight:()=>events.push(["mechanic"])};
  const ECON={nextNight:()=>{events.push(["salary"]);return 16;}};
- const f=new Function("game","A","N","CITY","M","ECON","processReactiveNight","processContactNight",
+ const ST={nightSnapshot:()=>null,nightTransition:()=>null};
+ const f=new Function("game","A","N","CITY","M","ECON","ST","processReactiveNight","processContactNight",
   "processPoliticalNight","log","hud","save","meetNPC",
   '"use strict";'+body+";return waitForNPC;");
- const wait=f(game,A,N,CITY,M,ECON,(complete=false)=>events.push(["react",game.clock.night,game.clock.minutes,complete]),
+ const wait=f(game,A,N,CITY,M,ECON,ST,(complete=false)=>events.push(["react",game.clock.night,game.clock.minutes,complete]),
   ()=>events.push(["contacts"]),()=>events.push(["politics"]),s=>events.push(["log",s]),
   ()=>events.push(["hud"]),()=>events.push(["save"]),n=>events.push(["meet",n.id]));
  wait(npc);

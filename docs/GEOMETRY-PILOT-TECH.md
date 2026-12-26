@@ -1,0 +1,8 @@
+# C11 Hemeroteca piloto
+
+Contrato métrico único VTM_URBAN_LAYOUT, 480x300, 10u/m; radio de huella 5u y margen de navegación 8u. Dos bocacalles en T desplazadas y plaza; cinco sólidos. Arte conserva IDs, entradas/salidas y desbloqueos. Ocho distritos restantes sin cambio métrico ni velocidad. Fuentes originales privadas conservadas; sólo WebP runtime en ZIP.
+
+- V8 real layout+P: 18 anclas, 306 rutas dirigidas, todas exactas y clearance 8u en muestreo 5%; cuatro rutas civiles, reubicación de una posición anterior inválida. V8 test espacial RPG C30: 103 aproximaciones, pista prensa/biblioteca, cruce sur hacia Archivo, prueba única y recarga. 20 cruces dirigidos existentes, llegada en borde correcto y posiciones libres; API una-arg T.arrival sigue legacy. No cambia tiempo de juego global.
+- marcha 2.2m/s, carrera 4m/s, sigilo 1.254m/s; Celeridad sigue su multiplicador de reglas. Animación por distancia (1 ciclo 1.4m), radio de seguridad separado del tamaño aparente. Simulación 132 rutas (12 puntos) mediana 9.02s, p95 17.67s, máximo 20.42s marcha; 29.3m norte 13.33s vs 7.33s carrera. Esto es modelo, no benchmark físico del teléfono.
+- Estado de patrulla/observador respeta escena concreta, obstáculos, detección y ritmo de calle; simulación V8 muestra marcha interceptable y carrera abre distancia. Entrada desde mapa/spawn, desde vecino, retorno del recinto/comercio y recuperación V1 revalidan punto seguro. Ningún teletransporte añadido.
+- Fallback fiel a nueva planta si placa falla; no mezcla foreground de la cruz anterior. Táctil botón Correr sólo Hemeroteca, 44px y estado accesible, desactiva al salir/diálogo/blur; pruebas reales de Chromium deben aprobar antes de promoción.

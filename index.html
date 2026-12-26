@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="visual-2.css?v=sha256-b9d0126f12df">
 <link rel="stylesheet" href="vtm-parker-dossier.css?v=sha256-2c3525a30ff0">
 <link rel="stylesheet" href="noir-rework.css?v=sha256-c2cbb5a79321">
-<link rel="stylesheet" href="vtm-mobile-controls.css?v=sha256-14e56519d489">
+<link rel="stylesheet" href="vtm-mobile-controls.css?v=sha256-20854252cbe3">
 </head>
 <body>
 <div class="page">
@@ -61,7 +61,7 @@
      <div id="notice" class="notice hidden" role="status"></div>
    </div>
    <div class="controls"><span><kbd>WASD</kbd> Mover</span><span><kbd>E</kbd> Hablar / entrar</span><span><kbd>ESPACIO</kbd> Interactuar</span><span><kbd>C</kbd> Sigilo</span><span><kbd>SHIFT</kbd> Correr</span><span>También podés tocar sobre el mapa para caminar</span></div>
-   <div class="touch" id="touchPanel"><div class="touch-dpad"><button data-move="up">▲</button><div><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div></div><button id="touchUse" class="primary">INTERACTUAR</button></div>
+   <div class="touch" id="touchPanel"><div class="touch-dpad"><div class="touch-dpad-top"><button data-move="up">▲</button><button id="touchSprint" class="hidden" aria-label="Correr" aria-pressed="false" title="Correr">»</button></div><div><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div></div><button id="touchUse" class="primary">INTERACTUAR</button></div>
   </section>
   <aside class="status status-modern">
    <section class="domitor-panel"><div class="panel-crest" aria-hidden="true">✧</div><div class="eyebrow">TU DOMITOR</div><h3 id="masterLabel">—</h3><p id="masterRole"></p><div class="bar-label"><span>APRECIO</span><b id="appreciationText">0 / 100</b></div><div class="bar"><div id="appreciationBar"></div></div><p class="caption" id="embraceHint">Su aprobación todavía está lejos.</p></section>
@@ -123,28 +123,30 @@
 </div>
 <footer>CRÓNICAS DE PARÍS · BASADO EN EL MUNDO CREADO PARA EL PRINCIPADO DE PARÍS · DATOS GUARDADOS EN ESTE NAVEGADOR</footer>
 </div>
-<script src="vtm-data.js?v=sha256-93ddd0040ea6"></script>
+<script src="vtm-urban-layout.js?v=sha256-be821c9a788a"></script>
+  <script src="vtm-data.js?v=sha256-93ddd0040ea6"></script>
 <script src="vtm-content.js?v=sha256-a8d7f7895711"></script>
-<script src="vtm-npcs.js?v=sha256-09e65a578d35"></script>
+<script src="vtm-npcs.js?v=sha256-b5c08a962888"></script>
 <script src="vtm-arcs.js?v=sha256-be916d0c4c17"></script>
 <script src="vtm-appearance.js?v=sha256-ee4f67f3478e"></script>
 <script src="vtm-art-polish.js?v=sha256-dd82479aa8db"></script>
-<script src="vtm-painted-avatar.js?v=sha256-d59769f5d8fa"></script>
-  <script src="vtm-noir-actors.js?v=sha256-9c7fc4c66356"></script>
+<script src="vtm-painted-avatar.js?v=sha256-c77ccd6d7e1f"></script>
+  <script src="vtm-urban-cars.js?v=sha256-82e42d9681d3"></script>
+  <script src="vtm-noir-actors.js?v=sha256-aab55b780e25"></script>
 <script src="vtm-noir-glyphs.js?v=sha256-a2b2b3edc0fa"></script>
 <script src="vtm-noir-character-art.js?v=sha256-bc8e91c36006"></script>
 <script src="vtm-noir-interiors.js?v=sha256-f998a23929f8"></script>
 <script src="vtm-noir-city-map.js?v=sha256-aa4c1e41dc02"></script>
-<script src="vtm-graphics.js?v=sha256-90c06cc7faed"></script>
-<script src="vtm-physics.js?v=sha256-4b6f9d5b8034"></script>
+<script src="vtm-graphics.js?v=sha256-31f3565162fd"></script>
+<script src="vtm-physics.js?v=sha256-ff3af1e6c727"></script>
 <script src="vtm-mechanics.js?v=sha256-ece119faff1e"></script>
 <script src="vtm-ambience.js?v=sha256-9a21d867a6d8"></script>
-<script src="vtm-shops.js?v=sha256-66d02ca6575e"></script>
+<script src="vtm-shops.js?v=sha256-b1f7e07f687a"></script>
 <script src="vtm-contacts.js?v=sha256-b37d31f7db2b"></script>
 <script src="vtm-local-cases.js?v=sha256-9f11d0f127e7"></script>
-<script src="vtm-noir-backplate.js?v=sha256-b094fa08e798"></script>
-<script src="vtm-districts.js?v=sha256-92527161d8c0"></script>
-<script src="vtm-story.js?v=sha256-9fa2423c958a"></script>
+<script src="vtm-noir-backplate.js?v=sha256-255b47bc5c04"></script>
+<script src="vtm-districts.js?v=sha256-97b93b21fb3a"></script>
+<script src="vtm-story.js?v=sha256-886f709e9ce9"></script>
 <script src="vtm-story-ui.js?v=sha256-92098c18bbc2"></script>
 <script src="vtm-equipment.js?v=sha256-a19762ae0e78"></script>
 <script src="vtm-advanced-tactics.js?v=sha256-9c181bfa2cd3"></script>
@@ -157,10 +159,10 @@
 <script src="vtm-case-interiors.js?v=sha256-951f7591876c"></script>
 <script src="vtm-case-visuals.js?v=sha256-d5992c683489"></script>
 <script src="vtm-case-actors.js?v=sha256-21954a1a02e5"></script>
-<script src="vtm-city-life.js?v=sha256-51e9fea00870"></script>
+<script src="vtm-city-life.js?v=sha256-1a7994105f70"></script>
 <script src="vtm-reactive-city.js?v=sha256-263a2bbb0cdb"></script>
-<script src="vtm-reactive-districts.js?v=sha256-70577a1dfade"></script>
-<script src="vtm-elizabeth.js?v=sha256-6c2a20ab4235"></script>
+<script src="vtm-reactive-districts.js?v=sha256-b5f4317023cd"></script>
+<script src="vtm-elizabeth.js?v=sha256-82459a0bd218"></script>
 <script src="vtm-save.js?v=sha256-973c652eb0ed"></script>
 <script src="vtm-politics.js?v=sha256-d20b61cfc455"></script>
 <script src="vtm-politics-ui.js?v=sha256-c934298a0e10"></script>
@@ -168,21 +170,21 @@
 <script src="vtm-court-ui.js?v=sha256-0d70b41f3025"></script>
 <script src="vtm-vitae.js?v=sha256-cf4cc238bbd6"></script>
 <script src="vtm-principado.js?v=sha256-a60132528c8b"></script>
-<script src="vtm-conspiracy.js?v=sha256-eaa68b16037b"></script>
-<script src="vtm-city-consequences.js?v=sha256-68ee5482410a"></script>
-<script src="vtm-stealth-chase.js?v=sha256-6a5559695b36"></script>
+<script src="vtm-conspiracy.js?v=sha256-e6f1dcdfbfd0"></script>
+<script src="vtm-city-consequences.js?v=sha256-b13d0af6e5a5"></script>
+<script src="vtm-stealth-chase.js?v=sha256-b31a72b7a86b"></script>
 <script src="vtm-parker-politics.js?v=sha256-efd8b4dec180"></script>
 <script src="vtm-parker-dossier.js?v=sha256-650bba28aabd"></script>
-<script src="vtm-hunters.js?v=sha256-0326c697b6e1"></script>
+<script src="vtm-hunters.js?v=sha256-a20c26a4d655"></script>
 <script src="vtm-hunters-case.js?v=sha256-94be5f310ed7"></script>
 <script src="vtm-portable-save.js?v=sha256-74f354f6559a"></script>
 <script src="vtm-portable-ui.js?v=sha256-fe6d19456f35"></script>
 <script src="vtm-noir-portraits.js?v=sha256-134cc70220b4"></script>
 <script src="vtm-noir-tension.js?v=sha256-c71307d4d604"></script>
 <script src="vtm-noir-scenes.js?v=sha256-39d270726b5d"></script>
-<script src="vtm-noir-atmosphere.js?v=sha256-536427e330e6"></script>
+<script src="vtm-noir-atmosphere.js?v=sha256-7da16a6f309d"></script>
 <script src="vtm-dialog-access.js?v=sha256-853d770ee3c1"></script>
 <script src="vtm-noir-transitions.js?v=sha256-a163d6850f13"></script>
-<script src="vtm-game.js?v=sha256-ac1c8b339d81"></script>
+<script src="vtm-game.js?v=sha256-fd431bfba577"></script>
 </body>
 </html>

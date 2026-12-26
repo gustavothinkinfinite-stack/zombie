@@ -8,7 +8,7 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
  passy:{pools:[[70,139,35],[399,137,31],[240,119,28]],rgb:"237,198,149",surface:"garden"},
  stjuly:{pools:[[67,139,29],[390,139,34],[240,121,38]],rgb:"220,106,174",surface:"neon"},
  elysee:{pools:[[103,134,34],[379,134,34],[240,120,38]],rgb:"237,207,156",surface:"court"},
- hemeroteca:{pools:[[85,139,30],[415,139,32],[238,120,34]],rgb:"222,172,121",surface:"stone"},
+ hemeroteca:{pools:[[155,138,34],[415,138,30],[250,220,30]],rgb:"222,172,121",surface:"stone"},
  bastilla:{pools:[[70,139,28],[410,185,33],[238,120,26]],rgb:"230,151,90",surface:"brick"},
  saintdenis:{pools:[[94,139,30],[380,184,31],[240,119,29]],rgb:"172,186,214",surface:"industry"},
  policia:{pools:[[87,139,28],[391,139,28],[240,119,34]],rgb:"160,202,218",surface:"stone"},
