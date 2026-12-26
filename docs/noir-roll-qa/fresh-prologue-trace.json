@@ -1,0 +1,164 @@
+{
+  "trace": [
+    {
+      "name": "first-quest",
+      "scene": "house",
+      "venue": null,
+      "night": 1,
+      "minutes": 1215,
+      "quest": "archivos",
+      "clues": [],
+      "appreciation": 2,
+      "exposure": 0,
+      "xp": 0,
+      "totalXp": 0
+    },
+    {
+      "name": "journal-at-spawn",
+      "sourceButtonVisible": false
+    },
+    {
+      "name": "partial",
+      "scene": "venue",
+      "venue": "policia",
+      "night": 1,
+      "minutes": 1239,
+      "quest": "archivos",
+      "clues": [
+        "policia"
+      ],
+      "appreciation": 2,
+      "exposure": 9,
+      "xp": 0,
+      "totalXp": 0
+    },
+    {
+      "name": "retry",
+      "scene": "venue",
+      "venue": "policia",
+      "night": 2,
+      "minutes": 1242,
+      "quest": "archivos",
+      "clues": [
+        "policia"
+      ],
+      "appreciation": 2,
+      "exposure": 9,
+      "xp": 0,
+      "totalXp": 0
+    },
+    {
+      "name": "confront",
+      "scene": "venue",
+      "venue": "hemeroteca",
+      "night": 2,
+      "minutes": 1311,
+      "quest": "archivos",
+      "clues": [
+        "policia",
+        "stjuly"
+      ],
+      "appreciation": 2,
+      "exposure": 6,
+      "xp": 0,
+      "totalXp": 0
+    },
+    {
+      "name": "report",
+      "scene": "house",
+      "venue": null,
+      "night": 2,
+      "minutes": 1316,
+      "quest": null,
+      "clues": [
+        "policia",
+        "stjuly"
+      ],
+      "appreciation": 36,
+      "exposure": 6,
+      "xp": 2,
+      "totalXp": 2
+    },
+    {
+      "name": "case02-as-ghoul",
+      "scene": "venue",
+      "venue": "passy",
+      "night": 2,
+      "minutes": 1338,
+      "quest": null,
+      "clues": [
+        "policia",
+        "stjuly"
+      ],
+      "appreciation": 36,
+      "exposure": 6,
+      "xp": 2,
+      "totalXp": 2
+    },
+    {
+      "name": "report-club",
+      "scene": "house",
+      "venue": null,
+      "night": 2,
+      "minutes": 1381,
+      "quest": null,
+      "clues": [
+        "policia",
+        "stjuly"
+      ],
+      "appreciation": 60,
+      "exposure": 6,
+      "xp": 3,
+      "totalXp": 3
+    },
+    {
+      "name": "report-audiencia",
+      "scene": "house",
+      "venue": null,
+      "night": 2,
+      "minutes": 1426,
+      "quest": null,
+      "clues": [
+        "policia",
+        "stjuly"
+      ],
+      "appreciation": 92,
+      "exposure": 6,
+      "xp": 4,
+      "totalXp": 4
+    },
+    {
+      "name": "report-pasadizos",
+      "scene": "house",
+      "venue": null,
+      "night": 2,
+      "minutes": 24,
+      "quest": null,
+      "clues": [
+        "policia",
+        "stjuly"
+      ],
+      "appreciation": 100,
+      "exposure": 6,
+      "xp": 5,
+      "totalXp": 5
+    },
+    {
+      "name": "rank2-fresh",
+      "scene": "house",
+      "venue": null,
+      "night": 3,
+      "minutes": 1230,
+      "quest": null,
+      "clues": [
+        "policia",
+        "stjuly"
+      ],
+      "appreciation": 100,
+      "exposure": 6,
+      "xp": 0,
+      "totalXp": 5
+    }
+  ],
+  "errors": []
+}

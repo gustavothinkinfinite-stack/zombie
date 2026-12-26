@@ -1,0 +1,72 @@
+/* O2 roll/choice card: no new overlay; original dialog and buttons remain. */
+#dialog .noir-roll-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#dialog .noir-roll-choice-content{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0}
+#dialog .noir-roll-choice-title{font:700 14px/1.3 system-ui;color:#f4debd}
+#dialog .noir-roll-choice-line{font:500 12px/1.4 system-ui;color:#ded4c6;overflow-wrap:anywhere}
+#dialog .noir-roll-choice{min-height:44px}
+#dialog .noir-roll-result{margin:4px 0 12px;border:1px solid #9c846254;border-left:3px solid #c3a46d;background:#11151ee6;padding:14px 16px}
+#dialog .noir-roll-result[data-outcome="success"]{border-left-color:#a8c399}
+#dialog .noir-roll-result[data-outcome="failure"]{border-left-color:#d28d8e}
+#dialog .noir-roll-outcome{font:normal 23px/1.25 Georgia,serif;color:#f2d5ad;margin:0 0 6px}
+#dialog .noir-roll-botch{display:inline-block;font-size:12px;color:#f0b4ae;border:1px solid #be7c7e;padding:2px 6px;margin-bottom:8px}
+#dialog .noir-roll-result .noir-roll-narrative{color:#f1e2d2;font-size:14px;line-height:1.5;margin:0 0 12px}
+#dialog .noir-roll-result .noir-roll-check{font-weight:700;font-size:13px;color:#e5c9a1;margin:0 0 7px}
+#dialog .noir-roll-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:5px;margin:6px 0 10px}
+#dialog .noir-roll-stat{border:1px solid #8b745344;padding:7px 8px;background:#24252e;min-width:0}
+#dialog .noir-roll-stat dt{font-size:11px;color:#e2d0b8;font-weight:600;line-height:1.2}
+#dialog .noir-roll-stat dd{font-size:19px;font-weight:750;color:#f7e8d3;margin:4px 0 0;line-height:1.1}
+#dialog .noir-roll-result .noir-roll-dice-label{font-size:11px;color:#cfc4b7;margin:0 0 4px}
+#dialog .noir-roll-dice{list-style:none;display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px;padding:0}
+#dialog .noir-roll-die{min-width:30px;height:30px;display:grid;place-items:center;background:#292730;border:1px solid #a8906d;color:#f1dfc4;font-weight:700;font-size:13px;border-radius:2px}
+#dialog .noir-roll-result .noir-roll-modifiers{font-size:12px;color:#d9cdbe;margin:0 0 6px}
+#dialog .noir-roll-result .noir-roll-next{font-weight:650;color:#f0dbb9;font-size:13px;margin:7px 0 0}
+#dialog .noir-roll-original{border-top:1px solid #8b745355}
+#dialog .noir-roll-original summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:9px;padding:9px 6px;color:#decbb1;font:600 12px/1.3 system-ui}
+#dialog .noir-roll-original summary::before{content:"▸";font-size:16px}
+#dialog .noir-roll-original[open] summary::before{content:"▾"}
+#dialog .noir-roll-original summary:focus-visible{outline:2px solid #f0d19d;outline-offset:-2px}
+#dialog .noir-roll-original #dialogText{max-height:none;overflow:visible}
+#dialog .dialogue-shell.noir-roll-active .dialog-main{min-height:0}
+@media(max-width:650px){
+ #dialog .noir-roll-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dialog .noir-roll-result{padding:11px}
+ #dialog .noir-roll-stat{padding:6px}
+ #dialog .noir-roll-outcome{font-size:21px}
+ #dialog .noir-roll-result .noir-roll-narrative{font-size:13px}
+ #dialog .noir-roll-choice-title{font-size:13px}
+ #dialog .noir-roll-choice-line{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #dialog:has(.noir-roll-active){padding:5px;align-items:center}
+ #dialog .dialogue-shell.noir-roll-active:not(.has-portrait){display:grid;grid-template-columns:minmax(0,1.13fr) minmax(220px,.87fr);grid-template-rows:auto auto minmax(0,1fr) auto;width:min(960px,100%);max-height:calc(100dvh - 10px);overflow:hidden}
+ #dialog .noir-roll-active:not(.has-portrait) .dialog-chrome{grid-column:1/-1;padding:7px 10px}
+ #dialog .noir-roll-active:not(.has-portrait) .dialog-main{grid-column:1;grid-row:2/5;padding:9px 12px;overflow:auto;min-height:0;border-right:1px solid #8b745345;scrollbar-width:thin}
+ #dialog .noir-roll-active:not(.has-portrait) .dialog-response-title{grid-column:2;grid-row:2;padding:7px 10px;border-top:0}
+ #dialog .noir-roll-active:not(.has-portrait) .dialog-options{grid-column:2;grid-row:3;max-height:none;overflow:auto;padding:6px 8px;gap:4px}
+ #dialog .noir-roll-active:not(.has-portrait) .dialog-close{grid-column:2;grid-row:4;min-height:44px;margin:4px 8px 7px;width:calc(100% - 16px)}
+ #dialog .noir-roll-active h2{font-size:21px;margin:0 0 7px}
+ #dialog .noir-roll-result{padding:8px 10px}
+ #dialog .noir-roll-outcome{font-size:20px}
+ #dialog .noir-roll-result .noir-roll-narrative{font-size:12px;line-height:1.4;margin-bottom:7px}
+ #dialog .noir-roll-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ #dialog .noir-roll-stat{padding:5px 6px}
+ #dialog .noir-roll-stat dd{font-size:16px}
+ #dialog .noir-roll-die{min-width:26px;height:26px}
+ #dialog .noir-roll-choice-line{font-size:11px;line-height:1.25}
+ #dialog .noir-roll-choice-title{font-size:12px}
+}
+
+/* Explicit intrinsic option rows: a constrained grid must scroll instead of shrinking
+   a decision below its own text height or stretching one result button. */
+#dialog .dialogue-shell.noir-roll-active .dialog-options{grid-auto-rows:max-content;align-content:start;align-items:start;scrollbar-gutter:stable}
+#dialog .dialogue-shell.noir-roll-active .dialog-options button{min-height:44px;height:auto}
+#dialog .dialogue-shell.noir-roll-active .dialog-options button.noir-roll-choice{min-height:max-content}
+@media(orientation:landscape) and (max-height:550px){
+ #dialog .noir-roll-active:not(.has-portrait) .dialog-main{scrollbar-gutter:stable}
+ #dialog .noir-roll-result{padding:7px 8px}
+ #dialog .noir-roll-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ #dialog .noir-roll-stat{padding:5px}
+ #dialog .noir-roll-stat dt{font-size:10px}
+ #dialog .noir-roll-stat dd{font-size:15px}
+ #dialog .noir-roll-choice-content{gap:2px}
+}

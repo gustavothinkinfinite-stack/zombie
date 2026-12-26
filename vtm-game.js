@@ -695,7 +695,8 @@
   if(typeof renderRumbo==="function")renderRumbo();
  }
  function questObj(id){return D.quests.find(q=>q.id===id);}
- function askMenu(title,text,choices,label="CONVERSACIÓN"){
+ function askMenu(title,text,choices,label="CONVERSACIÓN",presentation=null){
+  window.VTM_NOIR_ROLL?.reset(document);let presentedChoice=false;
   window.VTM_NOIR_SCENES?.clear();stopWalking();dialogOpen=true;$("dialog").classList.remove("hidden");$("dialogEyebrow").textContent=label;$("dialogTitle").textContent=title;$("dialogText").textContent=text;
   $("portraitPanel").classList.add("hidden");
   document.querySelector(".dialogue-shell")?.classList.remove("has-portrait");
@@ -705,10 +706,14 @@
    if(choice.disabled)b.disabled=true;
    b.addEventListener("click",()=>{closeDialog();choice.action?.();});
    target.appendChild(b);
+   if(choice.noirDecision&&window.VTM_NOIR_ROLL?.presentChoice(b,choice.noirDecision))presentedChoice=true;
   }
   renderSpeakerPortrait(title);
+  if(presentedChoice)document.querySelector("#dialog .dialogue-shell")?.classList.add("noir-roll-active");
+  const presentedResult=presentation?.result&&window.VTM_NOIR_ROLL?.presentResult(document,presentation.result);
+  if(presentedChoice||presentedResult)window.VTM_NOIR_ROLL?.resetScroll(document);
  }
- function closeDialog(){window.VTM_NOIR_SCENES?.clear();$("dialog").classList.add("hidden");dialogOpen=false;keys.clear();walkTarget=null;}
+ function closeDialog(){window.VTM_NOIR_ROLL?.reset(document);window.VTM_NOIR_SCENES?.clear();$("dialog").classList.add("hidden");dialogOpen=false;keys.clear();walkTarget=null;}
  function addAppreciation(n,why){game.appreciation=clamp(game.appreciation+n,0,100);log((n>=0?"+":"")+n+" aprecio · "+why);hud();save();}
  function speak(){
   if(!game.hasSpoken){game.hasSpoken=true;log("Has hablado con tu Domitor por primera vez.");save();}
@@ -1049,14 +1054,16 @@
   game.readyReport={id:q.id,success:rolled.success,praise:reward,detail:rolled.success?q.normal:q.fail,
    dice:rolled.dice,net:rolled.net,skill:checks.skill,attribute:checks.attr,difficulty:checks.difficulty};
   const narrative=rolled.success?q.normal:q.fail,risk=rolled.success?checks.successRisk:checks.failureRisk;
+  const exposureBefore=game.exposure;
   if(risk)exposure(risk,"El encargo dejó un rastro para la Mascarada.");
+  const exposureDelta=Number.isFinite(exposureBefore)&&Number.isFinite(game.exposure)?game.exposure-exposureBefore:null;
   advanceClock(checks.minutes);
   log(q.title+": "+(rolled.success?"resultado favorable":"resultado adverso")+".");
   const desc=narrative+"\n\nTirada: "+checks.attr+" ("+game.character.attr[checks.attr]+") + "+checks.skill+
    " ("+(game.character.skills[checks.skill]||0)+"), dificultad "+checks.difficulty+
    ". Dados: ["+rolled.dice.join(", ")+"] · Éxitos netos: "+rolled.net+(rolled.botch?" · PIFIA":"")+
    (prepared?". La investigación previa facilitó el encargo.":"")+".\n\n"+ST.decisionOutcome({success:rolled.success,minutes:checks.minutes,exposure:risk})+". Volvé con tu maestro para informar del resultado.";
-  askMenu(rolled.success?"Objetivo cumplido":"La misión se complicó",desc,[{label:"Volver a informar",action:()=>{}}],rolled.success?"ÉXITO":"FRACASO");
+  askMenu(rolled.success?"Objetivo cumplido":"La misión se complicó",desc,[{label:"Volver a informar",action:()=>{}}],rolled.success?"ÉXITO":"FRACASO",{result:{outcome:rolled.success?"success":"failure",narrative,roll:rolled,attr:checks.attr,skill:checks.skill,difficulty:checks.difficulty,minutes:checks.minutes,riskBase:risk,exposureDelta,next:(prepared?"La investigación previa facilitó el encargo. ":"")+"Volvé con tu maestro para informar del resultado."}});
   hud();save();
  }
  function atlasDestination(id){
@@ -1862,7 +1869,7 @@
  function resolveStandardQuest(q){
   if(game?.mechanics?.health===0){askMenu(q.title,"Estás incapacitado. El encargo queda pendiente; podés consultar tu informe, volver al refugio o buscar atención.",[{label:"Regresar",action:()=>{}}],"ENCARGO");return;}
   const owner=game,night=game.clock.night,venue=game.venue;
-  const choices=[false,true].map(hard=>{const p=standardQuestPlan(game,q,hard);return {label:ST.decisionLabel({label:hard?"Intentar una aproximación discreta":"Proceder",...p,forecast:decisionForecast(game,p.attr,p.skill,p.difficulty)}),action:()=>{if(game===owner&&game.clock.night===night&&game.scene==="venue"&&game.venue===venue&&game.activeQuest===q.id&&!game.readyReport)questAction(q,hard);}};});
+  const choices=[false,true].map(hard=>{const p=standardQuestPlan(game,q,hard),decision={label:hard?"Intentar una aproximación discreta":"Proceder",...p,forecast:decisionForecast(game,p.attr,p.skill,p.difficulty)};return {label:ST.decisionLabel(decision),noirDecision:decision,action:()=>{if(game===owner&&game.clock.night===night&&game.scene==="venue"&&game.venue===venue&&game.activeQuest===q.id&&!game.readyReport)questAction(q,hard);}};});
   choices.push({label:"Posponer el encargo",action:()=>{}});
   askMenu(q.title,q.summary+"\n\nTu maestro evaluará el resultado y la discreción. Ambos enfoques consumen 20 minutos. El fallo puede dejar un rastro; la cobertura existente puede reducir la exposición base mostrada. El enfoque discreto es más exigente, pero reduce ese riesgo.",choices,"OBJETIVO DEL DOMITOR");
  }
@@ -1881,17 +1888,18 @@
   if(game.exposure>=60)notice("Tu actividad está atrayendo miradas peligrosas.");
   hud();save();
  }
- function rememberClue(locationId,success,description,roll,method="direct"){
+ function rememberClue(locationId,success,description,roll,method="direct",check=null){
   if(ST.earlySourceActionReason(game,locationId))return;
   const result=ST.recordEarlySource(game,locationId,method,roll);if(!result)return;
-  const arc=game.arc;
+  const arc=game.arc,exposureBefore=game.exposure;
   if(result.risk)exposure(result.risk,"Tu investigación dejó un rastro.");
+  const exposureDelta=Number.isFinite(exposureBefore)&&Number.isFinite(game.exposure)?game.exposure-exposureBefore:null;
   log("Pista "+(result.verified?"contrastada":"parcial")+": "+C.investigation.sources[locationId].name+". "+description);
   const extra="Tirada: "+roll.dice.join(", ")+" · Éxitos netos "+roll.net+". Tiempo: "+result.minutes+" minutos.";
   advanceClock(result.minutes);
   askMenu(result.first?"Una nueva pista":"Contraste de una referencia",description+"\n\n"+extra+"\n\nFuentes reunidas: "+arc.clues.length+" de 2 necesarias. "+(result.verified?"Esta fuente quedó contrastada.":"Retuviste una pista parcial; podés contrastarla otra noche.")+
     (arc.clues.length>=2?" Ahora podés hablar con Pierre Dupont en la hemeroteca o buscar otra fuente.":" Investigá otra fuente."),
-    [{label:"Guardar esta información",action:()=>{}}],"INVESTIGACIÓN");
+    [{label:"Guardar esta información",action:()=>{}}],"INVESTIGACIÓN",check?{result:{outcome:result.verified?"success":"partial",verified:result.verified,narrative:description,roll,attr:check.attr,skill:check.skill,difficulty:check.difficulty,minutes:result.minutes,riskBase:result.risk,exposureDelta,next:"Fuentes reunidas: "+arc.clues.length+" de 2 necesarias. "+(result.verified?"Esta fuente quedó contrastada.":"Retuviste una pista parcial; podés contrastarla otra noche.")+(arc.clues.length>=2?" Ahora podés hablar con Pierre Dupont en la hemeroteca o buscar otra fuente.":" Investigá otra fuente.")}}:null);
   if(result.first&&result.verified)window.VTM_AMBIENT_AUDIO?.event("evidence",{intentional:true});hud();save();
  }
  function researchLead(location){
@@ -1902,10 +1910,11 @@
    const intentBonus=ST.nightBonus?.(game,"source:"+location.id)||0;
    const profile=diceProfile(JSON.parse(JSON.stringify(game)),p.attr,p.skill,intentBonus);
    const probability=Math.round(M.huntForecast(profile.count,p.difficulty,3).success*100);
-   choices.push({label:ST.decisionLabel?.({label:p.label,attr:p.attr,skill:p.skill,difficulty:p.difficulty,forecast:{dice:profile.count,chance:probability},minutes:p.minutes,successRisk:0,failureRisk:9})||p.label+" · "+p.attr+" + "+p.skill+" (dif. "+p.difficulty+") · "+profile.count+" dados · "+probability+"% · "+p.minutes+" min",action:()=>{
+   const decision={label:p.label,attr:p.attr,skill:p.skill,difficulty:p.difficulty,forecast:{dice:profile.count,chance:probability},minutes:p.minutes,successRisk:0,failureRisk:9};
+   choices.push({label:ST.decisionLabel?.(decision)||p.label+" · "+p.attr+" + "+p.skill+" (dif. "+p.difficulty+") · "+profile.count+" dados · "+probability+"% · "+p.minutes+" min",noirDecision:decision,action:()=>{
     if(game!==owner||game.clock.night!==night||game.clock.minutes!==minute||ST.earlySourceActionReason(game,location.id)||!ST.earlySourcePaths(game,location.id).some(x=>x.id===p.id))return;
     const roll=dicePool(p.attr,p.skill,p.difficulty,ST.consumeNightBonus?.(game,"source:"+location.id)||0);
-    rememberClue(location.id,roll.success,roll.success?source.success:source.failure,roll,p.id);
+    rememberClue(location.id,roll.success,roll.success?source.success:source.failure,roll,p.id,p);
    }});
   }
   choices.push({label:"Aún no voy a arriesgarme",action:()=>{}});
