@@ -118,7 +118,7 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
     if(pending){localStorage.setItem(saveKey,pending);sessionStorage.removeItem("__noir_probe_pending");}
    },key);
    await page.addInitScript(()=>{const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage;window.__qaDistrictAssets={};proto.drawImage=function(source,...args){if(source?.src&&source.src.includes("/art-prototype/")){const name=source.src.split("/").at(-1);window.__qaDistrictAssets[name]={width:source.naturalWidth,height:source.naturalHeight,count:(window.__qaDistrictAssets[name]?.count||0)+1};}return draw.call(this,source,...args);};});
-   const finalPlate={passy:"passy-estates.webp",stjuly:"stjuly-nocturne.webp",elysee:"elysee-square.webp",hemeroteca:"hemeroteca-literary.webp",bastilla:"bastilla-courtyards.webp",saintdenis:"saintdenis-railyard.webp",policia:"policia-civic.webp",tuneles:"tuneles-waterworks.webp"};
+   const finalPlate={passy:"passy-estates.webp",stjuly:"stjuly-nocturne.webp",elysee:"elysee-square.webp",hemeroteca:"hemeroteca-urban.webp",bastilla:"bastilla-courtyards.webp",saintdenis:"saintdenis-railyard.webp",policia:"policia-civic.webp",tuneles:"tuneles-waterworks.webp"};
    const art=[];
    const districts=await page.evaluate(()=>window.VTM_DISTRICTS.defs.map(x=>x.id));
    for(const id of districts){
