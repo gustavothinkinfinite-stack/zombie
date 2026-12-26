@@ -81,3 +81,6 @@ El texto histórico puede nombrar la verdad del narrador, pero presenta vínculo
 
 ## 7. Coordinación de espacios
 Arte confirmó precontrato Hemeroteca venue/librería: mantiene workfield, display, NPC, salida y K.nearest shelf; sólo cambia medidas y visual. RPG no tiene coordenadas nuevas frágiles en ese flujo. Passy futuro: John de la diligencia (22–04) en workfield, Marcus queda en ancla NPC, John habitual sigue Saint-Denis. No sustituir roles ni inventar cita gráfica. Técnica informó C11 candidato exacto `c746576`, CI pendiente, laboratorio no público; pruebas previas de migración/prensa/tienda/venue/tres cruces reales pasaron, una corrección scroll táctil en validación. No hice prueba física independiente ni toqué candidato. C12 corte C32; C33–37 posteriores según root.
+
+
+**Actualización técnica:** C11 exacto `c7465768` verde 93/93 y Chromium completo: 103 aproximaciones, ruta narrativa C30 y guardado, 20 cruces físicos. C12 corte C32 (`affd339e`); P1/P3 C13+. No validé el piloto de manera independiente.
