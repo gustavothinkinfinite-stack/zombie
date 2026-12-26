@@ -29,7 +29,8 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
     await page.waitForFunction(scene=>document.getElementById("floatingHint").textContent.includes(scene==="study"?"Entrar al despacho":"Entrar a las habitaciones"),scene,{timeout:15000});await interact();assert.equal((await read()).scene,scene);
     const state=await page.waitForFunction(id=>{const s=window.VTM_NOIR_INTERIORS.status(id);return s==="loading"?false:s;},clan+":"+scene,{timeout:15000}).then(h=>h.jsonValue());
     assert.ok(["ready","unavailable"].includes(state),clan+" "+scene+" missing safe fallback: "+state);
-    if(state==="unavailable")assert.equal(await page.evaluate(()=>window.VTM_NOIR_INTERIORS.active()),false);
+    if(state==="unavailable")await page.waitForFunction(()=>!window.VTM_NOIR_INTERIORS.active(),null,{timeout:4000});
+    else await page.waitForFunction(()=>window.VTM_NOIR_INTERIORS.active(),null,{timeout:4000});
     await page.waitForTimeout(300);const coverage=await page.locator("#world").evaluate(c=>{const ctx=c.getContext("2d");return [[100,100],[480,300],[800,500]].map(([x,y])=>{const rgb=ctx.getImageData(x,y,1,1).data;return rgb[0]+rgb[1]+rgb[2];});});assert.ok(coverage.some(x=>x>25),"Empty room fallback");
     const draws=await page.evaluate(file=>window.__qaDomitorImages[file],slug+"-seated.webp");await interact();assert.equal((await read()).scene,"house");await page.waitForFunction(file=>window.__qaDomitorImages[file]>0,slug+"-seated.webp");await page.waitForFunction(({file,draws})=>window.__qaDomitorImages[file]>draws,{file:slug+"-seated.webp",draws});rooms.push({scene,state,returned:true});
    }
