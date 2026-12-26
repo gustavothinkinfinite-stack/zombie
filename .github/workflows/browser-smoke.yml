@@ -40,6 +40,7 @@ jobs:
           node tools/browser-rework-probe.cjs
           node tools/browser-rpg-probe.cjs
           node tools/browser-noir-interiors.cjs
+          node tools/browser-surveillance-probe.cjs
       - name: Empaquetar y probar demo privada extraída
         shell: bash
         env:
@@ -47,6 +48,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/package-private-demo.py --output cronicas-demo.zip --revision "$DEMO_REVISION"
+          python3 tools/package-private-demo.py --output "$RUNNER_TEMP/cronicas-demo-repeat.zip" --revision "$DEMO_REVISION"
+          cmp cronicas-demo.zip "$RUNNER_TEMP/cronicas-demo-repeat.zip"
+          echo "ZIP reproducible byte por byte"
           mkdir "$RUNNER_TEMP/cronicas-demo"
           python3 tools/package-private-demo.py --verify cronicas-demo.zip --extract "$RUNNER_TEMP/cronicas-demo"
           python3 -m http.server 4174 --bind 127.0.0.1 --directory "$RUNNER_TEMP/cronicas-demo" > /tmp/cronicas-demo-server.log 2>&1 &
@@ -79,5 +83,6 @@ jobs:
             browser-rework-probe.json
             browser-rpg-probe.json
             browser-noir-interiors.json
+            browser-surveillance-probe.json
             rework-*.png
           if-no-files-found: warn

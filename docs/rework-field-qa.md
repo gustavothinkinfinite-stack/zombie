@@ -1,0 +1,5 @@
+# QA de campo – siguiente lote
+
+Probes privados Chromium: se simula episodio previo válido y frame genera observador no identificado; luego se guardan dos escenarios independientes de retirada y forcejeo fallido, ejecutados por diálogo real. Verifica pérdida de Salud, estado resuelto, reload no repite episodio; salida mapa/refugio y nuevo descanso ghoul recupera una herida contundente, sin Vitae. Probe mapa cubre ocho distritos incluida ruta fallback, y cruces Passy↔St. July por gate vecino (tres minutos). Probe caza comprueba opción Voluntad no gasta hasta ejecución, +1 dado y coste al confirmar. Demo se empaqueta dos veces con revisión y entradas idénticas y compara ZIP byte a byte antes de extracción/Chromium. Se guardan pruebas y reportes en artefacto privado, sin producción.
+
+Checkpoint C03 b228e961: 62/62 + Chromium completo, demo SHA da233b08199cee98e2a20068061fe2cb7f79ac4b321f401ce5e94ae8c49a0db1, artefacto privado 17913662205; visual/QA 17913258730. Fix horizontal reserva 84px comprobado (canvas 489.6×306 top74 bottom380, dock bottom301, hit targets44px). C03 promovido únicamente a develop/paris-rework por autorización de root.

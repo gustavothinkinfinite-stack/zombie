@@ -115,7 +115,7 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
     if(pending){localStorage.setItem(saveKey,pending);sessionStorage.removeItem("__noir_probe_pending");}
    },key);
    const art=[];
-   const districts=await page.evaluate(()=>window.VTM_NOIR_INTERIORS?["stjuly","passy","bastilla","hemeroteca","policia"]:["stjuly","passy","bastilla"]);
+   const districts=await page.evaluate(()=>window.VTM_DISTRICTS.defs.map(x=>x.id));
    for(const id of districts){
     await page.evaluate(({key,id})=>{
      const g=JSON.parse(localStorage.getItem(key));const loc=window.VTM_DATA.locations.find(x=>x.id===id);
@@ -125,15 +125,33 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
     await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();
     await page.evaluate(()=>document.activeElement?.blur());await page.keyboard.press("e");
     await page.locator("#dialogOptions button").filter({hasText:"Explorar las calles de"}).click();
-    await page.waitForFunction(id=>window.VTM_NOIR_BACKPLATE?.status(id)==="ready",id,{timeout:12000});
+    const state=await page.waitForFunction(id=>{const s=window.VTM_NOIR_BACKPLATE?.status(id);return s&&s!=="loading"?s:false;},id,{timeout:12000}).then(x=>x.jsonValue());
+    const expected=["stjuly","passy","bastilla","hemeroteca","policia"].includes(id);
+    assert.ok(state==="ready"||(!expected&&state==="unavailable"),"Backplate inválida "+id+":"+state);
     const entered=await read();assert.equal(entered.scene,"district");assert.equal(entered.district,id);
-    assert.equal(await page.evaluate(()=>window.VTM_NOIR_BACKPLATE.active()),true);
+    assert.equal(await page.evaluate(()=>window.VTM_NOIR_BACKPLATE.active()),state==="ready");
     await page.locator("#manualSaveBtn").click();await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();
-    await page.waitForFunction(id=>window.VTM_NOIR_BACKPLATE?.status(id)==="ready",id,{timeout:12000});
+    await page.waitForFunction(({id,state})=>window.VTM_NOIR_BACKPLATE?.status(id)===state,{id,state},{timeout:12000});
     const restored=await read();assert.equal(restored.district,id);assert.deepEqual(restored.character.appearance,entered.character.appearance);
     await page.locator("#world").screenshot({path:"rework-district-"+id+".png"});
     await page.locator("#stageMapExit").click();assert.equal((await read()).scene,"paris");
-    art.push({id,actualEntry:true,backplateReady:true,appearancePersisted:true,exit:true});
+    art.push({id,actualEntry:true,backplate:state,appearancePersisted:true,exit:true});
+   }
+   for(const [from,dir,to] of [["passy","east","stjuly"],["stjuly","west","passy"]]){
+    await page.evaluate(({key,from,dir})=>{
+     const g=JSON.parse(localStorage.getItem(key)),D=window.VTM_DISTRICTS,P=window.VTM_PHYSICS;
+     g.scene="district";g.district=from;g.venue=null;const gate=D.exits[dir];
+     let point=null;for(let dy=-10;dy<=10&&!point;dy+=5)for(let dx=-10;dx<=10&&!point;dx+=5){
+      const candidate={x:gate.x+dx,y:gate.y+dy};const trial={...g,...candidate};
+      if(P.canStand("district",candidate.x,candidate.y)&&D.nearby(trial)?.type==="neighbour"&&D.nearby(trial).dir===dir)point=candidate;
+     }
+     if(!point)throw Error("Salida vecina no accesible: "+from+"/"+dir);
+     Object.assign(g,point);sessionStorage.setItem("__noir_probe_pending",JSON.stringify(g));
+    },{key,from,dir});
+    await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();
+    const before=await read();await page.evaluate(()=>document.activeElement?.blur());await page.keyboard.press("e");
+    const after=await read();assert.equal(after.district,to);assert.equal(after.clock.minutes,before.clock.minutes+3);
+    assert.ok(after.districtVisited.includes(to));art.push({travel:from+"→"+to,minutes:3,actualExit:true});
    }
    console.log("REWORK ART PROBE "+JSON.stringify(art));
   }
