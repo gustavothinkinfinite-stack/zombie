@@ -761,6 +761,128 @@ window.VTM_URBAN_LAYOUT=(()=>{
       "y": 247
     }
   ]
+},"venue:passy":{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "bounds": {
+    "x": 17,
+    "y": 42,
+    "w": 446,
+    "h": 243
+  },
+  "actorScale": 0.83,
+  "obstacles": [
+    {
+      "x": 40,
+      "y": 50,
+      "w": 108,
+      "h": 22,
+      "id": "shelf-west"
+    },
+    {
+      "x": 332,
+      "y": 50,
+      "w": 108,
+      "h": 22,
+      "id": "shelf-east"
+    },
+    {
+      "x": 198,
+      "y": 98,
+      "w": 84,
+      "h": 34,
+      "id": "regent-desk"
+    },
+    {
+      "x": 226,
+      "y": 74,
+      "w": 28,
+      "h": 24,
+      "id": "regent-chair"
+    },
+    {
+      "x": 52,
+      "y": 142,
+      "w": 92,
+      "h": 36,
+      "id": "workfield"
+    },
+    {
+      "x": 82,
+      "y": 118,
+      "w": 24,
+      "h": 24,
+      "id": "reading-chair"
+    },
+    {
+      "x": 344,
+      "y": 140,
+      "w": 80,
+      "h": 30,
+      "id": "display"
+    },
+    {
+      "x": 316,
+      "y": 210,
+      "w": 98,
+      "h": 32,
+      "id": "settee"
+    },
+    {
+      "x": 54,
+      "y": 225,
+      "w": 32,
+      "h": 32,
+      "id": "armchair"
+    },
+    {
+      "x": 96,
+      "y": 230,
+      "w": 28,
+      "h": 26,
+      "id": "side-table"
+    }
+  ],
+  "anchors": {
+    "workfield": {
+      "x": 98,
+      "y": 190,
+      "range": 30,
+      "marker": {
+        "x": 136,
+        "y": 154
+      }
+    },
+    "display": {
+      "x": 384,
+      "y": 182,
+      "range": 30,
+      "marker": {
+        "x": 409,
+        "y": 151
+      }
+    },
+    "npc": {
+      "x": 240,
+      "y": 144,
+      "range": 32
+    }
+  },
+  "npc": {
+    "x": 240,
+    "y": 144
+  },
+  "spawn": {
+    "x": 240,
+    "y": 247
+  },
+  "door": {
+    "x": 240,
+    "y": 278,
+    "width": 34,
+    "range": 24
+  }
 }});
  function roomObjects(room,clan,objects=[]){const l=rooms[clan+":"+room];return l?objects.map(o=>l.anchors[o.id]?{...o,...l.anchors[o.id]}:o):objects;}
  function pathPosition(points,progress,turn=32){

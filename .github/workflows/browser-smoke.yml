@@ -39,6 +39,7 @@ jobs:
           node tools/browser-title-probe.cjs
           node tools/browser-painted-civilians-probe.cjs
           node tools/browser-passy-metric-probe.cjs
+          node tools/browser-passy-venue-probe.cjs
           node tests/browser-smoke.cjs
           node tools/browser-rework-probe.cjs
           node tools/browser-rpg-probe.cjs
@@ -135,6 +136,7 @@ jobs:
             browser-title-probe.json
             browser-painted-civilians-probe.json
             browser-passy-metric-probe.json
+            browser-passy-venue-probe.json
             browser-budget-probe.json
             rework-*.png
           if-no-files-found: warn

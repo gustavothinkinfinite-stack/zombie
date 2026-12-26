@@ -734,7 +734,7 @@ function drawVenue(c,id,N,game,time,fx=true){
  const key="venue:"+id,spatial=window.VTM_URBAN_LAYOUT?.rooms?.[key];let noir=window.VTM_NOIR_INTERIORS?.draw(c,key)===true;
  if(!noir&&spatial)noir=window.VTM_URBAN_LAYOUT.drawRoomFallback(c,key);
  if(!noir){if(!renderBackplate(c,"venue:"+id))drawCached(c,"venue:"+id,ctx=>venueBase(ctx,id,env));window.VTM_ART_POLISH?.venue(c,id,time,fx);text(c,env.label.toUpperCase(),240,24,12);}
- else{const A=window.VTM_NOIR_INTERIORS;A.title(c,env.label.toUpperCase());A.door(c,240,278,"SALIR");if(spatial){for(const id of ["workfield","display"]){const p=spatial.anchors[id];if(p)A.marker(c,p.x,p.y-24,"?");}}}
+ else{const A=window.VTM_NOIR_INTERIORS;A.title(c,env.label.toUpperCase());A.door(c,240,278,"SALIR");if(spatial){for(const id of ["workfield","display"]){const p=spatial.anchors[id];if(p)A.marker(c,p.marker?.x??p.x,p.marker?.y??p.y-24,"?");}}}
  if(game.activeQuest||Object.values(game.sideQuests||{}).some(q=>q.status==="active")){
   const pul=.1+.05*Math.sin(time*3),p=spatial?.anchors?.workfield;glow(c,p?.x||130,p?p.y-25:140,25,"236,183,121",pul);
  }
