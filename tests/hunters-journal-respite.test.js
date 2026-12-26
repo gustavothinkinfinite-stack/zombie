@@ -12,7 +12,7 @@ assert.ok(start>=0&&end>start,"bloque del diario presente");
 const block=engine.slice(start,end);
 function diary(game){
  const lines=[],document={createElement:()=>({textContent:""})},root={appendChild:n=>lines.push(n.textContent)};
- vm.runInNewContext(block,{game,HUNTERS:H,document,root});
+ vm.runInNewContext(block,{game,HUNTERS:H,document,root,nb:null});
  return lines.join("\n");
 }
 const make=()=>({version:1,character:{name:"Investigadora",clan:"Toreador"},

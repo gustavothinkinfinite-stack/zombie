@@ -19,7 +19,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
    if(mode==="training"){
     await train("Auspex");const pending=await read();assert.equal(pending.story.disciplineTraining.status,"pending");assert.equal(pending.story.xp,20);assert.equal(pending.mechanics.blood,6);assert.equal(pending.character.disciplines.Auspex,1);assert.equal(pending.clock.minutes,initial.clock.minutes+25);assert.equal(await opt("Consolidar el círculo").isDisabled(),true);
     await page.locator("#dialogClose").click();await reload();assert.equal((await read()).story.disciplineTraining.status,"pending");await rest();assert.equal((await read()).mechanics.blood,5);
-    await page.locator("#journalBtn").click();await page.locator("#journalDetail button").filter({hasText:"Consultar aprendizaje pendiente"}).click();const before=await read();await opt("Consolidar el círculo").click();
+    await page.locator("#journalBtn").click();await page.locator("#nbTab-archive").click();await page.locator("#journalDetail button").filter({hasText:"Consultar aprendizaje pendiente"}).click();const before=await read();await opt("Consolidar el círculo").click();
     const after=await read();assert.equal(after.character.disciplines.Auspex,2);assert.equal(after.story.disciplineTraining.status,"done");assert.equal(after.story.xp,20);assert.equal(after.clock.minutes,before.clock.minutes+15);
     await page.locator("#dialogClose").click();await reload();assert.equal((await read()).character.disciplines.Auspex,2);results.push({mode,rank:2,xp:20,reload:true});
    }else{

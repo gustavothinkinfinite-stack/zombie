@@ -23,7 +23,7 @@ const url="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1",rev="Las ceniza
    const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
    async function reload(){await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();await page.locator("#play").waitFor({state:"visible"});await page.evaluate(()=>Math.random=()=>.99)}
    const choice=label=>page.locator("#dialogOptions button").filter({hasText:label});
-   const journal=()=>page.locator("#journalBtn").click(),closeJournal=()=>page.locator("#journalClose").click();
+   const journal=async()=>{await page.locator("#journalBtn").click();await page.locator("#nbTab-archive").click();},closeJournal=()=>page.locator("#journalClose").click();
    const startChapter=async title=>{await journal();await page.locator("#journalDetail button").filter({hasText:"Abrir capítulo · "+title}).click();await closeJournal()};
    const interact=async()=>{await page.locator("#world").focus();await page.keyboard.press("e");};
    async function position(place,role,minutes=null){
