@@ -7,7 +7,7 @@ const attrs=Object.fromEntries(["Carisma","Percepción","Manipulación","Destrez
 const skills=Object.fromEntries(["Intimidación","Expresión","Empatía","Trato con Animales","Subterfugio","Ocultismo","Investigación","Pelea","Atletismo"].map(k=>[k,5]));
 function sample(name,level){return {embraced:true,clock:{night:3},character:{clan:"Tremere",willpower:5,attr:attrs,skills,disciplines:{[name]:level}},mechanics:{blood:6,health:7},scene:"venue",venue:"passy",combat:{active:{round:1,place:"test",enemy:{name:"Prueba",health:60,max:60,willpower:1,wits:1,dex:1,stamina:1,str:1,skill:1,damage:"contundente",style:"agresivo",ammo:0,armor:0},history:[]}}}}
 const names=[...new Set(Object.values(window.VTM_DATA.clans).flatMap(c=>c.disciplines))];assert.equal(names.length,11);
-const blockedCombat={Animalismo:[1,2,4],Auspex:[1,3,5],"Dementación":[3],"Dominación":[3],"Ofuscación":[1,3,5],Protean:[1,3,5],Taumaturgia:[1,3]};let verified=0,contextRejected=0;for(const name of names){
+const blockedCombat={Animalismo:[1,2,4],Auspex:[1,3,5],"Dementación":[3],"Dominación":[3],"Ofuscación":[1,3,5],Presencia:[3],Protean:[1,3,5],Taumaturgia:[1,3]};let verified=0,contextRejected=0;for(const name of names){
  assert.ok(M.powers[name]);assert.ok(W.RULES[name]);assert.equal(T.POWERS[name].length,5);
  for(let rank=1;rank<=5;rank++){
   const g=sample(name,rank);const cat=T.catalog(g,name);
@@ -34,7 +34,7 @@ const blockedCombat={Animalismo:[1,2,4],Auspex:[1,3,5],"Dementación":[3],"Domin
   verified++;
  }
 }
-assert.equal(verified,55);assert.equal(contextRejected,18);
+assert.equal(verified,55);assert.equal(contextRejected,19);
 const focus=sample("Taumaturgia",3);delete focus.combat.active;focus.scene="study";const activated=T.cast(focus,"Taumaturgia",2,rng);assert.ok(activated.changed.focus);assert.equal(focus.mechanics.blood,5);
 M.modifiers(focus,"Inteligencia","Ocultismo");assert.equal(focus.mechanics.power.charges,1);
 M.modifiers(focus,"Inteligencia","Investigación");assert.equal(focus.mechanics.power,null);
