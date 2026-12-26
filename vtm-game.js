@@ -6,12 +6,16 @@
  const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  let creator=null,step=0,game=null,keys=new Set(),lastTime=0,walkTarget=null,walkRoute=[],toastTimer=0;
- let dialogOpen=false,touchMove=null,pendingLook=null,visualTime=0,embraceFxUntil=0,canvas=$("world"),g=canvas.getContext("2d",{alpha:false});
+ let dialogOpen=false,touchMove=null,touchSprint=false,pendingLook=null,visualTime=0,embraceFxUntil=0,canvas=$("world"),g=canvas.getContext("2d",{alpha:false});
+ function physicsScene(state=game){return P?.sceneFor?.(state)||state?.scene;}
+ function pilotStreet(){return game?.scene==="district"&&game.district==="hemeroteca"&&P?.sceneInfo?.(physicsScene())?.unitsPerMeter===10;}
+ function sprinting(){return pilotStreet()?!!((keys.has("shift")||touchSprint)&&!game.stealthChase?.crouched):keys.has("shift");}
+ function updateTouchSprint(){const b=$("touchSprint");if(!b)return;const available=pilotStreet();if(!available)touchSprint=false;b.classList.toggle("hidden",!available);b.setAttribute("aria-pressed",String(available&&touchSprint));}
  function overlayOpen(){
   return dialogOpen||$( "ep-modal" )?.classList.contains("hidden")===false||["appearanceModal","sheetModal","journalModal"].some(id=>!$(id).classList.contains("hidden"));
  }
  function stopWalking(){
-  keys.clear();touchMove=null;walkTarget=null;walkRoute=[];
+  keys.clear();touchMove=null;touchSprint=false;updateTouchSprint();walkTarget=null;walkRoute=[];
   if(game)game.walking=false;
  }
  let effectsEnabled=true;
@@ -370,8 +374,8 @@
   COURT.init(game);
   COURT.exposureReview(game);
   if(P){
-   const pos=P.nearestFree(game.scene,game.x,game.y);
-   if(!P.canStand(game.scene,game.x,game.y)){game.x=pos.x;game.y=pos.y;}
+   const pos=P.nearestFree(physicsScene(),game.x,game.y);
+   if(!P.canStand(physicsScene(),game.x,game.y)){game.x=pos.x;game.y=pos.y;}
   }
  }
  function enterGame(){
@@ -552,7 +556,7 @@
   if(!game)return;
   // La salida flotante sólo existe visualmente en barrios; se esconde en
   // interiores y en el mapa general. Nunca mueve ni guarda al personaje.
-  $("stageMapExit").classList.toggle("hidden",game.scene!=="district");$("stageDestinations")?.classList.toggle("hidden",game.scene!=="paris");
+  updateTouchSprint();$("stageMapExit").classList.toggle("hidden",game.scene!=="district");$("stageDestinations")?.classList.toggle("hidden",game.scene!=="paris");
   // Detectar sospechas nuevas incluso cuando otro subsistema modifica directamente la exposición.
   const inquiry=COURT.exposureReview(game);
   if(inquiry)log("La corte abre una comprobación preliminar por rumores sobre la Mascarada.");
@@ -917,9 +921,10 @@
    if(!T||!T.byId[id]){notice("El barrio todavía no está disponible.");return;}
    if(game.scene==="paris")game.cityPos={x:game.x,y:game.y};
    game.scene="district";game.district=id;game.venue=null;game.venueReturn=null;
-   game.x=position?.x??240;game.y=position?.y??195;
+   const spawn=window.VTM_URBAN_LAYOUT?.byId?.[id]?.spawn;
+   game.x=position?.x??spawn?.x??240;game.y=position?.y??spawn?.y??195;
    if(P){
-     const safe=P.nearestFree("district",game.x,game.y);
+     const safe=P.nearestFree(physicsScene()||"district",game.x,game.y);
      game.x=safe.x;game.y=safe.y;
    }
    walkTarget=null;walkRoute=[];keys.clear();game.walking=false;
@@ -949,7 +954,7 @@
    const shop=K.byId[game.sidevenue],r=game.sideReturn;
    game.scene="district";game.district=r?.district||shop.district;
    game.x=r?.x??shop.x;game.y=r?.y??shop.y;
-   if(P){const pos=P.nearestFree("district",game.x,game.y);game.x=pos.x;game.y=pos.y;}
+   if(P){const pos=P.nearestFree(physicsScene()||"district",game.x,game.y);game.x=pos.x;game.y=pos.y;}
    game.sidevenue=null;game.sideReturn=null;walkTarget=null;walkRoute=[];keys.clear();game.walking=false;
    advanceClock(3);hud();save();
  }
@@ -1213,8 +1218,7 @@
    if(found.type==="map"){leaveDistrict();return;}
    if(found.type==="shop"){enterShop(found.shop);return;}
    if(found.type==="neighbour"){
-     const opposite={north:"south",south:"north",west:"east",east:"west"}[found.dir];
-     enterDistrict(found.target,T.arrival(opposite),false);return;
+     enterDistrict(found.target,T.arrival(found.dir,found.target,game.district),false);return;
    }
    if(found.type==="venue"){
      const loc=D.locations.find(l=>l.id===game.district);
@@ -1743,7 +1747,7 @@
   }
   game.x=Number.isFinite(ret.x)?ret.x:game.cityPos.x;
   game.y=Number.isFinite(ret.y)?ret.y:game.cityPos.y;
-  if(P){const safe=P.nearestFree(game.scene,game.x,game.y);game.x=safe.x;game.y=safe.y;}
+  if(P){const safe=P.nearestFree(physicsScene(),game.x,game.y);game.x=safe.x;game.y=safe.y;}
   game.caseReturn=null;keys.clear();walkTarget=null;walkRoute=[];
   advanceClock(5);hud();save();
  }
@@ -1843,7 +1847,7 @@
    if(ret?.scene==="district"&&T?.byId[ret.district]){
      game.scene="district";game.district=ret.district;
      game.x=ret.x;game.y=ret.y;
-     if(P){const safe=P.nearestFree("district",game.x,game.y);game.x=safe.x;game.y=safe.y;}
+     if(P){const safe=P.nearestFree(physicsScene()||"district",game.x,game.y);game.x=safe.x;game.y=safe.y;}
    }else{
      game.scene="paris";game.x=game.cityPos.x;game.y=game.cityPos.y;
    }
@@ -2010,7 +2014,7 @@
     G.character(g,x,y,{master:type==="master",npc,clan:npc?.clan||game.character.clan,
       embraced:!!game.embraced,facing:type==="player"?(game.facing||"down"):"down",
       walking:type==="player"&&!!game.walking,cycle:game.walkCycle||0,time:visualTime,
-      mapScale:game.scene==="paris",districtScale:game.scene==="district",interiorScale:["house","study","quarters","venue"].includes(game.scene)||!!CI?.byId(game.scene),seated:type==="master"&&game.scene==="house"&&window.VTM_NOIR_INTERIORS?.status(game.character.clan+":house")==="ready",
+      mapScale:game.scene==="paris",districtScale:game.scene==="district",streetScale:pilotStreet(),interiorScale:["house","study","quarters","venue"].includes(game.scene)||!!CI?.byId(game.scene),seated:type==="master"&&game.scene==="house"&&window.VTM_NOIR_INTERIORS?.status(game.character.clan+":house")==="ready",
       appearance:type==="player"?game.character.appearance:null});
     return;
   }
@@ -2399,7 +2403,7 @@
  }
  function moveStep(dt){
   if(!game)return;
-  if(overlayOpen()){if(game.walking||walkTarget||keys.size||touchMove)stopWalking();return;}
+  if(overlayOpen()){if(game.walking||walkTarget||keys.size||touchMove||touchSprint)stopWalking();return;}
   if(game.combat?.active||ST.initialDisciplinesPending(game)){game.walking=false;return;}
   let dx=0,dy=0;
   if(keys.has("w")||keys.has("arrowup")||touchMove==="up")dy--;
@@ -2420,16 +2424,15 @@
    if(Math.abs(dx)>Math.abs(dy))game.facing=dx<0?"left":"right";
    else game.facing=dy<0?"up":"down";
    const accelerated=game.embraced&&game.worldPowers?.sprintNight===game.clock.night;
-   const speed=(70+Math.min(15,3*(game.character.attr.Destreza||1)))*
-    (accelerated?1.35:game.mechanics?.power?.name==="Celeridad"?1.2:1)*
-    (typeof CHASE!=="undefined"?(CHASE?.speed(game,keys.has("shift"))||1):1)*dt;
+   const pilot=pilotStreet(),baseSpeed=pilot?(game.stealthChase?.crouched?22*.57:sprinting()?40:22):(70+Math.min(15,3*(game.character.attr.Destreza||1)))*(typeof CHASE!=="undefined"?(CHASE?.speed(game,keys.has("shift"))||1):1);
+   const speed=baseSpeed*(accelerated?1.35:game.mechanics?.power?.name==="Celeridad"?1.2:1)*dt;
    const mx=dx/length*Math.min(speed,length),my=dy/length*Math.min(speed,length);
-   const pos=P?P.slide(game.scene,game.x,game.y,mx,my):{
+   const pos=P?P.slide(physicsScene(),game.x,game.y,mx,my):{
      x:clamp(game.x+mx,["house","study","quarters","venue"].includes(game.scene)?22:11,["house","study","quarters","venue"].includes(game.scene)?458:470),
      y:clamp(game.y+my,["house","study","quarters","venue"].includes(game.scene)?48:13,["house","study","quarters","venue"].includes(game.scene)?280:290),
      moved:true};
-   game.x=pos.x;game.y=pos.y;game.walking=pos.moved;
-   if(pos.moved)game.walkCycle=(game.walkCycle||0)+dt*5.1;
+   const walked=Math.hypot(pos.x-game.x,pos.y-game.y);game.x=pos.x;game.y=pos.y;game.walking=pos.moved;
+   if(pos.moved)game.walkCycle=(game.walkCycle||0)+(pilot?walked*4/(14*1.55):dt*5.1);
    if(!pos.moved&&walkTarget){walkTarget=null;walkRoute=[];}
   }
   const near=nearInteractive();if(near)$("floatingHint").textContent=near;
@@ -2452,7 +2455,7 @@
     if(cityRealSeconds>=30){cityRealSeconds-=30;advanceClock(1);}
   }
   if(game&&CHASE&&P&&game.scene==="district"&&!overlayOpen()&&!game.combat?.active){
-   const events=CHASE.step(game,dt,P,{moving:!!game.walking,sprinting:keys.has("shift")});
+   const events=CHASE.step(game,dt,P,{moving:!!game.walking,sprinting:pilotStreet()?!!game.walking&&sprinting():sprinting()});
    for(const event of events){
     log(event.text);
     if(event.type==="confrontation")CHASE.encounter(game);
@@ -2462,7 +2465,7 @@
    if(chaseSaveSeconds>=12){chaseSaveSeconds=0;save();}
   }else chaseSaveSeconds=0;
   if(game&&HUNTERS&&P&&game.scene==="district"&&!overlayOpen()&&!game.combat?.active){
-   const reports=HUNTERS.step(game,dt,P,{moving:!!game.walking,sprinting:keys.has("shift")});
+   const reports=HUNTERS.step(game,dt,P,{moving:!!game.walking,sprinting:pilotStreet()?!!game.walking&&sprinting():sprinting()});
    for(const report of reports){log(report.text);hud();save();}
   }
   if(game&&ACT&&CI?.byId(game.scene)&&!overlayOpen()&&!game.combat?.active){
@@ -2776,6 +2779,7 @@
    stopWalking();show("welcome");$("continueGame").disabled=false;
   });
   $("touchUse").addEventListener("click",interact);
+  $("touchSprint")?.addEventListener("click",()=>{if(!pilotStreet()||overlayOpen()||game.combat?.active)return;touchSprint=!touchSprint;updateTouchSprint();});
   for(const b of document.querySelectorAll("[data-move]")){
    const dir=b.dataset.move;b.addEventListener("pointerdown",e=>{if(overlayOpen())return;e.preventDefault();touchMove=dir;b.setPointerCapture?.(e.pointerId);});
    ["pointerup","pointercancel","lostpointercapture"].forEach(evt=>b.addEventListener(evt,()=>{if(touchMove===dir)touchMove=null;}));
@@ -2802,7 +2806,7 @@
    const r=canvas.getBoundingClientRect();
    const x=(e.clientX-r.left)/r.width*480,y=(e.clientY-r.top)/r.height*300;
    if(P){
-      const route=P.path(game.scene,{x:game.x,y:game.y},{x,y});
+      const route=P.path(physicsScene(),{x:game.x,y:game.y},{x,y});
       walkTarget=route.shift()||null;walkRoute=route;
    }else{
       walkTarget={x:clamp(x,12,469),y:clamp(y,25,285)};walkRoute=[];

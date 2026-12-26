@@ -274,14 +274,14 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
  function visible(g){
   const d=district(g);
   if(g?.scene!=="district"||!d)return[];
-  const s=state(g),out=[],level=heat(g,d);
+  const s=state(g),out=[],level=heat(g,d),anchors=window.VTM_URBAN_LAYOUT?.byId?.[d]?.consequences,patrolAnchor=anchors?.patrol||WALK,witnessAnchor=anchors?.witness||WITNESS;
   if(level>=20){
    const patrol=window.VTM_STEALTH_CHASE?.position(g);
-   out.push({id:"patrol",x:patrol?.x??WALK.x,y:patrol?.y??WALK.y,
+   out.push({id:"patrol",x:patrol?.x??patrolAnchor.x,y:patrol?.y??patrolAnchor.y,
     title:level>=55?"Patrulla investigadora":"Patrulla nocturna"});
   }
   const witness=localWitness(g,d);if(witness)
-   out.push({id:"witness",x:WITNESS.x,y:WITNESS.y,title:witness.speaks?"Testigo · relato escuchado":"Testigo del barrio"});
+   out.push({id:"witness",x:witnessAnchor.x,y:witnessAnchor.y,title:witness.speaks?"Testigo · relato escuchado":"Testigo del barrio"});
   return out;
  }
  function near(g,range=30){
