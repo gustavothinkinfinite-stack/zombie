@@ -302,6 +302,98 @@ window.VTM_URBAN_LAYOUT=(()=>{
     "w": 446,
     "h": 243
   }
+},"venue:hemeroteca":{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "obstacles": [
+    {
+      "x": 38,
+      "y": 50,
+      "w": 108,
+      "h": 22,
+      "id": "shelf-left"
+    },
+    {
+      "x": 334,
+      "y": 50,
+      "w": 108,
+      "h": 22,
+      "id": "shelf-right"
+    },
+    {
+      "x": 54,
+      "y": 116,
+      "w": 96,
+      "h": 34,
+      "id": "workfield"
+    },
+    {
+      "x": 330,
+      "y": 116,
+      "w": 96,
+      "h": 34,
+      "id": "display"
+    },
+    {
+      "x": 196,
+      "y": 128,
+      "w": 88,
+      "h": 34,
+      "id": "table"
+    },
+    {
+      "x": 209,
+      "y": 106,
+      "w": 23,
+      "h": 22,
+      "id": "chair-left"
+    },
+    {
+      "x": 248,
+      "y": 106,
+      "w": 23,
+      "h": 22,
+      "id": "chair-right"
+    }
+  ],
+  "anchors": {
+    "workfield": {
+      "x": 102,
+      "y": 162,
+      "range": 30
+    },
+    "display": {
+      "x": 378,
+      "y": 162,
+      "range": 30
+    },
+    "npc": {
+      "x": 240,
+      "y": 92,
+      "range": 32
+    }
+  },
+  "npc": {
+    "x": 240,
+    "y": 92
+  },
+  "spawn": {
+    "x": 240,
+    "y": 237
+  },
+  "door": {
+    "x": 240,
+    "y": 278,
+    "width": 34,
+    "range": 24
+  },
+  "bounds": {
+    "x": 17,
+    "y": 42,
+    "w": 446,
+    "h": 243
+  }
 }});
  function roomObjects(room,clan,objects=[]){const l=rooms[clan+":"+room];return l?objects.map(o=>l.anchors[o.id]?{...o,...l.anchors[o.id]}:o):objects;}
  function pathPosition(points,progress,turn=32){

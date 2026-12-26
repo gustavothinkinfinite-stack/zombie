@@ -32,6 +32,7 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
   if(g.scene==="house")return [[58,142,57],[364,138,50],[240,86,41]];
   if(g.scene==="study")return g.character?.clan==="Ventrue"&&window.VTM_URBAN_LAYOUT?.rooms?.["Ventrue:study"]?[[92,70,40],[388,70,40],[260,190,42],[240,65,55]]:[[132,113,55],[220,198,43],[344,120,45]];
   if(g.scene==="quarters")return [[240,79,65],[420,111,47]];
+  if(g.scene==="venue"&&g.venue==="hemeroteca"&&window.VTM_URBAN_LAYOUT?.rooms?.["venue:hemeroteca"])return [[102,132,43],[240,143,45],[378,132,43],[240,65,50]];
   if(g.scene==="venue")return g.venue==="elysee"?[[65,156,56],[240,72,72],[423,154,55]]:[[82,163,47],[374,168,45],[239,110,70]];
   if(g.scene==="case-apartment")return [[240,80,65],[95,110,35],[360,190,38]];
   if(g.scene==="case-garage")return [[35,44,48],[240,43,60],[405,83,48]];
