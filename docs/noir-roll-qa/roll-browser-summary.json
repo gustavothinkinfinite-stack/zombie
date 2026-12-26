@@ -1,0 +1,442 @@
+[
+  {
+    "width": 1280,
+    "height": 900,
+    "kind": "source",
+    "random": 0,
+    "coverage": true,
+    "decision": {
+      "label": "Examinar la fuente · Inteligencia + Investigación (dif. 6) · 6 dados · 88% éxito · 12 min · exposición base 0/+9",
+      "text": "Examinar la fuente\nInteligencia + Investigación · Dificultad 6\n6 dados · 88% éxito\n12 min\nExposición base · éxito 0 / fallo +9"
+    },
+    "decisionBounds": {
+      "width": 910,
+      "top": 98.421875,
+      "bottom": 801.578125,
+      "left": 185,
+      "right": 1095,
+      "overflow": false,
+      "buttons": [
+        {
+          "w": 844,
+          "h": 129.375
+        },
+        {
+          "w": 844,
+          "h": 129.375
+        },
+        {
+          "w": 844,
+          "h": 46.84375
+        },
+        {
+          "w": 854,
+          "h": 44
+        }
+      ],
+      "intrinsic": [
+        {
+          "x": {
+            "top": 394.984375,
+            "bottom": 524.359375,
+            "left": 213,
+            "right": 1057
+          },
+          "y": {
+            "top": 408.984375,
+            "bottom": 510.359375,
+            "left": 260,
+            "right": 1039
+          }
+        },
+        {
+          "x": {
+            "top": 532.359375,
+            "bottom": 661.734375,
+            "left": 213,
+            "right": 1057
+          },
+          "y": {
+            "top": 546.359375,
+            "bottom": 647.734375,
+            "left": 260,
+            "right": 1039
+          }
+        }
+      ],
+      "scroll": {
+        "scrollTop": 0,
+        "firstTop": 394.984375,
+        "paneTop": 385.984375,
+        "scrollHeight": 339,
+        "clientHeight": 339
+      }
+    },
+    "presentation": {
+      "result": "partial",
+      "stats": {
+        "Éxitos netos": "0",
+        "Dificultad": "6",
+        "Tiempo de la acción": "12 min",
+        "Exposición aplicada": "+4",
+        "Exposición base": "+9"
+      },
+      "dice": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "original": "El empleado levanta la vista: tus preguntas han llamado la atención. Alcanzaste a retener un número de expediente, nada más.\n\nTirada: 1, 1, 1, 1, 1, 1 · Éxitos netos 0. Tiempo: 12 minutos.\n\nFuentes reunidas: 1 de 2 necesarias. Retuviste una pista parcial; podés contrastarla otra noche. Investigá otra fuente."
+    },
+    "bounds": {
+      "top": 57.734375,
+      "bottom": 842.25,
+      "left": 185,
+      "right": 1095,
+      "overflow": false,
+      "close": [
+        854,
+        44,
+        773.25,
+        817.25
+      ],
+      "summary": [
+        848,
+        44
+      ]
+    },
+    "legacyEqual": true
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "kind": "source",
+    "random": 0.99,
+    "coverage": false,
+    "decision": {
+      "label": "Examinar la fuente · Inteligencia + Investigación (dif. 6) · 6 dados · 88% éxito · 12 min · exposición base 0/+9",
+      "text": "Examinar la fuente\nInteligencia + Investigación · Dificultad 6\n6 dados · 88% éxito\n12 min\nExposición base · éxito 0 / fallo +9"
+    },
+    "decisionBounds": {
+      "width": 834,
+      "top": 5,
+      "bottom": 385,
+      "left": 5,
+      "right": 839,
+      "overflow": false,
+      "buttons": [
+        {
+          "w": 345.921875,
+          "h": 106.59375
+        },
+        {
+          "w": 345.921875,
+          "h": 106.59375
+        },
+        {
+          "w": 345.921875,
+          "h": 46.84375
+        },
+        {
+          "w": 345.921875,
+          "h": 44
+        }
+      ],
+      "intrinsic": [
+        {
+          "x": {
+            "top": 74,
+            "bottom": 180.59375,
+            "left": 484.078125,
+            "right": 830
+          },
+          "y": {
+            "top": 88,
+            "bottom": 166.59375,
+            "left": 531.078125,
+            "right": 812
+          }
+        },
+        {
+          "x": {
+            "top": 184.59375,
+            "bottom": 291.1875,
+            "left": 484.078125,
+            "right": 830
+          },
+          "y": {
+            "top": 198.59375,
+            "bottom": 277.1875,
+            "left": 531.078125,
+            "right": 812
+          }
+        }
+      ],
+      "scroll": {
+        "scrollTop": 0,
+        "firstTop": 74,
+        "paneTop": 68,
+        "scrollHeight": 280,
+        "clientHeight": 261
+      }
+    },
+    "presentation": {
+      "result": "success",
+      "stats": {
+        "Éxitos netos": "6",
+        "Dificultad": "6",
+        "Tiempo de la acción": "12 min",
+        "Exposición aplicada": "0"
+      },
+      "dice": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "original": "Entre los papeles aparece la copia de una denuncia. Leída junto con los otros partes, apunta a varios incidentes nocturnos que la policía intenta relacionar.\n\nTirada: 10, 10, 10, 10, 10, 10 · Éxitos netos 6. Tiempo: 12 minutos.\n\nFuentes reunidas: 1 de 2 necesarias. Esta fuente quedó contrastada. Investigá otra fuente."
+    },
+    "bounds": {
+      "top": 5,
+      "bottom": 385,
+      "left": 5,
+      "right": 839,
+      "overflow": false,
+      "close": [
+        345.921875,
+        44,
+        333,
+        377
+      ],
+      "summary": [
+        445.078125,
+        44
+      ]
+    },
+    "legacyEqual": true
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "kind": "standard",
+    "random": 0,
+    "coverage": true,
+    "decision": {
+      "label": "Proceder · Carisma + Etiqueta (dif. 6) · 5 dados · 84% éxito · 20 min · exposición base 0/+9",
+      "text": "Proceder\nCarisma + Etiqueta · Dificultad 6\n5 dados · 84% éxito\n20 min\nExposición base · éxito 0 / fallo +9"
+    },
+    "decisionBounds": {
+      "width": 558,
+      "top": 5,
+      "bottom": 315,
+      "left": 5,
+      "right": 563,
+      "overflow": false,
+      "buttons": [
+        {
+          "w": 225.859375,
+          "h": 134.09375
+        },
+        {
+          "w": 225.859375,
+          "h": 135.9375
+        },
+        {
+          "w": 225.859375,
+          "h": 46.84375
+        },
+        {
+          "w": 225.859375,
+          "h": 44
+        }
+      ],
+      "intrinsic": [
+        {
+          "x": {
+            "top": 74,
+            "bottom": 208.09375,
+            "left": 328.125,
+            "right": 553.984375
+          },
+          "y": {
+            "top": 88,
+            "bottom": 194.09375,
+            "left": 375.125,
+            "right": 535.984375
+          }
+        },
+        {
+          "x": {
+            "top": 212.09375,
+            "bottom": 348.03125,
+            "left": 328.125,
+            "right": 553.984375
+          },
+          "y": {
+            "top": 226.09375,
+            "bottom": 334.03125,
+            "left": 375.125,
+            "right": 535.984375
+          }
+        }
+      ],
+      "scroll": {
+        "scrollTop": 0,
+        "firstTop": 74,
+        "paneTop": 68,
+        "scrollHeight": 337,
+        "clientHeight": 191
+      }
+    },
+    "presentation": {
+      "result": "failure",
+      "stats": {
+        "Éxitos netos": "0",
+        "Dificultad": "6",
+        "Tiempo de la acción": "20 min",
+        "Exposición aplicada": "+4",
+        "Exposición base": "+9"
+      },
+      "dice": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "original": "Tu llegada genera preguntas incómodas.\n\nTirada: Carisma (3) + Etiqueta (2), dificultad 6. Dados: [1, 1, 1, 1, 1] · Éxitos netos: 0 · PIFIA.\n\nResultado: fallo · Tiempo 20 min · Exposición base +9. Volvé con tu maestro para informar del resultado."
+    },
+    "bounds": {
+      "top": 5,
+      "bottom": 315,
+      "left": 5,
+      "right": 563,
+      "overflow": false,
+      "close": [
+        225.859375,
+        44,
+        263,
+        307
+      ],
+      "summary": [
+        289.125,
+        44
+      ]
+    },
+    "legacyEqual": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "kind": "standard",
+    "random": 0.99,
+    "coverage": false,
+    "decision": {
+      "label": "Proceder · Carisma + Etiqueta (dif. 6) · 5 dados · 84% éxito · 20 min · exposición base 0/+9",
+      "text": "Proceder\nCarisma + Etiqueta · Dificultad 6\n5 dados · 84% éxito\n20 min\nExposición base · éxito 0 / fallo +9"
+    },
+    "decisionBounds": {
+      "width": 370,
+      "top": 43.171875,
+      "bottom": 800.828125,
+      "left": 10,
+      "right": 380,
+      "overflow": false,
+      "buttons": [
+        {
+          "w": 330,
+          "h": 124.078125
+        },
+        {
+          "w": 330,
+          "h": 124.078125
+        },
+        {
+          "w": 330,
+          "h": 44
+        },
+        {
+          "w": 330,
+          "h": 44
+        }
+      ],
+      "intrinsic": [
+        {
+          "x": {
+            "top": 410.671875,
+            "bottom": 534.75,
+            "left": 30,
+            "right": 360
+          },
+          "y": {
+            "top": 422.671875,
+            "bottom": 522.75,
+            "left": 71,
+            "right": 348
+          }
+        },
+        {
+          "x": {
+            "top": 542.75,
+            "bottom": 666.828125,
+            "left": 30,
+            "right": 360
+          },
+          "y": {
+            "top": 554.75,
+            "bottom": 654.828125,
+            "left": 71,
+            "right": 348
+          }
+        }
+      ],
+      "scroll": {
+        "scrollTop": 0,
+        "firstTop": 410.671875,
+        "paneTop": 402.671875,
+        "scrollHeight": 324,
+        "clientHeight": 324
+      }
+    },
+    "presentation": {
+      "result": "success",
+      "stats": {
+        "Éxitos netos": "5",
+        "Dificultad": "6",
+        "Tiempo de la acción": "20 min",
+        "Exposición aplicada": "0"
+      },
+      "dice": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "original": "El mensaje cambia de manos discretamente.\n\nTirada: Carisma (3) + Etiqueta (2), dificultad 6. Dados: [10, 10, 10, 10, 10] · Éxitos netos: 5.\n\nResultado: éxito · Tiempo 20 min. Volvé con tu maestro para informar del resultado."
+    },
+    "bounds": {
+      "top": 47.640625,
+      "bottom": 796.359375,
+      "left": 10,
+      "right": 380,
+      "overflow": false,
+      "close": [
+        330,
+        44,
+        731.359375,
+        775.359375
+      ],
+      "summary": [
+        328,
+        44
+      ]
+    },
+    "legacyEqual": true
+  }
+]

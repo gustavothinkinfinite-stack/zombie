@@ -1,0 +1,13 @@
+"use strict";
+const assert=require("node:assert/strict"),R=require("../vtm-noir-roll.js");
+const input={label:"Examinar la fuente",attr:"Percepción",skill:"Investigación",difficulty:6,forecast:{dice:5,chance:70},minutes:12,successRisk:0,failureRisk:9};
+const frozen=JSON.stringify(input),d=R.decision(input);assert.equal(JSON.stringify(input),frozen);assert.deepEqual(d.lines,["Percepción + Investigación · Dificultad 6","5 dados · 70% éxito","12 min","Exposición base · éxito 0 / fallo +9"]);
+assert.equal(R.decision({label:"No datos"}).lines.length,0);
+assert.match(R.decision({...input,resisted:true}).lines.join(" "),/éxito inicial.*Resistencia/);
+const r={outcome:"partial",verified:false,narrative:"Conservaste una referencia.",attr:"Percepción",skill:"Investigación",roll:{dice:[1,1,1,1,1],net:0,botch:true,modifiers:"Preparación +1"},difficulty:6,minutes:12,riskBase:9,exposureDelta:4,next:"Otra noche."};
+const before=JSON.stringify(r),m=R.result(r);assert.equal(JSON.stringify(r),before);assert.equal(m.title,"Referencia parcial");assert.equal(m.botch,true);assert.deepEqual(m.dice,r.roll.dice);assert.equal(m.stats.find(x=>x.label==="Exposición aplicada").value,"+4");assert.equal(m.stats.find(x=>x.label==="Exposición base").value,"+9");
+assert.equal(R.result({...r,outcome:"success",verified:true}).title,"Fuente contrastada");assert.equal(R.result({...r,outcome:"failure"}).title,"Resultado adverso");
+const absent=R.result({...r,difficulty:undefined,exposureDelta:undefined,minutes:undefined,riskBase:undefined});assert.deepEqual(absent.stats,[{label:"Éxitos netos",value:"0"}]);
+assert.equal(R.result({...r,roll:{dice:[12],net:0}}),null);
+assert.equal(R.result({outcome:"success",narrative:"x"}),null);
+console.log("OK O2 structured decision/result facts pure, no recomputation; partial/pifia separate, actual/base exposure distinguished, absent omitted");
