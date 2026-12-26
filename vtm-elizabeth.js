@@ -6,9 +6,9 @@ window.VTM_ELIZABETH=(()=>{
  const scenes=[
   {id:"john",place:"passy",label:"Reconstruir el altercado con John Winthrop",
    attr:"Percepción",skill:"Empatía",diff:6,
-   intro:"John explica que el incidente del Elíseo terminó con su expulsión. Su recuerdo de Bapthiste debe contrastarse con testigos independientes.",
-   success:"John describe el instante en que Bapthiste se acercó a Elizabeth. La versión permite buscar testigos del mechón de cabello.",
-   failure:"John está a la defensiva. Confirmás el conflicto y su expulsión, pero aún no conseguís un relato verificable."},
+   intro:"John tarda un momento en responder. «Desde aquella noche no puedo entrar al Elíseo. Pero mi expulsión no explica lo que le pasó a Elizabeth».\n\nContrastá su recuerdo de Bapthiste con testigos independientes.",
+   success:"John reconstruye el momento en que Bapthiste se acercó a Elizabeth. Su relato ofrece un punto de partida para buscar testigos del mechón de cabello.",
+   failure:"John vuelve una y otra vez a su expulsión. El conflicto queda confirmado; su relato todavía no puede contrastarse."},
   {id:"apartment",place:"hemeroteca",label:"Examinar el apartamento de Elizabeth",
    attr:"Percepción",skill:"Investigación",diff:6,
    intro:"Desde el barrio de la hemeroteca llegás al domicilio de Elizabeth. Era una mortal que no conocía el mundo de los Vástagos.",
@@ -16,9 +16,9 @@ window.VTM_ELIZABETH=(()=>{
    failure:"Percibís que Elizabeth tenía miedo de alguien insistente, pero los documentos no permiten identificar con seguridad a esa persona."},
   {id:"police",place:"policia",label:"Contrastar el informe con Claire Renaud",
    attr:"Inteligencia",skill:"Investigación",diff:7,
-   intro:"La inspectora Claire Renaud intenta resolver el homicidio sin ceder a presiones. Una denuncia anónima dirigió el registro de un vehículo relacionado con John.",
-   success:"El cabello se recuperó tras una pista anónima demasiado específica. El hallazgo sugiere contacto, no prueba por sí solo quién cometió el crimen.",
-   failure:"La inspectora confirma que hubo una denuncia y material capilar. No permite todavía revisar la cadena documental."},
+   intro:"Claire Renaud no aparta la mirada del informe. «Una denuncia anónima nos llevó hasta un vehículo relacionado con John. Quiero resolver este homicidio, no satisfacer a quien me envió esa denuncia».",
+   success:"La inspectora confirma que el cabello apareció tras una pista anónima demasiado específica. El hallazgo sugiere contacto; por sí solo, no determina quién cometió el crimen.",
+   failure:"«Hubo una denuncia y encontramos cabello». Claire cierra el informe. No te permite revisar todavía la cadena documental."},
   {id:"elodie",place:"elysee",label:"Pedir testimonio a Élodie Charpentier",
    attr:"Carisma",skill:"Etiqueta",diff:7,
    intro:"El personal del Elíseo protege el protocolo. Élodie recuerda movimientos bruscos durante el conflicto; la sanción impuesta a John permanece vigente.",
@@ -31,8 +31,8 @@ window.VTM_ELIZABETH=(()=>{
    failure:"Mathieu confirma el trayecto, pero no confía en vos lo suficiente para compartir la matrícula. Alguien lo ha amenazado."},
   {id:"lucien",place:"bastilla",label:"Negociar información con Lucien",
    attr:"Manipulación",skill:"Política",diff:7,
-   intro:"Lucien rechaza que todo su clan pague por los actos de Bapthiste. Exige un intercambio discreto y verificable.",
-   success:"Lucien admite que Adrien Vasseur trabaja para Bapthiste y ofrece una referencia sobre un garaje, sin apoyar una cacería indiscriminada.",
+   intro:"«Si Bapthiste tiene algo que responder, que responda él. Los Brujah no van a pagar en su lugar». Lucien quiere hechos comprobables y discreción.",
+   success:"Lucien acepta que Adrien Vasseur trabaja para Bapthiste y te da una referencia sobre un garaje. «No confundas esto con permiso para perseguir a todo mi clan».",
    failure:"Lucien reconoce el peligro político del caso, pero no acepta entregar nombres sin mayores garantías."},
   {id:"erebos",place:"tuneles",label:"Consultar los movimientos en la red Nosferatu",
    attr:"Percepción",skill:"Callejeo",diff:7,
@@ -419,7 +419,7 @@ window.VTM_ELIZABETH=(()=>{
     if(!start(g))return;
     api.advance(10);refresh("Wyndham encargó esclarecer el asesinato de Elizabeth Parker.");
     api.ask("Un encargo delicado",
-     "Wyndham exige investigar imparcialmente la muerte de Elizabeth. Bapthiste obtuvo cabello suyo en el Elíseo y John está bajo sospecha. La investigación no autoriza destruir a ningún Vástago.",
+     "«Elizabeth Parker está muerta. John Winthrop está bajo sospecha y Bapthiste obtuvo cabello de ella durante el incidente del Elíseo. Quiero hechos, no una acusación conveniente. No te autorizo a destruir a ningún Vástago».\n\nInvestigá imparcialmente y regresá con pruebas.",
      [{label:"Comenzar la investigación",action:menu}],"ELIZABETH PARKER · NUEVO CASO");
    }});
   } else {

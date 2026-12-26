@@ -190,9 +190,9 @@ window.VTM_MECHANICS=(()=>{
   mark(game,key);
   m.huntHistory=Array.isArray(m.huntHistory)?m.huntHistory.filter(x=>x&&typeof x==="object").slice(-23):[];
   m.huntHistory.push({night:game.clock.night,place:game.venue||game.scene,approach,success:roll.success});
-  if(roll.success){m.blood=clamp(m.blood+Math.max(1,Math.min(a.maxBlood,Number(roll.net)||1)),0,10);return {exposure:a.successHeat,minutes:a.minutes,approach,moral:a.moral,description:"Te alimentás sin matar a la víctima. Recuperás sangre, pero siempre queda algún riesgo."};}
+  if(roll.success){m.blood=clamp(m.blood+Math.max(1,Math.min(a.maxBlood,Number(roll.net)||1)),0,10);return {exposure:a.successHeat,minutes:a.minutes,approach,moral:a.moral,description:"La sed afloja. La persona sobrevive y la Bestia deja de reclamar por un instante.\n\nRecuperás Vitae; el riesgo para la Mascarada no desaparece."};}
   m.will=clamp(m.will-1,0,game.character.willpower);
-  return {exposure:a.failureHeat,minutes:a.minutes,approach,moral:a.moral,description:"La presa escapa y los testigos advierten movimientos extraños. Perdés 1 Voluntad."};
+  return {exposure:a.failureHeat,minutes:a.minutes,approach,moral:a.moral,description:"El encuentro se interrumpe. La persona se aleja; otras miradas han advertido algo extraño. Seguís teniendo sed.\n\nPerdés 1 Voluntad."};
  }
  // La convalecencia sólo trata heridas ordinarias; no crea Vitae, PX ni ventajas.
  function refugeRecoveryReason(game){

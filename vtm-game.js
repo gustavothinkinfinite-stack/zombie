@@ -663,7 +663,7 @@
  function addAppreciation(n,why){game.appreciation=clamp(game.appreciation+n,0,100);log((n>=0?"+":"")+n+" aprecio · "+why);hud();save();}
  function speak(){
   if(!game.hasSpoken){game.hasSpoken=true;log("Has hablado con tu Domitor por primera vez.");save();}
-  const clan=D.clans[game.character.clan],name=clan.master;
+  const clan=D.clans[game.character.clan],name=clan.master,voice=D.domitorDialogue[game.character.clan];
   const choices=[];
   if(game.embraced)choices.push({label:"Aprender Disciplinas con tu Domitor",action:SU.training});
   const bond=ST.mentorStatus?.(game);
@@ -674,7 +674,7 @@
   if(!game.activeQuest&&!game.readyReport)choices.push({label:"Solicitar un nuevo encargo",action:requestQuest});
   if(game.activeQuest&&!game.readyReport)choices.push({label:"Pedir instrucciones sobre el encargo",action:()=>{const q=questObj(game.activeQuest);askMenu("Instrucciones",q.summary,[{label:"Entendido. Partiré ahora.",action:()=>{}}],"ENCARGO ACTIVO");}});
   choices.push({label:"Preguntar por la corte de París",action:()=>askMenu("El Principado de París",
-   "Pierre Duvalier rige el Principado. Lord Thomas Wyndham ejerce como Sheriff y Etienne Moreau ocupa el cargo de Senescal. Un comentario a destiempo basta para crear enemigos; respetá la Mascarada.",
+   voice.brief+"\n\nPierre Duvalier rige el Principado. Lord Thomas Wyndham ejerce como Sheriff y Etienne Moreau ocupa el cargo de Senescal. Respetá la Mascarada.",
    [{label:"Comprendo las reglas de la corte",action:()=>{
      if(!game.flags.courtBriefed){game.flags.courtBriefed=true;addAppreciation(1,"Atendiste la primera lección de protocolo.");}
      else{log("Repasaste el protocolo de la corte.");save();}
@@ -685,7 +685,7 @@
    const n=r.success?4:-2;
    addAppreciation(n,r.success?"Tu saludo fue recibido con aprobación.":"Tu trato resultó demasiado torpe para la corte.");
    askMenu(D.clans[game.character.clan].master,r.success?
-    "Aprendés deprisa. Prestá atención a las formas; también son armas.":"Antes de hablar de honor o discreción, aprendé cómo dirigirte a un Vástago.",
+    voice.greet:voice.falter,
     [{label:"Entendido.",action:()=>{}}],"PRUEBA SOCIAL · DADOS: "+r.dice.join(", "));
   }});
   if(game.exposure>=25&&game.flags.exposureHelpNight!==game.clock.night){
@@ -709,7 +709,7 @@
    askMenu("Los gestos del poder",text+"\nTirada: "+r.dice.join(", ")+" · "+r.net+" éxitos netos.",
      [{label:"Guardar la impresión",action:()=>{}}],"PERCEPCIÓN");
   }});
-  choices.push({label:"Responder de forma desafiante",action:()=>{addAppreciation(-4,"Una insolencia delante del maestro.");askMenu(name,"La confianza se gana. Tus palabras, por ahora, te alejan de ella.",[{label:"Retirarme.",action:()=>{}}],"REPRIMENDA");}});
+  choices.push({label:"Responder de forma desafiante",action:()=>{addAppreciation(-4,"Una insolencia delante del maestro.");askMenu(name,voice.defy,[{label:"Retirarme.",action:()=>{}}],"REPRIMENDA");}});
   askMenu(name,clan.opening,choices,"TU DOMITOR · "+game.character.clan.toUpperCase());
  }
  function mentorBondMenu(){
@@ -742,7 +742,7 @@
   const accept=(delta,reason)=>{if(game!==owner||game.questIndex!==expectedIndex||game.activeQuest||game.readyReport)return;game.activeQuest=q.id;game.readyReport=null;addAppreciation(delta,reason);};
   const route=q.id==="archivos"?" Primero reuní dos de las tres fuentes (comisaría, St. July, hemeroteca); después hablá con Dupont en la hemeroteca y regresá al Domitor.":" Deberás desplazarte hasta "+D.locations.find(l=>l.id===q.place).name+".";
   askMenu("Un encargo para "+game.character.name,
-   q.summary+route+" Tu forma de actuar determinará cuánto confiaré en vos.",
+   D.domitorDialogue[game.character.clan].assign+"\n\n"+q.summary+route+"\n\nTu forma de actuar determinará el aprecio de tu Domitor.",
    [{label:"Aceptar con respeto (+2 aprecio)",action:()=>{accept(2,"Aceptaste el encargo con cortesía.");if(game===owner&&game.activeQuest===q.id)notice("Salí de la residencia. "+domitorObjective());}},
     {label:"Aceptar con arrogancia (−3 aprecio)",action:()=>accept(-3,"Tu arrogancia incomodó al Domitor.")},
     {label:"Todavía no estoy listo",action:()=>{}}],"MISIÓN · "+q.kind.toUpperCase());
@@ -852,7 +852,7 @@
    if(!focus&&preview.will>0)choices.push({label:"Concentrarte con Voluntad · +1 dado (1 punto sólo al cazar)",action:()=>traitsHunt(true)});
    if(focus)choices.push({label:"Cazar sin gastar Voluntad",action:()=>traitsHunt(false)});
    choices.push({label:"Postergar la caza",action:traitsMenu});
-   askMenu("La sed de sangre","Sangre "+preview.blood+"/10 · Voluntad "+preview.will+" · "+profile.count+" dados · probabilidad de éxito "+Math.round(chances.success*100)+"%"+(focus?" (incluye 1 Voluntad al confirmar)":"")+"\n\n"+
+   askMenu("La sed de sangre","El hambre insiste, incluso cuando intentás pensar en otra cosa. La Bestia reclama lo suyo; todavía podés decidir cómo responder.\n\nVitae "+preview.blood+"/10 · Voluntad "+preview.will+" · "+profile.count+" dados · probabilidad de éxito "+Math.round(chances.success*100)+"%"+(focus?" (incluye 1 Voluntad al confirmar)":"")+"\n\n"+
     [...preview.warnings,...preview.costs].join("\n")+"\n\nÉxito / fallo: riesgo base antes de cobertura; el fallo cuesta 1 Voluntad. Ceder a la Bestia requiere una prueba de Conciencia.",
     choices,"LA SANGRE · ELECCIÓN");
  }
@@ -1747,7 +1747,7 @@
    }});
   }
   choices.push({label:"Aún no voy a arriesgarme",action:()=>{}});
-  askMenu(source.name,source.hint+"\nSi la consulta sale mal, conservarás una referencia parcial y quedará un rastro. Podés regresar otra noche para intentar aclararla.",choices,"BUSCAR EVIDENCIAS");
+  askMenu(source.name,source.hint+"\n\nSi la consulta sale mal, conservarás una referencia parcial y quedará un rastro. Podés regresar otra noche para aclararla.",choices,"BUSCAR EVIDENCIAS");
  }
  function confrontDupont(){
   if(!game||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome)return;
@@ -1783,8 +1783,8 @@
    }
   }));
   options.push({label:"Aplazar la confrontación",action:()=>{}});
-  askMenu("Pierre Dupont","El periodista abre una carpeta repleta de fotografías y testimonios. Tenés "+game.arc.clues.length+
-   " fuentes reunidas; "+verified+" verificadas en esta investigación. "+(verified>=2?"El respaldo documental facilita negociar. ":"Las pistas parciales o antiguas permiten conversar pero no conceden esa ventaja. ")+"¿Qué precio estás dispuesto a pagar para proteger la Mascarada?",options,"DECISIÓN IMPORTANTE");
+  askMenu("Pierre Dupont","Dupont abre su carpeta y sostiene tu mirada. «¿Qué es lo que querés de mí?».\n\nTenés "+game.arc.clues.length+
+   " fuentes reunidas; "+verified+" verificadas en esta investigación. "+(verified>=2?"El respaldo documental facilita negociar. ":"Las pistas parciales o antiguas permiten conversar pero no conceden esa ventaja. ")+"\n¿Qué precio estás dispuesto a pagar para proteger la Mascarada?",options,"DECISIÓN IMPORTANTE");
  }
  function enterCaseInterior(id){
   const p=CI?.byId(id),caseState=ELI?.summary(game);
@@ -1942,7 +1942,7 @@
   if(!game?.readyReport||game.readyReport.id!==game.activeQuest)return;
   const r=game.readyReport,owner=game,expectedIndex=game.questIndex,master=D.clans[game.character.clan].master;
   const current=()=>game===owner&&game.questIndex===expectedIndex&&game.readyReport===r&&game.activeQuest===r.id;
-  askMenu("Tu informe al Domitor",r.detail+" ¿Cómo lo presentarás a "+master+"?",
+  askMenu("Tu informe al Domitor",master+": «"+D.domitorDialogue[game.character.clan].report+"»\n\n"+r.detail+"\n\n¿Cómo presentarás tu informe?",
     [{label:"Informar con honestidad (aprecio "+(r.praise>=0?"+":"")+r.praise+")",action:()=>{if(current())endQuest(r.praise,"Presentaste un informe veraz.","honest");}},
      {label:"Disimular las dificultades (arriesgado)",action:()=>{
       if(!current())return;
