@@ -139,23 +139,75 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   if(c.points<4)c.stage=c.points<2?"quiet":"warning";
   push(s,key,g.clock.night,"La escucha posterior al encargo redujo la inquietud en "+d+", sin cambiar las causas de Corte.");return true;
  }
+ // Encantamiento se limita a una invitación voluntaria para una conversación
+ // futura. Comparte el límite nocturno del círculo; no concede una referencia.
+ const ENCHANT_CONTACTS=Object.freeze({bastilla:"lucien",stjuly:"isabelle"});
+ const enchantKey=g=>g.clock.night+"|Presencia|3";
+ function activeInvitation(g){
+  const v=g?.mechanics?.enchantment,n=g?.clock?.night;
+  return !!(v&&v.status==="accepted"&&Number.isInteger(v.night)&&v.night>=1&&v.validNight===v.night+1&&ENCHANT_CONTACTS[v.place]===v.npc&&g.mechanics?.powerHistory?.[v.night+"|Presencia|3"]===true&&(n===v.night||n===v.validNight));
+ }
+ function enchantContact(g,place,minutes){
+  const id=ENCHANT_CONTACTS[place],N=window.VTM_NPCS,A=window.VTM_ARCS,P=window.VTM_POLITICS,npc=N?.byLocation?.[place],trust=id&&typeof P?.trust==="function"?P.trust(g,id):null;
+  if(!id||g.scene!=="venue"||g.venue!==place||npc?.id!==id||!g.knownNpcs?.includes(id)||N?.nearby?.(g)?.role!=="npc"||!Number.isFinite(trust)||trust<0)return null;
+  if(!Number.isInteger(g.clock?.night)||!Number.isFinite(g.clock?.minutes)||!A?.presence?.(id,g.clock)||!A.presence(id,{minutes:(g.clock.minutes+minutes)%1440}))return null;
+  if(g.court?.sanctions?.restrictedUntil>=g.clock.night)return null;
+  return {id,name:npc.name,trust};
+ }
+ function enchantmentPlan(g,place){
+  const c=enchantContact(g,place,10);
+  if(!c||c.trust!==0||(g.character?.disciplines?.Presencia||0)<3||g.mechanics?.powerHistory?.[enchantKey(g)]||activeInvitation(g))return null;
+  const inv=g.mechanics?.invocation;
+  if(inv?.status==="accepted"&&inv.night===g.clock.night)return null;
+  return {id:"enchantment",label:"Encantamiento · pedir una audiencia para mañana a "+c.name+" · Carisma + Empatía (dif. 7) · 10 min · 1 Vitae",contact:c.id,attr:"Carisma",skill:"Empatía",difficulty:7,blood:1,minutes:10};
+ }
+ function invitedAudience(g,place){
+  const v=g.mechanics?.enchantment,c=enchantContact(g,place,25);
+  if(!activeInvitation(g)||!c||v.place!==place||v.npc!==c.id||v.validNight!==g.clock.night||(g.character?.disciplines?.Presencia||0)<3)return null;
+  return {id:"invited-audience",label:"Cumplir la audiencia acordada con "+c.name+" · Carisma + Etiqueta (dif. 6) · 25 min",contact:c.id,attr:"Carisma",skill:"Etiqueta",difficulty:6,minutes:25,reduce:3};
+ }
+ function enchantmentNote(g){
+  if(!activeInvitation(g)){
+   const d=pressurePlace(g),id=ENCHANT_CONTACTS[d];
+   if(id&&g.embraced&&(g.character?.disciplines?.Presencia||0)>=3)return "\n\nEncantamiento: ante tensión local, acercate a "+window.VTM_NPCS?.byLocation?.[d]?.name+" en su horario. Debe conocerte y mantener una posición neutral; la conversación futura no concede privilegios.";
+   return "";
+  }
+  const v=g.mechanics.enchantment,name=window.VTM_NPCS?.byLocation?.[v.place]?.name;
+  return name?"\n\nAudiencia acordada con "+name+" en "+v.place+", sólo la noche "+v.validNight+" y en su horario, si persiste la tensión. Aceptar la cita no significa que apruebe tu explicación.":"";
+ }
  function pressureChoices(g){
   const d=pressurePlace(g),s=state(g),n=g.clock.night,c=s.repression.cells[d];
   if(!g.embraced||!c||c.points<2||c.lastAction===n||g.combat?.active||!(g.mechanics?.health>0)||window.VTM_STORY?.initialDisciplinesPending?.(g))return[];
   const options=[{id:"duty",label:"Aceptar una tarea de responsabilidad local · 30 min · 1 Voluntad",attr:"Carisma",skill:"Etiqueta",difficulty:7,will:1,minutes:30,reduce:2}];
   const contact=LINKS[d],trust=contact?window.VTM_POLITICS?.trust?.(g,contact)||0:0;
-  if(trust>=1&&g.scene==="venue"&&(window.VTM_ARCS?.presence?.(contact,g.clock)??true))
+  const invited=invitedAudience(g,d);if(invited)options.push(invited);
+  if(!invited&&trust>=1&&g.scene==="venue"&&(window.VTM_ARCS?.presence?.(contact,g.clock)??true))
    options.push({id:"audience",label:"Dar una explicación ante tu vínculo local · 25 min · Carisma + Etiqueta",attr:"Carisma",skill:"Etiqueta",difficulty:6,minutes:25,reduce:3});
   if((g.character?.disciplines?.Auspex||0)>=1)
    options.push({id:"auspex",label:"Auspex · percibir la inquietud antes de una mediación · 20 min · 1 Vitae",attr:"Percepción",skill:"Alerta",difficulty:7,blood:1,minutes:20,reduce:2});
   if((g.character?.disciplines?.Presencia||0)>=1)
    options.push({id:"presence",label:"Presencia · asumir responsabilidad ante el barrio · 20 min · 1 Vitae",attr:"Carisma",skill:"Empatía",difficulty:7,blood:1,minutes:20,reduce:3});
+  const enchant=enchantmentPlan(g,d);if(enchant)options.push(enchant);
   return options.filter(o=>(Number(g.mechanics?.will)||0)>=(o.will||0)&&(Number(g.mechanics?.blood)||0)>=(o.blood||0));
  }
  function addressPressure(g,id,place,night){
   if(pressurePlace(g)!==place||g.clock.night!==night)return null;
   const o=pressureChoices(g).find(o=>o.id===id);if(!o)return null;
   const s=state(g),c=s.repression.cells[place],m=g.mechanics;
+  if(o.id==="enchantment"){
+   if(bridge?.getGame&&bridge.getGame()!==g)return null;
+   m.powerHistory=m.powerHistory||{};m.powerHistory[enchantKey(g)]=true;m.blood-=o.blood;
+   const roll=bridge?.roll?.(o.attr,o.skill,o.difficulty)||{success:false,dice:[]},name=window.VTM_NPCS.byLocation[place].name;
+   if(roll.success)m.enchantment={status:"accepted",npc:o.contact,place,night,validNight:night+1};
+   const msg=roll.success?name+" acepta escucharte la próxima noche. «Te concedo una conversación, no un veredicto. Volvé en mi horario». Todavía no disminuye la tensión.":name+" declina la cita. «No es el momento de hablar». Gastaste la Vitae; no hubo audiencia ni cambio de confianza. Podés intentar otra vía ordinaria.";
+   push(s,"pressure:enchantment:"+place+":"+night,night,msg);bridge?.log?.(msg);bridge?.advance?.(o.minutes);bridge?.refresh?.();bridge?.save?.();
+   bridge?.ask?.("Encantamiento · respuesta a la solicitud",msg+"\nDados: "+(roll.dice||[]).join(", "),[{label:"Continuar",action:()=>{}}],"CONSECUENCIAS · "+place.toUpperCase());
+   return {success:!!roll.success,place,points:c.points,invitation:!!roll.success,cost:{blood:o.blood,will:0,minutes:o.minutes}};
+  }
+  if(o.id==="invited-audience"){
+   if(bridge?.getGame&&bridge.getGame()!==g)return null;
+   m.enchantment.status="consumed";
+  }
   c.lastAction=night;m.will=Math.max(0,(Number(m.will)||0)-(o.will||0));m.blood=Math.max(0,(Number(m.blood)||0)-(o.blood||0));
   const roll=bridge?.roll?.(o.attr,o.skill,o.difficulty)||{success:false,dice:[]};
   if(roll.success){c.points=cap(c.points-o.reduce,0,8);if(c.points<4)c.stage=c.points<2?"quiet":"warning";}
@@ -383,7 +435,7 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
    " · avisos pendientes: "+s.reports.filter(r=>!r.processed).length+" · testimonios de casos: "+Object.keys(s.courtCases).filter(source=>witnessSupport(g,{source,tradition:"mascarada"})).length+
    "\n\nTensión nocturna:\n"+PRESSURE_PLACES.map(d=>{const p=repressionStatus(g,d);return d+": "+p.label+" · "+p.points+"/8";}).join("\n")+
    "\n\nÚltimas novedades:\n"+(s.history.slice(-8).reverse().map(x=>"• "+x.text).join("\n")||"Sin incidentes registrados.")+
-   "\n\nLos rumores no equivalen a una infracción probada de la Mascarada.";
+   "\n\nLos rumores no equivalen a una infracción probada de la Mascarada."+enchantmentNote(g);
  }
  function menu(){
   const g=bridge?.getGame?.();if(!g)return;
@@ -401,5 +453,5 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
    c.fillStyle=police?"#a1c1d7":"#cbb697";c.fillRect(x-7,y-28+Math.sin(time*2),14,5);
   }
  }
- return Object.freeze({DISTRICTS,bind,init,state,district,report,exposure,power,recordPressure,recordHunt,feedingWatchSource,repressionStatus,communityResolution,pressureChoices,addressPressure,syncCases,tick,witnessSupport,heat,visible,near,interact,options,summary,bulletin,menu,draw,version:"18.0"});
+ return Object.freeze({DISTRICTS,bind,init,state,district,report,exposure,power,recordPressure,recordHunt,feedingWatchSource,repressionStatus,communityResolution,pressureChoices,addressPressure,activeInvitation,syncCases,tick,witnessSupport,heat,visible,near,interact,options,summary,bulletin,menu,draw,version:"18.0"});
 })();
