@@ -309,6 +309,8 @@ window.VTM_CITY_LIFE=(()=>{
   const heat=Number(g.cityConsequences?.heat?.[district]);
   if(Number.isFinite(heat)&&heat>=40)
    note+=(note?" ":"")+"La atención policial en las calles hace que muchos midan sus palabras.";
+  const pressure=window.VTM_CITY_CONSEQUENCES?.repressionStatus?.(g,district);
+  if(pressure?.stage==="pressure")note+=(note?" ":"")+"Los vecinos necesitan una explicación; la tensión persiste aunque la patrulla no esté presente.";
   const campaign=window.VTM_CONSPIRACY?.publicReaction?.(g,district)?.text;
   if(campaign)note+=(note?" ":"")+campaign;
   return note;
@@ -338,6 +340,9 @@ window.VTM_CITY_LIFE=(()=>{
   const exposure=Math.max(0,Number(g.exposure)||0);
   const heat=Math.max(0,Number(g.cityConsequences?.heat?.[district])||0);
   const known=!!g.elizabeth?.hunters;
+  const tension=window.VTM_CITY_CONSEQUENCES?.repressionStatus?.(g,district);
+  if(tension?.stage==="pressure")return "La tensión del barrio ha crecido desde las advertencias anteriores. Se percibe vigilancia desconocida; no permite identificar a nadie.";
+  if(tension?.stage==="warning")return "El barrio está inquieto desde los incidentes recientes. Todavía no hay confirmación de quién observa ni de sus motivos.";
   if(!known&&exposure<35&&heat<40)return "";
   const chance=exposure>=70||heat>=70?1:
    exposure>=50||heat>=55?.8:known?.55:.4;
@@ -394,7 +399,7 @@ window.VTM_CITY_LIFE=(()=>{
   const record={night,district:g.district,choice,outcome,summary};
   state.surveillanceEpisodes.push(record);
   state.surveillanceEpisodes=state.surveillanceEpisodes.slice(-16);
-  if(outcome==="noticed")api?.exposure?.(5,"Una investigación de vigilancia desconocida llamó la atención.");
+  if(outcome==="noticed"){api?.exposure?.(5,"Una investigación de vigilancia desconocida llamó la atención.");window.VTM_CITY_CONSEQUENCES?.recordPressure?.(g,g.district,"surveillance",1);}
   api?.log?.("Vigilancia sin verificar en "+g.district+": "+summary);
   api?.save?.();api?.refresh?.();
   return record;

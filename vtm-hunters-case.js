@@ -278,6 +278,7 @@ window.VTM_HUNTERS_CASE=(()=>{
    "Distribuiste un aviso de seguridad restringido. Las fuentes independientes documentan una red de vigilancia vinculada a la caza de Vástagos y avisos anónimos; alertar a los contactos deja un rastro. No identifican al informante ni permiten acusar a Mercier o Perrin.";
   s.history.push("Noche "+night(g)+": expediente operativo cerrado; "+(choice==="secure"?"custodia discreta.":"aviso restringido."));
   s.history=s.history.slice(-16);
+  if(choice==="alert")window.VTM_CITY_CONSEQUENCES?.recordPressure?.(g,"paris","operational-alert",2);
   return{choice,message,exposure:choice==="alert"?4:0};
  }
  // Alternativas a la investigación convencional. La tirada comprueba los

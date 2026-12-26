@@ -791,9 +791,11 @@
     const roll=dicePool("Percepción","Callejeo",7,cost);
     const result=M.huntResult(game,roll,approach);
     if(!result)return;
+    const tensionMinutes=CIV?.repressionStatus?.(game)?.extraMinutes||0;
     VITAE?.afterHunt(game,result,roll);
     const huntingCase=COURT.hunting(game,game.scene==="venue"?game.venue:null,{success:roll.success});
     if(huntingCase)log("La caza en otro dominio quedó anotada para su eventual revisión por la corte.");
+    CIV?.recordHunt?.(game,result,roll,huntingCase);
     if(result.exposure)exposure(result.exposure,"La caza nocturna puso en riesgo la Mascarada.");
     if(result.moral&&ST?.moralTest){
      const moral=ST.moralTest(game,1);
@@ -801,14 +803,15 @@
      log(account);result.description+=" "+account;
     }
     log(roll.success?"Te alimentaste sin matar.":"La presa escapó.");
-    advanceClock(result.minutes||25);hud();save();traitsResult("La sed de sangre",result,roll);
+    if(tensionMinutes)result.description+=" La tensión del lugar añadió "+tensionMinutes+" minutos.";
+    advanceClock((result.minutes||25)+tensionMinutes);hud();save();traitsResult("La sed de sangre",result,roll);
    }
    if(!preview||!preview.approaches.length){execute("normal");return;}
    if(!preview.allowed){askMenu("La sed de sangre",preview.blocked,[{label:"Regresar",action:traitsMenu}],"LA SANGRE");return;}
    const profile=diceProfile(JSON.parse(JSON.stringify(game)),"Percepción","Callejeo",focus?1:0);
    const chances=M.huntForecast(profile.count,7,3);
    const choices=preview.approaches.map(a=>({
-    label:a.label+" · "+a.minutes+" min · sangre 1–"+a.maxBlood+" · exposición +"+a.successHeat+"/+"+a.failureHeat+(a.moral?" · Conciencia":""),
+    label:a.label+" · "+(a.minutes+(CIV?.repressionStatus?.(game)?.extraMinutes||0))+" min · sangre 1–"+a.maxBlood+" · exposición +"+a.successHeat+"/+"+a.failureHeat+(a.moral?" · Conciencia":""),
     action:()=>execute(a.id)
    }));
    if(!focus&&preview.will>0)choices.push({label:"Concentrarte con Voluntad · +1 dado (1 punto sólo al cazar)",action:()=>traitsHunt(true)});
@@ -1487,6 +1490,7 @@
   const trust=clamp(baseTrust+(standing>=20?1:standing<=-20?-1:0),-3,3);
   const opts=[];
   if(game.embraced&&POL.PLAYERS[npc.id])opts.push({label:"Negociar favores, deudas y servicios políticos",action:()=>POLUI.npcMenu(npc.id)});
+  if(CIV?.repressionStatus?.(game)?.stage!=="quiet"&&CIV?.pressureChoices?.(game)?.length)opts.push({label:"Hablar de la tensión del dominio",action:()=>{if(game===owner&&npcAtVenue(npc))CIV.menu();}});
   if(npc.id==="guardiana")opts.push({label:"Pedir acceso a los asuntos de la corte de Pierre Duvalier",action:COURTUI.page});
   // La campaña usa las conversaciones con informantes presentes, no sólo el menú Acciones.
   if(CONSP&&game.conspiracy?.started&&(
