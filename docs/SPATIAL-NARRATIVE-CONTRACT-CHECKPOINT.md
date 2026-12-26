@@ -1,0 +1,32 @@
+# RPG checkpoint 29 · Espacios, orientación y recorrido físico
+
+## Contrato narrativo/funcional para geometría y arte
+
+El mapa es una representación topológica de ocho barrios (no escala geográfica real de París). Cada edificio principal, comerciante, nota, actor y salida mantiene su ID y condición narrativa aunque cambien sus coordenadas. No trasladar evidencias ni colocar una puerta sin una salida física accesible. La escala visual debe ser coherente en la escena: actor y puertas, mesas/sillas, coches y calles, con profundidad/perspectiva consistente. La colisión se mide sobre suelo, no sobre altura proyectada de fachadas. El radio de colisión actual es 8 unidades lógicas, el de pathfinding 11; pasajes transitables necesitan al menos 22 unidades más margen, preferentemente 28+. El sprite, la figura de puerta y los muebles deben compartir una escala visual legible; no afirmar equivalencias métricas históricas sin fuente.
+
+| Barrio | Principal/NPC y anclas narrativas | Notas y comercios por ID | Adyacencia |
+|---|---|---|---|
+| Passy | Marcus; encargo Wyndham/RPG narrativo, sellos Tremere, informe Elizabeth, firma conspiración | portero/jardin; passy-anticuario, passy-conserjeria | S Hemeroteca, E StJuly |
+| StJuly | Isabelle; fuente Dupont, mediación Etienne, correspondencia, garantía testimonios y clan | acera/portada; stjuly-floristeria, stjuly-cafe | W Passy, E Elíseo, S Bastilla |
+| Elíseo | Guardiana; acceso por credencial/tirada, horario 20–04, Corte, EP47, desenlace; no abrir puerta por arte | guardia/fuente; elysee-galeria, elysee-notaria | W StJuly, S SaintDenis |
+| Hemeroteca | Dupont 19–02, fuentes iniciales, edición/fotografía conspiración, portal apartamento Elizabeth gated por expediente | prensa/biblioteca; hemeroteca-libreria, hemeroteca-encuadernacion | N Passy, E Bastilla, S Policía, oeste sin vecino |
+| Bastilla | Lucien 19–02, vínculos Brujah, investigación y refugio Bapthiste gated garaje+4 pruebas | graffiti/bar; bastilla-bar, bastilla-estudio | N StJuly, S Túneles, W Hemeroteca, E SaintDenis |
+| SaintDenis | John 22–04, testigos y cierre EP47; garaje Vasseur gated por referencia Mathieu/Lucien/Erebos | taller/cruce; saintdenis-lavanderia, saintdenis-reparaciones | N Elíseo, W Bastilla |
+| Policía | Archivista 18–05, Claire/archivo, Dupont, EP47, Principado y conspiración | patrulla/expedientes; policia-cafeteria, policia-copisteria | N Hemeroteca, E Túneles |
+| Túneles | Ingrid 20–05, Caso03, garantías y red, ruta Principado | rejilla/desague; tuneles-almacen, tuneles-electronica | N Bastilla, W Policía |
+
+### Espacios interiores/canon que NO mover semánticamente
+- Residencia de cada clan: sala con Domitor, retrato/invitación; despacho con correspondencia, armario y mapa; aposentos con baúl, cuaderno, ventana. La puerta de la sala sale a París, dos puertas a habitaciones propias y retorno. Asegurar lados/exposición accesible; la invitación no equivale a permiso del Elíseo. Conservar objetos por ID.
+- Venue típico: salida por puerta inferior, interlocutor accesible, punto de trabajo de campo y decoración observacional distintos. Hemeroteca, archivo, club, taller, etc. deben mostrar muebles plausibles y no convertir punto de trabajo en decorado inaccesible. Mantener horario de NPC y accesos.
+- Apartamento: mesa/agenda, teléfono, fotos, ventana; Madeleine y Claire con rutas caminables. Garaje: coche, recibos, cámara, puerta de servicio; Vasseur. Refugio: Bapthiste, vigilante, mesa/documentos y retirada. Cada portal preserva sus requisitos y retorno a escena de origen; los objetos no conceden nuevas pruebas sin cotejo.
+- Las fachadas y puertas secundarias no pueden atravesarse; áreas de interacción han de alcanzarse desde suelo caminable. Salidas N/S/E/W deben desembocar en el borde **opuesto de llegada** del barrio adyacente y con orientación coherente. Migración de guardados antiguos conserva escena/barrio e IDs; las coordenadas antiguas se ajustan a suelo válido, sin otorgar misión, clave o evidencia. Recomendación técnica: retorno de venue/sidevenue asociado a ID de puerta además de posición antigua, y evitar el spawn fijo en una calle que ya no exista.
+
+### Prototipo Hemeroteca acordado con arte y técnica
+Dos T desplazadas hacia norte y sur, avenida E–O hasta Bastilla, límite oeste plaza/medianera sin vecino. Mantener accesos físicos, sin teleportar desde una nota. Arte propone anclas de referencia (sujetas a QA geométrico): venue (155,137), prensa (92,137), biblioteca (222,137), librería (250,219), encuadernación (415,137), mapa (48,218), N (318,62), E (441,178), S (152,267). RPG usa IDs de `T.nearby`, no esas coordenadas. Técnica mantiene `T.arrival(dir,dest,origin)` con semántica dirección de desplazamiento.
+
+## Arco pequeño: orientación del barrio
+Durante primer expediente Dupont, observar **prensa** y **biblioteca** caminando por Hemeroteca registra dos referencias públicas, 4 minutos por primera observación. No son pruebas. La segunda señala la salida sur: al activarla físicamente (sin usar mapa o teletransporte), queda registrada la llegada por calle al Archivo Policial. Observar **expedientes** desde fachada permite una vía adicional Percepción + Investigación en el registro, con el mismo requisito, coste, riesgo y fuente que la consulta normal. No da XP ni duplicados, comparte intento por noche, consume la orientación al utilizarla y deja intacta la posibilidad de entrar directamente/seguir otras rutas de campaña. Las notas antiguas no crean automáticamente el recorrido; se pueden reexaminar in situ. Diario orienta sólo si se ha comenzado el paseo.
+Se corrigió un defecto físico preexistente: `districtInteract` pasaba la dirección inversa a `T.arrival`, desplazando al personaje al extremo lejano del nuevo barrio. Ahora pasa dirección de desplazamiento y origen/destino, sin cambiar colisiones ni topología.
+
+## QA
+`node tests/spatial-discovery-routes.test.js`: diez módulos completos y función `districtInteract` real extraída. 103 aproximaciones alcanzables mediante canStand/path/nearby: 8 barrios, 16 tiendas, notas, salidas, puntos de vivienda/venue, 3 interiores y actores. Recorrido Hemeroteca→Archivo sólo al activar salida físicamente, orientación tras observación, carga v1, prueba única, legado sin falsos recorridos. Este test mide geometría base que antecede al nuevo piloto; cuando cambien anclas, usar las nuevas consultas de geometría por distrito y conservar comprobaciones de semántica/alcance, no los números antiguos. Pendiente QA física del prototipo por técnica/arte.

@@ -1261,8 +1261,9 @@
    if(found.type==="map"){leaveDistrict();return;}
    if(found.type==="shop"){enterShop(found.shop);return;}
    if(found.type==="neighbour"){
-     const opposite={north:"south",south:"north",west:"east",east:"west"}[found.dir];
-     enterDistrict(found.target,T.arrival(opposite),false);return;
+     const from=game.district;
+     if(ST.spatialCrossing?.(game,from,found.target,found.dir))log("Seguiste la salida peatonal hacia el Archivo Policial.");
+     enterDistrict(found.target,T.arrival(found.dir,found.target,from),false);return;
    }
    if(found.type==="venue"){
      const loc=D.locations.find(l=>l.id===game.district);
@@ -1277,7 +1278,9 @@
        log("Exploraste "+T.byId[game.district].name+": "+found.detail.title+".");
        hud();save();
      }
-     askMenu(found.detail.title,found.detail.text+(seen?"\n\nYa observaste este rincón del barrio.":""),
+     const spatial=ST.spatialNote?.(game,game.district,found.detail.id);
+     if(spatial){log(spatial);advanceClock(4);save();}
+     askMenu(found.detail.title,found.detail.text+(seen?"\n\nYa observaste este rincón del barrio.":"")+(spatial?"\n\n"+spatial:""),
       [{label:"Continuar el recorrido",action:()=>{}}],"EXPLORACIÓN · "+T.byId[game.district].name.toUpperCase());
    }
  }
@@ -2532,7 +2535,7 @@
   const p=document.createElement("p");p.textContent="Domitor: "+D.clans[game.character.clan].master+" · Aprecio: "+game.appreciation+"/100 · Encargos completados: "+game.questIndex+" · Estado: "+(game.embraced?"Vástago":"Ghoul");root.appendChild(p);
   const priorities=document.createElement("p");priorities.textContent="Prioridad de esta noche: "+domitorObjective()+" "+(ST.noviceGuidance?.(game)||"");root.appendChild(priorities);
   const nightEntry=document.createElement("p");nightEntry.textContent="Agenda nocturna: "+(ST.nightIntent?.(game)?.label||"sin preparación elegida")+(game.story?.nightReport?" · "+game.story.nightReport.message:"");root.appendChild(nightEntry);const agendaButton=document.createElement("button");agendaButton.textContent="Consultar prioridades nocturnas";agendaButton.addEventListener("click",()=>{$("journalModal").classList.add("hidden");nightPlanMenu();});root.appendChild(agendaButton);
-  const early=ST.earlyObjectives?.(game);if(early){const optional=document.createElement("p");optional.textContent="Opcional · "+early.optional;root.appendChild(optional);if(game.scene==="venue"&&game.activeQuest==="archivos"&&!ST.earlySourceReason(game,game.venue)){const field=document.createElement("button");field.textContent="Consultar la fuente de este lugar";field.addEventListener("click",()=>{$("journalModal").classList.add("hidden");researchLead(D.locations.find(x=>x.id===game.venue));});root.appendChild(field);}if(game.scene==="venue"&&game.venue==="hemeroteca"&&early.total>=2){const talk=document.createElement("button");talk.textContent="Hablar con Dupont o consultar su horario";talk.addEventListener("click",()=>{$("journalModal").classList.add("hidden");confrontDupont();});root.appendChild(talk);}}
+  const early=ST.earlyObjectives?.(game);if(early){const optional=document.createElement("p");optional.textContent="Opcional · "+early.optional;root.appendChild(optional);const spatial=ST.spatialGuidance?.(game);if(spatial){const clue=document.createElement("p");clue.textContent=spatial;root.appendChild(clue);}if(game.scene==="venue"&&game.activeQuest==="archivos"&&!ST.earlySourceReason(game,game.venue)){const field=document.createElement("button");field.textContent="Consultar la fuente de este lugar";field.addEventListener("click",()=>{$("journalModal").classList.add("hidden");researchLead(D.locations.find(x=>x.id===game.venue));});root.appendChild(field);}if(game.scene==="venue"&&game.venue==="hemeroteca"&&early.total>=2){const talk=document.createElement("button");talk.textContent="Hablar con Dupont o consultar su horario";talk.addEventListener("click",()=>{$("journalModal").classList.add("hidden");confrontDupont();});root.appendChild(talk);}}
   if(ST.mentorGuidance?.(game)){const mentor=document.createElement("p");mentor.textContent=ST.mentorGuidance(game);root.appendChild(mentor);}
   if(ST.developmentGuidance?.(game)){const development=document.createElement("p");development.textContent=ST.developmentGuidance(game);root.appendChild(development);const learn=document.createElement("button");learn.textContent="Consultar aprendizaje pendiente";learn.addEventListener("click",()=>{$("journalModal").classList.add("hidden");SU.disciplineProgress?.();});root.appendChild(learn);}
   if(game.activeQuest){const q=questObj(game.activeQuest),r=document.createElement("p");r.textContent="Misión actual: "+q.title+" — "+q.summary+(game.readyReport?" / Regresá a informar.":"");root.appendChild(r);}

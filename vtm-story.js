@@ -383,6 +383,38 @@ window.VTM_STORY=(()=>{
   const message="Noche "+g.clock.night+" · "+(changes.length?changes.join(" · "):"sin cambios nuevos en las reservas registradas.");
   const s=init(g);s.nightReport={night:g.clock.night,message};return message;
  }
+ // Orientación física opcional del primer caso. Sólo los puntos públicos
+ // existentes del barrio y un cruce por su salida real pueden abrir la vía.
+ function spatialDiscovery(g){
+  const v=g?.story?.spatialDiscovery;
+  return v&&typeof v==="object"&&!Array.isArray(v)&&["streets","crossing","archive","ready","used"].includes(v.stage)?v:null;
+ }
+ function spatialNote(g,district,id){
+  if(g?.scene!=="district"||g.district!==district||g.activeQuest!=="archivos"||g.readyReport||g.arc?.outcome||g.combat?.active)return null;
+  const near=window.VTM_DISTRICTS?.nearby?.(g);if(near?.type!=="note"||near.detail?.id!==id)return null;
+  const s=init(g);let p=spatialDiscovery(g);
+  if(district==="hemeroteca"&&["prensa","biblioteca"].includes(id)){
+   if(!p)p=s.spatialDiscovery={stage:"streets",seen:{},startedNight:g.clock.night};
+   if(p.stage!=="streets")return null;
+   p.seen=p.seen||{};if(p.seen[id])return null;p.seen[id]=true;
+   if(p.seen.prensa&&p.seen.biblioteca){p.stage="crossing";return "Las dos observaciones públicas orientan tu búsqueda. El Archivo Policial queda al sur: seguí la salida real del barrio y observá su fachada.";}
+   return "La observación aporta contexto, no una prueba. Podés recorrer el otro rincón del barrio antes de visitar el Archivo Policial.";
+  }
+  if(district==="policia"&&id==="expedientes"&&p?.stage==="archive"){
+   p.stage="ready";p.readyNight=g.clock.night;
+   return "Reconociste el entorno del archivo desde la calle. Podrás usar esta orientación para solicitar un contraste del registro cuando entres; no has obtenido todavía una prueba.";
+  }
+  return null;
+ }
+ function spatialCrossing(g,from,target,dir){
+  const p=spatialDiscovery(g);if(!p||p.stage!=="crossing"||g.scene!=="district"||g.district!==from||from!=="hemeroteca"||target!=="policia"||dir!=="south"||window.VTM_DISTRICTS?.neighbour?.(from,dir)!==target||g.activeQuest!=="archivos"||g.readyReport||g.arc?.outcome)return false;
+  const near=window.VTM_DISTRICTS?.nearby?.(g);if(near?.type!=="neighbour"||near.dir!==dir||near.target!==target)return false;
+  p.stage="archive";p.crossedNight=g.clock.night;return true;
+ }
+ function spatialGuidance(g){
+  const p=spatialDiscovery(g);if(!p||g.activeQuest!=="archivos"||g.arc?.outcome||g.readyReport)return "";
+  return p.stage==="streets"?"Orientación opcional: observá prensa y biblioteca del barrio de Hemeroteca.":p.stage==="crossing"?"Orientación opcional: cruzá a pie hacia el sur, al Archivo Policial.":p.stage==="archive"?"Orientación opcional: observá las ventanas del archivo desde la calle.":p.stage==="ready"?"Orientación del archivo lista. En el edificio se habilita un enfoque por Percepción + Investigación.":"Orientación del archivo utilizada; el resultado está en el expediente.";
+ }
  // El primer expediente distingue reunir de contrastar. No crea nuevas
  // fuentes ni recompensa reintentos. Los horarios se consultan, no se alteran.
  function earlySourceReason(g,id){
@@ -398,6 +430,7 @@ window.VTM_STORY=(()=>{
   if(earlySourceReason(g,id))return[];
   const src=window.VTM_CONTENT.investigation.sources[id],recheck=g.arc.clues.includes(id);
   const options=[{id:"direct",label:recheck?"Volver a contrastar la referencia":"Examinar la fuente",attr:src.attr,skill:src.skill,difficulty:src.difficulty,minutes:recheck?15:12}];
+  if(id==="policia"&&spatialDiscovery(g)?.stage==="ready")options.push({id:"spatial",label:"Consultar el registro usando la orientación del barrio",attr:"Percepción",skill:"Investigación",difficulty:6,minutes:recheck?15:12});
   if((g.character.backgrounds?.Contactos||0)>=2)options.push({id:"contacts",label:"Consultar tus Contactos",attr:"Carisma",skill:"Callejeo",difficulty:6,minutes:recheck?20:15});
   return options;
  }
@@ -407,6 +440,7 @@ window.VTM_STORY=(()=>{
   a.findings=a.findings&&typeof a.findings==="object"&&!Array.isArray(a.findings)?a.findings:{};
   a.findings[id]={quality:roll.success?"verified":a.findings[id]?.quality==="legacy"?"legacy":"partial",method,night:g.clock.night};
   if(first)a.clues.push(id);
+  if(method==="spatial"){const p=spatialDiscovery(g);p.stage="used";p.usedNight=g.clock.night;}
   return {first,verified:roll.success,minutes:option.minutes,risk:roll.success?0:9,description:roll.success?src.success:src.failure};
  }
  function earlyObjectives(g){
@@ -613,5 +647,5 @@ window.VTM_STORY=(()=>{
   if(!roll.success)g.mechanics.will=Math.max(0,g.mechanics.will-1);
   return {roll,afraid:!roll.success};
  }
- return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,nightMinutesRemaining,nightIntent,nightChoices,selectNightIntent,nightBonus,consumeNightBonus,nightSnapshot,nightTransition,earlySourceReason,earlySourcePaths,recordEarlySource,earlyObjectives,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
+ return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,nightMinutesRemaining,nightIntent,nightChoices,selectNightIntent,nightBonus,consumeNightBonus,nightSnapshot,nightTransition,spatialDiscovery,spatialNote,spatialCrossing,spatialGuidance,earlySourceReason,earlySourcePaths,recordEarlySource,earlyObjectives,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
 })();
