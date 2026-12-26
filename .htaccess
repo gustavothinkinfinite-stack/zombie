@@ -2,6 +2,7 @@
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteRule ^(?:docs|tests|tools|\.github|\.git)(?:/|$) - [F,L,NC]
+RewriteRule ^art-prototype/characters/(?:avatar-prototype|avatar-rig-source)(?:/|$) - [F,L,NC]
 RewriteRule (?:^|/)\.[^/]+ - [F,L]
 RewriteRule \.(?:md|cjs)$ - [F,L,NC]
 </IfModule>
