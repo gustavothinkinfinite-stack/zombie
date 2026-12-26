@@ -173,7 +173,7 @@ window.VTM_CITY_LIFE=(()=>{
    const w=people[j],prior=pedestrian(g,j,time-.12),dx=w.x-prior.x,dy=w.y-prior.y;
    const facing0=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
    const headFacing=fx?window.VTM_NOIR_ATMOSPHERE?.civilianPose(g,w,facing0,time,j)||facing0:facing0;
-   if(pictorial&&window.VTM_NOIR_ACTORS?.draw(c,w.x,w.y-(layout?1:3),{coat:w.coat,skin:w.face,scale:layout?.civilianScale||.52,walking:true,facing:facing0,headFacing,cycle:time*(layout?.88:.38)+j,time,hair:["#392d2c","#837b78","#1d2026","#604538"][j%4],hairstyle:["corto","recogido","largo","corto"][j%4],detail:["ninguno","bufanda","broche","lentes"][j%4]}))continue;
+   if(pictorial&&window.VTM_NOIR_ACTORS?.draw(c,w.x,w.y-(layout?0:3),{coat:w.coat,skin:w.face,scale:layout?.civilianScale||.52,groundAnchor:!!layout,walking:true,facing:facing0,headFacing,cycle:time*(layout?.88:.38)+j,time,hair:["#392d2c","#837b78","#1d2026","#604538"][j%4],hairstyle:["corto","recogido","largo","corto"][j%4],detail:["ninguno","bufanda","broche","lentes"][j%4]}))continue;
    human(c,w.x,w.y,w.coat,w.face,time);
   }
   for(const s of active(g)){

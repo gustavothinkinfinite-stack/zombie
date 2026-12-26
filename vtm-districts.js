@@ -52,7 +52,7 @@ window.VTM_DISTRICTS=(()=>{
   if(!dest)return {...(entrances[dir]||{x:240,y:195})};
   const opposite={north:"south",south:"north",west:"east",east:"west"}[dir],l=pilot(dest);
   if(l){const e=l.exits[opposite];return e?{x:e.x,y:e.y}:{...l.spawn};}
-  return {...(entrances[pilot(origin)?dir:opposite]||{x:240,y:195})};
+  return {...(entrances[dir]||{x:240,y:195})};
  }
  function point(id,name){return byId[id]?.details.find(o=>o.id===name)||null;}
  const rect=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.ceil(w)),Math.max(1,Math.ceil(h)));};

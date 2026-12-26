@@ -173,7 +173,7 @@ window.VTM_HUNTERS=(()=>{
  function draw(ctx,g,time=0){
   const p=position(g);if(!p||!ctx)return;
   // Neutral silhouette: only position()/mode already visible to the player. No faction or identity information.
-  const layout=window.VTM_URBAN_LAYOUT?.byId?.[g.district];const noir=(!!layout||window.VTM_NOIR_BACKPLATE?.active())&&window.VTM_NOIR_ACTORS?.draw(ctx,p.x,p.y,{npc:{skin:"#8b8178",hair:"#30313a",color:"#292e38"},walking:p.mode==="tail",facing:"down",cycle:time,time,scale:layout?.actorScale||.65});
+  const layout=window.VTM_URBAN_LAYOUT?.byId?.[g.district];const noir=(!!layout||window.VTM_NOIR_BACKPLATE?.active())&&window.VTM_NOIR_ACTORS?.draw(ctx,p.x,p.y,{npc:{skin:"#8b8178",hair:"#30313a",color:"#292e38"},walking:p.mode==="tail",facing:"down",cycle:time,time,scale:layout?.actorScale||.65,groundAnchor:!!layout});
   if(!noir){ctx.fillStyle="#141820aa";ctx.fillRect(p.x-9,p.y+9,18,4);
   ctx.fillStyle="#44434a";ctx.fillRect(p.x-6,p.y-11,12,19);
   ctx.fillStyle="#9f978e";ctx.fillRect(p.x-4,p.y-17,8,7);
