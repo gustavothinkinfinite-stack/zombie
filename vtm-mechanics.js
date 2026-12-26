@@ -162,13 +162,24 @@ window.VTM_MECHANICS=(()=>{
   reward(game,p.reward,Math.min(2,level));
   return {exposure:p.risk||0,description:p.text+" Tenés "+m.power.charges+" tirada(s) compatibles potenciadas.",cost};
  }
- function huntResult(game,roll){
+ // Opciones de juego abstractas, no recetas de conducta real. El modo normal
+ // conserva exactamente las constantes del prototipo anterior.
+ const HUNT_APPROACHES=Object.freeze({
+  prudent:Object.freeze({label:"Contener la Bestia",minutes:35,successHeat:1,failureHeat:8,maxBlood:2,difficulty:7,moral:false}),
+  normal:Object.freeze({label:"Caza habitual",minutes:25,successHeat:2,failureHeat:12,maxBlood:3,difficulty:7,moral:false}),
+  reckless:Object.freeze({label:"Ceder a la urgencia de la Bestia",minutes:15,successHeat:5,failureHeat:16,maxBlood:3,difficulty:7,moral:true})
+ });
+ function huntResult(game,roll,approach="normal"){
+  if(!Object.prototype.hasOwnProperty.call(HUNT_APPROACHES,approach)||typeof roll?.success!=="boolean")return null;
+  const a=HUNT_APPROACHES[approach];
   const m=init(game),key="hunt:"+(game.venue||game.scene);
   if(!game.embraced||used(game,key)||m.blood===10)return null;
   mark(game,key);
-  if(roll.success){m.blood=clamp(m.blood+Math.max(1,Math.min(3,roll.net)),0,10);return {exposure:2,description:"Te alimentás sin matar a la víctima. Recuperás sangre, pero siempre queda algún riesgo."};}
+  m.huntHistory=Array.isArray(m.huntHistory)?m.huntHistory.filter(x=>x&&typeof x==="object").slice(-23):[];
+  m.huntHistory.push({night:game.clock.night,place:game.venue||game.scene,approach,success:roll.success});
+  if(roll.success){m.blood=clamp(m.blood+Math.max(1,Math.min(a.maxBlood,Number(roll.net)||1)),0,10);return {exposure:a.successHeat,minutes:a.minutes,approach,moral:a.moral,description:"Te alimentás sin matar a la víctima. Recuperás sangre, pero siempre queda algún riesgo."};}
   m.will=clamp(m.will-1,0,game.character.willpower);
-  return {exposure:12,description:"La presa escapa y los testigos advierten movimientos extraños. Perdés 1 Voluntad."};
+  return {exposure:a.failureHeat,minutes:a.minutes,approach,moral:a.moral,description:"La presa escapa y los testigos advierten movimientos extraños. Perdés 1 Voluntad."};
  }
  function nextNight(game){
   const m=init(game);
@@ -183,5 +194,5 @@ window.VTM_MECHANICS=(()=>{
    " · Ventajas: pistas "+t.pista+", cobertura "+t.cobertura+", influencia "+t.influencia+", preparación "+t.preparacion+
    (m.power?" · "+m.power.name+" ("+m.power.charges+" tiradas)":"");
  }
- return {actions:A,backgrounds:B,powers:POWERS,init,used,allowed,modifiers,actionResult,backgroundResult,powerResult,huntResult,nextNight,summary,reward,mark};
+ return {actions:A,backgrounds:B,powers:POWERS,init,used,allowed,modifiers,actionResult,backgroundResult,powerResult,huntResult,HUNT_APPROACHES,nextNight,summary,reward,mark};
 })();
