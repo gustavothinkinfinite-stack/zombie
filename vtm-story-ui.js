@@ -86,25 +86,54 @@ window.VTM_STORY_UI=(()=>{
   const categories=["Atributo","Habilidad","Virtud","Humanidad","Voluntad"];
   if(g.embraced)categories.push("Disciplina");
   api.ask("Experiencia y aprendizaje","Puntos de experiencia disponibles: "+g.story.xp+
-   " · Obtenidos: "+g.story.totalXp+".\nLos rasgos crecen mediante experiencia ganada en escenas y encargos. Los cambios quedan guardados.",
-   categories.map(cat=>({label:"Mejorar "+cat,action:()=>trainingCategory(cat)}))
+   " · Obtenidos: "+g.story.totalXp+".\nLos rasgos crecen mediante experiencia ganada en escenas y encargos. Los cambios quedan guardados."+(S.developmentGuidance(g)?"\n\n"+S.developmentGuidance(g):"")+(g.embraced?"\nLas Disciplinas requieren práctica y consolidación en otra noche; los demás rasgos se mejoran directamente.":""),
+   (S.trainingPlan(g)?[{label:"Continuar aprendizaje de Disciplina",action:disciplineProgress}]:[]).concat(categories.map(cat=>({label:"Mejorar "+cat,action:()=>trainingCategory(cat)})))
     .concat([{label:"Cerrar",action:()=>{}}]),"PROGRESIÓN");
  }
  function trainingCategory(category){
   const g=game(),c=g.character;
+  if(category==="Disciplina"&&S.trainingPlan(g))return disciplineProgress();
   const entries=category==="Atributo"?Object.keys(c.attr):category==="Habilidad"?Object.keys(c.skills):
-   category==="Virtud"?Object.keys(c.virtues):category==="Disciplina"?D.clans[c.clan].disciplines:
+   category==="Virtud"?Object.keys(c.virtues):category==="Disciplina"?[...new Set([...D.clans[c.clan].disciplines,...Object.keys(c.disciplines||{}).filter(n=>c.disciplines[n]>0)])]:
    [category];
   const values={Atributo:c.attr,Habilidad:c.skills,Virtud:c.virtues,Disciplina:c.disciplines};
   const options=entries.map(name=>{
    const current=values[category]?values[category][name]||0:category==="Humanidad"?c.humanity:c.willpower;
    const price=S.xpPrice(c,category,name,g.embraced);
-   return {label:name+" "+current+" → "+(current+1)+(price===null?" · máximo":" · "+price+" PX"),
-    disabled:!price||g.story.xp<price,action:()=>improve(category,name)};
+   const reason=category==="Disciplina"?S.disciplineTrainingReason(g,name):null;
+   const known=category==="Disciplina"?window.VTM_TACTICS?.POWERS?.[name]?.[current]?.[0]:null;
+   return {label:name+" "+current+" → "+(current+1)+(price===null?" · máximo":" · "+price+" PX")+(known?" · "+known:"")+(reason?" · "+reason:""),
+    disabled:!price||g.story.xp<price||!!reason,action:()=>category==="Disciplina"?startDiscipline(name):improve(category,name)};
   });
   options.push({label:"Regresar",action:training});
   api.ask("Mejorar "+category,"Experiencia actual: "+g.story.xp+" PX. Sólo se habilitan los rasgos que podés pagar.",
    options,"APRENDIZAJE");
+ }
+ function startDiscipline(name){
+  const g=game(),reason=S.disciplineTrainingReason(g,name);if(reason)return;
+  const price=S.xpPrice(g.character,"Disciplina",name,true),rank=(g.character.disciplines?.[name]||0)+1,night=g.clock.night;
+  const power=window.VTM_TACTICS?.POWERS?.[name]?.[rank-1];
+  const own=S.clanPowers(g).includes(name);
+  api.ask("Aprender "+name+" "+rank,
+   (own?"Tu Domitor te orientará en este don de tu clan.":"Practicás un don previamente aprendido, sin adquirir una Disciplina externa nueva.")+
+   "\\nSesión: 25 minutos y 1 Vitae. Comprometés "+price+" PX ahora; el círculo se consolida en el refugio desde la noche siguiente. No hay PX nuevos por practicar."+
+   (power?"\\nPróximo don: "+power[0]+". "+power[3]:""),
+   [{label:"Comenzar sesión de aprendizaje",action:()=>{if(game()!==g||g.clock.night!==night)return;const t=S.startDisciplineTraining(g,name);if(!t)return;api.log("Iniciaste el aprendizaje de "+name+".");api.advance(t.minutes);api.refresh();api.save();disciplineProgress();}},{label:"Volver",action:()=>trainingCategory("Disciplina")}],"DESARROLLO DE LA SANGRE");
+ }
+ function disciplineProgress(){
+  const g=game(),t=S.trainingPlan(g);
+  if(!t)return training();
+  const reason=S.finishTrainingReason(g),opts=[];
+  opts.push({label:"Consolidar el círculo · 15 min"+(reason?" · "+reason:""),disabled:!!reason,action:()=>{
+   if(game()!==g)return;const out=S.finishDisciplineTraining(g);if(!out)return;
+   api.log("Consolidaste "+out.name+" "+out.value+".");api.advance(out.minutes);api.refresh();api.save();
+   api.ask("Círculo aprendido",out.name+" sube a "+out.value+". Ya podés utilizar las acciones de ese rango. Verificá la ficha y las escenas correspondientes.",[{label:"Continuar",action:()=>{}}],"DESARROLLO");
+  }});
+  opts.push({label:"Cancelar aprendizaje y recuperar "+t.cost+" PX (no la Vitae)",action:()=>{
+   if(game()!==g)return;const out=S.cancelDisciplineTraining(g);if(!out)return;api.log("Cancelaste el aprendizaje; recuperaste "+out.refund+" PX.");api.refresh();api.save();training();
+  }});
+  opts.push({label:"Volver al juego",action:()=>{}});
+  api.ask("Aprendizaje en curso",S.developmentGuidance(g)+"\\nLos dones actuales no cambian hasta consolidar el círculo. La Vitae utilizada no se devuelve.",opts,"PROGRESIÓN · DISCIPLINAS");
  }
  function improve(category,name){
   const g=game(),result=S.improve(g,category,name);
@@ -131,5 +160,5 @@ window.VTM_STORY_UI=(()=>{
  function summary(){
   const g=game();return g?"Humanidad "+g.character.humanity+"/10 · Experiencia "+S.init(g).xp+" PX":"";
  }
- return {bind,openScene,training,checkHunger,summary};
+ return {bind,openScene,training,disciplineProgress,checkHunger,summary};
 })();

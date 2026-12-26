@@ -658,6 +658,7 @@
   if(!game.hasSpoken){game.hasSpoken=true;log("Has hablado con tu Domitor por primera vez.");save();}
   const clan=D.clans[game.character.clan],name=clan.master;
   const choices=[];
+  if(game.embraced)choices.push({label:"Aprender Disciplinas con tu Domitor",action:SU.training});
   if(game.appreciation>=100&&!game.embraced)choices.push({label:"Solicitar el Abrazo",action:offerEmbrace});
   if(game.readyReport)choices.push({label:"Informar del encargo concluido",action:reportQuest});
   if(!game.activeQuest&&!game.readyReport)choices.push({label:"Solicitar un nuevo encargo",action:requestQuest});
@@ -2483,6 +2484,7 @@
   const root=$("journalDetail");root.innerHTML="";
   const p=document.createElement("p");p.textContent="Domitor: "+D.clans[game.character.clan].master+" · Aprecio: "+game.appreciation+"/100 · Encargos completados: "+game.questIndex+" · Estado: "+(game.embraced?"Vástago":"Ghoul");root.appendChild(p);
   const priorities=document.createElement("p");priorities.textContent="Prioridad de esta noche: "+domitorObjective()+" "+(ST.noviceGuidance?.(game)||"");root.appendChild(priorities);
+  if(ST.developmentGuidance?.(game)){const development=document.createElement("p");development.textContent=ST.developmentGuidance(game);root.appendChild(development);const learn=document.createElement("button");learn.textContent="Consultar aprendizaje pendiente";learn.addEventListener("click",()=>{$("journalModal").classList.add("hidden");SU.disciplineProgress?.();});root.appendChild(learn);}
   if(game.activeQuest){const q=questObj(game.activeQuest),r=document.createElement("p");r.textContent="Misión actual: "+q.title+" — "+q.summary+(game.readyReport?" / Regresá a informar.":"");root.appendChild(r);}
   if(game.activeQuest==="archivos"||game.arc.outcome){
    const p=document.createElement("p");p.textContent="Caso Dupont: "+game.arc.clues.length+" fuentes investigadas · "+game.arc.clues.map(k=>C.investigation.sources[k]?.name||k).join(", ")+". "+(game.arc.outcome?"Resolución: "+game.arc.outcome.approach+".":"Visitá dos fuentes y hablá con Dupont en la hemeroteca.");

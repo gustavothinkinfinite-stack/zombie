@@ -324,10 +324,69 @@ window.VTM_STORY=(()=>{
   if(category==="Voluntad")return cur;
   return null;
  }
+ // Desarrollo de Disciplinas: una sesión supervisada/privada y consolidación
+ // posterior. Los PX se comprometen una sola vez; el círculo no existe hasta
+ // concluir. Las partidas antiguas mantienen todos sus círculos y PX.
+ function trainingPlan(g){
+  const t=g?.story?.disciplineTraining;
+  if(!t||t.status!=="pending"||!Number.isInteger(t.cost)||t.cost<1||!Number.isInteger(t.from)||t.from<0||t.from>=5||
+   !Number.isInteger(t.startedNight)||!Number.isInteger(t.dueNight)||t.dueNight!==t.startedNight+1||
+   !["domitor","practice"].includes(t.route)||typeof t.name!=="string"||typeof t.clan!=="string")return null;
+  const expected=xpPrice({clan:t.clan,disciplines:{[t.name]:t.from}},"Disciplina",t.name,true);
+  return expected===t.cost?t:null;
+ }
+ function disciplineTrainingReason(g,name){
+  if(!g?.embraced)return "El ghoul aún no aprende Disciplinas.";
+  if(initialDisciplinesPending(g))return "Completá los tres círculos iniciales.";
+  if(g.combat?.active||!(g.mechanics?.health>0))return "Necesitás estar a salvo y en condiciones de practicar.";
+  if(trainingPlan(g))return "Ya hay una Disciplina en aprendizaje.";
+  if(g.story?.lastDisciplineTrainingNight===g.clock?.night)return "Ya empezaste una sesión de Disciplina esta noche.";
+  const price=xpPrice(g.character,"Disciplina",name,true);
+  if(!price)return "Disciplina no disponible o rango máximo.";
+  if((Number(g.story?.xp)||0)<price)return "No tenés suficientes PX.";
+  if((Number(g.mechanics?.blood)||0)<1)return "Necesitás 1 Vitae para la sesión.";
+  const own=clanPowers(g).includes(name);
+  if(own&&(g.scene!=="house"||!g.hasSpoken))return "Regresá a la residencia y hablá con tu Domitor.";
+  if(!own&&!(["house","study","quarters"].includes(g.scene)))return "La práctica de una Disciplina ya conocida requiere el refugio.";
+  return null;
+ }
+ function startDisciplineTraining(g,name){
+  if(disciplineTrainingReason(g,name))return null;
+  const c=g.character,s=init(g),from=Number(c.disciplines?.[name])||0,cost=xpPrice(c,"Disciplina",name,true);
+  s.xp-=cost;g.mechanics.blood--;s.lastDisciplineTrainingNight=g.clock.night;
+  s.disciplineTraining={status:"pending",name,clan:c.clan,from,cost,route:clanPowers(g).includes(name)?"domitor":"practice",startedNight:g.clock.night,dueNight:g.clock.night+1};
+  s.history.unshift({night:g.clock.night,training:"Sesión de "+name+" (en aprendizaje)",price:cost});
+  return {...s.disciplineTraining,minutes:25};
+ }
+ function finishTrainingReason(g){
+  const t=trainingPlan(g);if(!t)return "No hay aprendizaje pendiente.";
+  if(!g.embraced||initialDisciplinesPending(g)||g.combat?.active||!(g.mechanics?.health>0))return "Primero recuperate y completá tus dones iniciales.";
+  if(g.clock.night<t.dueNight)return "La práctica se consolida desde la noche "+t.dueNight+".";
+  if(!["house","study","quarters"].includes(g.scene))return "Regresá al refugio para consolidar el aprendizaje.";
+  if(g.character.clan!==t.clan||(Number(g.character.disciplines?.[t.name])||0)!==t.from)return "El aprendizaje no coincide con tu ficha actual. Podés anularlo.";
+  return null;
+ }
+ function finishDisciplineTraining(g){
+  if(finishTrainingReason(g))return null;
+  const t=trainingPlan(g),s=init(g);g.character.disciplines[t.name]=t.from+1;
+  s.disciplineTraining={...t,status:"done",finishedNight:g.clock.night};
+  s.history.unshift({night:g.clock.night,training:"Disciplina "+t.name+" (consolidada)",price:0});
+  return {name:t.name,value:t.from+1,remaining:s.xp,minutes:15};
+ }
+ function cancelDisciplineTraining(g){
+  const t=trainingPlan(g);if(!t||g.combat?.active)return null;
+  const s=init(g);s.xp+=t.cost;
+  s.disciplineTraining={...t,status:"cancelled",cancelledNight:g.clock.night};
+  s.history.unshift({night:g.clock.night,training:"Aprendizaje cancelado de "+t.name,price:-t.cost});
+  return {name:t.name,refund:t.cost,remaining:s.xp};
+ }
+ function developmentGuidance(g){
+  const p=trainingPlan(g);return p?"Aprendizaje: "+p.name+" "+p.from+"→"+(p.from+1)+" · "+p.cost+" PX comprometidos · "+(g.clock.night>=p.dueNight?"volvé al refugio para consolidar.":"disponible desde noche "+p.dueNight+"."):"";
+ }
  function improve(g,category,name){
   const s=init(g),c=g.character,price=xpPrice(c,category,name,g.embraced);
   const target={Atributo:c.attr,Habilidad:c.skills,Virtud:c.virtues,Disciplina:c.disciplines}[category];
-  if(g.initialDisciplines?.status==="pending")return null;
+  if(g.initialDisciplines?.status==="pending"||(category==="Disciplina"&&trainingPlan(g)))return null;
   if(price===null||!price||s.xp<price)return null;
   if(target){
    if(!(name in target) && category!=="Disciplina")return null;
@@ -369,5 +428,5 @@ window.VTM_STORY=(()=>{
   if(!roll.success)g.mechanics.will=Math.max(0,g.mechanics.will-1);
   return {roll,afraid:!roll.success};
  }
- return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
+ return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
 })();
