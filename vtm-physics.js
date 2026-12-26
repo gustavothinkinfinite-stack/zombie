@@ -85,7 +85,8 @@ function canStand(scene,x,y,r=radius(scene)){
  });
 }
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function nearestFree(scene,x,y,r=radius(scene)){
+// Migrated invalid positions in measured scenes need routing clearance, not just body radius.
+function nearestFree(scene,x,y,r=districtGeometry[sceneKey(scene)]?clearanceFor(scene):radius(scene)){
  const withinX=clamp(x,r+16,W-r-16),withinY=clamp(y,r+42,H-r-7);
  if(canStand(scene,withinX,withinY,r))return{x:withinX,y:withinY};
  let best=null,dMin=Infinity;

@@ -54,7 +54,7 @@ window.VTM_HUNTERS=(()=>{
   const s=init(g),id=episode.night+":"+episode.district;
   if(s.resolved[id])return null;
   const scene=physicalScene(g,physics);
-  if(s.follower){if(s.follower.source!==id||s.follower.night!==g.clock.night)return null;if(scene==="district:hemeroteca"&&!physics.canStand(scene,s.follower.x,s.follower.y)){const safe=physics.nearestFree(scene,s.follower.x,s.follower.y);s.follower.x=safe.x;s.follower.y=safe.y;routes.delete(g);}return s.follower;}
+  if(s.follower){if(s.follower.source!==id||s.follower.night!==g.clock.night)return null;if(physics.sceneInfo?.(scene)?.unitsPerMeter===10&&!physics.canStand(scene,s.follower.x,s.follower.y)){const safe=physics.nearestFree(scene,s.follower.x,s.follower.y);s.follower.x=safe.x;s.follower.y=safe.y;routes.delete(g);}return s.follower;}
   const possible=[[320,225],[80,169],[420,260],[240,260]]
    .map(([x,y])=>physics.nearestFree(scene,x,y))
    .filter(p=>physics.canStand(scene,p.x,p.y)&&Math.hypot(g.x-p.x,g.y-p.y)>=75)
@@ -93,7 +93,7 @@ window.VTM_HUNTERS=(()=>{
   const next=route.points[0];if(!next)return;
   const dist=Math.hypot(next.x-p.x,next.y-p.y);
   if(dist<4){route.points.shift();return;}
-  const speed=scene==="district:hemeroteca"?20:48,t=Math.min(speed*dt,dist)/dist;
+  const speed=physics.sceneInfo?.(scene)?.unitsPerMeter===10?20:48,t=Math.min(speed*dt,dist)/dist;
   const moved=physics.slide(scene,p.x,p.y,(next.x-p.x)*t,(next.y-p.y)*t);
   if(moved.moved){p.x=moved.x;p.y=moved.y;}else route.delay=0;
  }

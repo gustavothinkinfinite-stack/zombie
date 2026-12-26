@@ -28,13 +28,14 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
    if(window.VTM_NOIR_CITY_MAP){let state=window.VTM_NOIR_CITY_MAP.status();for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=window.VTM_NOIR_CITY_MAP.status();}out.push({kind:"atlas",id:"paris",state});}
    for(const id of ["domitor-toreador","domitor-ventrue","domitor-tremere","domitor-nosferatu","domitor-brujah","domitor-gangrel","domitor-malkavian","isabelle","dupont","keeper-hemeroteca-libreria"]){const obj=window.VTM_NOIR_CHARACTER_ART;if(!obj)break;let state=obj.status(id);for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}out.push({kind:"character",id,state});}
    for(const id of ["corto","largo","recogido"]){const obj=window.VTM_PAINTED_AVATAR;if(!obj)break;let state=obj.status({hairstyle:id});for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status({hairstyle:id});}out.push({kind:"avatar",id,state});}
-   const cars=window.VTM_URBAN_CARS;if(cars){const c=document.createElement("canvas").getContext("2d");cars.draw(c,"compact");let state=cars.status();for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=cars.status();}out.push({kind:"urbanVehicles",id:"hemeroteca",state});}
+   const cars=window.VTM_URBAN_CARS;if(cars){const c=document.createElement("canvas").getContext("2d");for(const id of ["hemeroteca","passy"]){cars.draw(c,id==="passy"?"sedan":"compact",id);let state=cars.status(id);for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=cars.status(id);}out.push({kind:"urbanVehicles",id,state});}}
    for(const id of [0,1,2]){const obj=window.VTM_NOIR_CIVILIANS;let state=obj.status(id);for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}out.push({kind:"civilian",id:String(id),state});}
    return out;
   });
   assert.ok(pictures.every(p=>["ready","unavailable"].includes(p.state)),JSON.stringify(pictures));
   assert.ok(pictures.filter(p=>p.id.includes(":house")||p.id.startsWith("domitor-")).every(p=>p.state==="ready"),"Every clan asset required in C08");
   assert.ok(pictures.filter(p=>p.kind==="civilian").length===3&&pictures.filter(p=>p.kind==="civilian").every(p=>p.state==="ready"),"All three civilian atlases packaged");
+  assert.ok(pictures.filter(p=>p.kind==="urbanVehicles").length===2&&pictures.filter(p=>p.kind==="urbanVehicles").every(p=>p.state==="ready"),"Both measured city fleets packaged");
   console.log("DEMO ASSETS "+JSON.stringify(pictures));
   assert.equal(errors.length,0,errors.join("\n"));
   console.log("OK: demo extraída abre en localhost, sin partida previa, creador funcional");

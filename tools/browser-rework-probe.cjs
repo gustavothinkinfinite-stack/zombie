@@ -118,7 +118,7 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
     if(pending){localStorage.setItem(saveKey,pending);sessionStorage.removeItem("__noir_probe_pending");}
    },key);
    await page.addInitScript(()=>{const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage;window.__qaDistrictAssets={};proto.drawImage=function(source,...args){if(source?.src&&source.src.includes("/art-prototype/")){const name=source.src.split("/").at(-1);window.__qaDistrictAssets[name]={width:source.naturalWidth,height:source.naturalHeight,count:(window.__qaDistrictAssets[name]?.count||0)+1};}return draw.call(this,source,...args);};});
-   const finalPlate={passy:"passy-estates.webp",stjuly:"stjuly-nocturne.webp",elysee:"elysee-square.webp",hemeroteca:"hemeroteca-urban.webp",bastilla:"bastilla-courtyards.webp",saintdenis:"saintdenis-railyard.webp",policia:"policia-civic.webp",tuneles:"tuneles-waterworks.webp"};
+   const finalPlate={passy:"passy-urban.webp",stjuly:"stjuly-nocturne.webp",elysee:"elysee-square.webp",hemeroteca:"hemeroteca-urban.webp",bastilla:"bastilla-courtyards.webp",saintdenis:"saintdenis-railyard.webp",policia:"policia-civic.webp",tuneles:"tuneles-waterworks.webp"};
    const art=[];
    const districts=await page.evaluate(()=>window.VTM_DISTRICTS.defs.map(x=>x.id));
    for(const id of districts){
@@ -144,19 +144,19 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
     art.push({id,actualEntry:true,backplate:state,appearancePersisted:true,exit:true,finalPlate:finalPlate[id]});
    }
    if(await page.evaluate(()=>!!document.querySelector(".stage-rail"))){
-    await page.route("**/passy-estates.webp",route=>route.abort());
-    await page.evaluate(key=>{const g=JSON.parse(localStorage.getItem(key)),loc=window.VTM_DATA.locations.find(x=>x.id==="passy");g.scene="paris";g.district=null;g.x=(loc.x+loc.w/2)/2.1;g.y=(loc.y+loc.h/2)/2;g.cityPos={x:g.x,y:g.y};sessionStorage.setItem("__noir_probe_pending",JSON.stringify(g));},key);
+    await page.route("**/stjuly-nocturne.webp",route=>route.abort());
+    await page.evaluate(key=>{const g=JSON.parse(localStorage.getItem(key)),loc=window.VTM_DATA.locations.find(x=>x.id==="stjuly");g.scene="paris";g.district=null;g.x=(loc.x+loc.w/2)/2.1;g.y=(loc.y+loc.h/2)/2;g.cityPos={x:g.x,y:g.y};sessionStorage.setItem("__noir_probe_pending",JSON.stringify(g));},key);
     await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();await page.locator("#world").focus();await page.keyboard.press("e");await page.locator("#dialogOptions button").filter({hasText:"Explorar las calles de"}).click();
-    await page.waitForFunction(()=>window.__qaDistrictAssets["passy-backplate.webp"]?.count>0,null,{timeout:12000});assert.equal((await read()).district,"passy");
-    await page.locator("#stageMapExit").click();await page.unroute("**/passy-estates.webp");art.push({district:"passy",directAssetBlocked:true,legacyFallbackDrawn:true});
+    await page.waitForFunction(()=>window.__qaDistrictAssets["stjuly-backplate.webp"]?.count>0,null,{timeout:12000});assert.equal((await read()).district,"stjuly");
+    await page.locator("#stageMapExit").click();await page.unroute("**/stjuly-nocturne.webp");art.push({district:"stjuly",directAssetBlocked:true,legacyFallbackDrawn:true});
    }
    for(const [from,dir,to] of [["passy","east","stjuly"],["stjuly","west","passy"]]){
     await page.evaluate(({key,from,dir})=>{
      const g=JSON.parse(localStorage.getItem(key)),D=window.VTM_DISTRICTS,P=window.VTM_PHYSICS;
-     g.scene="district";g.district=from;g.venue=null;const gate=D.exits[dir];
+     g.scene="district";g.district=from;g.venue=null;const gate=window.VTM_URBAN_LAYOUT?.byId?.[from]?.exits?.[dir]||D.exits[dir],scene=P.sceneFor(g);
      let point=null;for(let dy=-10;dy<=10&&!point;dy+=5)for(let dx=-10;dx<=10&&!point;dx+=5){
       const candidate={x:gate.x+dx,y:gate.y+dy};const trial={...g,...candidate};
-      if(P.canStand("district",candidate.x,candidate.y)&&D.nearby(trial)?.type==="neighbour"&&D.nearby(trial).dir===dir)point=candidate;
+      if(P.canStand(scene,candidate.x,candidate.y)&&D.nearby(trial)?.type==="neighbour"&&D.nearby(trial).dir===dir)point=candidate;
      }
      if(!point)throw Error("Salida vecina no accesible: "+from+"/"+dir);
      Object.assign(g,point);sessionStorage.setItem("__noir_probe_pending",JSON.stringify(g));
