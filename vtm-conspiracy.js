@@ -128,12 +128,15 @@ window.VTM_CONSPIRACY=(()=>{
   if(story){story.xp+=points;story.totalXp+=points;}
   return points;
  }
+ const incapacitated=g=>g?.mechanics?.health===0;
+ const incapacityText="Estás incapacitado. Podés consultar el expediente, pero necesitás recuperarte antes de actuar.";
  function allowed(g){
   if(!g?.principado?.dossier)return "El prólogo documental debe entregarse primero a la Guardiana del Elíseo.";
   if(!g.access?.elysee)return "Debés conservar el permiso de acceso al Elíseo.";
   return null;
  }
  function start(g){
+  if(incapacitated(g))return {error:incapacityText};
   const s=init(g),reason=allowed(g);
   if(reason)return {error:reason};
   if(s.started)return {error:"La investigación ya está abierta."};
@@ -192,6 +195,7 @@ window.VTM_CONSPIRACY=(()=>{
   return {text:"",difficulty:0};
  }
  function witnessConversation(g,id,choice){
+  if(incapacitated(g))return {error:incapacityText};
   const s=init(g),r=witnessReaction(g,id),lead=BY_ID[id];
   if(!r||!(r.available&&["reassure","listen"].includes(choice)||r.aftermath&&choice==="aftermath"))
    return {error:"No hay una conversación nueva disponible con esta fuente aquí."};
@@ -258,6 +262,7 @@ window.VTM_CONSPIRACY=(()=>{
   return supernaturalPaths.find(p=>method==="discipline:"+p.id&&p.lead===lead.id)?.text||lead.proof;
  }
  function investigate(g,id,method="document"){
+  if(incapacitated(g))return {error:incapacityText};
   const s=init(g),lead=BY_ID[id];
   if(!s.started||s.ending||!lead||lead.act>Math.min(s.chapter,3)||g.combat?.active)return {error:"La fuente no está disponible en este capítulo."};
   if(!at(g,lead.place))return {error:"Tenés que visitar "+lead.place+" para contrastar esta pista."};
@@ -340,6 +345,7 @@ window.VTM_CONSPIRACY=(()=>{
   return {success:roll.success,protected:w.protected===true,id,method:p.id,cost:p.cost};
  }
  function protect(g,id,choice){
+  if(incapacitated(g))return {error:incapacityText};
   const s=init(g),lead=BY_ID[id];
   if(!lead||!has(g,id)||!at(g,lead.place)||!["protect","pressure"].includes(choice)||s.ending||g.combat?.active)
    return {error:"No podés intervenir sobre este testimonio aquí."};
@@ -375,6 +381,7 @@ window.VTM_CONSPIRACY=(()=>{
   return {success:!!roll.success,choice,id,protected:!!w.protected};
  }
  function secureRecords(g){
+  if(incapacitated(g))return {error:incapacityText};
   const s=init(g),key=g.clock.night+":safe-records";
   if(!s.started||s.ending||!["house","study","quarters"].includes(g.scene)||!LEADS.some(x=>has(g,x.id))||
      s.pressure<1||s.attempts[key])return {error:"Esta noche no hay una nueva reorganización del expediente disponible."};
@@ -390,6 +397,7 @@ window.VTM_CONSPIRACY=(()=>{
   return {success:!!roll.success,pressure:s.pressure};
  }
  function closeAct(g){
+  if(incapacitated(g))return {error:incapacityText};
   const s=init(g),act=s.chapter,info=ACTS[act];
   if(!s.started||s.ending||act>=4)return {error:"No hay acto pendiente de cerrar."};
   if(count(g,act)<info.threshold)return {error:"Necesitás tres pruebas independientes en este acto."};
@@ -420,6 +428,7 @@ window.VTM_CONSPIRACY=(()=>{
   bridge?.save?.();bridge?.refresh?.();bridge?.ask?.("Revelación corroborada",SECRETS.identity,[{label:"Preparar la decisión final",action:menu}],"CAMPAÑA · REVISIÓN DE PRUEBAS");return {revealed:true};
  }
  function finaleAvailable(g,choice){
+  if(incapacitated(g))return incapacityText;
   const s=init(g),ending=ENDINGS[choice];
   if(!s.started||s.chapter!==4||!canReadRevelation(g)||s.ending)return "Todavía no alcanzaste la decisión final.";
   if(!ending)return "Desenlace desconocido.";
@@ -512,9 +521,9 @@ window.VTM_CONSPIRACY=(()=>{
   const s=init(g),p=summary(g),opts=[];
   const prereq=allowed(g);
   if(!s.started){
-   if(!prereq)opts.push({label:"Abrir investigación reservada del Principado",action:()=>{start(g);menu();}});
+   if(!prereq&&!incapacitated(g))opts.push({label:"Abrir investigación reservada del Principado",action:()=>{start(g);menu();}});
    opts.push({label:"Volver",action:()=>{}});
-   bridge?.ask?.("La conspiración del Principado",prereq||
+   bridge?.ask?.("La conspiración del Principado",incapacitated(g)?incapacityText:prereq||
     "El prólogo está entregado. Podés iniciar una investigación formal y separada, que no interferirá con tus otros encargos.",
     opts,"FASE XXI · CAMPAÑA");return;
   }
@@ -588,8 +597,8 @@ window.VTM_CONSPIRACY=(()=>{
    for(const p of protectionPowers(g,lead.id))opts.push({label:window.VTM_STORY?.decisionLabel?.({label:p.label+" · "+lead.title,attr:p.attr,skill:p.skill,difficulty:p.difficulty,minutes:p.minutes,blood:p.cost,forecast:bridge?.forecast?.(p.attr,p.skill,p.difficulty,0),note:"requiere confianza · protección voluntaria"})||p.label,action:()=>{if(bridge.getGame()===g&&g.clock.night===night)protectDiscipline(g,lead.id,p.id);}});
   }
   opts.push({label:"Cerrar",action:()=>{}});
-  bridge?.ask?.(s.ending?"El destino del Principado":"Crónicas de París · "+chapter.name,body,
-    opts,"FASE XXI · LA CONSPIRACIÓN");
+  bridge?.ask?.(s.ending?"El destino del Principado":"Crónicas de París · "+chapter.name,body+(incapacitated(g)?"\n\n"+incapacityText:""),
+    incapacitated(g)?[{label:"Cerrar",action:()=>{}}]:opts,"FASE XXI · LA CONSPIRACIÓN");
  }
  return Object.freeze({LEADS,ACTS,ENDINGS,bind,init,start,tick,count,secured,supporters,
   investigate,disciplinePaths,investigateDiscipline,protect,protectionPowers,protectDiscipline,nextObjective,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,proofComplete,canReadRevelation,recheckFinale,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
