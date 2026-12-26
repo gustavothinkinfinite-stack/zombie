@@ -1115,7 +1115,142 @@ window.VTM_URBAN_LAYOUT=(()=>{
     "width": 34,
     "range": 24
   }
-}});
+}, "venue:elysee":{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "bounds": {
+    "x": 17,
+    "y": 42,
+    "w": 446,
+    "h": 243
+  },
+  "spawn": {
+    "x": 240,
+    "y": 247
+  },
+  "door": {
+    "x": 240,
+    "y": 278,
+    "width": 54,
+    "range": 24
+  },
+  "exitApproach": {
+    "x": 240,
+    "y": 267
+  },
+  "title": "Elíseo",
+  "palette": [
+    "#454b55",
+    "#c0b89e",
+    "#d2c3a4",
+    "#8f7376",
+    "#9d855d"
+  ],
+  "obstacles": [
+    {
+      "id": "statue-plinth",
+      "x": 218,
+      "y": 52,
+      "w": 44,
+      "h": 36
+    },
+    {
+      "id": "column-NW",
+      "x": 67,
+      "y": 64,
+      "w": 20,
+      "h": 20
+    },
+    {
+      "id": "column-NE",
+      "x": 393,
+      "y": 64,
+      "w": 20,
+      "h": 20
+    },
+    {
+      "id": "bench-W",
+      "x": 30,
+      "y": 94,
+      "w": 26,
+      "h": 72
+    },
+    {
+      "id": "bench-E",
+      "x": 424,
+      "y": 94,
+      "w": 26,
+      "h": 72
+    },
+    {
+      "id": "column-W",
+      "x": 67,
+      "y": 137,
+      "w": 20,
+      "h": 20
+    },
+    {
+      "id": "column-E",
+      "x": 393,
+      "y": 137,
+      "w": 20,
+      "h": 20
+    },
+    {
+      "id": "protocol-desk",
+      "x": 110,
+      "y": 170,
+      "w": 85,
+      "h": 34
+    },
+    {
+      "id": "protocol-chair",
+      "x": 138,
+      "y": 146,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "id": "console-E",
+      "x": 384,
+      "y": 211,
+      "w": 57,
+      "h": 24
+    }
+  ],
+  "anchors": {
+    "workfield": {
+      "x": 152,
+      "y": 216,
+      "range": 30,
+      "marker": {
+        "x": 184,
+        "y": 183
+      }
+    },
+    "display": {
+      "x": 240,
+      "y": 100,
+      "range": 30,
+      "marker": {
+        "x": 264,
+        "y": 82
+      }
+    },
+    "npc": {
+      "x": 315,
+      "y": 107,
+      "range": 32
+    }
+  },
+  "npc": {
+    "x": 315,
+    "y": 107
+  },
+  "purpose": "Ceremonial axial hall segmented by physical marble columns, inward side waiting benches, statue, protocol desk, Guardiana independent. No raised dais or invented throne."
+}
+});
  function roomObjects(room,clan,objects=[]){const l=rooms[clan+":"+room];return l?objects.map(o=>l.anchors[o.id]?{...o,...l.anchors[o.id]}:o):objects;}
  function pathPosition(points,progress,turn=32){
   // Quadratic fillets are sampled into short segments; no instantaneous 90-degree turn.
