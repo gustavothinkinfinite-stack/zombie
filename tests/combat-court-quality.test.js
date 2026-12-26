@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
-const window={};for(const f of ["vtm-data.js","vtm-mechanics.js","vtm-equipment.js","vtm-vitae.js","vtm-tactics.js","vtm-economy.js","vtm-court.js","vtm-story.js","vtm-world-powers.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",f),"utf8"),{window});
+const window={};for(const f of ["vtm-data.js","vtm-npcs.js","vtm-mechanics.js","vtm-equipment.js","vtm-vitae.js","vtm-tactics.js","vtm-economy.js","vtm-court.js","vtm-story.js","vtm-world-powers.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",f),"utf8"),{window});
 const T=window.VTM_TACTICS,M=window.VTM_MECHANICS,C=window.VTM_COURT,V=window.VTM_VITAE,EC=window.VTM_ECONOMY,W=window.VTM_WORLD_POWERS,ST=window.VTM_STORY;
 const make=()=>({character:{clan:"Toreador",attr:{Destreza:5,Astucia:5,Resistencia:3,Percepción:3},skills:{Atletismo:5,Investigación:3,Medicina:1},disciplines:{Celeridad:2,Auspex:1},virtues:{Autocontrol:3,Conciencia:3,Coraje:3},willpower:4,humanity:6,backgrounds:{Recursos:1}},clock:{night:1,minutes:1300},embraced:true,scene:"venue",venue:"saintdenis",access:{elysee:true},mechanics:{health:7,blood:7,will:4},factions:{camarilla:0},exposure:20});
 let g=make();M.init(g);V.init(g);assert.ok(T.start(g,"saintdenis").started);
@@ -15,7 +15,7 @@ const lost=T.deal(g,6,"letal");assert.equal(lost.amount,2);assert.equal(g.mechan
 assert.ok(T.cast(g,"Auspex",0).error);assert.equal(T.catalog(g,"Auspex")[0].available,false);
 assert.ok(W.available(g,"Auspex").includes("incapacitado"));assert.ok(ST.qualifications(g,{power:"Auspex",minPower:1,powerCost:1}).includes("incapacitado"));
 window.VTM_HUNTERS={canFight:()=>true};g.hunters={follower:{source:"test"}};assert.ok(T.startStreet(g).error);
-g.scene="house";assert.equal(M.refugeRecovery(g).cost,1);assert.equal(g.mechanics.health,1);assert.equal(g.mechanics.blood,3);assert.equal(T.cast(g,"Auspex",0).cost,1);
+g.scene="house";assert.equal(M.refugeRecovery(g).cost,1);assert.equal(g.mechanics.health,1);assert.equal(g.mechanics.blood,3);assert.ok(T.cast(g,"Auspex",0).error);assert.equal(g.mechanics.blood,3,"Sin fuente contextual no consume Vitae tras recuperarse");
 g.initialDisciplines={status:"pending",draft:{Auspex:3}};assert.ok(T.cast(g,"Auspex",0).error);
 g=make();T.start(g,"saintdenis");delete g.combat.active.encounterId;g.mechanics.powerHistory={"1|celerity|1":true};assert.equal(T.catalog(g,"Celeridad")[0].used,true);
 g=make();g.mechanics.health=3;g.mechanics.damage={contundente:7,letal:2,agravado:1};T.init(g);assert.equal(g.mechanics.damage.agravado,1);assert.equal(g.mechanics.damage.letal,2);assert.equal(g.mechanics.damage.contundente,1);
@@ -30,7 +30,7 @@ assert.equal(C.trial(g,ca.id,"testimony",bad).verdict,"sanctioned");assert.equal
 g=JSON.parse(JSON.stringify(g));g.clock.night++;M.nextNight(g);EC.nextNight(g);assert.ok(C.audience(g,"apology",good).success);assert.equal(C.init(g).sanctions.restrictedUntil,g.clock.night);assert.ok(C.canAudience(g));
 g.clock.night++;M.nextNight(g);EC.nextNight(g);assert.equal(C.canAudience(g),null);assert.ok(C.audience(g,"apology",good).success);assert.equal(C.init(g).sanctions.restrictedUntil,0);
 assert.ok(C.audience(g,"apology",good).error);g.arc={clues:["a","b","c"],findings:{a:{quality:"verified"},b:{quality:"partial"}}};assert.equal(C.documentSupport(g),3); // 1 verified, 1 legacy, 1 research support
-g=make();g.scene="venue";g.venue="policia";g.activeQuest="archivos";g.arc={clues:[],findings:{}};const res=W.use(g,"Auspex",{net:2,dice:[9,9]});assert.equal(res.success,true);assert.equal(g.arc.findings.policia.quality,"partial");assert.equal(C.documentSupport(g),0);
+g=make();g.scene="venue";g.venue="policia";g.x=130;g.y=143;g.activeQuest="archivos";g.arc={clues:[],findings:{}};const res=W.use(g,"Auspex",{net:2,dice:[9,9]});assert.equal(res.success,true);assert.equal(g.arc.findings.policia.quality,"partial");assert.equal(C.documentSupport(g),0);
 g=make();for(let n=0;n<55;n++){const x=C.addCase(g,"mascarada","archive:"+n,1,"Archivado "+n);x.status="dismissed";}
 const current=C.addCase(g,"dominio","current",2,"Caso abierto");assert.ok(C.hearable(g).some(x=>x.id===current.id));assert.equal(C.addCase(g,"mascarada","archive:0",1,"No repetir"),null);
 console.log("OK: multi-encuentro, daño/recuperación y hambre, límites de poder, audiencias no repetibles, censuras independientes y archivo durable.");
