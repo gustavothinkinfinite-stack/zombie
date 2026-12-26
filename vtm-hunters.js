@@ -102,7 +102,8 @@ window.VTM_HUNTERS=(()=>{
   if(p.elapsed>=55)return finish(g,"vanished","La silueta desapareció sin dejar pruebas de sus intenciones.");
   const dist=Math.hypot(g.x-p.x,g.y-p.y),hidden=!!g.stealthChase?.crouched;
   const seen=sight(physics,p.x,p.y,g.x,g.y);
-  const observable=seen&&dist<=(hidden?45:100)+(options.sprinting&&!hidden?28:0);
+  const veil=window.VTM_WORLD_POWERS?.veilActive?.(g,{sprinting:!!options.sprinting});
+  const observable=seen&&dist<=((hidden?45:100)+(options.sprinting&&!hidden?28:0))*(veil ? 0.45 : 1);
   if(observable){p.alert=clamp(p.alert+time*(options.moving?40:18),0,100);p.lost=0;}
   else{p.alert=clamp(p.alert-time*25,0,100);if(p.mode==="tail")p.lost+=time;}
   const events=[];

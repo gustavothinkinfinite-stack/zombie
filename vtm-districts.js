@@ -291,7 +291,13 @@ window.VTM_DISTRICTS=(()=>{
    light(c,239,111,35,"109,187,152",.065+.03*Math.sin(time*1.1));
   }
  }
+ function noirMarker(c,x,y,label,active=false){
+  c.save();c.beginPath();c.arc(x,y-10,6.25,0,Math.PI*2);c.fillStyle="#121722e6";c.fill();c.lineWidth=.8;c.strokeStyle=active?"#8fc6b3":"#d8bd8d";c.stroke();
+  c.fillStyle=active?"#bde6d1":"#ead4ab";c.font="bold 7px Georgia";c.textAlign="center";c.fillText(label,x,y-7.6);c.restore();
+ }
  function base(c,d){
+  const pictorial=window.VTM_NOIR_BACKPLATE?.draw(c,d.id)===true;
+  if(!pictorial){
   rect(c,0,0,W,H,"#242a37");
   // Cuatro manzanas dejan avenidas centrales transitables y aceras laterales.
   paintBlock(c,19,51,151,70,d,1+d.x);
@@ -344,6 +350,7 @@ window.VTM_DISTRICTS=(()=>{
    rect(c,x+2,y+1,6,2,"#555a62");
    rect(c,x+4,y+3,2,1,"#a7a8a0");
   }
+  }
   // Dos locales secundarios tienen entradas propias, separadas de las notas ambientales.
   const local=window.VTM_SHOPS?.byDistrict[d.id]||[];
   for(const shop of local){
@@ -351,9 +358,10 @@ window.VTM_DISTRICTS=(()=>{
    painterDoor(c,x,y,d,shop.side);
   }
   // Arquitectura específica de cada edificio principal.
-  missionFacade(c,d);
+  if(!pictorial)missionFacade(c,d);
   // Puntos de observación al oeste y al este del cruce.
   for(const spot of d.details){
+   if(pictorial)continue;
    rect(c,spot.x-10,spot.y-22,20,10,"#171e2b");
    rect(c,spot.x-6,spot.y-20,12,6,d.lamp);
    rect(c,spot.x-4,spot.y-18,8,2,"#e8d8c6");
@@ -363,11 +371,13 @@ window.VTM_DISTRICTS=(()=>{
   for(const dir of Object.keys(edges)){
    const location=exits[dir],target=neighbour(d.id,dir);
    if(!target)continue;
+   if(pictorial){noirMarker(c,location.x,location.y,({north:'↑',south:'↓',west:'←',east:'→'})[dir]);continue;}
    rect(c,location.x-14,location.y-13,28,16,"#181f2bc9");
    rect(c,location.x-11,location.y-11,22,12,"#696777");
    const arrow={north:"^",south:"v",west:"<",east:">"}[dir];
    text(c,arrow,location.x,location.y-2,12,"#f4d8af");
   }
+  if(!pictorial){
   // Mobiliario: marquesinas, papeleras, postes y sombras de los faroles.
   // Se mantienen fuera de la zona de las dos notas interactivas y comercios.
   for(const [x,y] of [[23,146],[455,146],[167,208],[313,208]]){
@@ -417,17 +427,20 @@ window.VTM_DISTRICTS=(()=>{
    rect(c,x-6,y-35,12,6,"#698674");
   }
   architecturalTrim(c,d);
-  rect(c,0,0,480,39,"#151b28d8");
-  text(c,districtCaption(d),240,24,8,"#dfc6ab");
+  }
+  if(pictorial){c.save();const g=c.createLinearGradient(0,0,0,39);g.addColorStop(0,"#0b111bf7");g.addColorStop(1,"#0b111b00");c.fillStyle=g;c.fillRect(0,0,480,39);c.fillStyle="#e8d2af";c.font="9px Georgia";c.textAlign="center";c.fillText(districtCaption(d),240,19);c.restore();}
+  else {rect(c,0,0,480,39,"#151b28d8");text(c,districtCaption(d),240,24,8,"#dfc6ab");}
  }
  function backplate(c,id){
-  let cached=background.get(id);
+  const quality=id==='stjuly'&&window.VTM_NOIR_BACKPLATE?.status()==='ready'?'pictorial':'legacy';
+  const cacheKey=id+':'+quality;
+  let cached=background.get(cacheKey);
   if(!cached&&typeof document!=="undefined"&&document.createElement){
-   const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+   const canvas=document.createElement("canvas");canvas.width=W*2;canvas.height=H*2;
    const context=canvas.getContext("2d");
-   if(context){context.imageSmoothingEnabled=false;base(context,byId[id]);cached=canvas;background.set(id,canvas);}
+   if(context){context.imageSmoothingEnabled=false;context.setTransform?.(2,0,0,2,0,0);base(context,byId[id]);cached=canvas;background.set(cacheKey,canvas);}
   }
-  if(cached&&typeof c.drawImage==="function")c.drawImage(cached,0,0);
+  if(cached&&typeof c.drawImage==="function")c.drawImage(cached,0,0,W,H);
   else base(c,byId[id]);
  }
  function drawMapExitSign(c,time,fx){
@@ -451,9 +464,11 @@ window.VTM_DISTRICTS=(()=>{
  function draw(c,game,time,fx=true){
   const d=byId[game.district];if(!d)return;
   backplate(c,d.id);
+  const pictorial=d.id==="stjuly"&&window.VTM_NOIR_BACKPLATE?.status()==="ready";
   const observed=game.districtNotes||{};
   for(const spot of d.details){
    const found=!!observed[d.id+":"+spot.id];
+   if(pictorial){noirMarker(c,spot.x,spot.y-14,found?"✓":"?",found);continue;}
    rect(c,spot.x-6,spot.y-33,12,10,found?"#537667":"#ad8b6f");
    text(c,found?"✓":"?",spot.x,spot.y-25,9,"#faf0d8");
   }
@@ -474,8 +489,8 @@ window.VTM_DISTRICTS=(()=>{
    for(const [x,y] of [[189,112],[295,179],[30,137],[452,181]]){
     light(c,x,y,30,"248,200,141",.09+.03*Math.sin(time*1.3+x));
    }
-   // Personas anónimas, no interactuables: se apartan del centro de la escena.
-   for(let i=0;i<5;i++){
+   // Keep real interactive city actors; ambient legacy block silhouettes not used with pictorial plate.
+   for(let i=0;i<(d.id==='stjuly'&&window.VTM_NOIR_BACKPLATE?.status()==='ready'?0:5);i++){
     const x=18+((time*(4+i)+i*83)%445),y=i%2?182:136;
     if(Math.hypot(x-game.x,y-game.y)<28)continue;
     rect(c,x-4,y+9,10,3,"#10172498");
@@ -485,7 +500,8 @@ window.VTM_DISTRICTS=(()=>{
    }
   }
   // Siempre visible incluso sin efectos, por encima de los transeúntes.
-  drawMapExitSign(c,time,fx);
+  if(pictorial){noirMarker(c,83,263,"←");c.save();c.font="7px Georgia";c.fillStyle="#efd8ac";c.textAlign="center";c.fillText("MAPA DE PARÍS",83,270);c.restore();}
+  else drawMapExitSign(c,time,fx);
  }
  function nearby(game,range=31){
   const d=byId[game.district];if(!d)return null;

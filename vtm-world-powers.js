@@ -33,6 +33,7 @@ window.VTM_WORLD_POWERS=(()=>{
   let w=g.worldPowers&&typeof g.worldPowers==="object"?g.worldPowers:{};
   w.used=w.used&&typeof w.used==="object"?w.used:{};
   w.discounts=w.discounts&&typeof w.discounts==="object"?w.discounts:{};
+  w.impressions=w.impressions&&typeof w.impressions==="object"&&!Array.isArray(w.impressions)?w.impressions:{};
   g.worldPowers=w;return w;
  }
  function context(g){
@@ -41,6 +42,21 @@ window.VTM_WORLD_POWERS=(()=>{
   if(g.scene==="venue"&&D.locations.some(x=>x.id===g.venue))return {id:g.venue,shop:null,label:D.locations.find(x=>x.id===g.venue).name,kind:"venue"};
   if(g.scene==="district"&&g.district)return {id:g.district,shop:null,label:"Barrio de "+g.district,kind:"district"};
   return null;
+ }
+ const nightMinutes=g=>{const n=Number(g?.clock?.minutes);return Number.isFinite(n)?(n<360?n+1440:n):null;};
+ function veilActive(g,options={}){
+  const state=g?.worldPowers?.veil,mins=nightMinutes(g);
+  return !!(g?.embraced&&g.scene==="district"&&!options.sprinting&&state&&state.night===g.clock?.night&&
+   state.district===g.district&&mins!==null&&Number.isFinite(state.until)&&mins<state.until&&
+   (g.character.disciplines?.["Ofuscación"]||0)>=1);
+ }
+ function socialPressure(g,id){
+  const memory=g?.worldPowers?.impressions?.[id],n=g?.clock?.night;
+  if(!memory||!Number.isInteger(n))return 0;
+  const fascination=memory.presence===n?-1:0;
+  const coercion=memory.command===n-1?1:0;
+  const unease=memory.mental===n-1?1:0;
+  return clamp(fascination+coercion+unease,-1,2);
  }
  function key(g,ctx,name){return g.clock.night+"|"+ctx.id+"|"+name;}
  function available(g,name){
@@ -95,7 +111,12 @@ window.VTM_WORLD_POWERS=(()=>{
      clue="La escena ofrece detalles que podrás utilizar en una investigación futura.";
     }
    }
-   if(rule.mode==="cover"){M.reward(g,"cobertura",1);exposure=-Math.min(10,5+(g.character.disciplines[name]||1));}
+   if(rule.mode==="cover"){
+    M.reward(g,"cobertura",1);exposure=-Math.min(10,5+(g.character.disciplines[name]||1));
+    if(ctx.kind==="district"&&nightMinutes(g)!==null){
+     w.veil={night:g.clock.night,district:ctx.id,until:nightMinutes(g)+12+2*Math.min(5,g.character.disciplines[name]||1)};
+    }
+   }
    if(rule.mode==="strength"){M.reward(g,"preparacion",1);exposure=7;}
    if(rule.mode==="speed"){w.sprintNight=g.clock.night;M.reward(g,"preparacion",1);}
    if(rule.mode==="mental"){M.reward(g,"influencia",1);exposure=5;}
@@ -103,6 +124,11 @@ window.VTM_WORLD_POWERS=(()=>{
      discount=rule.mode==="command"?0.12:0.15;
      w.discounts[ctx.id]={night:g.clock.night,value:discount,source:name};
      exposure=rule.mode==="command"?8:2;
+   }
+   if(ctx.shop&&["mental","command","charm"].includes(rule.mode)){
+    const previous=w.impressions[ctx.id]&&typeof w.impressions[ctx.id]==="object"?w.impressions[ctx.id]:{};
+    const key=rule.mode==="charm"?"presence":rule.mode;
+    w.impressions[ctx.id]={...previous,[key]:g.clock.night};
    }
    if(rule.mode==="ritual")exposure=4;
   } else exposure=rule.resist?9:6;
@@ -112,8 +138,8 @@ window.VTM_WORLD_POWERS=(()=>{
   }
   return {name,label:rule.label,success,cost:rule.cost,roll,defense:opponent,
    exposure,humanity,discount,clue,
-   description:success?rule.text:"El intento no alcanza su objetivo; la Sangre se gastó igualmente.",
+   description:success?rule.text+(rule.mode==="cover"&&ctx.kind==="district"?" El velo reduce temporalmente la capacidad de los observadores de detectarte; no borra informes.":rule.mode==="charm"?" La fascinación facilita una consulta a este comerciante durante esta noche.":rule.mode==="command"||rule.mode==="mental"?" La próxima noche puede quedar desconfianza en el comercio.":""):"El intento no alcanza su objetivo; la Sangre se gastó igualmente.",
    mode:rule.mode,place:ctx.id};
  }
- return {RULES,init,context,available,catalog,use};
+ return {RULES,init,context,available,catalog,use,veilActive,socialPressure};
 })();

@@ -1,0 +1,76 @@
+"use strict";
+/* Development-only performance / viewport probe. Never use a player profile.
+ * Run with local server: node tools/browser-rework-probe.cjs
+ * Measures presented frame intervals in CI, not physical device FPS.
+ */
+const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("node:assert/strict");
+const origin="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
+const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal",width:844,height:390},{name:"mobile-vertical",width:390,height:844}];
+(async()=>{
+ const browser=await chromium.launch({headless:true}),results=[],errors=[];
+ try{
+  const context=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:"reduce",hasTouch:true});
+  const page=await context.newPage();
+  page.on("pageerror",e=>errors.push(String(e)));
+  await page.goto(origin,{waitUntil:"load"});
+  await page.evaluate(saveKey=>{
+   const d=window.VTM_DATA;
+   const attr=Object.fromEntries(Object.values(d.attributes).flat().map(n=>[n,2]));
+   const skills=Object.fromEntries(Object.values(d.abilities).flat().map(n=>[n,1]));
+   const backgrounds=Object.fromEntries(d.backgrounds.map(n=>[n,0]));backgrounds.Recursos=2;
+   const character={name:"QA rendimiento",concept:"Investigador",nature:"Superviviente",demeanor:"Protector",clan:"Toreador",
+    attr,skills,backgrounds,virtues:{Conciencia:3,Autocontrol:3,Coraje:3},humanity:6,willpower:3,disciplines:{},appearance:window.VTM_APPEARANCE.normalize()};
+   const game={version:1,character,scene:"district",district:"stjuly",x:240,y:195,appreciation:0,
+    activeQuest:null,readyReport:null,questIndex:0,history:[],embraced:false,hasSpoken:false,disciplineSpent:0,
+    observed:{},arc:{clues:[],outcome:null,visited:[]},relations:{dupont:0},exposure:0,cityPos:{x:46,y:267},
+    venue:null,districtVisited:[],districtNotes:{},venueReturn:null,sidevenue:null,sideReturn:null,localPlaces:{},
+    localClues:[],localCases:{},contactMemory:{},contactIntroductions:{},contactLeads:[],flags:{},npcRelations:{},npcFlags:{},
+    knownNpcs:[],access:{},sideQuests:{},factions:{camarilla:0,brujah:0,nosferatu:0,tremere:0},clock:{night:1,minutes:1215}};
+   localStorage.setItem(saveKey,JSON.stringify(game));
+  },key);
+  await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();
+  const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+  // Toggle FX to compare the expensive scene with ambient effects enabled.
+  if(await page.locator("#visualEffectsBtn").getAttribute("aria-pressed")==="false")await page.locator("#visualEffectsBtn").click();
+  for(const [i,v] of viewports.entries()){
+   await page.setViewportSize({width:v.width,height:v.height});
+   const world=page.locator("#world");await world.scrollIntoViewIfNeeded();
+   const box=await world.boundingBox();
+   assert.ok(box&&box.width>100&&box.height>50,"Lienzo no visible: "+v.name);
+   await page.locator("#manualSaveBtn").click();const before=await read();
+   await world.scrollIntoViewIfNeeded();
+   const rect=await world.boundingBox();
+   // Use actual rendered dimensions and pointer mapping from logical coordinates.
+   const target={x:i%2===0?220:265,y:i%2===0?145:170};
+   const point={x:rect.x+target.x/480*rect.width,y:rect.y+target.y/300*rect.height};
+   if(i===0)await page.mouse.click(point.x,point.y);else await page.touchscreen.tap(point.x,point.y);
+   // Sample the frame intervals while moving/standing in an active scene.
+   const perf=await page.evaluate(()=>new Promise(resolve=>{
+    const samples=[],start=performance.now();let previous=start;
+    function frame(now){
+     samples.push(now-previous);previous=now;
+     if(now-start<10000)requestAnimationFrame(frame);
+     else{
+      samples.sort((a,b)=>a-b);const pick=p=>samples[Math.min(samples.length-1,Math.floor(samples.length*p))];
+      const resources=performance.getEntriesByType("resource");
+      resolve({frames:samples.length,msP50:pick(.5),msP95:pick(.95),
+       framesPerSecond:samples.length/((now-start)/1000),assetTransferBytes:resources.reduce((a,r)=>a+r.transferSize,0),
+       resourceCount:resources.length});
+     }
+    }requestAnimationFrame(frame);
+   }));
+   await page.locator("#manualSaveBtn").click();const after=await read();
+   const dist=p=>Math.hypot(p.x-target.x,p.y-target.y);
+   assert.equal(after.scene,"district");assert.equal(after.district,"stjuly");
+   assert.ok(dist(after)<Math.max(14,dist(before)-5),"El pointer no se acercó al destino tras resize: "+v.name+" "+JSON.stringify({before:[before.x,before.y],after:[after.x,after.y],target}));
+   results.push({viewport:v,canvas:{width:box.width,height:box.height},target,end:{x:after.x,y:after.y},...perf});
+  }
+  assert.equal(errors.length,0,errors.join("\n"));
+  fs.writeFileSync("browser-rework-probe.json",JSON.stringify({scope:"CI Chromium local, isolated profile; 10s per viewport, observed frame intervals",result:"passed",results,errors},null,2)+"\n");
+  console.log("REWORK PROBE "+JSON.stringify(results));
+  await context.close();
+ }catch(e){
+  fs.writeFileSync("browser-rework-probe.json",JSON.stringify({result:"failed",results,errors,error:String(e)},null,2)+"\n");
+  throw e;
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

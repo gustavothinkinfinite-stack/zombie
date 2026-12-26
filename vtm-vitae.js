@@ -117,6 +117,38 @@ window.VTM_VITAE=(()=>{
   bridge?.save?.();bridge?.refresh?.();
   return {success:true,will:m(g).will};
  }
+ // Información previa a la elección. Usa solo estado y reglas del motor actual.
+ // Evita init(): abrir un aviso nunca importa, consume ni cambia un guardado.
+ function huntPreview(g){
+  const blood=Math.max(0,Math.min(10,Number.isFinite(g?.mechanics?.blood)?g.mechanics.blood:(g?.embraced?10:0)));
+  const will=Math.max(0,Number(g?.mechanics?.will)||0);
+  const place=g?.scene==="venue"?g.venue:null;
+  const night=g?.clock?.night,key=night+"|hunt:"+(g?.venue||g?.scene);
+  const context=window.VTM_COURT?.huntingPreview?.(g,place)||{};
+  const warnings=[],costs=[];
+  let blocked=null;
+  if(!g?.embraced)blocked="Como ghoul todavía no tenés acceso a esta acción de caza.";
+  else if(!["paris","venue"].includes(g.scene))blocked="Debés estar en una zona urbana o local nocturno.";
+  else if(blood>=10)blocked="Tu reserva de sangre está completa.";
+  else if(g?.mechanics?.used?.[key])blocked="Ya cazaste en este lugar esta noche.";
+  if(g?.embraced&&g.character?.clan==="Ventrue"){
+   const taste=CHOICES.find(x=>x.id===g.vitae?.taste)||CHOICES[clamp((Number(g.character.backgrounds?.Recursos)||0)-1,0,CHOICES.length-1)];
+   if(!taste.places.includes(place)&&!blocked)blocked="Tu restricción Ventrue exige una presa de "+taste.label+".";
+  }
+  if(g?.embraced){
+   if(blood<=2)warnings.push("Sangre escasa: antes de cazar, la Bestia puede precipitar una prueba de Frenesí.");
+   if(g?.vitae?.frenzy?.active)warnings.push("Ya estás bajo los efectos del Frenesí.");
+   if(context.requiresReview){
+    warnings.push("Dominio de "+context.domain+": no tenés permiso de caza vigente. Un éxito puede abrir una investigación, no una condena automática.");
+    if(context.hospitality)warnings.push("La Corte aún no te reconoce: también puede verificar tu presentación ante el dominio.");
+   }else if(context.permit)warnings.push("Tenés permiso de caza vigente en este dominio. La Mascarada sigue importando.");
+   costs.push("Cada enfoque consume el único intento de caza del lugar por esta noche.");
+   costs.push("El riesgo de exposición se aplica al motor de testigos, vigilancia y Corte; la cobertura disponible puede reducirlo.");
+   if(g.elizabeth?.hunters===true)warnings.push("Ya investigaste vigilancia humana: si aumenta la exposición, las señales de seguimiento pueden intensificarse. No prueba identidades.");
+  }
+  return {allowed:!blocked,blocked,blood,will,place,domain:context.domain||null,requiresReview:!!context.requiresReview,warnings,costs,
+   approaches:Object.entries(window.VTM_MECHANICS?.HUNT_APPROACHES||{}).map(([id,a])=>({id,...a}))};
+ }
  function feedingRestriction(g){
   if(!g?.embraced||g.character?.clan!=="Ventrue")return null;
   const s=init(g),choice=CHOICES.find(x=>x.id===s.taste);
@@ -217,5 +249,5 @@ window.VTM_VITAE=(()=>{
    choices,"FASE XX · SISTEMA VAMPÍRICO");
  }
  return Object.freeze({CLANS,CHOICES,CANON,bind,init,nightly,frenzy,terror,calm,
-  feedingRestriction,setTaste,afterHunt,weakness,observeBeauty,ritual,summary,menu,version:"20.0"});
+  feedingRestriction,huntPreview,setTaste,afterHunt,weakness,observeBeauty,ritual,summary,menu,version:"20.1"});
 })();

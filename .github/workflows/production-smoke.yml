@@ -11,7 +11,7 @@ permissions:
 jobs:
   hostinger:
     name: Probar Crónicas de París en Hostinger
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     env:
       GAME_URL: https://wheat-chough-542895.hostingersite.com/

@@ -260,7 +260,9 @@
   clone.disciplines={};
   delete clone.free;return clone;
  }
+ let portablePreflight=false;
  function save(){
+  if(portablePreflight)return false;
   if(!game)return false;
   try{if(SAVER?.save(localStorage,SAVE_KEY,game,D.clans))return true;}catch(e){}
   notice("No se pudo guardar en este navegador.");
@@ -745,20 +747,40 @@
  function traitsPowers(){TACTUI.powersMenu();}
  function traitsPowerUse(name){TACTUI.powersMenu();}
  function traitsHunt(){
-   if(!game.embraced||!["paris","venue"].includes(game.scene)||M.used(game,"hunt:"+(game.venue||game.scene)))return;
-   const restriction=VITAE?.feedingRestriction(game);
-   if(restriction){askMenu("Restricción de la sangre",restriction,[{label:"Regresar",action:traitsMenu}],"FASE XX · VENTRUE");return;}
-   if(VITAE&&M.init(game).blood<=2)VITAE.frenzy(game,"hambre antes de cazar");
-   else if(!VITAE)SU.checkHunger();
-   const roll=dicePool("Percepción","Callejeo",7);
-   const result=M.huntResult(game,roll);
-   if(!result)return;
-   VITAE?.afterHunt(game,result,roll);
-   const huntingCase=COURT.hunting(game,game.scene==="venue"?game.venue:null,{success:roll.success});
-   if(huntingCase)log("La caza en otro dominio quedó anotada para su eventual revisión por la corte.");
-   if(result.exposure)exposure(result.exposure,"La caza nocturna puso en riesgo la Mascarada.");
-   log(roll.success?"Te alimentaste sin matar.":"La presa escapó.");
-   advanceClock(25);hud();save();traitsResult("La sed de sangre",result,roll);
+   // A la vista del jugador, las tres alternativas son decisiones RPG; el
+   // motor mantiene el límite compartido por lugar y noche.
+   const preview=VITAE?.huntPreview(game);
+   function execute(approach){
+    if(!game.embraced||!["paris","venue"].includes(game.scene)||M.used(game,"hunt:"+(game.venue||game.scene))||M.init(game).blood>=10||game.combat?.active)return;
+    const restriction=VITAE?.feedingRestriction(game);
+    if(restriction){askMenu("Restricción de la sangre",restriction,[{label:"Regresar",action:traitsMenu}],"LA SANGRE");return;}
+    if(VITAE&&M.init(game).blood<=2)VITAE.frenzy(game,"hambre antes de cazar");
+    else if(!VITAE)SU.checkHunger();
+    const roll=dicePool("Percepción","Callejeo",7);
+    const result=M.huntResult(game,roll,approach);
+    if(!result)return;
+    VITAE?.afterHunt(game,result,roll);
+    const huntingCase=COURT.hunting(game,game.scene==="venue"?game.venue:null,{success:roll.success});
+    if(huntingCase)log("La caza en otro dominio quedó anotada para su eventual revisión por la corte.");
+    if(result.exposure)exposure(result.exposure,"La caza nocturna puso en riesgo la Mascarada.");
+    if(result.moral&&ST?.moralTest){
+     const moral=ST.moralTest(game,1);
+     const account=moral.degeneration?"La decisión deterioró tu Humanidad.":"La Conciencia logró resistir.";
+     log(account);result.description+=" "+account;
+    }
+    log(roll.success?"Te alimentaste sin matar.":"La presa escapó.");
+    advanceClock(result.minutes||25);hud();save();traitsResult("La sed de sangre",result,roll);
+   }
+   if(!preview||!preview.approaches.length){execute("normal");return;}
+   if(!preview.allowed){askMenu("La sed de sangre",preview.blocked,[{label:"Regresar",action:traitsMenu}],"LA SANGRE");return;}
+   const choices=preview.approaches.map(a=>({
+    label:a.label+" · "+a.minutes+" min · sangre 1–"+a.maxBlood+" · exposición +"+a.successHeat+"/+"+a.failureHeat+(a.moral?" · Conciencia":""),
+    action:()=>execute(a.id)
+   }));
+   choices.push({label:"Postergar la caza",action:traitsMenu});
+   askMenu("La sed de sangre","Sangre "+preview.blood+"/10 · Voluntad "+preview.will+"\n\n"+
+    [...preview.warnings,...preview.costs].join("\n")+"\n\nÉxito / fallo: riesgo base antes de cobertura; el fallo cuesta 1 Voluntad. Ceder a la Bestia requiere una prueba de Conciencia.",
+    choices,"LA SANGRE · ELECCIÓN");
  }
  function traitsWill(){
    const m=M.init(game);
@@ -2289,7 +2311,12 @@
  }
  let caseSaveSeconds=0,cityRealSeconds=0,chaseSaveSeconds=0;
  function frame(time){
-  const dt=Math.min(.045,(time-lastTime)/1000||0);lastTime=time;
+  const dt=Math.max(0,Math.min(.045,(time-lastTime)/1000||0));lastTime=time;
+  // Suspend the entire simulation and renderer in menus or background tabs.
+  // Keep lastTime current; on resume no accumulated movement, clock or encounter.
+  if(!game||document.hidden||$("play").classList.contains("hidden")){
+   window.requestAnimationFrame(frame);return;
+  }
   visualTime+=dt;moveStep(dt);
   // El tiempo transcurre aunque el personaje permanezca quieto (1 minuto cada 30 s reales).
   // Los diálogos y los combates pausan el avance automático para permitir leer y decidir.
@@ -2606,7 +2633,7 @@
     notice("No se pudo verificar el guardado. Seguís en la partida para evitar perder el progreso.");
     return;
    }
-   show("welcome");$("continueGame").disabled=false;
+   stopWalking();show("welcome");$("continueGame").disabled=false;
   });
   $("touchUse").addEventListener("click",interact);
   for(const b of document.querySelectorAll("[data-move]")){
@@ -2629,7 +2656,7 @@
   });
   window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
   window.addEventListener("blur",()=>{stopWalking();if(game)save();});
-  document.addEventListener("visibilitychange",()=>{if(document.hidden&&game)save();});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&game){stopWalking();save();}});
   canvas.addEventListener("pointerdown",e=>{
    if(!game||overlayOpen())return;
    const r=canvas.getBoundingClientRect();
@@ -2641,6 +2668,16 @@
       walkTarget={x:clamp(x,12,469),y:clamp(y,25,285)};walkRoute=[];
    }
   });
+  // Import preflight runs full existing migration on a temporary state. No
+  // storage writes are allowed during preflight; restore active state in finally.
+  try{window.VTM_PORTABLE_UI?.bind({clans:D.clans,key:SAVE_KEY,storage:localStorage,
+   preflight:(candidate)=>{
+    const previous=game;portablePreflight=true;
+    try{game=candidate;expandSave();return game;}
+    finally{game=previous;portablePreflight=false;}
+   },
+   onImported:()=>{game=null;stopWalking();window.location.reload();}
+  });}catch(e){}
   $("continueGame").disabled=!load();window.requestAnimationFrame(frame);
  }
  setup();

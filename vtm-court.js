@@ -83,6 +83,15 @@ window.VTM_COURT=(()=>{
   return addCase(g,"mascarada","exposure:"+band,band===1?0:band===2?1:2,
    band===1?"Rumores mortales que requieren verificación.":band===2?"Hay varios testimonios mortales aún sin corroborar sobre tus movimientos.":"Se acumularon testimonios concordantes de exposición muy elevada; la corte debe evaluar su consistencia.");
  }
+ // Aviso no mutante antes de decidir cazar. No altera investigación ni permisos.
+ function huntingPreview(g,place){
+  const domain=Object.prototype.hasOwnProperty.call(HUNT_DOMAINS,place)?HUNT_DOMAINS[place]:null;
+  const recognized=g?.court?.recognized===true;
+  const night=Number(g?.clock?.night);
+  const permit=!!domain&&Number.isFinite(night)&&Number(g?.court?.permits?.[place])>=night;
+  const requiresReview=!!(g?.embraced&&domain&&!permit);
+  return {domain,permit,requiresReview,hospitality:requiresReview&&!recognized};
+ }
  function hunting(g,place,result){
   if(!g?.embraced||!result?.success||!HUNT_DOMAINS[place])return null;
   if(init(g).permits[place]>=g.clock.night)return null;
@@ -282,5 +291,5 @@ window.VTM_COURT=(()=>{
    " · anomalías documentadas "+c.research.fragments.length+"/4";
  }
  return {TRADITIONS:T,DISPUTES,PETITIONS,HUNT_DOMAINS,init,addCase,exposureReview,hunting,evidence,
-  canAudience,audience,hearable,trial,archiveFragment,disputeOptions,arbitrate,summary};
+  canAudience,audience,hearable,trial,archiveFragment,disputeOptions,arbitrate,summary,huntingPreview};
 })();

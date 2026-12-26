@@ -18,7 +18,7 @@ window.VTM_STORY_UI=(()=>{
    const rank=path.power?(g.character.disciplines[path.power]||0):0;
    const difficulty=Math.max(4,path.diff-(rank>=3?1:0));
    return {label:path.label+" · "+ability+" · "+path.attr+" + "+path.skill+
-    " (dif. "+difficulty+")"+(path.moral?" · riesgo moral":"")+
+    " (dif. "+difficulty+")"+(path.power?" · "+S.powerCost(path)+" Sangre":"")+(path.moral?" · riesgo moral":"")+
     (reason?" · "+reason:""),disabled:!!reason,
     action:()=>attempt(location,path,difficulty)};
   });
@@ -35,9 +35,14 @@ window.VTM_STORY_UI=(()=>{
   if(!result)return;
   let consequence="";
   if(result.injury){
-   M.init(g).health=Math.max(0,g.mechanics.health-result.injury);
-   consequence+="\nDaño: perdés "+result.injury+" punto de Salud.";
+   const T=window.VTM_TACTICS;
+   if(result.injurySoak&&T){const absorbed=T.soak(g,"contundente",result.injury);if(absorbed.damage)T.deal(g,absorbed.damage,"contundente");
+    consequence+="\nFortaleza: absorción "+absorbed.soaked+"; daño recibido "+absorbed.damage+".";
+   }else{M.init(g).health=Math.max(0,g.mechanics.health-result.injury);
+    consequence+="\nDaño: perdés "+result.injury+" punto de Salud.";}
+
   }
+  if(result.powerCost)consequence+="\nSangre gastada: "+result.powerCost+".";
   if(result.terror){
    // Inquietud ante indicios ocultistas no equivale automáticamente a Rötschreck.
    const fear=S.fearTest(g);

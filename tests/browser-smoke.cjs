@@ -403,6 +403,39 @@ if(verifyBrowserAssets){
    await page.reload({waitUntil:"load"});
    assert.equal(await page.locator("#continueGame").isDisabled(),false);
   });
+  await check("Importar partida exige consentimiento, preserva copia anterior y permite continuar",async()=>{
+   const isolated=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce",acceptDownloads:true});
+   try{
+    const imported=await isolated.newPage();
+    const saved=await page.evaluate(saveKey=>JSON.parse(localStorage.getItem(saveKey)),key);
+    const previous=JSON.stringify({...saved,character:{...saved.character,name:"Partida anterior QA"}});
+    const candidate=JSON.stringify({...saved,character:{...saved.character,name:"Partida importada QA"}});
+    await imported.addInitScript(({key,previous})=>{
+     if(!sessionStorage.getItem("portableQA")){localStorage.setItem(key,previous);localStorage.setItem(key+"-backup",previous);sessionStorage.setItem("portableQA","1");}
+    },{key,previous});
+    await imported.goto(base,{waitUntil:"load"});
+    let prompts=0;
+    imported.on("dialog",d=>{prompts++;return prompts===1?d.dismiss():d.accept();});
+    const file={name:"partida.json",mimeType:"application/json",buffer:Buffer.from(candidate)};
+    await imported.locator("#portable-save-file").setInputFiles(file);
+    await imported.locator("#portable-save-status").filter({hasText:"cancelada"}).waitFor();
+    assert.equal(await imported.evaluate(k=>localStorage.getItem(k),key),previous);
+    assert.equal(await imported.evaluate(k=>localStorage.getItem(k+"-backup"),key),previous);
+    await Promise.all([imported.waitForEvent("framenavigated"),imported.locator("#portable-save-file").setInputFiles(file)]);
+    await imported.locator("#continueGame").waitFor();
+    assert.equal(await imported.evaluate(k=>JSON.parse(localStorage.getItem(k)).character.name,key),"Partida importada QA");
+    assert.equal(await imported.evaluate(k=>localStorage.getItem(k+"-backup"),key),previous);
+    const archive=await imported.evaluate(k=>JSON.parse(localStorage.getItem(k+"-import-previous")),key);
+    assert.equal(archive.primary,previous);assert.equal(archive.backup,previous);
+    const download=imported.waitForEvent("download");
+    await imported.locator("#portable-save-previous").click();
+    assert.equal((await download).suggestedFilename(),"cronicas-paris-anterior.json");
+    await imported.locator("#continueGame").click();
+    await imported.locator("#play").waitFor({state:"visible"});
+    assert.equal(await imported.locator("#playName").textContent(),"Partida importada QA");
+    assert.equal(prompts,2);
+   }finally{await isolated.close();}
+  });
   assert.equal(errors.length,0,"Excepciones del juego:\n"+errors.join("\n"));
   assert.equal(httpFailures.length,0,"Recursos no disponibles:\n"+httpFailures.join("\n"));
   fs.writeFileSync("browser-smoke-report.json",JSON.stringify(report("passed"),null,2)+"\n");

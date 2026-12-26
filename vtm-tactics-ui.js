@@ -172,7 +172,7 @@ window.VTM_TACTICS_UI=(()=>{
   const game=g(),available=E.catalog(game,name);
   const options=available.map((p,i)=>({
     label:"Nivel "+p.level+" · "+p.label+(p.passive?" · pasivo siempre activo":" · "+p.cost+" Sangre")+(p.used&&!p.passive?" · usado":"")+
-      (!p.available?" · sin Sangre":""),
+      (!p.available&&!p.passive?" · "+(p.reason||"sin Sangre"):""),
     disabled:p.used||!p.available,action:()=>cast(name,i)
   }));
   options.push({label:"Regresar",action:powersMenu});
