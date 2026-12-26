@@ -116,6 +116,9 @@ window.VTM_APPEARANCE=(()=>{
   if(!canvas?.getContext)return;
   const ctx=canvas.getContext("2d");if(!ctx)return;
   const w=canvas.width||180,h=canvas.height||220;
+  if(window.VTM_NOIR_ACTORS&&ctx.createLinearGradient&&ctx.ellipse){
+   ctx.save();ctx.imageSmoothingEnabled=true;const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#232937");bg.addColorStop(.6,"#141923");bg.addColorStop(1,"#3b292b");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);const halo=ctx.createRadialGradient(w*.5,h*.44,5,w*.5,h*.44,h*.55);halo.addColorStop(0,"#c7a57a22");halo.addColorStop(1,"#080b1200");ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);ctx.strokeStyle="#b79b7266";ctx.strokeRect(5,5,w-10,h-10);ctx.translate(w*.5,h*.52);const size=Math.min(w/35,h/50);ctx.scale(size,size);const ok=window.VTM_NOIR_ACTORS.draw(ctx,0,0,{...opts,appearance:normalize(look),preview:true,scale:.90});ctx.restore();if(ok)return;
+  }
   ctx.imageSmoothingEnabled=false;
   ctx.fillStyle="#171924";ctx.fillRect(0,0,w,h);
   for(let i=0;i<11;i++){px(ctx,i*21,0,1,h,"#393040");}

@@ -1177,6 +1177,7 @@
          hair:clan==="Tremere"?"#a39ca9":clan==="Nosferatu"?"#343b36":"#28242b"};
      }
    }
+   if(!npc&&ACT?.list){const present=ACT.list(game).find(a=>a.name===speaker);if(present)npc={id:present.id,name:present.name,role:present.role,clan:present.kind==="boss"?"Brujah":"Humano",color:present.color,skin:present.skin,hair:present.hair};}
    if(npc)renderNpcPortrait(npc);
  }
  function renderNpcPortrait(npc){
@@ -2168,14 +2169,15 @@
   canvas.classList.toggle("map-illustrated",game.scene==="paris");
   g.imageSmoothingEnabled=game.scene==="paris";
   if(["house","study","quarters"].includes(game.scene))drawHouse();else if(game.scene==="venue")drawVenue();else if(game.scene==="sidevenue")drawShop();else if(game.scene==="district")drawDistrict();else if(CI?.byId(game.scene))drawCaseInterior();else{drawParis();if(!G&&effectsEnabled)rainOverlay();}
-  if(G&&effectsEnabled)G.effects(g,(game.scene==="paris"||game.scene==="district")?"paris":"interior",visualTime,game.scene==="venue"?game.venue:game.character.clan,game.scene);
-  if(G&&effectsEnabled&&visualTime<embraceFxUntil)G.transformation(g,game.x,game.y,visualTime,embraceFxUntil-visualTime,game.character.clan);
   const noirScene=game.scene==="district"?window.VTM_NOIR_BACKPLATE?.status(game.district)==="ready":(["house","study","quarters","venue"].includes(game.scene)||CI?.byId(game.scene))&&window.VTM_NOIR_INTERIORS?.active();
+  if(G&&effectsEnabled){const handled=noirScene&&window.VTM_NOIR_ATMOSPHERE?.draw(g,game,visualTime,true);if(!handled)G.effects(g,(game.scene==="paris"||game.scene==="district")?"paris":"interior",visualTime,game.scene==="venue"?game.venue:game.character.clan,game.scene);}
+  if(G&&effectsEnabled&&visualTime<embraceFxUntil)G.transformation(g,game.x,game.y,visualTime,embraceFxUntil-visualTime,game.character.clan);
+
   if(B&&G&&!noirScene)B.foreground(g,game.scene,game.scene==="district"?game.district:game.scene==="venue"?game.venue:game.character.clan,visualTime,effectsEnabled,{x:game.x,y:game.y});
   // Legacy decoration is omitted over the original pictorial art. Exposure comes only from game state.
   if(noirScene)window.VTM_NOIR_TENSION?.draw(g,game,visualTime,effectsEnabled);
   else{pixel(0,0,480,3,"#b69581");pixel(0,297,480,3,"#b69581");}
-  if(dialogOpen){pixel(0,0,480,300,"#15101b66");}
+  if(dialogOpen){pixel(0,0,480,300,"#15101b25");}
  }
 
  function nearInteractive(){

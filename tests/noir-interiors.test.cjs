@@ -13,9 +13,9 @@ const title={textContent:"Pierre Duvalier"},visible={classList:{contains:()=>fal
 context.document={getElementById:id=>id==="dialogTitle"?title:visible};
 vm.runInNewContext(read("vtm-noir-portraits.js"),context);const p=context.window.VTM_NOIR_PORTRAITS;
 const cv={width:144,height:176,dataset:{},getContext:()=>({drawImage(){}})};
-assert.equal(p.known("domitor-tremere"),"marcus");assert.equal(p.known("domitor-brujah"),"lucien");assert.equal(p.known("random"),null);assert.equal(p.known("ingrid"),"ingrid");assert.equal(p.known("john"),"john");assert.equal(p.known("guardiana"),"guardiana");
+assert.equal(p.known("domitor-tremere"),"marcus");assert.equal(p.known("domitor-brujah"),"lucien");assert.equal(p.known("random"),null);assert.equal(p.known("ingrid"),"ingrid");assert.equal(p.known("john"),"john");assert.equal(p.known("guardiana"),"guardiana");for(const [id,name] of Object.entries({"domitor-ventrue":"wyndham","domitor-nosferatu":"erebos","domitor-gangrel":"gabriel","domitor-malkavian":"marianne",madeleine:"madeleine",claire:"claire",vasseur:"vasseur",bapthiste:"bapthiste",watchman:"watchman",archivista:"archivista"}))assert.equal(p.known(id),name);
 p.paint(cv,{id:"domitor-toreador",name:"Pierre Duvalier"});const old=imgs.at(-1);
 p.reset(cv);title.textContent="Isabelle Dubois";p.paint(cv,{id:"isabelle",name:"Isabelle Dubois"});old.onload();assert.equal(cv.dataset.noirPortrait,undefined);imgs.at(-1).onload();assert.equal(cv.dataset.noirPortrait,"isabelle");assert.equal(cv.width,432);
 p.reset(cv);assert.equal(cv.width,144);assert.equal(cv.height,176);assert.equal(cv.dataset.noirPortrait,undefined);
 assert.equal(p.paint(cv,{id:"unknown",name:"Unknown"}),false);
-console.log("OK: eight interior projections, lazy scope, fallback, eight distinct portrait identities and stale image guard");
+console.log("OK: eight interior projections, lazy scope, fallback, eighteen distinct portrait identities and stale image guard");

@@ -6,6 +6,11 @@ window.VTM_NOIR_ACTORS=(()=>{
  const get=(a,k)=>window.VTM_APPEARANCE?.palettes?.[k]?.find(p=>p.id===a?.[k]);
  const clanAcc={Toreador:"#be778f",Ventrue:"#b5b5a3",Tremere:"#a68abe",Nosferatu:"#729a80",Brujah:"#c57e77",Gangrel:"#94a786",Malkavian:"#baa1c8"};
  const named={
+  archivista:{skin:"#c2a69b",hair:"#34383a",coat:"#4e626a",trim:"#9eafb1",hairStyle:"corto",detail:"lentes"},
+  "domitor-ventrue":{skin:"#d0b6a6",hair:"#575961",coat:"#33465b",trim:"#9cadbf",hairStyle:"corto",detail:"broche"},
+  "domitor-nosferatu":{skin:"#9da58c",hair:"#3f4242",coat:"#343f38",trim:"#72877b",hairStyle:"corto",detail:"bufanda"},
+  "domitor-gangrel":{skin:"#b08872",hair:"#543b32",coat:"#405344",trim:"#8b9277",hairStyle:"corto",detail:"bufanda"},
+  "domitor-malkavian":{skin:"#c6adae",hair:"#776b76",coat:"#5a405e",trim:"#b7a6ba",hairStyle:"largo",detail:"broche"},
   madeleine:{skin:"#d3ae9a",hair:"#807981",coat:"#665565",trim:"#b09b9e",hairStyle:"recogido",detail:"bufanda"},
   claire:{skin:"#b38b77",hair:"#302c32",coat:"#435a67",trim:"#90a7a8",hairStyle:"recogido",detail:"ninguno"},
   vasseur:{skin:"#bda28f",hair:"#20202a",coat:"#313d48",trim:"#687783",hairStyle:"corto",detail:"ninguno"},
@@ -43,7 +48,7 @@ window.VTM_NOIR_ACTORS=(()=>{
    c.save();c.translate(x,y);c.scale(k*.81,k);c.lineCap="round";c.lineJoin="round";
    // Ground contact and cast shadow exactly beneath the old foot anchor.
    if(!o.seated){oval(c,1,21,11,3,"#05091080");oval(c,4,22,8,1.8,"#05091070");}else{oval(c,0,11,10,3,"#150c0b70");}
-   if(o.appearance&&!o.npc&&!o.master){c.beginPath();c.ellipse(0,21,8,2.8,0,0,Math.PI*2);c.strokeStyle="#e2c28e";c.lineWidth=.75;c.stroke();}
+   if(o.appearance&&!o.npc&&!o.master&&!o.preview){c.beginPath();c.ellipse(0,21,8,2.8,0,0,Math.PI*2);c.strokeStyle="#e2c28e";c.lineWidth=.75;c.stroke();}
    if(side)c.scale(facing==="left"?-1:1,1);
    c.translate(0,-bob);
    const leg=(i,shift)=>{
@@ -56,11 +61,12 @@ window.VTM_NOIR_ACTORS=(()=>{
    // Rear arm then structured long coat; front/bust details vary by direction.
    const arm=(i,shift)=>{
     path(c,[['M',i*7,-10],['Q',i*10,-9,i*11,-4],['L',i*11+shift,5],['Q',i*10+shift,7,i*8+shift,5],['L',i*8,-2],['L',i*6,-5],['Z']],grad(c,-11,-10,10,7,shade(l.coat,1.12),shade(l.coat,.57)),"#21252c");
-    oval(c,i*9.8+shift,6.2,1.7,2.1,shade(l.skin,.86));
+    path(c,[['M',i*9.8+shift-1.3,4.8],['Q',i*9.8+shift+1.5,4.8,i*9.8+shift+1.5,6.8],['L',i*9.8+shift+.8,8.0],['Q',i*9.8+shift-.6,8.7,i*9.8+shift-1.3,7.2],['Z']],grad(c,i*9.8+shift-1,5,i*9.8+shift+2,8,shade(l.skin,1.1),shade(l.skin,.69)));line(c,i*9.8+shift-.3,6,i*9.8+shift+.4,7.5,shade(l.skin,.64),.24);
    };arm(-1,-step*.45);
    path(c,[['M',-6.8,-11],['Q',0,-13,6.8,-11],['Q',9.5,-9,8.5,-2],['L',10+step*.3,12.8],['Q',4,16,0,13.1],['Q',-5,15,-10-step*.3,13],['L',-7,-1],['Q',-9,-8,-6.8,-11],['Z']],grad(c,-10,-11,10,13,shade(l.coat,1.48),shade(l.coat,.55)),"#141b22");
    line(c,-7,-7,-8.5,10,shade(l.trim,.7),.6);
-   for(let z=0;z<6;z++){const xx=-6+z*2.2;line(c,xx,3,xx+(z-3)*.35,12,shade(l.coat,z%2?1.08:.9),.3);}
+   for(let z=0;z<8;z++){const xx=-7+z*1.9;line(c,xx,1.5,xx+(z-3)*.35,12,shade(l.coat,z%2?1.11:.87),.23);}
+   line(c,-6.8,-10,-7.7,-2,shade(l.coat,1.23),.45);line(c,6.3,-10,7.7,-2,shade(l.coat,.70),.4);line(c,-8,12.2,-1.2,13.3,shade(l.coat,.74),.45);line(c,1.2,13.1,8.4,12.5,shade(l.coat,.73),.45);
    if(!back){
      path(c,[['M',-3,-10],['L',0,-6],['L',3,-10],['L',2,1],['L',-1,1],['Z']],shade(l.trim,.8));
      path(c,[['M',-5.5,-10],['L',-1,-2],['L',-5,2],['L',-4,-6],['Z']],shade(l.coat,1.34));
@@ -79,12 +85,13 @@ window.VTM_NOIR_ACTORS=(()=>{
    if(back){oval(c,0,-17.1,4.9,6.3,grad(c,-5,-23,4,-12,shade(l.hair,1.55),shade(l.hair,.62)));line(c,-2,-21,2,-14,shade(l.hair,1.32),.65);}
    else{
     const fx=side?1.6:0;
-    oval(c,fx,-17,4.55,6.1,grad(c,-4,-21,4,-12,shade(l.skin,1.22),shade(l.skin,.73)));
+    oval(c,fx,-17,4.55,6.1,grad(c,-4,-21,4,-12,shade(l.skin,1.2),shade(l.skin,.71)));if(!side){path(c,[['M',-4.3,-17],['Q',-3.9,-13.9,-1.6,-12.4],['L',-2.8,-13],['Q',-4.8,-14.9,-4.3,-17],['Z']],shade(l.skin,.68));line(c,-1.2,-14.8,-.2,-13.8,shade(l.skin,1.18),.31);line(c,1.7,-15.0,3.0,-14.25,shade(l.skin,.88),.28);}
     oval(c,side?4.6:-4.2,-16.8,1.2,1.6,shade(l.skin,.85));if(!side)oval(c,4.2,-16.8,1.1,1.6,shade(l.skin,.75));
     path(c,[['M',-4.8,-16],['Q',-6,-22,0,-23.5],['Q',6,-23,5,-17.2],['Q',2,-20,-.5,-19.8],['Q',-2.7,-18.3,-4.8,-16],['Z']],grad(c,-5,-23,5,-16,shade(l.hair,1.65),shade(l.hair,.68)));
+    for(let j=0;j<4;j++)line(c,-3.8+j*1.8,-21.1+(j%2)*.5,-2.2+j*1.4,-19.1+(j%3)*.3,shade(l.hair,1.25),.35);
     if(l.hairStyle==="largo"){path(c,[['M',-5.2,-19],['Q',-6.4,-12,-4.4,-8.5],['L',-3,-10],['L',-3.5,-18],['Z']],l.hair);if(!side)path(c,[['M',5,-19],['Q',7,-12,5,-9],['L',3.8,-10],['L',3.4,-18],['Z']],shade(l.hair,.8));}
-    if(side){line(c,2.6,-17,4.2,-17,"#34303a",.7);path(c,[['M',4.7,-17],['L',6,-15.6],['L',4.4,-15.2]],shade(l.skin,.9));line(c,4,-13.8,4.8,-14,"#805e56",.45);}
-    else{line(c,-2.7,-17,-1.2,-17,"#342a2c",.75);line(c,1.1,-17,2.4,-17,"#342a2c",.75);line(c,-.3,-16,.1,-14.7,shade(l.skin,.76),.55);line(c,-1,-13.6,1.2,-13.6,"#835c56",.55);if(l.detail==="lentes"){c.strokeStyle="#30343c";c.lineWidth=.7;c.strokeRect(-3.7,-18.8,3,2.5);c.strokeRect(.7,-18.8,3,2.5);line(c,-.7,-17.8,.7,-17.8,"#494952",.45);}}
+    if(side){line(c,2.6,-17,4.2,-17,"#34303a",.7);oval(c,3.5,-16.8,.36,.42,"#161a22");path(c,[['M',4.7,-17],['L',6,-15.6],['L',4.4,-15.2]],shade(l.skin,.9));line(c,4,-13.8,4.8,-14,"#805e56",.45);}
+    else{line(c,-2.7,-17,-1.2,-17,"#342a2c",.68);line(c,1.1,-17,2.4,-17,"#342a2c",.68);oval(c,-1.85,-16.65,.34,.42,"#202029");oval(c,1.85,-16.65,.34,.42,"#202029");line(c,-2.7,-18,-1.2,-18,shade(l.hair,1.1),.35);line(c,.9,-18,2.5,-18,shade(l.hair,1.1),.35);line(c,-.3,-16,.1,-14.7,shade(l.skin,.76),.55);line(c,-1,-13.6,1.2,-13.6,"#835c56",.55);if(l.detail==="lentes"){c.strokeStyle="#30343c";c.lineWidth=.7;c.strokeRect(-3.7,-18.8,3,2.5);c.strokeRect(.7,-18.8,3,2.5);line(c,-.7,-17.8,.7,-17.8,"#494952",.45);}}
    }
    c.restore();
    if(o.embraced&&l.clan==="Nosferatu")line(c,side?3:-2,-15,side?4:-1,-13,shade(l.skin,.6),.6);
