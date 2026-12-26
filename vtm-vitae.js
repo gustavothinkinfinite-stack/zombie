@@ -119,6 +119,30 @@ window.VTM_VITAE=(()=>{
  }
  // Información previa a la elección. Usa solo estado y reglas del motor actual.
  // Evita init(): abrir un aviso nunca importa, consume ni cambia un guardado.
+ // La caza del juego es una decisión sobrenatural abstracta: las señales
+ // describen reserva, permisos y tensión, nunca personas reales ni tácticas.
+ function huntSignal(g){
+  if(!g?.embraced)return null;
+  const blood=Math.max(0,Math.min(10,Number(g.mechanics?.blood)||0)),d=g.scene==="district"?g.district:g.scene==="venue"?g.venue:g.scene==="paris"?"paris":null;
+  if(!d)return null;
+  const pressure=window.VTM_CITY_CONSEQUENCES?.repressionStatus?.(g,d);
+  const label=blood<=2?"La Bestia · sed intensa":blood<=5?"La sed se hace presente":"Reserva de Vitae";
+  const parts=["Vitae "+blood+"/10."];
+  if(blood<=2)parts.push("La sed amenaza tu control; la prueba de Frenesí sigue siendo posible.");
+  if(pressure?.stage==="pressure")parts.push("El lugar está bajo tensión sostenida: el tiempo de la acción aumenta.");
+  else if(pressure?.stage==="warning")parts.push("Hay advertencias locales todavía sin confirmar.");
+  if(g.scene==="district")parts.push("Desde la calle podés leer señales del barrio. La acción abstracta de caza está disponible en el mapa de París o al consultar el entorno dentro del edificio.");
+  if(g.scene==="venue")parts.push("Consultá el entorno físico del lugar; no se actúa sobre el interlocutor ni se identifica una persona concreta.");
+  return {label,message:parts.join(" "),district:d};
+ }
+ function huntAccess(g){
+  if(!g?.embraced)return "Sólo un Vástago puede iniciar la caza.";
+  if(g.combat?.active||g.mechanics?.health===0||window.VTM_STORY?.initialDisciplinesPending?.(g))return "Primero recuperate o completá tus acciones pendientes.";
+  if(!["paris","venue"].includes(g.scene))return "Consultá el entorno del edificio o regresá al mapa general.";
+  if(g.scene==="venue"&&window.VTM_NPCS?.nearby&&window.VTM_NPCS.nearby(g)?.role!=="display")return "Acercate al punto de observación del entorno (E · Observar el entorno). No es el interlocutor.";
+  const p=huntPreview(g);
+  return p.allowed?null:p.blocked;
+ }
  function huntPreview(g){
   const blood=Math.max(0,Math.min(10,Number.isFinite(g?.mechanics?.blood)?g.mechanics.blood:(g?.embraced?10:0)));
   const will=Math.max(0,Number(g?.mechanics?.will)||0);
@@ -251,5 +275,5 @@ window.VTM_VITAE=(()=>{
    choices,"FASE XX · SISTEMA VAMPÍRICO");
  }
  return Object.freeze({CLANS,CHOICES,CANON,bind,init,nightly,frenzy,terror,calm,
-  feedingRestriction,huntPreview,setTaste,afterHunt,weakness,observeBeauty,ritual,summary,menu,version:"20.1"});
+  feedingRestriction,huntPreview,huntSignal,huntAccess,setTaste,afterHunt,weakness,observeBeauty,ritual,summary,menu,version:"20.1"});
 })();

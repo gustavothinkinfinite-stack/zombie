@@ -809,8 +809,12 @@
  function traitsHunt(focus=false){
    // A la vista del jugador, las tres alternativas son decisiones RPG; el
    // motor mantiene el límite compartido por lugar y noche.
+   const owner=game,night=game.clock.night,scene=game.scene,venue=game.venue;
+   const access=VITAE?.huntAccess?.(game);
+   if(access){askMenu("La sed de sangre",access,[{label:"Seguir explorando",action:()=>{}},{label:"Consultar la Sangre y la Bestia",action:VITAE.menu}],"LA SANGRE · CONTEXTO");return;}
    const preview=VITAE?.huntPreview(game);
    function execute(approach){
+    if(game!==owner||game.clock.night!==night||game.scene!==scene||game.venue!==venue||VITAE?.huntAccess?.(game))return;
     if(!game.embraced||!["paris","venue"].includes(game.scene)||M.used(game,"hunt:"+(game.venue||game.scene))||M.init(game).blood>=10||game.combat?.active)return;
     const restriction=VITAE?.feedingRestriction(game);
     if(restriction){askMenu("Restricción de la sangre",restriction,[{label:"Regresar",action:traitsMenu}],"LA SANGRE");return;}
@@ -868,7 +872,7 @@
    const result=ST.selectNightIntent(game,p.key);if(!result)return;
    log(result.label+". "+result.description);advanceClock(result.minutes);hud();save();nightPlanMenu();
   }});
-  if(game.embraced&&["paris","venue"].includes(game.scene)&&m.blood<10&&!M.used(game,"hunt:"+(game.venue||game.scene))&&!VITAE?.feedingRestriction(game))choices.push({label:"Priorizar alimentación · consultar la caza",action:traitsHunt});
+  if(game.embraced&&["paris","venue"].includes(game.scene)&&m.blood<10&&!M.used(game,"hunt:"+(game.venue||game.scene))&&!VITAE?.feedingRestriction(game)&&!VITAE?.huntAccess?.(game))choices.push({label:"Priorizar alimentación · consultar la caza",action:traitsHunt});
   if(game.embraced&&(POL.agenda?.(game)||[]).some(r=>r.kind==="debt"))choices.push({label:"Revisar las obligaciones políticas",action:POLUI.ledger});
   if(ST.trainingPlan?.(game))choices.push({label:"Revisar el aprendizaje pendiente",action:SU.disciplineProgress});
   if(["house","study","quarters"].includes(game.scene))choices.push({label:"Terminar la noche en el refugio",action:restUntilTomorrow});
@@ -909,7 +913,8 @@
    if(game.embraced){
      choices.push({label:"Disciplinas · poderes del clan",action:traitsPowers});
      choices.push({label:"Disciplinas aplicadas a personas y lugares",disabled:!WORLD.context(game),action:WORLDUI.menu});
-     choices.push({label:"Cazar · reponer Reserva de Sangre",disabled:!["paris","venue"].includes(game.scene)||m.blood>=10||M.used(game,"hunt:"+(game.venue||game.scene))||!!VITAE?.feedingRestriction(game),action:traitsHunt});
+     const huntReason=VITAE?.huntAccess?.(game);
+     choices.push({label:"Cazar · reponer Reserva de Sangre"+(huntReason?" · "+huntReason:""),disabled:!!huntReason||!["paris","venue"].includes(game.scene)||m.blood>=10||M.used(game,"hunt:"+(game.venue||game.scene))||!!VITAE?.feedingRestriction(game),action:traitsHunt});
    }
    if(game.embraced&&["house","study","quarters"].includes(game.scene)){
     const blocked=M.refugeRecoveryReason(game);
@@ -1282,8 +1287,14 @@
      }
      const spatial=ST.spatialNote?.(game,game.district,found.detail.id);
      if(spatial){log(spatial);advanceClock(4);save();}
-     askMenu(found.detail.title,found.detail.text+(seen?"\n\nYa observaste este rincón del barrio.":"")+(spatial?"\n\n"+spatial:""),
-      [{label:"Continuar el recorrido",action:()=>{}}],"EXPLORACIÓN · "+T.byId[game.district].name.toUpperCase());
+     const signal=VITAE?.huntSignal?.(game),warning=CITY?.hunterWarning?.(game),opts=[],owner=game,night=game.clock.night,district=game.district,note=found.detail.id;
+     const current=()=>game===owner&&game.clock.night===night&&game.scene==="district"&&game.district===district&&T.nearby(game)?.detail?.id===note;
+     if(warning&&!CITY.surveillanceEpisode(game)){
+      opts.push({label:"Investigar la señal desconocida · 8 min",action:()=>{if(!current())return;const r=CITY.resolveSurveillance(game,"observe");if(r)askMenu("Vigilancia desconocida",r.summary,[{label:"Continuar",action:()=>{}}],"OBSERVACIÓN");}});
+      opts.push({label:"Retirarte sin intervenir · 5 min",action:()=>{if(!current())return;const r=CITY.resolveSurveillance(game,"avoid");if(r)askMenu("Señal registrada",r.summary,[{label:"Continuar",action:()=>{}}],"OBSERVACIÓN");}});
+     }
+     opts.push({label:"Continuar el recorrido",action:()=>{}});
+     askMenu(found.detail.title,found.detail.text+(seen?"\n\nYa observaste este rincón del barrio.":"")+(spatial?"\n\n"+spatial:"")+(signal?"\n\n"+signal.label+" · "+signal.message:"")+(warning?"\n\n"+warning+" No confirma una identidad.":""),opts,"EXPLORACIÓN · "+T.byId[game.district].name.toUpperCase());
    }
  }
  function locationAction(location){
@@ -1915,8 +1926,10 @@
    const key="inspect_"+game.venue;
    if(!game.flags[key]){game.flags[key]=true;log("Examinaste "+location.name+".");save();}
    const archive=ST.archiveObservation?.(game,"display");if(archive){log(archive.text);advanceClock(archive.minutes);save();}
-   askMenu("Detalles del lugar",env.description+"\n\n"+location.detail+(archive?"\n\n"+archive.text:""),
-    [{label:"Continuar",action:()=>{}}],"OBSERVACIÓN");return;
+   const signal=VITAE?.huntSignal?.(game),huntReason=VITAE?.huntAccess?.(game),opts=[];
+   if(signal){opts.push({label:"Consultar la caza del lugar"+(huntReason?" · "+huntReason:""),disabled:!!huntReason,action:traitsHunt});opts.push({label:"Consultar la Sangre y la Bestia",action:VITAE.menu});}
+   opts.push({label:"Continuar explorando",action:()=>{}});
+   askMenu("Detalles del lugar",env.description+"\n\n"+location.detail+(archive?"\n\n"+archive.text:"")+(signal?"\n\n"+signal.label+" · "+signal.message:""),opts,"OBSERVACIÓN");return;
   }
   notice("Acercate al personaje, examiná los objetos o regresá por la salida.");
  }
@@ -2430,7 +2443,7 @@
    if(role==="exit")return "E · Regresar a las calles";
    if(role==="workfield")return ST.archiveWalkReady?.(game)?"E · Cotejar las ediciones":"E · "+(game.activeQuest&&questObj(game.activeQuest)?.place===game.venue?"Investigar el encargo":"Examinar archivos");
    if(role==="npc")return npcIsPresent(N.byLocation[game.venue].id)?"E · Hablar con "+N.byLocation[game.venue].name:"E · Consultar cuándo regresa "+N.byLocation[game.venue].name;
-   if(role==="display")return game.venue==="hemeroteca"&&!ST.archiveWalk?.(game)?.display?"E · Examinar el material de consulta":"E · Observar el entorno";
+   if(role==="display")return game.venue==="hemeroteca"&&!ST.archiveWalk?.(game)?.display?"E · Examinar el material de consulta":game.embraced?"E · Observar el entorno y la sed":"E · Observar el entorno";
    return "";
   }
   if(Math.hypot(game.x-46,game.y-269)<42)return "E · Regresar a la residencia";
@@ -2732,7 +2745,7 @@
   if(HCASE)HCASE.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,advance:advanceClock,refresh:hud,save});
   window.VTM_PARKER_DOSSIER?.bind({getGame:()=>game,save,refresh:hud});
   if(ACT)ACT.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,refresh:hud,save,advance:advanceClock,bapthiste:caseBapthisteEncounter});
-  if(CITY)CITY.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,refresh:hud,save});
+  if(CITY)CITY.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,refresh:hud,save,advance:advanceClock});
   if(REACT)REACT.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,refresh:hud,save,advance:advanceClock,exposure});
   if(REGION)REGION.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,refresh:hud,save,advance:advanceClock,exposure});
   if(CIV)CIV.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,refresh:hud,save,advance:advanceClock,faction:increaseFaction});
