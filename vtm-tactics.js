@@ -263,6 +263,15 @@ window.VTM_TACTICS=(()=>{
  function known(g,name){
   return keys.includes(name)&&g.embraced&&power(g,name)>0;
  }
+ function powerContextReason(g,name,index){
+  const effect=POWERS[name]?.[index]?.[1],fight=g.combat?.active;
+  if(effect==="command"&&!fight)return "Necesitás un adversario presente en combate.";
+  if(effect==="claws"&&!fight)return "Las garras sólo se activan ante un enfrentamiento.";
+  if(effect==="strength"&&!fight)return "La proeza de Potencia requiere un desafío físico.";
+  if(name==="Taumaturgia"&&index===3&&(!fight?.enemy||fight.enemy.health<=0))return "Robo de Vitae requiere un adversario activo al que aplicar el poder.";
+  if(name==="Taumaturgia"&&index===3&&fight?.enemy?.vitaeTransferUsed)return "Este objetivo ya fue afectado por una transferencia de Vitae.";
+  return null;
+ }
  function catalog(g,name){
   if(!known(g,name))return [];
   if(name==="Fortaleza"||name==="Potencia"){
@@ -277,14 +286,15 @@ window.VTM_TACTICS=(()=>{
   }
   return POWERS[name].slice(0,Math.min(5,power(g,name))).map(([label,effect,cost,description],i)=>({
    name,level:i+1,label,effect,cost,description,
-   available:(g.mechanics?.blood||0)>=cost,
+   available:(g.mechanics?.blood||0)>=cost&&!powerContextReason(g,name,i),
+   reason:powerContextReason(g,name,i),
    used:!!g.mechanics?.powerHistory?.[g.clock.night+"|"+name+"|"+(i+1)]
   }));
  }
  // Tirada enfrentada contra la voluntad concreta del adversario presente.
  function resist(g,enemy,effect,rng=Math.random){
   const table={command:["Manipulación","Intimidación"],terror:["Carisma","Intimidación"],
-   social:["Carisma","Expresión"],read:["Percepción","Empatía"],calm:["Carisma","Trato con Animales"]};
+   social:["Carisma","Expresión"],read:["Percepción","Empatía"],calm:["Carisma","Trato con Animales"],blood:["Inteligencia","Ocultismo"]};
   const [attribute,ability]=table[effect]||["Manipulación","Subterfugio"];
   const attacker=dice(rank(g,attribute)+skill(g,ability)+wounds(g),6,rng);
   const defender=dice(Math.max(1,enemy.willpower||2)+Math.max(1,enemy.wits||2),6,rng);
@@ -305,6 +315,7 @@ window.VTM_TACTICS=(()=>{
       description:"Preparaste "+level+" acciones físicas adicionales para este turno.",
       changed:{battleSpeed:level}};
   }
+  if(!Number.isInteger(index)||index<0||index>=5)return {error:"Poder desconocido."};
   const [label,effect,cost,description]=POWERS[name][index]||[];
   if(!label||index>=power(g,name))return {error:"No tenés suficientes círculos para ese poder."};
   const m=g.mechanics,day=g.clock.night+"|"+name+"|"+(index+1);
@@ -312,13 +323,12 @@ window.VTM_TACTICS=(()=>{
   if(m.powerHistory[day])return {error:"Ya utilizaste este poder esta noche."};
   if((m.blood||0)<cost)return {error:"Reserva de Sangre insuficiente."};
   const fight=g.combat.active;
-  if(effect==="command"&&!fight)return {error:"Necesitás un adversario presente en combate."};
-  if(effect==="claws"&&!fight)return {error:"Las garras sólo se activan ante un enfrentamiento."};
-  if(effect==="strength"&&!fight)return {error:"La proeza de Potencia requiere un desafío físico."};
+  const contextReason=powerContextReason(g,name,index);
+  if(contextReason)return {error:contextReason};
   m.powerHistory[day]=true;m.blood-=cost;
   let opposed=null;
-  if(fight&&["command","terror","social","read","calm"].includes(effect)){
-   opposed=resist(g,fight.enemy,effect,rng);
+  if(fight&&(["command","terror","social","read","calm"].includes(effect)||(name==="Taumaturgia"&&index===3))){
+   opposed=resist(g,fight.enemy,name==="Taumaturgia"&&index===3?"blood":effect,rng);
    if(!opposed.success)return {name,label,level:index+1,cost,effect,risk:4,
     description:"El adversario resistió tu poder. Gastaste la Sangre y la acción sobrenatural dejó huellas.",
     changed:{},resisted:true,opposed};
@@ -335,7 +345,19 @@ window.VTM_TACTICS=(()=>{
   if(effect==="claws"){m.claws=true;changed.claws=true;}
   if(effect==="escape"){addToken("cobertura",Math.min(3,magnitude));changed.cobertura=true;}
   if(effect==="calm"){addToken("influencia",1);changed.calm=true;}
-  if(effect==="blood"){m.blood=clamp(m.blood+(index>=3?2:1),0,10);changed.blood=m.blood;}
+  if(effect==="blood"&&name==="Taumaturgia"&&index===2){
+   // Concentración de vitae: da una ventaja material sin inventar sangre.
+   m.power={name:"Taumaturgia",bonus:2,charges:2};
+   addToken("pista",1);changed.pista=true;changed.focus=true;
+   message="La concentración de Vitae potencia tus próximas dos tiradas compatibles y te concede una ventaja de pista.";
+  }
+  if(effect==="blood"&&name==="Taumaturgia"&&index===3){
+   // Transferencia abstracta, resistida y limitada a un objetivo/encuentro.
+   const restored=Math.min(3,10-m.blood);m.blood+=restored;
+   fight.enemy.vitaeTransferUsed=true;fight.enemy.skipAttack=true;
+   changed.blood=m.blood;changed.restored=restored;changed.command=true;
+   message="La resistencia adversaria cede: recuperás "+restored+" puntos de Vitae y el adversario pierde su próxima acción. La transferencia no puede repetirse sobre este objetivo.";
+  }
   if(effect==="command"&&fight){fight.enemy.skipAttack=true;changed.command=true;}
   if(effect==="social"&&fight){fight.enemy.skipAttack=true;changed.social=true;}
   if(effect==="calm"&&fight){fight.enemy.skipAttack=true;changed.calm=true;}
