@@ -1,0 +1,29 @@
+# Bastilla B1A · plaza pictórica medida PREACTIVACIÓN
+
+Corte aislado derivado de C23B exacto `6ba8f95ff4b839049979f8343be7288c59b15f40` y precontrato `d580346e4710418772e2eb2eea1527846c0828cf`. **No activar, no publicar, no otro barrio, no modificación de runtime.** El contrato de geometría se conserva exactamente. Técnica preflight independiente aprobado: 342/342 pares dirigidos, 159803 muestras de segmentos cada 0,5u a clearance8, 1401 walkers/offsets radius4, 46215 muestras de huella de vehículo, 10 roles T exactos, 0 interferencias T/event/CIV/REACT.
+
+## Original pictórico y composición
+Bastilla deja de ser la cruz antigua indiferenciada: dos avenidas desfasadas, cruces ortogonales físicamente coherentes, plaza abierta con terraza y locales, arquitectura bohemia de mampostería gastada, asfalto húmedo y aceras de piedra. Las ventanas y los umbrales tienen luz cálida localizada; la rodadura y los reflejos no son líneas luminosas falsas. Grafitis abstractos en la fachada norte, dos mesas de terraza, banco y macetero físicamente medidos. El farol de plaza se ancla dentro del macetero (obstáculo ya presente). Fachadas lejanas sólo fuera del margen transitable. No hay coches ni actores horneados en la placa. 
+- Venue con puerta real al sur, punto (148,132); se mantiene Lucien y roles internos. 
+- Le Verre Fêlé (324,244) y Estudio (432,244), sus puertas al norte de la fila sur. Roof bodies recortados por debajo de porches generados para evitar puertas dobles/patch sobre techo; porch independiente encajado en hueco exacto del edificio, dos claras jambas, entrada sombreada, umbral/peldaño de piedra que conecta a la plaza. Color de marquesina rojo vino/azul, sin identidad nueva. Rótulos físicos sólo neutros y públicos. 
+- Coche compacto 40×17u, taxi45×18u, sedán47×19u: tres sprites overhead originales, nose derecha; atlas 576×96, 3 celdas192×96; escala1.35 externa con medidas exactas. El registro antiguo sólo H/Passy se extiende selectivamente para Bastilla; no alterar frecuencia de circulación o cantidad decorativa, ni introducir colisión de coches. Rutas W→E/E→W/N→S suaves con fillet de layout actual.
+- Caza existente sigue display venue/atlas; la calle no revela refugios, vigilantes, identidades ni otra misión. La figura de observación es el modo público de HUNTERS.position (mismo modelo neutro). Los cuatro actores del robo mantienen IDs y estado; alteración futura sólo x/y de visible() a layout.reactive (restringir números x/y, nunca sobrescribir identidad o kind), render pintado/groundAnchor para testigo, sospechoso, agente y pista pública. No cambia fases, flags, roles, investigación o resolución.
+
+## Fuentes y reproducibilidad
+8 originales PNG completos separados en `art-prototype/urban-source/bastilla/` (materiales, fachada NW y graffiti, fila de shutters+fachada NE, manzana SW, cubiertas/porches bar/estudio, banco/macetero, dos mesas overhead, tres vehículos). Generados con herramienta de imagen integrada, assets originales; materiales sólo textura, recortes alpha, sin personajes, marcas ni letras ajenas. Originales conservados, no sustituir por WebP comprimido. Composición determinista por `tools/compose-bastilla-urban.cjs` usa exactamente la geometría JSON, con recorte de alpha y montaje de entradas, escala/texturas y luces locales. `tools/prepare-bastilla-payload.cjs` empaqueta fuentes sin escribir runtime; con N-API Canvas disponible en entorno de desarrollo:
+```
+node tools/probe-bastilla-precontract.cjs
+node tools/prepare-bastilla-payload.cjs compose | node tools/compose-bastilla-urban.cjs
+node tools/prepare-bastilla-payload.cjs render | node tools/render-bastilla-preactivation.cjs
+```
+Salida base64 etiquetada, no sobrescribe fuentes. Runtime futuro sólo `art-prototype/bastilla-urban.webp` 960×600 ≈153KB y `bastilla-vehicles.webp` ≈34.6KB, fuente/datos QA excluibles de ZIP demo. No nueva dependencia del juego.
+
+## QA local
+N-API Canvas render real en memoria de fuentes C23B con hunks draft:
+- T.draw/placa 960×600 y glyphs; CITY.districtDraw usa atlas real (3 variantes aprobadas) y C14A civiles (3 atlas listos; pies anclados). VTM_PAINTED_AVATAR.draw real devuelve true con máscara C10, escala0.43. FX luces/clima existentes, sin actor vectorial principal.
+- Fixture observador anterior públicamente válido: HUNTERS.position watch (210,132) y P.canStand clearance8; identidad desconocida, no publicar nombres, no nuevas coordenadas de caza. Fixture robo 22:35 con REACT.tick actual: scene287,220, witness297,183, officer397,215, los 3 P canStand y near id exacto (suspect sólo antes de policía, misma lógica). No inventar actor.
+- WebP bloqueado: backplate=failed; T.drawFallback muestra exactamente carreteras y plaza/obstáculos, entradas físicas y glyphs, no cruce legado. CARS/avatar/civiles siguen listos. 
+- Capturas real N-API (no browser ni producción) `art-qa-bastilla-watch-preactivation.jpg`, `art-qa-bastilla-incident-preactivation.jpg`, `art-qa-bastilla-fallback-preactivation.jpg`; `art-qa-bastilla-mobile-preactivation.jpg` reducción522×326 del mismo render; `art-qa-bastilla-comparison-preactivation.jpg` C23B vs B1A, `art-qa-bastilla-portals-preactivation.jpg` ampliación umbrales. `art-qa-bastilla-layout-preactivation.jpg` huellas exactas. 
+- Escala y contraste visual inspeccionados; no afirmar QA de movimiento continuo/hardware real ni integración final. Próximo gate Chromium de técnica: 4 cruces y retornos, rutas físicas y guardado migrado, anclas de notas/tiendas/REACT/CIV y roles intactos, movilidad touch, 3 coches pintados de huella, imagen-fallback, interacción actual de caza/observación y no spoilers. Preservar resto RPG/atlas/candidate.
+
+`docs/bastilla-activation-draft.json` sólo hunks selectivos del nuevo layout y fallback, loader de placa, registro de coches y REACT ubicación/render. No aplicar sin autorización root; jamás reemplazar módulos completos de lógica RPG, CITY o game. No activar otros recintos/zonas en este corte.
