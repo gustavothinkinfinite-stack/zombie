@@ -2392,12 +2392,12 @@
   if(typeof g.setTransform==="function"){
    g.setTransform(canvas.width/480,0,0,canvas.height/300,0,0);
   }
-  const visualReady=game.scene==="paris"?window.VTM_NOIR_CITY_MAP?.status()==="ready":game.scene==="district"?(window.VTM_NOIR_BACKPLATE?.status(game.district)==="ready"||pilotStreet()):game.scene==="venue"?window.VTM_NOIR_INTERIORS?.status("venue:"+game.venue)==="ready":["house","study","quarters"].includes(game.scene)?window.VTM_NOIR_INTERIORS?.status(game.character.clan+":"+game.scene)==="ready":!!CI?.byId(game.scene)&&window.VTM_NOIR_INTERIORS?.status(game.scene)==="ready";
+  const visualReady=game.scene==="paris"?window.VTM_NOIR_CITY_MAP?.status()==="ready":game.scene==="district"?window.VTM_NOIR_BACKPLATE?.status(game.district)==="ready":game.scene==="venue"?window.VTM_NOIR_INTERIORS?.status("venue:"+game.venue)==="ready":["house","study","quarters"].includes(game.scene)?window.VTM_NOIR_INTERIORS?.status(game.character.clan+":"+game.scene)==="ready":!!CI?.byId(game.scene)&&window.VTM_NOIR_INTERIORS?.status(game.scene)==="ready";
   window.VTM_NOIR_TRANSITIONS?.begin(canvas,game,visualTime,effectsEnabled,visualReady);
   canvas.classList.toggle("map-illustrated",game.scene==="paris");
   g.imageSmoothingEnabled=game.scene==="paris";
   if(["house","study","quarters"].includes(game.scene))drawHouse();else if(game.scene==="venue")drawVenue();else if(game.scene==="sidevenue")drawShop();else if(game.scene==="district")drawDistrict();else if(CI?.byId(game.scene))drawCaseInterior();else{drawParis();if(!G&&effectsEnabled)rainOverlay();}
-  const noirScene=game.scene==="paris"?window.VTM_NOIR_CITY_MAP?.active():game.scene==="district"?window.VTM_NOIR_BACKPLATE?.status(game.district)==="ready":(["house","study","quarters","venue"].includes(game.scene)||CI?.byId(game.scene))&&(window.VTM_NOIR_INTERIORS?.active()||!!pilotRoom());
+  const noirScene=game.scene==="paris"?window.VTM_NOIR_CITY_MAP?.active():game.scene==="district"?(window.VTM_NOIR_BACKPLATE?.status(game.district)==="ready"||pilotStreet()):(["house","study","quarters","venue"].includes(game.scene)||CI?.byId(game.scene))&&(window.VTM_NOIR_INTERIORS?.active()||!!pilotRoom());
   if(G&&effectsEnabled){const handled=noirScene&&window.VTM_NOIR_ATMOSPHERE?.draw(g,game,visualTime,true);if(!handled)G.effects(g,(game.scene==="paris"||game.scene==="district")?"paris":"interior",visualTime,game.scene==="venue"?game.venue:game.character.clan,game.scene);}
   if(G&&effectsEnabled&&visualTime<embraceFxUntil)G.transformation(g,game.x,game.y,visualTime,embraceFxUntil-visualTime,game.character.clan);
 
