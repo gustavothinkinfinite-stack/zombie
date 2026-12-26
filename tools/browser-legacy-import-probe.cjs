@@ -23,7 +23,7 @@ const key="cronicas-paris-ghoul-v1",url="http://127.0.0.1:4173/";
    page.once("dialog",async d=>{assert.match(d.message(),/Importar la partida/);accepted=true;await d.accept();});
    const nav=page.waitForEvent("framenavigated",f=>f===page.mainFrame());
    await page.locator("#portable-save-file").setInputFiles({name:"legacy-v1.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(imported))});
-   await nav;await page.waitForLoadState("load");assert.equal(accepted,true);
+   await nav.catch(async e=>{console.error("IMPORT "+mode+" "+await page.locator("#portable-save-status").innerText());throw e;});await page.waitForLoadState("load");assert.equal(accepted,true);
    const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),after=await read();
    assert.equal(after.character.name,imported.character.name);assert.ok(after.history.includes("Historia original"));
    const archive=await page.evaluate(k=>JSON.parse(localStorage.getItem(k+"-import-previous")),key);assert.equal(JSON.parse(archive.primary).character.name,"QA partida anterior");
@@ -41,11 +41,11 @@ const key="cronicas-paris-ghoul-v1",url="http://127.0.0.1:4173/";
     await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();assert.equal(await page.locator("#dialog").isVisible(),false);
    }
    if(mode==="conspiracy"){
-    assert.equal(after.conspiracy.started,true);assert.equal(after.conspiracy.ending,"silence");assert.equal(after.conspiracy.revealed,false);
+    assert.equal(after.conspiracy.started,true);assert.equal(after.conspiracy.ending,"silence");assert.equal(await page.evaluate(g=>window.VTM_CONSPIRACY.summary(g).revealed,after),false,"Legacy reveal flag must not reveal identity without proof");
     await page.locator("#journalBtn").click();const body=await page.locator("#journalDetail").innerText();assert.ok(!body.includes("Senescal"),"No premature identity reveal");
     assert.match(body,/desenlace anterior|referencias insuficientes/i);
    }
-   await page.screenshot({path:"rework-legacy-"+mode+".png"});results.push({mode,imported:true,previousArchived:true,legacyPreserved:true});
+   await page.screenshot({path:"rework-legacy-"+mode+".png"});results.push({mode,imported:true,previousArchived:true,legacyPreserved:true});console.log("LEGACY IMPORT OK "+mode);
   }finally{await context.close();}
  }
  assert.deepEqual(errors,[]);fs.writeFileSync("browser-legacy-import-probe.json",JSON.stringify(results,null,2));console.log("LEGACY IMPORT "+JSON.stringify(results));

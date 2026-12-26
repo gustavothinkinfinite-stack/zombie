@@ -111,7 +111,7 @@ if(verifyBrowserAssets){
    assert.match(body,/Saint-Denis/);
    await page.locator("#journalClose").click();
   });
-  await check("El mapa ilustrado SVG se carga en Chromium sin alterar la partida",async()=>{
+  await check("El atlas ilustrado o SVG de respaldo se carga sin alterar la partida",async()=>{
    const isolated=await browser.newContext({viewport:{width:1759,height:900},reducedMotion:"reduce"});
    try{
     const mapPage=await isolated.newPage();
@@ -122,14 +122,15 @@ if(verifyBrowserAssets){
     },{saveKey:key,game:saved});
     await mapPage.goto(base,{waitUntil:"load"});
     await mapPage.locator("#continueGame").click();
-    await mapPage.waitForFunction(()=>window.VTM_GRAPHICS?.backgroundStatus().ready>0,null,{timeout:12000});
+    await mapPage.waitForFunction(()=>window.VTM_NOIR_CITY_MAP?window.VTM_NOIR_CITY_MAP.status()==="ready":window.VTM_GRAPHICS?.backgroundStatus().ready>0,null,{timeout:12000});
+    if(await mapPage.evaluate(()=>!!window.VTM_NOIR_CITY_MAP)){const atlas=await mapPage.request.get(new URL("art-prototype/paris-atlas.webp",base).href);assert.equal(atlas.status(),200);}
     const image=await mapPage.request.get(new URL("assets/paris-nocturno.svg",base).href);
     assert.equal(image.status(),200,"El arte SVG debe estar disponible en el servidor");
     assert.equal(await mapPage.locator("#world").getAttribute("width"),"960");
     // Una imagen cargada puede pasar las pruebas aun cuando el motor pinte
     // solamente el cuarto superior izquierdo. Verificar la escala efectiva
     // y que las cuatro regiones del lienzo contengan píxeles reales.
-    await mapPage.waitForTimeout(180);
+    await mapPage.waitForTimeout(320);
     const coverage=await mapPage.locator("#world").evaluate(canvas=>{
       const ctx=canvas.getContext("2d");
       const matrix=ctx.getTransform();
