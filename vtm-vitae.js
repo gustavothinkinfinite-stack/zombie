@@ -128,12 +128,32 @@ window.VTM_VITAE=(()=>{
   const pressure=window.VTM_CITY_CONSEQUENCES?.repressionStatus?.(g,d);
   const label=blood<=2?"La Bestia · sed intensa":blood<=5?"La sed se hace presente":"Reserva de Vitae";
   const parts=["Vitae "+blood+"/10."];
-  if(blood<=2)parts.push("El hambre amenaza con imponerse a tu voluntad. Podrías entrar en Frenesí.");
+  if(g.vitae?.frenzy?.active)parts.push("La Bestia está activa: para elegir una caza prudente primero necesitás recuperar el control.");
+  else if(blood<=2)parts.push("El hambre amenaza con imponerse a tu voluntad. Podrías entrar en Frenesí.");
   if(pressure?.stage==="pressure")parts.push("La inquietud del lugar no ha cedido. Cazar ahora llevará más tiempo.");
   else if(pressure?.stage==="warning")parts.push("Los rumores del barrio todavía no están confirmados.");
   if(g.scene==="district")parts.push("Desde la calle podés observar el barrio. Para iniciar la caza, consultá el entorno dentro del edificio o regresá al mapa de París.");
   if(g.scene==="venue")parts.push("Observá el entorno para consultar las opciones de caza. Esta acción no se dirige al interlocutor.");
   return {label,message:parts.join(" "),district:d};
+ }
+ // La prueba inicial es una transición previa al compromiso de cazar.
+ // Los intentos legacy de esta noche también cuentan: no se rehacen tiradas
+ // ni se reinterpretan marcas ya registradas al recargar.
+ function huntControl(g,rng=Math.random){
+  if(!g?.embraced)return {checked:false,active:false};
+  const s=init(g),key=g.clock.night+":frenzy:hambre antes de cazar";
+  if(s.frenzy.active)return {checked:true,active:true,reused:true};
+  if(m(g).blood>2)return {checked:false,active:false};
+  if(s.attempts[key])return {checked:true,active:s.frenzy.active,reused:true};
+  const marksBefore=s.marks,strainBefore=s.strain;
+  const result=frenzy(g,"hambre antes de cazar",rng);
+  return {checked:!!result,active:s.frenzy.active,roll:result?.roll||null,marksAdded:s.marks-marksBefore,strainAdded:s.strain-strainBefore};
+ }
+ function huntCalmReason(g){
+  if(!g?.embraced||!g.vitae?.frenzy?.active)return "No hay Frenesí que resistir.";
+  if((m(g).will||0)<1)return "No queda Voluntad disponible.";
+  if(g.vitae?.attempts?.[g.clock.night+":calm"])return "Ya recuperaste el control una vez esta noche.";
+  return null;
  }
  function huntAccess(g){
   if(!g?.embraced)return "Sólo un Vástago puede iniciar la caza.";
@@ -160,8 +180,11 @@ window.VTM_VITAE=(()=>{
    if(!taste.places.includes(place)&&!blocked)blocked="Tu restricción Ventrue exige una presa de "+taste.label+".";
   }
   if(g?.embraced){
-   if(blood<=2)warnings.push("Sangre escasa: antes de cazar, la Bestia puede precipitar una prueba de Frenesí.");
-   if(g?.vitae?.frenzy?.active)warnings.push("Ya estás bajo los efectos del Frenesí.");
+   if(blood<=2&&!g.vitae?.frenzy?.active){
+    if(g.vitae?.attempts?.[night+":frenzy:hambre antes de cazar"])warnings.push("Sangre escasa: ya afrontaste la prueba de Autocontrol de esta noche.");
+    else warnings.push("Sangre escasa: antes de comprometer la caza se comprobará tu Autocontrol. Si perdés el control, podrás resistir, postergar o elegir otra forma de caza.");
+   }
+   if(g?.vitae?.frenzy?.active)warnings.push("La Bestia domina tus impulsos. Para elegir una caza prudente primero necesitás recuperar el control.");
    if(context.requiresReview){
     warnings.push("Dominio de "+context.domain+": no tenés permiso de caza vigente. Un éxito puede abrir una investigación, no una condena automática.");
     if(context.hospitality)warnings.push("La Corte aún no te reconoce: también puede verificar tu presentación ante el dominio.");
@@ -191,14 +214,14 @@ window.VTM_VITAE=(()=>{
   record(g,"La restricción de alimentación Ventrue quedó definida: "+CHOICES.find(x=>x.id===id).label+".");
   bridge?.save?.();return true;
  }
- function afterHunt(g,result,roll,rng=Math.random){
+ function afterHunt(g,result,roll,rng=Math.random,episode=null){
   if(!g?.embraced)return null;
   const s=init(g);
   if(result&&roll?.success){
    s.frenzy.active=false;
    if(s.clan==="Ventrue")s.tasteLocked=true;
    record(g,"Te alimentaste y la presión inmediata de la Bestia disminuyó.");
-  }else if(!roll?.success&&m(g).blood<=2)return frenzy(g,"hambre tras caza fallida",rng);
+  }else if(!roll?.success&&m(g).blood<=2&&!s.frenzy.active&&!episode?.checked&&!s.attempts[g.clock.night+":frenzy:hambre antes de cazar"])return frenzy(g,"hambre tras caza fallida",rng);
   return null;
  }
  function weakness(g,attr,skill){
@@ -275,5 +298,5 @@ window.VTM_VITAE=(()=>{
    choices,"FASE XX · SISTEMA VAMPÍRICO");
  }
  return Object.freeze({CLANS,CHOICES,CANON,bind,init,nightly,frenzy,terror,calm,
-  feedingRestriction,huntPreview,huntSignal,huntAccess,setTaste,afterHunt,weakness,observeBeauty,ritual,summary,menu,version:"20.1"});
+  feedingRestriction,huntPreview,huntSignal,huntAccess,huntControl,huntCalmReason,setTaste,afterHunt,weakness,observeBeauty,ritual,summary,menu,version:"20.1"});
 })();
