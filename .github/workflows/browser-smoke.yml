@@ -48,6 +48,7 @@ jobs:
           node tools/browser-legacy-import-probe.cjs
           node tools/browser-atlas-probe.cjs
           node tools/browser-schedule-probe.cjs
+          node tools/browser-clan-residences-probe.cjs
           node tools/browser-budget-probe.cjs
       - name: Empaquetar y probar demo privada extraída
         shell: bash
@@ -99,6 +100,7 @@ jobs:
             browser-legacy-import-probe.json
             browser-atlas-probe.json
             browser-schedule-probe.json
+            browser-clan-residences-probe.json
             browser-budget-probe.json
             rework-*.png
           if-no-files-found: warn
