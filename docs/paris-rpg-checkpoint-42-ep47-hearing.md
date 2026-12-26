@@ -1,0 +1,7 @@
+# C42 — EP47: presentar los argumentos en persona
+Audiencia histórica no se modifica. Expediente y documentos siguen disponibles desde cualquier lugar.
+- Presentación documental a la Guardiana, con remisión a Duvalier, no nueva audiencia privada; un ghoul autorizado puede entregar los documentos, igual que un Vástago. La prohibición de John y las investigaciones independientes quedan intactas.
+- Informe previo, al menos dos contrastes sustentados en evidencia y documentos, salud/combate/Abrazo compatibles, venue Elíseo con autorización, horario real de Guardiana (20–04) y proximidad semántica NPC de VTM_NPCS.nearby. No usa coordenadas propias ni teletransporta.
+- Precio explícito 20 min, no permite iniciar si faltan menos de 20 al cierre. El callback revalida juego activo, render, noche/minuto y condiciones. Único avance real de reloj guarda dictamen, caminos y relación una vez; no dictamen si PP.verdict devuelve null. 
+- Si ya existe un dictamen histórico, presentación registrada y texto disponible; no repetir ni recaudar otro coste.
+- Node módulos completos, callbacks DOM mínimos: 9 rechazos con lectura disponible; ghoul y Vástago con éxito, +20 min y +1 relación, misma posición, persistencia y no duplicación; callbacks obsoletos tras cierre, cambio de noche, personaje y movimiento; umbral 03:40. No certifica navegador real: ajustar prueba C10 a NPC Elíseo y verificar reloj/permiso con candidato autorizado. 

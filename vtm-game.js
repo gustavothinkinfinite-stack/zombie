@@ -2762,7 +2762,7 @@
   SU.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,faction:increaseFaction,advance:advanceClock,refresh:hud,save});
   if(ELI)ELI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,forecast:(attr,skill,difficulty,bonus)=>{const p=decisionForecast(game,attr,skill,difficulty,bonus);return p.dice+" dados · "+p.chance+"% de éxito";},forecastInfo:(a,s,d,b)=>decisionForecast(game,a,s,d,b),exposure,log,faction:increaseFaction,advance:advanceClock,refresh:hud,save,enterInterior:enterCaseInterior});
   if(HCASE)HCASE.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,advance:advanceClock,refresh:hud,save});
-  window.VTM_PARKER_DOSSIER?.bind({getGame:()=>game,save,refresh:hud});
+  window.VTM_PARKER_DOSSIER?.bind({getGame:()=>game,save,refresh:hud,advance:advanceClock});
   if(ACT)ACT.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,refresh:hud,save,advance:advanceClock,bapthiste:caseBapthisteEncounter});
   if(CITY)CITY.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,refresh:hud,save,advance:advanceClock});
   if(REACT)REACT.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,refresh:hud,save,advance:advanceClock,exposure});
