@@ -383,6 +383,40 @@ window.VTM_STORY=(()=>{
   const message="Noche "+g.clock.night+" · "+(changes.length?changes.join(" · "):"sin cambios nuevos en las reservas registradas.");
   const s=init(g);s.nightReport={night:g.clock.night,message};return message;
  }
+ // Formato común de decisiones RPG: indica costes reales antes de tirar,
+ // distingue probabilidad inicial de éxito final cuando existe resistencia y
+ // conserva la razón concreta de bloqueo. No realiza tiradas ni gasta nada.
+ function decisionLabel(spec){
+  const d=spec||{},parts=[String(d.label||"Acción")];
+  if(d.attr&&d.skill)parts.push(d.attr+" + "+d.skill+(Number.isFinite(d.difficulty)?" (dif. "+d.difficulty+")":""));
+  if(d.forecast&&Number.isFinite(d.forecast.dice)&&Number.isFinite(d.forecast.chance))parts.push(d.forecast.dice+" dados · "+d.forecast.chance+"%"+(d.resisted?" inicial":" éxito"));
+  else if(typeof d.forecast==="string"&&d.forecast)parts.push(d.forecast);
+  if(d.resisted)parts.push("resistencia del objetivo");
+  if(d.passive)parts.push("pasiva · sin activación");
+  else{
+   if(Number.isFinite(d.minutes))parts.push(d.minutes+" min");
+   if(Number.isFinite(d.blood)&&d.blood>0)parts.push(d.blood+" Vitae");
+   if(Number.isFinite(d.will)&&d.will>0)parts.push(d.will+" Voluntad");
+   if(Number.isFinite(d.gainMax))parts.push("Vitae +1–"+d.gainMax+" si resulta");
+  }
+  if(Number.isFinite(d.successRisk)&&Number.isFinite(d.failureRisk)){
+   const signed=n=>n>0?"+"+n:String(n);
+   parts.push("exposición base "+signed(d.successRisk)+"/"+signed(d.failureRisk));
+  }
+  if(d.moral)parts.push("Conciencia");
+  if(d.note)parts.push(d.note);
+  if(d.blocked)parts.push("No disponible: "+d.blocked);
+  return parts.join(" · ");
+ }
+ function decisionOutcome(result){
+  const r=result||{},parts=[];
+  if(typeof r.success==="boolean")parts.push(r.success?"Resultado: éxito":"Resultado: fallo");
+  if(Number.isFinite(r.minutes))parts.push("Tiempo "+r.minutes+" min");
+  if(Number.isFinite(r.cost)&&r.cost>0)parts.push("Vitae gastada "+r.cost);
+  if(Number.isFinite(r.willSpent)&&r.willSpent>0)parts.push("Voluntad gastada "+r.willSpent);
+  if(Number.isFinite(r.exposure)&&r.exposure!==0)parts.push("Exposición base "+(r.exposure>0?"+":"")+r.exposure);
+  return parts.join(" · ");
+ }
  // Recorrido de lectura: los objetos sólo orientan, jamás sustituyen la prueba.
  function archiveWalk(g){
   const p=g?.story?.archiveWalk;
@@ -530,8 +564,8 @@ window.VTM_STORY=(()=>{
   const b=s.mentorBond={clan:g.character.clan,stage:"second",startedNight:n,dueNight:n+1,choice,commitment:commit?"pending":null,trust:commit?1:0,attemptNight:n};
   // No se crea una deuda formal de favor sin consentimiento. La obligación
   // personal existe sólo si el jugador la acepta y no vence automáticamente.
-  const message=commit?"Aceptaste una obligación personal acotada. Regresá desde la próxima noche para cumplirla. No debés ningún favor político por esta conversación.":
-   "Declaraste que responderás por tus actos sin aceptar una nueva obligación personal. El Domitor reconoce la decisión, aunque la relación sigue siendo cautelosa. Podrás retomar la conversación otra noche.";
+  const message=commit?"«Volvé cuando hayas tenido tiempo de pensar en lo que me prometés». Tu Domitor acepta tu palabra. Podés regresar desde la próxima noche; no contrajiste un favor de la Corte.":
+   "«Entonces que sean tus actos los que hablen». Tu Domitor acepta que conserves tu independencia. Podés retomar la conversación otra noche, si así lo decidís.";
   s.history.unshift({night:n,mentor:message});
   return {stage:b.stage,message,minutes:12};
  }
@@ -550,16 +584,17 @@ window.VTM_STORY=(()=>{
   let message,reference=null;
   if(choice==="decline"){
    b.stage="done";b.outcome="independent";b.trust=b.commitment==="pending"?0:b.trust;b.commitment=b.commitment==="pending"?"released":null;
-   message="El pacto personal se da por terminado. No se genera deuda, sanción ni un nuevo derecho; conservás todas las referencias que ya tenías.";
+   message="«Entonces dejémoslo aquí». Tu Domitor acepta cerrar la conversación. Conservás tus vínculos y no le debés un nuevo favor.";
   }else if(roll.success){
    b.stage="done";b.outcome="trusted";b.trust=Math.min(2,b.trust+1);if(b.commitment==="pending")b.commitment="fulfilled";
    // Sólo referencias ya estructuradas y vinculadas a los mentores conocidos.
    if(status.config.reference&&!g.access?.[status.config.reference]){g.access=g.access||{};g.access[status.config.reference]=true;reference=status.config.reference;}
    b.guidance=true;
-   message="Tu Domitor sostiene tu mirada. «Has sabido escuchar y responder por tus actos. Eso vale más que una promesa vacía».\n\nLa confianza entre ambos se fortalece. No asumiste otro compromiso.";
+   const words=status.config.group==="court"?"La autoridad exige responsabilidad, no obediencia ciega.":status.config.group==="knowledge"?"Saber qué ignorás es parte de la disciplina.":"Quien responde por sus actos no se esconde detrás de su clan.";
+   message="Tu Domitor sostiene tu mirada. «"+words+"»\n\nLa confianza entre ambos se fortalece. No asumiste otro compromiso.";
   }else{
    b.trust=Math.max(-1,b.trust-1);
-   message="El Domitor no considera suficiente tu respuesta. La obligación voluntaria, si existe, sigue abierta; podés volver otra noche o renunciar a ella. No hay pérdida automática de referencias ni deuda formal.";
+   message="Tu Domitor guarda silencio antes de responder. «Aún no me has convencido». Podés volver otra noche o dar por terminado el compromiso. Conservás lo que ya habías ganado.";
   }
   if(b.stage==="done")b.finishedNight=n;
   s.history.unshift({night:n,mentor:message});
@@ -675,5 +710,5 @@ window.VTM_STORY=(()=>{
   if(!roll.success)g.mechanics.will=Math.max(0,g.mechanics.will-1);
   return {roll,afraid:!roll.success};
  }
- return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,nightMinutesRemaining,nightIntent,nightChoices,selectNightIntent,nightBonus,consumeNightBonus,nightSnapshot,nightTransition,archiveWalk,archiveObservation,archiveWalkReady,markArchiveWalk,archiveGuidance,spatialDiscovery,spatialNote,spatialCrossing,spatialGuidance,earlySourceReason,earlySourcePaths,recordEarlySource,earlyObjectives,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
+ return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,nightMinutesRemaining,nightIntent,nightChoices,selectNightIntent,nightBonus,consumeNightBonus,nightSnapshot,nightTransition,decisionLabel,decisionOutcome,archiveWalk,archiveObservation,archiveWalkReady,markArchiveWalk,archiveGuidance,spatialDiscovery,spatialNote,spatialCrossing,spatialGuidance,earlySourceReason,earlySourcePaths,recordEarlySource,earlyObjectives,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
 })();

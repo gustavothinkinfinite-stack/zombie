@@ -95,9 +95,9 @@ window.VTM_POLITICS_UI=(()=>{
   bridge.log((result.success?"Se resolvió":"Falló")+" la investigación para "+n.name+".");
   bridge.advance(result.minutes||14);persist();
   dialog(result.success?"Pruebas recuperadas":"Investigación sin resultados",
-   result.description+"\\n\\nTirada "+selected.attr+" + "+selected.skill+" (dif. "+selected.difficulty+") ["+
+   result.description+"\n\nTirada "+selected.attr+" + "+selected.skill+" (dif. "+selected.difficulty+") ["+
    roll.dice.join(", ")+"] · "+roll.net+" éxitos."+(result.cost?" · Vitae gastada "+result.cost:"")+
-   (result.success?"\\n\\nRegresá con "+n.name+" para entregar el servicio.":"\\n\\nPodés volver a intentarlo otra noche. La consulta elevó tu exposición."),
+   (result.success?"\n\nRegresá con "+n.name+" para entregar el servicio.":"\n\nPodés volver a intentarlo otra noche. La consulta elevó tu exposición."),
    [{label:"Continuar",action:()=>{}}],"INVESTIGACIÓN POLÍTICA");
  }
  function witnessFollowup(){

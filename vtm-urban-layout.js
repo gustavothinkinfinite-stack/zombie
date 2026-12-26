@@ -238,7 +238,71 @@ window.VTM_URBAN_LAYOUT=(()=>{
     }
   }
 }});
- const rooms=freeze({});
+ const rooms=freeze({"Ventrue:study":{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "actorScale": 0.83,
+  "obstacles": [
+    {
+      "x": 38,
+      "y": 50,
+      "w": 108,
+      "h": 22,
+      "id": "biblioteca"
+    },
+    {
+      "x": 334,
+      "y": 50,
+      "w": 108,
+      "h": 22,
+      "id": "archivo"
+    },
+    {
+      "x": 203,
+      "y": 175,
+      "w": 74,
+      "h": 36,
+      "id": "escritorio"
+    },
+    {
+      "x": 227,
+      "y": 150,
+      "w": 26,
+      "h": 25,
+      "id": "silla"
+    }
+  ],
+  "anchors": {
+    "dossier": {
+      "x": 110,
+      "y": 85
+    },
+    "cabinet": {
+      "x": 378,
+      "y": 85
+    },
+    "map": {
+      "x": 240,
+      "y": 221
+    }
+  },
+  "spawn": {
+    "x": 240,
+    "y": 260
+  },
+  "door": {
+    "x": 240,
+    "y": 278,
+    "width": 34
+  },
+  "bounds": {
+    "x": 17,
+    "y": 42,
+    "w": 446,
+    "h": 243
+  }
+}});
  function roomObjects(room,clan,objects=[]){const l=rooms[clan+":"+room];return l?objects.map(o=>l.anchors[o.id]?{...o,...l.anchors[o.id]}:o):objects;}
  function pathPosition(points,progress,turn=32){
   // Quadratic fillets are sampled into short segments; no instantaneous 90-degree turn.

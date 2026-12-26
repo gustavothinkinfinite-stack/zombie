@@ -15,14 +15,14 @@ window.VTM_WORLD_POWERS_UI=(()=>{
   if(!ctx){bridge.ask("Sin objetivo sobrenatural",
     "Necesitás estar dentro de un establecimiento, en un lugar de investigación o recorriendo un barrio para aplicar estos poderes.",
     [{label:"Regresar",action:bridge.actions}],"DISCIPLINAS");return;}
-  const opts=W.catalog(game).map(rule=>({
-   label:rule.name+" "+(game.character.disciplines[rule.name]||0)+" · "+rule.label+
-    " · "+rule.cost+" Sangre"+(rule.reason?" · "+rule.reason:""),
-   disabled:!!rule.reason,action:()=>perform(rule.name)
+  const night=game.clock.night,opts=W.catalog(game).map(rule=>({
+   label:window.VTM_STORY?.decisionLabel?.({label:rule.name+" "+(game.character.disciplines[rule.name]||0)+" · "+rule.label,attr:rule.attr,skill:rule.skill,difficulty:rule.difficulty,forecast:!rule.reason&&rule.attr?bridge.forecast?.(rule.attr,rule.skill,rule.difficulty):null,resisted:!!rule.resist,minutes:8,blood:rule.cost,successRisk:rule.successRisk,failureRisk:rule.failureRisk,moral:rule.moral,passive:rule.mode==="passive",blocked:rule.mode==="passive"?null:rule.reason})||rule.name+" · "+rule.label+" · "+rule.cost+" Sangre"+(rule.reason?" · "+rule.reason:""),
+   disabled:!!rule.reason,action:()=>{const now=bridge.getGame();if(now===game&&now.clock.night===night&&W.context(now)?.id===ctx.id)perform(rule.name);}
   }));
+  opts.push({label:"Volver a acciones sin usar Vitae",action:bridge.actions});
   opts.push({label:"Cerrar",action:()=>{}});
   bridge.ask("Los poderes en "+ctx.label,
-   "Cada alternativa depende de la Disciplina adquirida. Las capacidades mentales sólo se aplican a mortales de los comercios. Las intervenciones tienen costes, resistencias y consecuencias. Los poderes pasivos continúan funcionando sin activarse.\n\n"+
+   "Cada opción muestra sus requisitos y coste real. Éxito/fallo indican exposición base antes de cobertura; si hay resistencia, el porcentaje es sólo la tirada inicial. Los poderes mentales requieren acercarte al encargado mortal; los pasivos no consumen activación. Podés seguir usando habilidades normales sin Vitae.\n\n"+
    "Sangre disponible: "+game.mechanics.blood+"/10.",
    opts,"DISCIPLINAS EN EL MUNDO");
  }
@@ -36,7 +36,8 @@ window.VTM_WORLD_POWERS_UI=(()=>{
   bridge.observedPower?.(name,result);
   bridge.log(name+": "+(result.success?"intervención lograda":"efecto fallido")+". Sangre gastada: "+result.cost+".");
   bridge.advance(8);bridge.refresh();bridge.save();
-  let detail=result.description+"\n\n"+rule.attr+" + "+rule.skill+" (dif. "+rule.difficulty+
+  const outcome=window.VTM_STORY?.decisionOutcome?.({...result,minutes:8});
+  let detail=result.description+(outcome?"\n\n"+outcome:"")+"\n\n"+rule.attr+" + "+rule.skill+" (dif. "+rule.difficulty+
    "): ["+result.roll.dice.join(", ")+"] · "+result.roll.net+" éxitos.";
   if(result.defense)detail+="\nResistencia mortal: ["+result.defense.dice.join(", ")+"] · "+result.defense.net+" éxitos.";
   if(result.clue)detail+="\n\nIndicio: "+result.clue;

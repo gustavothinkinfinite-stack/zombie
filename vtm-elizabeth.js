@@ -290,8 +290,8 @@ window.VTM_ELIZABETH=(()=>{
  }
  function investigate(id){
   const g=get(),d=byId[id];if(!g||!d||canAttempt(g,id))return;
-  api.ask(d.label,d.intro+" \n\nTirada: "+d.attr+" + "+d.skill+" · dificultad "+d.diff+".",[
-   {label:"Contrastar la pista",action:()=>{
+  api.ask(d.label,d.intro+"\n\nEl contraste consume tiempo aun si falla. Exposición base: éxito 0, fallo +3. Podés aplazarlo o usar otra vía disponible.",[
+   {label:window.VTM_STORY?.decisionLabel?.({label:"Contrastar la pista",attr:d.attr,skill:d.skill,difficulty:d.diff,forecast:api.forecastInfo?.(d.attr,d.skill,d.diff),minutes:20,successRisk:0,failureRisk:3})||"Contrastar la pista",action:()=>{
     if(canAttempt(g,id)||localPlace(g)!==d.place||g.combat?.active)return;
     const roll=api.roll(d.attr,d.skill,d.diff);
     const result=attempt(g,id,roll.success);
@@ -300,7 +300,7 @@ window.VTM_ELIZABETH=(()=>{
     if(result.success){const story=window.VTM_STORY?.init(g);if(story){story.xp+=1;story.totalXp+=1;}}
     api.advance(20);refresh((result.success?"Prueba incorporada: ":"Investigación incompleta: ")+d.label);
     api.ask(result.success?"Un hallazgo verificable":"La pista sigue abierta",
-      result.text+"\n\nDados: "+roll.dice.join(", ")+".\nPodés continuar por otra vía o reintentar en una noche posterior.",
+      result.text+"\n\n"+(window.VTM_STORY?.decisionOutcome?.({success:result.success,minutes:20,exposure:result.success?0:3})||"")+"\nDados: "+roll.dice.join(", ")+".\nPodés continuar por otra vía o reintentar en una noche posterior.",
       [{label:"Volver al expediente",action:menu}],"ELIZABETH PARKER · INVESTIGACIÓN");
    }},...(id==="police"?interiorChoices(g,"police-file"):[]),{label:"No intervenir todavía",action:menu}
   ],"ELIZABETH PARKER · ESCENA");
@@ -324,7 +324,7 @@ window.VTM_ELIZABETH=(()=>{
   if(g.mechanics?.will>=1&&init(g).encounter.preparedNight!==n)opts.push({label:"Ordenar referencias antes de hablar · 15 min · 1 Voluntad · +1 dado",action:()=>{if(get()===g&&g.clock.night===n&&prepareEncounter(g)){api.advance(15);refresh("Preparación documental completada.");confrontation();}}});
   opts.push({label:"Seguir reuniendo pruebas",action:menu});
   api.ask("Bapthiste — Confrontación",
-   "Bapthiste cuestiona la imparcialidad del Sheriff. Una contradicción documentada puede debilitar su coartada y reducir su alerta. No lo captura ni autoriza su destrucción. La confrontación y el combate comparten una sola recompensa máxima de 3 PX. Cada intento consume 30 minutos; el fracaso aumenta su cautela y la exposición."+ (bonus?"\\nPreparación disponible: +1 dado al siguiente intento de esta noche.":""),
+   "Bapthiste sostiene que el Sheriff actúa por interés propio. Si confrontás sus palabras con los documentos, tal vez deba ceder en su versión; de todos modos, su custodia corresponde al Principado.\n\nCada intento consume 30 minutos; un fallo eleva la cautela y la exposición. Recompensa del encuentro: hasta 3 PX, una sola vez por conversación o combate."+ (bonus?"\nPreparación disponible: +1 dado al siguiente intento de esta noche.":""),
    opts,"CONFRONTACIÓN BRUJAH");
  }
  function handleConfront(id){
@@ -407,7 +407,7 @@ window.VTM_ELIZABETH=(()=>{
    }});
   }
   opts.push({label:"Dejarlo pendiente",action:menu});
-  api.ask("EP/47 · Lo que queda del expediente",status.stage==="done"?status.objective:(bodies[status.stage]||"")+"\\n\\n"+status.objective+(status.meeting&&!status.meeting.present?" Próxima atención noche "+status.meeting.night+" a las "+String(Math.floor(status.meeting.target/60)).padStart(2,"0")+":00.":""),
+  api.ask("EP/47 · Lo que queda del expediente",status.stage==="done"?status.objective:(bodies[status.stage]||"")+"\n\n"+status.objective+(status.meeting&&!status.meeting.present?" Próxima atención noche "+status.meeting.night+" a las "+String(Math.floor(status.meeting.target/60)).padStart(2,"0")+":00.":""),
    opts,"EP/47 · CIERRE DE LA PRIMERA PARTE");
  }
  function menu(){
