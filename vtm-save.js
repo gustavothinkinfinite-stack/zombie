@@ -6,12 +6,21 @@
  */
 window.VTM_SAVE=(()=>{
  const backupKey=key=>key+"-backup";
+ const record=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+ const optional=(x,key,check)=>!Object.prototype.hasOwnProperty.call(x,key)||x[key]==null||check(x[key]);
+ const strings=x=>Array.isArray(x)&&x.every(v=>typeof v==="string");
+ function criticalShape(g){
+  return record(g)&&record(g.character)&&
+   ["attr","attributes","skills","virtues"].every(k=>!Object.prototype.hasOwnProperty.call(g.character,k)||record(g.character[k]))&&
+   ["disciplines","backgrounds"].every(k=>optional(g.character,k,record))&&
+   ["story","arc","mechanics","vitae","economy","court","elizabeth","parkerPolitics","clock","cityPos","npcRelations"].every(k=>optional(g,k,record))&&
+   optional(g,"history",strings)&&optional(g,"parkerDossier",p=>record(p)&&optional(p,"collected",strings)&&optional(p,"linked",strings)&&optional(p,"verdict",v=>typeof v==="string"));
+ }
  function parse(raw,clans){
   if(typeof raw!=="string"||!raw)return null;
   try{
    const data=JSON.parse(raw);
-   return data&&typeof data==="object"&&!Array.isArray(data)&&data.version===1&&
-    data.character&&typeof data.character==="object"&&
+   return criticalShape(data)&&data.version===1&&
     Object.prototype.hasOwnProperty.call(clans||{},data.character.clan)?data:null;
   }catch(e){return null;}
  }

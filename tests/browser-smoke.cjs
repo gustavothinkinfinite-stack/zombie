@@ -278,7 +278,7 @@ if(verifyBrowserAssets){
     ep.on("pageerror",error=>epErrors.push(String(error)));
     const source=await page.evaluate(saveKey=>JSON.parse(localStorage.getItem(saveKey)),key);
     assert.ok(source&&source.version===1,"Se necesita una partida compatible para EP/47");
-    source.scene="house";source.venue=null;source.district=null;source.x=240;source.y=220;
+    source.scene="venue";source.venue="elysee";source.district=null;source.x=240;source.y=145;source.access={...(source.access||{}),elysee:true};source.clock={...(source.clock||{}),minutes:1300};
     source.elizabeth={status:"reported",evidence:["apartment","police"],history:[]};
     source.parkerDossier={};
     delete source.parkerPolitics;
@@ -305,9 +305,9 @@ if(verifyBrowserAssets){
     for(const id of ["porter","route"])
      await ep.locator('[data-issue="'+id+'"]').click();
     await ep.locator('[data-protect="shelter"]').click();
-    await ep.locator("#ep-hearing").click();
+    const hearingBefore=await ep.evaluate(saveKey=>JSON.parse(localStorage.getItem(saveKey)).clock.minutes,key);await ep.locator("#ep-hearing").click();
     const completed=await ep.evaluate(saveKey=>JSON.parse(localStorage.getItem(saveKey)),key);
-    assert.equal(completed.parkerDossier.collected.length,4);
+    assert.equal(completed.clock.minutes,hearingBefore+20);assert.equal(completed.parkerDossier.collected.length,4);
     assert.equal(completed.parkerDossier.linked.length,2);
     assert.equal(completed.parkerPolitics.protection,"shelter");
     assert.equal(completed.parkerPolitics.verdict,"inquiry");

@@ -1,0 +1,5 @@
+# C48 — Hunk parser attr (revisión técnica)
+Validar nombre real de mapa de ficha attr, manteniendo attributes legacy. attr/attributes/skills/virtues pueden faltar en v1, pero si presentes exigen objeto no array/non-null. disciplines/backgrounds conservan tolerancia previa. Fixture 16 formas inválidas entre los cuatro campos, fallan parse/save, fallback correcto, principal y backup no alterados; v1 mínimo válido.
+Portable C12 sólo existe en rama técnica: se propone un hunk en inspect, tras game/clan y antes preview: 
+    if(window.VTM_SAVE?.parse&&!window.VTM_SAVE.parse(JSON.stringify(game),clans))throw Error("La partida contiene estructuras de datos inválidas.");
+La llamada inspect ya se repite antes y después de preflight, por lo que ambas protegen de normalización silenciosa. Se probó el archivo C12 exacto con hunk aplicado en RAM: attr array, story array, dossier.collected objeto y preflight inválido rechazados, almacenamiento idéntico. docs/qa/audit-portable-critical-shape.js se ejecuta en futura integración que contenga hunk. No hay portable runtime en esta rama ni se modifica candidato.

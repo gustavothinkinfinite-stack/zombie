@@ -30,6 +30,7 @@ window.VTM_PORTABLE_SAVE=(()=>{
   if(wrapped&&root.envelopeVersion!==envelopeVersion)throw Error("Formato de respaldo incompatible.");
   const game=wrapped?root.game:root;
   if(!plain(game)||game.version!==1||!plain(game.character)||!Object.prototype.hasOwnProperty.call(clans||{},game.character.clan))throw Error("Partida incompatible: versión o clan no válido.");
+  if(window.VTM_SAVE?.parse&&!window.VTM_SAVE.parse(JSON.stringify(game),clans))throw Error("La partida contiene estructuras de datos inválidas.");
   const character=game.character;
   if(typeof character.name!=="string"||!character.name.trim()||character.name.length>200||!plain(character.attr)||!plain(character.skills)||!plain(character.virtues)||!Array.isArray(game.history)||typeof game.scene!=="string"||!Number.isFinite(game.x)||!Number.isFinite(game.y))throw Error("La partida no contiene una ficha y un escenario completos.");
   if(game.history.some(x=>typeof x!=="string"))throw Error("Historial de partida no válido.");

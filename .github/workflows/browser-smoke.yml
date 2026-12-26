@@ -62,6 +62,7 @@ jobs:
           node tools/browser-rpg-availability-probe.cjs
           node tools/browser-hemeroteca-shop-probe.cjs
           node tools/browser-invocation-probe.cjs
+          node tools/browser-ep47-legacy-audience-probe.cjs
           node tools/browser-budget-probe.cjs
       - name: Empaquetar y probar demo privada extraída
         shell: bash
@@ -127,6 +128,7 @@ jobs:
             browser-rpg-availability-probe.json
             browser-hemeroteca-shop-probe.json
             browser-invocation-probe.json
+            browser-ep47-legacy-audience-probe.json
             browser-budget-probe.json
             rework-*.png
           if-no-files-found: warn
