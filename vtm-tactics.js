@@ -155,6 +155,7 @@ window.VTM_TACTICS=(()=>{
   if(g.combat.active)return {error:"Ya participás en un combate."};
   if(g.combat.records[place]==="won")return {error:"Ya neutralizaste la amenaza de este lugar."};
   if(g.mechanics.health<=0)return {error:"Estás incapacitado; necesitás recuperarte."};
+  if(place==="bapthiste"&&window.VTM_ELIZABETH?.canBattle){const reason=window.VTM_ELIZABETH.canBattle(g);if(reason)return {error:reason};if(!window.VTM_ELIZABETH.markBattle(g))return {error:"El encuentro ya no está disponible."};}
   g.mechanics.guard=0;g.mechanics.battleSpeed=0;g.mechanics.claws=false;
   g.combat.active={place,encounterId:++g.combat.serial,round:1,enemy:{name:e.name,health:e.health,max:e.health,dex:e.dex,wits:e.wits,str:e.str,stamina:e.stamina,skill:e.skill,damage:e.damage,willpower:e.willpower,armor:e.armor,ammo:e.ammo,style:e.style},history:[],ended:false,tactical:ADV?{distance:1}:undefined};
   ADV?.init(g);

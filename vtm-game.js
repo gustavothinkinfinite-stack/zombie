@@ -1750,6 +1750,7 @@
   askMenu("Bapthiste ha sido reducido",
    "El Brujah está incapacitado. Derrotarlo no permite asumir que su destrucción esté autorizada. La custodia corresponde a la autoridad del Principado.",
    [{label:"Entregarlo vivo a Lord Thomas Wyndham",action:()=>{
+      if(game?.combat?.records?.bapthiste!=="won"||state!==game.elizabeth||state.bapthisteOutcome)return;
       state.bapthisteOutcome="captured";
       state.history.push("Noche "+game.clock.night+": Bapthiste fue capturado con vida.");
       increaseFaction("camarilla",3,"El acusado fue entregado vivo al Sheriff.");
@@ -1757,6 +1758,7 @@
       askMenu("La custodia del Sheriff","Wyndham recibe a Bapthiste. Pierre Duvalier debe decidir sus responsabilidades y el destino del acusado.",[{label:"Continuar",action:()=>{}}],"JUSTICIA DEL PRINCIPADO");
     }},
     {label:"Retirarte sin custodiarlo",action:()=>{
+      if(game?.combat?.records?.bapthiste!=="won"||state!==game.elizabeth||state.bapthisteOutcome)return;
       state.bapthisteOutcome="escaped";state.alert=Math.min(6,state.alert+1);
       state.history.push("Noche "+game.clock.night+": Bapthiste escapó después de recuperarse.");
       log("Bapthiste logró escapar después del enfrentamiento.");hud();save();
@@ -1772,8 +1774,8 @@
   const reason=ELI.canConfront(game);
   askMenu("Bapthiste","El Brujah intenta desacreditar al Sheriff. Podés intentar una confrontación documentada, un combate o retirarte.",
     [{label:"Confrontarlo con las pruebas"+(reason?" · "+reason:""),disabled:!!reason,action:ELI.confrontation},
-     {label:"Intentar reducirlo en combate",action:()=>TACTUI.battleEntry("bapthiste")},
-     {label:"Retirarte",action:()=>{}}],"ENCUENTRO · BRUJAH");return;
+     {label:"Intentar reducirlo en combate"+(ELI.canBattle?.(game)?" · "+ELI.canBattle(game):""),disabled:!!ELI.canBattle?.(game),action:()=>TACTUI.battleEntry("bapthiste")},
+     {label:"Retirarte y conservar el expediente · 8 min",action:()=>{if(ELI.withdrawEncounter?.(game)){advanceClock(8);save();}}}],"ENCUENTRO · BRUJAH");return;
  }
  function caseInteriorInteract(){
   const spot=CI?.nearest(game),actor=ACT?.nearby(game,37);
@@ -2664,7 +2666,7 @@
   WORLDUI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,save,refresh:hud,advance:advanceClock,exposure,actions:traitsMenu,observedPower:(name,result)=>{CIV?.power(game,name,result);VITAE?.ritual(game,name);}});
   TACTUI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,save,refresh:hud,advance:advanceClock,exposure,faction:increaseFaction,scene:id=>id==="bapthiste"?ELI.menu():SU.openScene(D.locations.find(l=>l.id===id)),bapthisteOutcome:caseAfterBattle,actions:traitsMenu,vitaeFrenzy:(reason)=>VITAE?.frenzy(game,reason),vitaeRitual:(name)=>VITAE?.ritual(game,name)});
   SU.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,faction:increaseFaction,advance:advanceClock,refresh:hud,save});
-  if(ELI)ELI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,faction:increaseFaction,advance:advanceClock,refresh:hud,save,enterInterior:enterCaseInterior});
+  if(ELI)ELI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,forecast:(attr,skill,difficulty,bonus)=>{const profile=diceProfile(JSON.parse(JSON.stringify(game)),attr,skill,bonus);const p=M.huntForecast(profile.count,difficulty,3);return profile.count+" dados · "+Math.round(p.success*100)+"% de éxito";},exposure,log,faction:increaseFaction,advance:advanceClock,refresh:hud,save,enterInterior:enterCaseInterior});
   if(HCASE)HCASE.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,advance:advanceClock,refresh:hud,save});
   window.VTM_PARKER_DOSSIER?.bind({getGame:()=>game,save,refresh:hud});
   if(ACT)ACT.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,refresh:hud,save,advance:advanceClock,bapthiste:caseBapthisteEncounter});

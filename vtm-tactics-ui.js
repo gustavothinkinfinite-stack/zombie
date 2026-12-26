@@ -9,7 +9,7 @@ window.VTM_TACTICS_UI=(()=>{
  function body(){return E.status(g());}
  function canBattle(place){
   const game=g();if(!game)return false;
-  return !!E.ENEMIES[place] && game.mechanics?.health>0 && game.combat?.records?.[place]!=="won";
+  return !!E.ENEMIES[place] && game.mechanics?.health>0 && game.combat?.records?.[place]!=="won"&&(place!=="bapthiste"||!window.VTM_ELIZABETH?.canBattle?.(game));
  }
  function battleEntry(place){
   const game=g();if(!game)return;
@@ -22,9 +22,9 @@ window.VTM_TACTICS_UI=(()=>{
   }
   const approaches=[
    {label:"Intervenir físicamente · iniciar enfrentamiento",action:()=>battleStart(place)},
-   {label:"Buscar una solución pacífica",action:()=>bridge.scene(place)},
+   {label:"Buscar una solución pacífica",action:()=>place==="bapthiste"?window.VTM_ELIZABETH?.confrontation?.():bridge.scene(place)},
    {label:"Preparar equipo e inventario",action:equipmentMenu},
-   {label:"Retirarte sin intervenir",action:()=>{}}
+   {label:"Retirarte sin intervenir",action:()=>{if(place==="bapthiste"&&window.VTM_ELIZABETH?.withdrawEncounter?.(game)){bridge.advance(8);bridge.save();}}}
   ];
   detail("Una confrontación en "+npc.name,
    "Elegí cómo responder. Un combate consume turnos, permite esquivar, atacar o huir, y puede provocar daño físico. Antes de agredir también podés intentar resolver la escena con Atributos y Habilidades.\n\n"+
@@ -108,7 +108,8 @@ window.VTM_TACTICS_UI=(()=>{
     const info=E.ENEMIES[result.place];
     const score=S.init(game);
     if(!game.combat.rewards)game.combat.rewards={};
-    if(!game.combat.rewards[result.place]){
+    if(result.place==="bapthiste"&&window.VTM_ELIZABETH?.encounterReward){const earned=window.VTM_ELIZABETH.encounterReward(game);if(earned)extra+="\\nExperiencia del encuentro +"+earned+" PX.";}
+    else if(!game.combat.rewards[result.place]){
      score.xp+=info.reward;score.totalXp+=info.reward;
      game.combat.rewards[result.place]=true;extra+="\nExperiencia de combate +"+info.reward+" PX.";
     }
