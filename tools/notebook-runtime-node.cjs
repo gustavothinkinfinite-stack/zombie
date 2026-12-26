@@ -1,6 +1,6 @@
 "use strict";
-const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),{parseHTML}=require("linkedom");
-const {window,document}=parseHTML('<div id="journalModal"><div class="dialog-card"><div class="eyebrow">DIARIO</div><h2 id="journalTitle">El precio de la sangre</h2><div id="journalDetail"></div><button id="journalClose">Cerrar diario</button></div></div>');
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),{JSDOM}=require("jsdom");
+const dom=new JSDOM('<div id="journalModal"><div class="dialog-card"><div class="eyebrow">DIARIO</div><h2 id="journalTitle">El precio de la sangre</h2><div id="journalDetail"></div><button id="journalClose">Cerrar diario</button></div></div>');const {window}=dom,document=window.document;
 const code=fs.readFileSync(path.resolve(__dirname,"../vtm-notebook.js"),"utf8");
 new Function("window","document",code)(window,document);
 const root=document.getElementById("journalDetail"),owner=Object.freeze({name:"QA",nested:Object.freeze({unchanged:7})}),nb=window.VTM_NOTEBOOK.collect(root,owner);

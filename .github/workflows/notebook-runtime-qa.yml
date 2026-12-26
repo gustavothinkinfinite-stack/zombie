@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock playwright linkedom
+      - run: npm install --no-save --no-package-lock playwright jsdom
       - run: node tools/notebook-runtime-node.cjs
       - run: npx playwright install --with-deps chromium
       - name: Browser real C20 fixture
