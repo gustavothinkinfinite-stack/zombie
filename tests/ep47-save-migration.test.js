@@ -1,0 +1,34 @@
+const fs=require("fs"),vm=require("vm"),assert=require("assert");
+const storage={_:{},getItem(k){return this._[k]??null},setItem(k,v){this._[k]=String(v)}},key="save",clans={Brujah:{}};
+const window={},context=vm.createContext({window,document:{readyState:"loading",addEventListener(){}},localStorage:storage});
+for(const f of ["vtm-save.js","vtm-parker-politics.js","vtm-parker-dossier.js"])vm.runInContext(fs.readFileSync(f,"utf8"),context);
+const S=window.VTM_SAVE,P=window.VTM_PARKER_POLITICS,D=window.VTM_PARKER_DOSSIER;
+const game=()=>({version:1,character:{clan:"Brujah"},elizabeth:{status:"reported",court:"inquiry",evidence:["apartment","police","garage","elodie","john"],history:[]},npcRelations:{john:1},court:{prestige:4},clock:{night:3}});
+const hist="Duvalier autoriza nuevas diligencias y suspende cualquier conclusión definitiva contra John. La prohibición de acceso al Elíseo continúa como asunto separado.";
+const old={collected:["EP-04","EP-05","EP-06","EP-11","EP-12","EP-03","EP-13","UNKNOWN"],linked:["porter","route","fabric","order","network"],verdict:hist};
+let g=game();g.parkerDossier={...old};let p=P.init(g);assert.equal(p.verdict,"inquiry");assert.equal(p.processed,true);assert(p.flags.prefectura);assert.equal(P.next(g).length,1);assert.equal(g.npcRelations.john,1);assert.equal(g.court.prestige,4);assert.equal(P.verdict(g,5),null);S.save(storage,key,g,clans);g=S.load(storage,key,clans).game;assert.equal(P.init(g).history.length,1);
+let bad=game();bad.parkerDossier={...old,linked:["porter"]};assert(!P.init(bad).processed);
+bad=game();bad.elizabeth.court=null;bad.parkerDossier={...old};assert(!P.init(bad).processed);
+let legacy=game();legacy.elizabeth.evidence=["apartment","police"];legacy.elizabeth.court=null;const raw=JSON.stringify(old);storage.setItem("cronicas-paris-ep47-v1",raw);
+assert.equal(D.recoverable(legacy,raw).documents.length,4);assert.equal(D.recoverable(legacy,raw).contrasts.length,2);assert.equal(legacy.parkerDossier,undefined);
+assert(D.recoverLegacy(legacy,raw));assert.equal(legacy.parkerDossier.verdict,undefined);assert.equal(legacy.npcRelations.john,1);assert.equal(legacy.court.prestige,4);assert(!P.init(legacy).processed);assert.equal(D.recoverable(legacy,raw),null);assert.equal(storage.getItem("cronicas-paris-ep47-v1"),raw);
+const unrelated=game();unrelated.elizabeth.evidence=[];assert.equal(D.recoverable(unrelated,raw),null);assert.equal(D.recoverable(game(),"{oops"),null);
+const empty={version:1,character:{clan:"Brujah"}};assert(S.parse(JSON.stringify(empty),clans));assert(S.save(storage,key,empty,clans));assert(S.save(storage,key,legacy,clans));
+const prev=storage.getItem(key);storage.setItem(S.backupKey(key),prev);storage.setItem(key,JSON.stringify({...legacy,parkerDossier:{collected:{}}}));const backup=storage.getItem(S.backupKey(key));assert(S.load(storage,key,clans).fromBackup);assert.equal(storage.getItem(S.backupKey(key)),backup);assert(!S.save(storage,key,{...legacy,parkerDossier:{linked:{}}},clans));assert.equal(storage.getItem(S.backupKey(key)),backup);assert(S.save(storage,key,S.load(storage,key,clans).game,clans));assert.equal(storage.getItem(S.backupKey(key)),backup);
+console.log("PASS legacy XXV restore without rewards, XXIV explicit-compatible subset/one-use, malformed v1 backup and partial save protection");
+function ui(g,confirm,save){
+ const els={},node=id=>els[id]??={id,innerHTML:"",events:{},classList:{add(){},remove(){},contains(){return false}},addEventListener(k,f){this.events[k]=f},focus(){},parentNode:{insertBefore(){}}};
+ const created=[],document={readyState:"loading",events:{},getElementById:node,querySelectorAll(){return[]},addEventListener(k,f){this.events[k]=f},createElement(){const n=node("created"+Object.keys(els).length);created.push(n);return n},body:{appendChild(){}}};
+ const w={confirm},ctx=vm.createContext({window:w,document,localStorage:storage});
+ for(const f of ["vtm-parker-politics.js","vtm-parker-dossier.js"])vm.runInContext(fs.readFileSync(f,"utf8"),ctx);
+ w.VTM_PARKER_DOSSIER.bind({getGame:()=>g,save});let first=true;document.getElementById=id=>{if(id==="ep-open"&&first){first=false;return null}return node(id)};
+ document.events.DOMContentLoaded();created[0].events.click();
+ assert(node("ep-body").innerHTML.includes("Soy titular"));
+ assert(node("ep-body").innerHTML.includes("EP-04"));
+ node("ep-recover").events.click();
+}
+let uiG=game();uiG.elizabeth.evidence=["police","apartment"];uiG.elizabeth.court=null;let called=0;
+ui(uiG,()=>false,()=>{called++;return true});assert.equal(called,0);assert(!uiG.parkerDossier.legacyRecovery);
+ui(uiG,()=>true,()=>{called++;return false});assert.equal(called,1);assert(!uiG.parkerDossier.legacyRecovery);
+ui(uiG,()=>true,()=>{called++;return true});assert.equal(called,2);assert(uiG.parkerDossier.legacyRecovery);assert.equal(uiG.parkerDossier.verdict,undefined);assert.equal(storage.getItem("cronicas-paris-ep47-v1"),raw);
+console.log("PASS real UI decline, failed save rollback and explicit recovery");
