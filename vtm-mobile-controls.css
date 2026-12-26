@@ -11,3 +11,5 @@
  #play .game-buttons #visualEffectsBtn[aria-pressed="true"]::before{color:#d8c296}
  #play .game-buttons #visualEffectsBtn[aria-pressed="false"]::before{color:#b3a9a5;text-decoration:line-through}
 }
+
+.touch-dpad .touch-dpad-top{display:flex;justify-content:center;align-items:center;gap:4px;}#touchSprint{min-width:44px;min-height:44px;}#touchSprint.hidden{display:none!important;}#touchSprint[aria-pressed="true"]{border-color:#d7bd82;color:#f2e1b0;}

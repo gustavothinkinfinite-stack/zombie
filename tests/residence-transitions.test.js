@@ -32,7 +32,7 @@ const transitions=[
 for(const t of transitions){
  const game={scene:t.from,x:t.x,y:t.y,walking:true,character:{clan:"Toreador"}};
  const keys=new Set(["w","e"]);
- const context={game,keys,touchMove:"up",walkTarget:{x:333,y:200},
+ const context={game,keys,touchMove:"up",touchSprint:true,updateTouchSprint:()=>{},walkTarget:{x:333,y:200},
   walkRoute:[{x:333,y:200},{x:300,y:150}],dialogOpen:false,CI:null,ST:{initialDisciplinesPending:()=>false},
   overlayOpen:()=>false,notice:()=>{},hud:()=>{},save:()=>{},
   C:{residences:{Toreador:{study:"Galería privada",quarters:"Habitaciones de servicio"}},
@@ -43,7 +43,7 @@ for(const t of transitions){
  assert.ok(P.canStand(game.scene,game.x,game.y),
   "La posición de llegada a "+t.to+" debe estar libre");
  assert.equal(keys.size,0,"Las teclas retenidas no deben mover al personaje en otra sala");
- assert.equal(context.touchMove,null,"El control táctil retenido debe detenerse");
+ assert.equal(context.touchSprint,false);assert.equal(context.touchMove,null,"El control táctil retenido debe detenerse");
  assert.equal(context.walkTarget,null,"El destino anterior debe descartarse");
  assert.equal(context.walkRoute.length,0,"La ruta anterior debe descartarse");
  assert.equal(game.walking,false,"La animación de marcha debe detenerse");

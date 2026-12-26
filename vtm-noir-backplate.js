@@ -16,14 +16,14 @@ window.VTM_NOIR_BACKPLATE=(()=>{
   tuneles:{file:"tuneles-backplate.webp",sy:[0,117,431,443,535,552,874,992],dy:[0,51,121,127,193,198,248,300],upper:[0,34,617,631,658,925,950,975,1550,1586],upperD:basicX,lower:[0,34,643,660,910,936,1550,1586],lowerD:lowerX,lowerStart:4,center:{x:658,w:267,sy:[0,145,421,443],dy:[0,74,121,127]}},
   bastilla:{file:"bastille-backplate.webp",sy:[0,116,186,423,452,576,593,856,992],dy:basicY,upper:[0,55,576,650,685,897,935,1005,1536,1586],upperD:basicX,lower:[0,47,606,705,879,979,1535,1586],lowerD:lowerX}
  };
- const directFiles=Object.freeze({"stjuly":"stjuly-nocturne.webp","passy":"passy-estates.webp","hemeroteca":"hemeroteca-literary.webp","policia":"policia-civic.webp","elysee":"elysee-square.webp","saintdenis":"saintdenis-railyard.webp","tuneles":"tuneles-waterworks.webp","bastilla":"bastilla-courtyards.webp"});
+ const directFiles=Object.freeze({"stjuly":"stjuly-nocturne.webp","passy":"passy-estates.webp","hemeroteca":"hemeroteca-urban.webp","policia":"policia-civic.webp","elysee":"elysee-square.webp","saintdenis":"saintdenis-railyard.webp","tuneles":"tuneles-waterworks.webp","bastilla":"bastilla-courtyards.webp"});
  const assets=new Map();let current=null;
  function ensure(id){
   if(!maps[id])return null;
   if(assets.has(id))return assets.get(id);
   const a={image:null,state:"unavailable",mode:"direct"};assets.set(id,a);
   if(typeof Image==="function"){
-   const load=(mode,file)=>{const im=new Image();a.image=im;a.mode=mode;a.state="loading";const fallback=()=>{if(mode==="direct")load("legacy",maps[id].file);else a.state="failed";};im.onload=()=>{const w=mode==="direct"?960:1586,h=mode==="direct"?600:992;if(im.naturalWidth===w&&im.naturalHeight===h)a.state="ready";else fallback();};im.onerror=fallback;im.src="art-prototype/"+file;};
+   const load=(mode,file)=>{const im=new Image();a.image=im;a.mode=mode;a.state="loading";const fallback=()=>{if(mode==="direct"&&!window.VTM_URBAN_LAYOUT?.byId?.[id])load("legacy",maps[id].file);else a.state="failed";};im.onload=()=>{const w=mode==="direct"?960:1586,h=mode==="direct"?600:992;if(im.naturalWidth===w&&im.naturalHeight===h)a.state="ready";else fallback();};im.onerror=fallback;im.src="art-prototype/"+file;};
    load("direct",directFiles[id]);
   }
   return a;

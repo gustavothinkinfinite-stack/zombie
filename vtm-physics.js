@@ -56,9 +56,20 @@ furniture["case-hideout"]=[
 // Los comercios secundarios tienen además un mostrador central dibujado
 // en vtm-shops.js; no se debe poder caminar a través de él.
 furniture.sidevenue=[...furniture.venue,{x:202,y:191,w:76,h:42,id:"mostrador-central"}];
+const districtGeometry={};
+for(const [id,layout] of Object.entries(window.VTM_URBAN_LAYOUT?.byId||{})){
+ if(!Array.isArray(layout?.obstacles)||!layout.spawn||!(layout.radius>0)||!(layout.clearance>=layout.radius)||!(layout.unitScale>0))continue;
+ const key="district:"+id;
+ furniture[key]=layout.obstacles.map(b=>({x:b.x,y:b.y,w:b.w,h:b.h,id:b.id}));
+ districtGeometry[key]={unitsPerMeter:layout.unitScale,radius:layout.radius,clearance:layout.clearance,spawn:{x:layout.spawn.x,y:layout.spawn.y}};
+}
 const sceneKey=(scene)=>furniture[scene]?scene:"paris";
+function sceneFor(game){const scene=typeof game==="string"?game:game?.scene;const specific=scene==="district"?"district:"+game?.district:null;return specific&&districtGeometry[specific]?specific:scene;}
+function radius(scene){return districtGeometry[sceneKey(scene)]?.radius??R;}
+function clearanceFor(scene){return districtGeometry[sceneKey(scene)]?.clearance??R+3;}
+function sceneInfo(scene){const p=districtGeometry[sceneKey(scene)];return p?{unitsPerMeter:p.unitsPerMeter,radius:p.radius,clearance:p.clearance}:{unitsPerMeter:null,radius:R,clearance:R+3};}
 function obstacles(scene){return furniture[sceneKey(scene)]||[];}
-function canStand(scene,x,y,r=R){
+function canStand(scene,x,y,r=radius(scene)){
  if(!Number.isFinite(x)||!Number.isFinite(y))return false;
  if(x<r+16||x>W-r-16||y<r+42||y>H-r-7)return false;
  return !obstacles(scene).some(b=>{
@@ -68,7 +79,7 @@ function canStand(scene,x,y,r=R){
  });
 }
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function nearestFree(scene,x,y,r=R){
+function nearestFree(scene,x,y,r=radius(scene)){
  const withinX=clamp(x,r+16,W-r-16),withinY=clamp(y,r+42,H-r-7);
  if(canStand(scene,withinX,withinY,r))return{x:withinX,y:withinY};
  let best=null,dMin=Infinity;
@@ -82,11 +93,11 @@ function nearestFree(scene,x,y,r=R){
   }
   if(best)return best;
  }
- return {x:240,y:260};
+ return districtGeometry[sceneKey(scene)]?{...districtGeometry[sceneKey(scene)].spawn}:{x:240,y:260};
 }
 function slide(scene,x,y,dx,dy){
  // Separar ejes permite deslizarse suavemente junto a una estantería o mesa.
- const nx=clamp(x+dx,R+16,W-R-16),ny=clamp(y+dy,R+42,H-R-7);
+ const r=radius(scene),nx=clamp(x+dx,r+16,W-r-16),ny=clamp(y+dy,r+42,H-r-7);
  let px=x,py=y;
  if(canStand(scene,nx,py))px=nx;
  if(canStand(scene,px,ny))py=ny;
@@ -94,7 +105,7 @@ function slide(scene,x,y,dx,dy){
  return {x:px,y:py,moved:Math.hypot(px-x,py-y)>0.05};
 }
 function path(scene,start,end){
- const clearance=R+3;
+ const clearance=clearanceFor(scene);
  const origin=nearestFree(scene,start.x,start.y,clearance),goal=nearestFree(scene,end.x,end.y,clearance);
  if(sceneKey(scene)==="paris")return [goal];
  const cols=Math.floor(W/STEP),rows=Math.floor(H/STEP);
@@ -150,5 +161,5 @@ function path(scene,start,end){
  if(clear)route.push(goal);
  return route;
 }
-return {obstacles,canStand,nearestFree,slide,path,version:"1.1"};
+return {obstacles,canStand,nearestFree,slide,path,sceneFor,sceneInfo,version:"1.2-pilot"};
 })();

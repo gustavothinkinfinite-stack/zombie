@@ -46,7 +46,7 @@ window.VTM_NOIR_ACTORS=(()=>{
    const l={...look(o),...known},facing=o.facing||"down",side=facing==="left"||facing==="right",back=facing==="up";
    let k=Number(o.scale);if(!Number.isFinite(k))k=.68;k=Math.max(.3,Math.min(1,k));
    const cycle=(Number(o.cycle)||Number(o.time)||0),stride=o.walking?Math.sin(cycle*11.5):0,step=3.2*stride,bob=o.walking?Math.abs(stride)*.85:0;
-   c.save();c.translate(x,y);c.scale(k*.81,k);c.lineCap="round";c.lineJoin="round";
+   c.save();c.translate(x,o.groundAnchor&&!o.seated?y-21*k:y);c.scale(k*.81,k);c.lineCap="round";c.lineJoin="round";
    // Ground contact and cast shadow exactly beneath the old foot anchor.
    if(!o.seated){oval(c,1,21,11,3,"#05091080");oval(c,4,22,8,1.8,"#05091070");}else{oval(c,0,11,10,3,"#150c0b70");}
    if(o.appearance&&!o.npc&&!o.master&&!o.preview){c.beginPath();c.ellipse(0,21,8,2.8,0,0,Math.PI*2);c.strokeStyle="#e2c28e";c.lineWidth=.75;c.stroke();}

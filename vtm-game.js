@@ -6,12 +6,16 @@
  const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  let creator=null,step=0,game=null,keys=new Set(),lastTime=0,walkTarget=null,walkRoute=[],toastTimer=0;
- let dialogOpen=false,touchMove=null,pendingLook=null,visualTime=0,embraceFxUntil=0,canvas=$("world"),g=canvas.getContext("2d",{alpha:false});
+ let dialogOpen=false,touchMove=null,touchSprint=false,pendingLook=null,visualTime=0,embraceFxUntil=0,canvas=$("world"),g=canvas.getContext("2d",{alpha:false});
+ function physicsScene(state=game){return P?.sceneFor?.(state)||state?.scene;}
+ function pilotStreet(){return game?.scene==="district"&&game.district==="hemeroteca"&&P?.sceneInfo?.(physicsScene())?.unitsPerMeter===10;}
+ function sprinting(){return pilotStreet()?!!((keys.has("shift")||touchSprint)&&!game.stealthChase?.crouched):keys.has("shift");}
+ function updateTouchSprint(){const b=$("touchSprint");if(!b)return;const available=pilotStreet();if(!available)touchSprint=false;b.classList.toggle("hidden",!available);b.setAttribute("aria-pressed",String(available&&touchSprint));}
  function overlayOpen(){
   return dialogOpen||$( "ep-modal" )?.classList.contains("hidden")===false||["appearanceModal","sheetModal","journalModal"].some(id=>!$(id).classList.contains("hidden"));
  }
  function stopWalking(){
-  keys.clear();touchMove=null;walkTarget=null;walkRoute=[];
+  keys.clear();touchMove=null;touchSprint=false;updateTouchSprint();walkTarget=null;walkRoute=[];
   if(game)game.walking=false;
  }
  let effectsEnabled=true;
@@ -370,8 +374,8 @@
   COURT.init(game);
   COURT.exposureReview(game);
   if(P){
-   const pos=P.nearestFree(game.scene,game.x,game.y);
-   if(!P.canStand(game.scene,game.x,game.y)){game.x=pos.x;game.y=pos.y;}
+   const pos=P.nearestFree(physicsScene(),game.x,game.y);
+   if(!P.canStand(physicsScene(),game.x,game.y)){game.x=pos.x;game.y=pos.y;}
   }
  }
  function enterGame(){
@@ -428,6 +432,7 @@
   if(CONSP)CONSP.tick(game);
  }
  function advanceClock(amount){
+   const before=ST.nightSnapshot?.(game);
    game.clock.minutes+=Math.max(0,Math.round(amount));
    if(game.clock.minutes>=1440)game.clock.minutes-=1440;
    // El prototipo sólo representa actividad nocturna; se omiten las horas de sol.
@@ -442,16 +447,18 @@
    }
    if(CITY)CITY.tick(game);
    processReactiveNight();
+   const transition=ST.nightTransition?.(game,before);if(transition)log(transition);
    hud();save();
  }
  function restUntilTomorrow(){
    if(game&&ST.initialDisciplinesPending(game)){disciplineCeremony();return;}
    if(!game||!["house","study","quarters"].includes(game.scene)){notice("Regresá a tu refugio para descansar.");return;}
    const due=POL.agenda?.(game).filter(x=>x.kind==="debt"&&x.remaining<=0&&!x.overdue)||[];
-   const cautions=(game.embraced?" Al despertar consumirás un punto de Vitae si disponés de él.":" El reposo en el refugio puede aliviar una herida contundente.")+(due.length?" Si descansás ahora quedarán vencidas obligaciones con "+due.map(x=>x.name).join(", ")+".":"");
+   const unused=ST.nightIntent?.(game);const cautions=(game.embraced?" Al despertar consumirás un punto de Vitae si disponés de él.":" El reposo en el refugio puede aliviar una herida contundente.")+(due.length?" Si descansás ahora quedarán vencidas obligaciones con "+due.map(x=>x.name).join(", ")+".":"")+(unused&&!unused.used?" Tu preparación de esta noche caducará sin utilizarse.":"");
    askMenu("Descansar hasta la próxima noche",
      "Podés retirarte al refugio y dejar pasar las horas de luz. Los personajes de París continuarán sus actividades. Algunas relaciones podrán cambiar durante tu ausencia."+cautions,
      [{label:"Descansar y avanzar una noche",action:()=>{
+       const before=ST.nightSnapshot?.(game);
        if(M.ghoulRest(game))log("El reposo del ghoul alivió una herida contundente.");
        if(CITY)CITY.tick(game,true);
        processReactiveNight(true);
@@ -460,8 +467,9 @@
        processReactiveNight();
        M.nextNight(game);const stipend=ECON.nextNight(game);if(stipend)log("Recursos: ingresos nocturnos +"+stipend+" €.");processContactNight();processPoliticalNight();
        log("Descansaste hasta el inicio de la noche "+game.clock.night+".");
+       const transition=ST.nightTransition?.(game,before);if(transition)log(transition);
        hud();save();
-       notice("Comienza una nueva noche en París.");
+       notice(transition||"Comienza una nueva noche en París.");
      }},
       {label:"Todavía no",action:()=>{}}],"PASO DEL TIEMPO");
  }
@@ -473,6 +481,7 @@
    const plan=A.waitPlan?.(npc.id,game.clock);
    if(!plan||plan.present){meetNPC(npc);return;}
    // Esperar por una cita del día siguiente completa la noche una sola vez.
+   const before=ST.nightSnapshot?.(game);
    if(plan.nextNight){
      if(CITY)CITY.tick(game,true);
      processReactiveNight(true);
@@ -487,6 +496,7 @@
      if(stipend)log("Recursos: ingresos nocturnos +"+stipend+" €.");
      processContactNight();processPoliticalNight();
    }
+   const transition=ST.nightTransition?.(game,before);if(transition)log(transition);
    log("Esperaste hasta que "+npc.name+" regresara al lugar.");
    hud();save();meetNPC(npc);
  }
@@ -553,7 +563,7 @@
   if(!game)return;
   // La salida flotante sólo existe visualmente en barrios; se esconde en
   // interiores y en el mapa general. Nunca mueve ni guarda al personaje.
-  $("stageMapExit").classList.toggle("hidden",game.scene!=="district");$("stageDestinations")?.classList.toggle("hidden",game.scene!=="paris");
+  updateTouchSprint();$("stageMapExit").classList.toggle("hidden",game.scene!=="district");$("stageDestinations")?.classList.toggle("hidden",game.scene!=="paris");
   // Detectar sospechas nuevas incluso cuando otro subsistema modifica directamente la exposición.
   const inquiry=COURT.exposureReview(game);
   if(inquiry)log("La corte abre una comprobación preliminar por rumores sobre la Mascarada.");
@@ -856,11 +866,30 @@
    hud();save();
    traitsResult("Fuerza de Voluntad",{description:"Concentrás tu determinación: ganaste dos ventajas de preparación aplicables a próximas tiradas."},null);
  }
+ function nightPlanMenu(){
+  const owner=game,night=game.clock.night,m=M.init(game),current=ST.nightIntent?.(game),choices=[];
+  const pending=ST.nightChoices?.(game)||[];
+  for(const p of pending)choices.push({label:p.label+" · "+p.minutes+" min · "+p.will+" Voluntad",action:()=>{
+   if(game!==owner||game.clock.night!==night)return;
+   const result=ST.selectNightIntent(game,p.key);if(!result)return;
+   log(result.label+". "+result.description);advanceClock(result.minutes);hud();save();nightPlanMenu();
+  }});
+  if(game.embraced&&["paris","venue"].includes(game.scene)&&m.blood<10&&!M.used(game,"hunt:"+(game.venue||game.scene))&&!VITAE?.feedingRestriction(game))choices.push({label:"Priorizar alimentación · consultar la caza",action:traitsHunt});
+  if(game.embraced&&(POL.agenda?.(game)||[]).some(r=>r.kind==="debt"))choices.push({label:"Revisar las obligaciones políticas",action:POLUI.ledger});
+  if(ST.trainingPlan?.(game))choices.push({label:"Revisar el aprendizaje pendiente",action:SU.disciplineProgress});
+  if(["house","study","quarters"].includes(game.scene))choices.push({label:"Terminar la noche en el refugio",action:restUntilTomorrow});
+  choices.push({label:"Seguir explorando",action:()=>{}});
+  const remaining=ST.nightMinutesRemaining?.(game)||0;
+  const debts=(POL.agenda?.(game)||[]).filter(r=>r.kind==="debt"&&r.remaining<=0).map(r=>r.name);
+  const notes=[game.embraced?"Vitae "+m.blood+"/10: el despertar consume 1 si está disponible.":"Ghoul: descansar puede aliviar daño contundente.","Voluntad "+m.will+" · Salud "+m.health+"/7 · "+remaining+" min hasta el alba.",debts.length?"Obligaciones urgentes: "+debts.join(", ")+".":"",current?(current.used?"Preparación utilizada: ":"Preparación elegida: ")+current.label+".":"Desde el refugio podés preparar una acción específica pendiente si disponés de tiempo y Voluntad. No es obligatorio."];
+  askMenu("Prioridades de esta noche",notes.filter(Boolean).join("\\n\\n")+(game.story?.nightReport?"\\n\\nÚltimo despertar: "+game.story.nightReport.message:""),choices,"AGENDA NOCTURNA");
+ }
  function traitsMenu(){
    if(!game)return;
    if(ST.initialDisciplinesPending(game)){disciplineCeremony();return;}
    if(game.combat?.active){TACTUI.battleMenu();return;}
    const m=M.init(game),choices=[
+     {label:"Prioridades de esta noche",action:nightPlanMenu},
      ...(ELI?[{label:"Expediente Elizabeth Parker · investigación principal",action:ELI.menu}]:[]),
      ...(HCASE?.unlocked(game)?[{label:"Caso 03 · Los cazadores de la noche · investigación",action:HCASE.menu}]:[]),
      ...(CITY?[{label:"París nocturno · sucesos, tránsito y horarios comerciales",action:()=>askMenu("Pulso de la ciudad",CITY.bulletin(game),[{label:"Continuar",action:()=>{}}],"ACTIVIDAD NOCTURNA")}]:[]),
@@ -942,9 +971,10 @@
    if(!T||!T.byId[id]){notice("El barrio todavía no está disponible.");return;}
    if(game.scene==="paris")game.cityPos={x:game.x,y:game.y};
    game.scene="district";game.district=id;game.venue=null;game.venueReturn=null;
-   game.x=position?.x??240;game.y=position?.y??195;
+   const spawn=window.VTM_URBAN_LAYOUT?.byId?.[id]?.spawn;
+   game.x=position?.x??spawn?.x??240;game.y=position?.y??spawn?.y??195;
    if(P){
-     const safe=P.nearestFree("district",game.x,game.y);
+     const safe=P.nearestFree(physicsScene()||"district",game.x,game.y);
      game.x=safe.x;game.y=safe.y;
    }
    walkTarget=null;walkRoute=[];keys.clear();game.walking=false;
@@ -974,7 +1004,7 @@
    const shop=K.byId[game.sidevenue],r=game.sideReturn;
    game.scene="district";game.district=r?.district||shop.district;
    game.x=r?.x??shop.x;game.y=r?.y??shop.y;
-   if(P){const pos=P.nearestFree("district",game.x,game.y);game.x=pos.x;game.y=pos.y;}
+   if(P){const pos=P.nearestFree(physicsScene()||"district",game.x,game.y);game.x=pos.x;game.y=pos.y;}
    game.sidevenue=null;game.sideReturn=null;walkTarget=null;walkRoute=[];keys.clear();game.walking=false;
    advanceClock(3);hud();save();
  }
@@ -1166,8 +1196,10 @@
    if(!state.inspected){
      state.inspected=true;log("Revisaste el interior de "+shop.name+".");advanceClock(3);save();
    }
+   const archive=target.type==="shelf"?ST.archiveObservation?.(game,"shelf"):null;
+   if(archive){log(archive.text);advanceClock(archive.minutes);save();}
    askMenu(target.type==="clue"?"Objetos del mostrador":"Detalles del establecimiento",
-     target.type==="clue"?shop.description+"\n\n"+shop.rumor:shop.description+"\n\nEl mobiliario guarda huellas de actividad nocturna, pero no permite sacar conclusiones sobre quién las dejó.",
+     (target.type==="clue"?shop.description+"\n\n"+shop.rumor:shop.description+"\n\nEl mobiliario guarda huellas de actividad nocturna, pero no permite sacar conclusiones sobre quién las dejó.")+(archive?"\n\n"+archive.text:""),
      [...((REACT&&REACT.shopChoices(game,shop))||[]),
         ...((REGION&&REGION.shopChoices(game,shop))||[]),
         ...shopCaseChoices(shop),{label:"Continuar la visita",action:()=>{}}],"EXPLORACIÓN INTERIOR");
@@ -1238,8 +1270,9 @@
    if(found.type==="map"){leaveDistrict();return;}
    if(found.type==="shop"){enterShop(found.shop);return;}
    if(found.type==="neighbour"){
-     const opposite={north:"south",south:"north",west:"east",east:"west"}[found.dir];
-     enterDistrict(found.target,T.arrival(opposite),false);return;
+     const from=game.district;
+     if(ST.spatialCrossing?.(game,from,found.target,found.dir))log("Seguiste la salida peatonal hacia el Archivo Policial.");
+     enterDistrict(found.target,T.arrival(found.dir,found.target,from),false);return;
    }
    if(found.type==="venue"){
      const loc=D.locations.find(l=>l.id===game.district);
@@ -1254,7 +1287,9 @@
        log("Exploraste "+T.byId[game.district].name+": "+found.detail.title+".");
        hud();save();
      }
-     askMenu(found.detail.title,found.detail.text+(seen?"\n\nYa observaste este rincón del barrio.":""),
+     const spatial=ST.spatialNote?.(game,game.district,found.detail.id);
+     if(spatial){log(spatial);advanceClock(4);save();}
+     askMenu(found.detail.title,found.detail.text+(seen?"\n\nYa observaste este rincón del barrio.":"")+(spatial?"\n\n"+spatial:""),
       [{label:"Continuar el recorrido",action:()=>{}}],"EXPLORACIÓN · "+T.byId[game.district].name.toUpperCase());
    }
  }
@@ -1465,6 +1500,7 @@
    const mainHere=!!q&&q.place===location.id&&!game.readyReport;
    const dupontHere=game.activeQuest==="archivos"&&!game.readyReport&&["policia","stjuly","hemeroteca"].includes(location.id);
    const actions=[];
+   if(location.id==="hemeroteca"&&ST.archiveWalkReady?.(game)&&!game.conspiracy.attempts?.[game.clock.night+":prensa"]){const owner=game,night=game.clock.night;actions.push({label:"Cotejar las ediciones observadas · Inteligencia + Academicismo · 18 min",action:()=>{if(game===owner&&game.clock.night===night&&ST.archiveWalkReady(game))CONSP.investigate(game,"prensa","archive-walk");}});}
    if(location.id==="elysee")actions.push({label:"Participar en la corte de Pierre Duvalier",action:COURTUI.page});
    if(game.embraced&&["policia","stjuly","passy","tuneles"].includes(location.id))actions.push({label:"Contrastar irregularidades documentales para la corte",action:()=>COURTUI.archive(location.id)});
    if(location.id==="saintdenis"&&POL.witnessAftermath?.(game)?.available)actions.push({label:"Los testigos de Saint-Denis · escuchar consecuencias",action:POLUI.witnessFollowup});
@@ -1694,11 +1730,12 @@
   if(reason){askMenu(source.name,reason,[{label:"Regresar",action:()=>{}}],"EXPEDIENTE");return;}
   const owner=game,night=game.clock.night,paths=ST.earlySourcePaths(game,location.id),choices=[];
   for(const p of paths){
-   const profile=diceProfile(JSON.parse(JSON.stringify(game)),p.attr,p.skill);
+   const intentBonus=ST.nightBonus?.(game,"source:"+location.id)||0;
+   const profile=diceProfile(JSON.parse(JSON.stringify(game)),p.attr,p.skill,intentBonus);
    const probability=Math.round(M.huntForecast(profile.count,p.difficulty,3).success*100);
    choices.push({label:p.label+" · "+p.attr+" + "+p.skill+" (dif. "+p.difficulty+") · "+profile.count+" dados · "+probability+"% · "+p.minutes+" min",action:()=>{
     if(game!==owner||game.clock.night!==night||!ST.earlySourcePaths(game,location.id).some(x=>x.id===p.id))return;
-    const roll=dicePool(p.attr,p.skill,p.difficulty);
+    const roll=dicePool(p.attr,p.skill,p.difficulty,ST.consumeNightBonus?.(game,"source:"+location.id)||0);
     rememberClue(location.id,roll.success,roll.success?source.success:source.failure,roll,p.id);
    }});
   }
@@ -1764,7 +1801,7 @@
   }
   game.x=Number.isFinite(ret.x)?ret.x:game.cityPos.x;
   game.y=Number.isFinite(ret.y)?ret.y:game.cityPos.y;
-  if(P){const safe=P.nearestFree(game.scene,game.x,game.y);game.x=safe.x;game.y=safe.y;}
+  if(P){const safe=P.nearestFree(physicsScene(),game.x,game.y);game.x=safe.x;game.y=safe.y;}
   game.caseReturn=null;keys.clear();walkTarget=null;walkRoute=[];
   advanceClock(5);hud();save();
  }
@@ -1858,23 +1895,23 @@
  function venueInteract(){
   const npc=N.byLocation[game.venue],env=N.environments[game.venue];
   const location=D.locations.find(l=>l.id===game.venue);
-  const exit=Math.hypot(game.x-240,game.y-270);
-  if(exit<42){
+  const interaction=N.nearby(game);
+  if(interaction?.role==="exit"){
    const ret=game.venueReturn;
    if(ret?.scene==="district"&&T?.byId[ret.district]){
      game.scene="district";game.district=ret.district;
      game.x=ret.x;game.y=ret.y;
-     if(P){const safe=P.nearestFree("district",game.x,game.y);game.x=safe.x;game.y=safe.y;}
+     if(P){const safe=P.nearestFree(physicsScene()||"district",game.x,game.y);game.x=safe.x;game.y=safe.y;}
    }else{
      game.scene="paris";game.x=game.cityPos.x;game.y=game.cityPos.y;
    }
    game.venue=null;game.venueReturn=null;walkTarget=null;walkRoute=[];keys.clear();
    advanceClock(5);hud();save();return;
   }
-  if(Math.hypot(game.x-130,game.y-143)<55){
+  if(interaction?.role==="workfield"){
    inspectLocationActions(location);return;
   }
-  if(Math.hypot(game.x-240,game.y-104)<60){
+  if(interaction?.role==="npc"){
    if(npcIsPresent(npc.id)){meetNPC(npc);}
    else {const plan=A.waitPlan?.(npc.id,game.clock);
      askMenu("Ahora no está "+npc.name,
@@ -1883,10 +1920,11 @@
       {label:"Explorar por tu cuenta",action:()=>{}}],"HORARIOS DE PARÍS");}
    return;
   }
-  if(Math.hypot(game.x-350,game.y-146)<55){
+  if(interaction?.role==="display"){
    const key="inspect_"+game.venue;
    if(!game.flags[key]){game.flags[key]=true;log("Examinaste "+location.name+".");save();}
-   askMenu("Detalles del lugar",env.description+"\n\n"+location.detail,
+   const archive=ST.archiveObservation?.(game,"display");if(archive){log(archive.text);advanceClock(archive.minutes);save();}
+   askMenu("Detalles del lugar",env.description+"\n\n"+location.detail+(archive?"\n\n"+archive.text:""),
     [{label:"Continuar",action:()=>{}}],"OBSERVACIÓN");return;
   }
   notice("Acercate al personaje, examiná los objetos o regresá por la salida.");
@@ -2032,7 +2070,7 @@
     G.character(g,x,y,{master:type==="master",npc,clan:npc?.clan||game.character.clan,
       embraced:!!game.embraced,facing:type==="player"?(game.facing||"down"):"down",
       walking:type==="player"&&!!game.walking,cycle:game.walkCycle||0,time:visualTime,
-      mapScale:game.scene==="paris",districtScale:game.scene==="district",interiorScale:["house","study","quarters","venue"].includes(game.scene)||!!CI?.byId(game.scene),seated:type==="master"&&game.scene==="house"&&window.VTM_NOIR_INTERIORS?.status(game.character.clan+":house")==="ready",
+      mapScale:game.scene==="paris",districtScale:game.scene==="district",streetScale:pilotStreet(),interiorScale:["house","study","quarters","venue"].includes(game.scene)||!!CI?.byId(game.scene),seated:type==="master"&&game.scene==="house"&&window.VTM_NOIR_INTERIORS?.status(game.character.clan+":house")==="ready",
       appearance:type==="player"?game.character.appearance:null});
     return;
   }
@@ -2327,7 +2365,7 @@
   if(typeof g.setTransform==="function"){
    g.setTransform(canvas.width/480,0,0,canvas.height/300,0,0);
   }
-  const visualReady=game.scene==="paris"?window.VTM_NOIR_CITY_MAP?.status()==="ready":game.scene==="district"?window.VTM_NOIR_BACKPLATE?.status(game.district)==="ready":game.scene==="venue"?window.VTM_NOIR_INTERIORS?.status("venue:"+game.venue)==="ready":["house","study","quarters"].includes(game.scene)?window.VTM_NOIR_INTERIORS?.status(game.character.clan+":"+game.scene)==="ready":!!CI?.byId(game.scene)&&window.VTM_NOIR_INTERIORS?.status(game.scene)==="ready";
+  const visualReady=game.scene==="paris"?window.VTM_NOIR_CITY_MAP?.status()==="ready":game.scene==="district"?(window.VTM_NOIR_BACKPLATE?.status(game.district)==="ready"||pilotStreet()):game.scene==="venue"?window.VTM_NOIR_INTERIORS?.status("venue:"+game.venue)==="ready":["house","study","quarters"].includes(game.scene)?window.VTM_NOIR_INTERIORS?.status(game.character.clan+":"+game.scene)==="ready":!!CI?.byId(game.scene)&&window.VTM_NOIR_INTERIORS?.status(game.scene)==="ready";
   window.VTM_NOIR_TRANSITIONS?.begin(canvas,game,visualTime,effectsEnabled,visualReady);
   canvas.classList.toggle("map-illustrated",game.scene==="paris");
   g.imageSmoothingEnabled=game.scene==="paris";
@@ -2358,6 +2396,7 @@
     if(spot?.type==="exit"&&spot.d<27)return "E · "+spot.name;
     const visitor=CITY?.nearShopVisitor(game,visualTime);
     if(visitor)return "E · Hablar con cliente nocturno";
+    if(spot?.type==="shelf"&&game.sidevenue==="hemeroteca-libreria"&&!ST.archiveWalk?.(game)?.shelf)return "E · Examinar las ediciones de prensa";
     return spot?"E · "+spot.name:"";
   }
   if(room==="district"){
@@ -2402,10 +2441,11 @@
    return "";
   }
   if(room==="venue"){
-   if(Math.hypot(game.x-240,game.y-270)<42)return "E · Regresar a las calles";
-   if(Math.hypot(game.x-130,game.y-143)<55)return "E · "+(game.activeQuest&&questObj(game.activeQuest).place===game.venue?"Investigar el encargo":"Examinar archivos");
-   if(Math.hypot(game.x-240,game.y-104)<60)return npcIsPresent(N.byLocation[game.venue].id)?"E · Hablar con "+N.byLocation[game.venue].name:"E · Consultar cuándo regresa "+N.byLocation[game.venue].name;
-   if(Math.hypot(game.x-350,game.y-146)<55)return "E · Observar el entorno";
+   const role=N.nearby(game)?.role;
+   if(role==="exit")return "E · Regresar a las calles";
+   if(role==="workfield")return ST.archiveWalkReady?.(game)?"E · Cotejar las ediciones":"E · "+(game.activeQuest&&questObj(game.activeQuest)?.place===game.venue?"Investigar el encargo":"Examinar archivos");
+   if(role==="npc")return npcIsPresent(N.byLocation[game.venue].id)?"E · Hablar con "+N.byLocation[game.venue].name:"E · Consultar cuándo regresa "+N.byLocation[game.venue].name;
+   if(role==="display")return game.venue==="hemeroteca"&&!ST.archiveWalk?.(game)?.display?"E · Examinar el material de consulta":"E · Observar el entorno";
    return "";
   }
   if(Math.hypot(game.x-46,game.y-269)<42)return "E · Regresar a la residencia";
@@ -2421,7 +2461,7 @@
  }
  function moveStep(dt){
   if(!game)return;
-  if(overlayOpen()){if(game.walking||walkTarget||keys.size||touchMove)stopWalking();return;}
+  if(overlayOpen()){if(game.walking||walkTarget||keys.size||touchMove||touchSprint)stopWalking();return;}
   if(game.combat?.active||ST.initialDisciplinesPending(game)){game.walking=false;return;}
   let dx=0,dy=0;
   if(keys.has("w")||keys.has("arrowup")||touchMove==="up")dy--;
@@ -2442,16 +2482,15 @@
    if(Math.abs(dx)>Math.abs(dy))game.facing=dx<0?"left":"right";
    else game.facing=dy<0?"up":"down";
    const accelerated=game.embraced&&game.worldPowers?.sprintNight===game.clock.night;
-   const speed=(70+Math.min(15,3*(game.character.attr.Destreza||1)))*
-    (accelerated?1.35:game.mechanics?.power?.name==="Celeridad"?1.2:1)*
-    (typeof CHASE!=="undefined"?(CHASE?.speed(game,keys.has("shift"))||1):1)*dt;
+   const pilot=pilotStreet(),baseSpeed=pilot?(game.stealthChase?.crouched?22*.57:sprinting()?40:22):(70+Math.min(15,3*(game.character.attr.Destreza||1)))*(typeof CHASE!=="undefined"?(CHASE?.speed(game,keys.has("shift"))||1):1);
+   const speed=baseSpeed*(accelerated?1.35:game.mechanics?.power?.name==="Celeridad"?1.2:1)*dt;
    const mx=dx/length*Math.min(speed,length),my=dy/length*Math.min(speed,length);
-   const pos=P?P.slide(game.scene,game.x,game.y,mx,my):{
+   const pos=P?P.slide(physicsScene(),game.x,game.y,mx,my):{
      x:clamp(game.x+mx,["house","study","quarters","venue"].includes(game.scene)?22:11,["house","study","quarters","venue"].includes(game.scene)?458:470),
      y:clamp(game.y+my,["house","study","quarters","venue"].includes(game.scene)?48:13,["house","study","quarters","venue"].includes(game.scene)?280:290),
      moved:true};
-   game.x=pos.x;game.y=pos.y;game.walking=pos.moved;
-   if(pos.moved)game.walkCycle=(game.walkCycle||0)+dt*5.1;
+   const walked=Math.hypot(pos.x-game.x,pos.y-game.y);game.x=pos.x;game.y=pos.y;game.walking=pos.moved;
+   if(pos.moved)game.walkCycle=(game.walkCycle||0)+(pilot?walked*4/(14*1.55):dt*5.1);
    if(!pos.moved&&walkTarget){walkTarget=null;walkRoute=[];}
   }
   const near=nearInteractive();if(near)$("floatingHint").textContent=near;
@@ -2474,7 +2513,7 @@
     if(cityRealSeconds>=30){cityRealSeconds-=30;advanceClock(1);}
   }
   if(game&&CHASE&&P&&game.scene==="district"&&!overlayOpen()&&!game.combat?.active){
-   const events=CHASE.step(game,dt,P,{moving:!!game.walking,sprinting:keys.has("shift")});
+   const events=CHASE.step(game,dt,P,{moving:!!game.walking,sprinting:pilotStreet()?!!game.walking&&sprinting():sprinting()});
    for(const event of events){
     log(event.text);
     if(event.type==="confrontation")CHASE.encounter(game);
@@ -2484,7 +2523,7 @@
    if(chaseSaveSeconds>=12){chaseSaveSeconds=0;save();}
   }else chaseSaveSeconds=0;
   if(game&&HUNTERS&&P&&game.scene==="district"&&!overlayOpen()&&!game.combat?.active){
-   const reports=HUNTERS.step(game,dt,P,{moving:!!game.walking,sprinting:keys.has("shift")});
+   const reports=HUNTERS.step(game,dt,P,{moving:!!game.walking,sprinting:pilotStreet()?!!game.walking&&sprinting():sprinting()});
    for(const report of reports){log(report.text);hud();save();}
   }
   if(game&&ACT&&CI?.byId(game.scene)&&!overlayOpen()&&!game.combat?.active){
@@ -2522,7 +2561,9 @@
   const root=$("journalDetail");root.innerHTML="";
   const p=document.createElement("p");p.textContent="Domitor: "+D.clans[game.character.clan].master+" · Aprecio: "+game.appreciation+"/100 · Encargos completados: "+game.questIndex+" · Estado: "+(game.embraced?"Vástago":"Ghoul");root.appendChild(p);
   const priorities=document.createElement("p");priorities.textContent="Prioridad de esta noche: "+domitorObjective()+" "+(ST.noviceGuidance?.(game)||"");root.appendChild(priorities);
-  const early=ST.earlyObjectives?.(game);if(early){const optional=document.createElement("p");optional.textContent="Opcional · "+early.optional;root.appendChild(optional);if(game.scene==="venue"&&game.activeQuest==="archivos"&&!ST.earlySourceReason(game,game.venue)){const field=document.createElement("button");field.textContent="Consultar la fuente de este lugar";field.addEventListener("click",()=>{$("journalModal").classList.add("hidden");researchLead(D.locations.find(x=>x.id===game.venue));});root.appendChild(field);}if(game.scene==="venue"&&game.venue==="hemeroteca"&&early.total>=2){const talk=document.createElement("button");talk.textContent="Hablar con Dupont o consultar su horario";talk.addEventListener("click",()=>{$("journalModal").classList.add("hidden");confrontDupont();});root.appendChild(talk);}}
+  const archival=ST.archiveGuidance?.(game);if(archival){const note=document.createElement("p");note.textContent=archival;root.appendChild(note);}
+  const nightEntry=document.createElement("p");nightEntry.textContent="Agenda nocturna: "+(ST.nightIntent?.(game)?.label||"sin preparación elegida")+(game.story?.nightReport?" · "+game.story.nightReport.message:"");root.appendChild(nightEntry);const agendaButton=document.createElement("button");agendaButton.textContent="Consultar prioridades nocturnas";agendaButton.addEventListener("click",()=>{$("journalModal").classList.add("hidden");nightPlanMenu();});root.appendChild(agendaButton);
+  const early=ST.earlyObjectives?.(game);if(early){const optional=document.createElement("p");optional.textContent="Opcional · "+early.optional;root.appendChild(optional);const spatial=ST.spatialGuidance?.(game);if(spatial){const clue=document.createElement("p");clue.textContent=spatial;root.appendChild(clue);}if(game.scene==="venue"&&game.activeQuest==="archivos"&&!ST.earlySourceReason(game,game.venue)){const field=document.createElement("button");field.textContent="Consultar la fuente de este lugar";field.addEventListener("click",()=>{$("journalModal").classList.add("hidden");researchLead(D.locations.find(x=>x.id===game.venue));});root.appendChild(field);}if(game.scene==="venue"&&game.venue==="hemeroteca"&&early.total>=2){const talk=document.createElement("button");talk.textContent="Hablar con Dupont o consultar su horario";talk.addEventListener("click",()=>{$("journalModal").classList.add("hidden");confrontDupont();});root.appendChild(talk);}}
   if(ST.mentorGuidance?.(game)){const mentor=document.createElement("p");mentor.textContent=ST.mentorGuidance(game);root.appendChild(mentor);}
   if(ST.developmentGuidance?.(game)){const development=document.createElement("p");development.textContent=ST.developmentGuidance(game);root.appendChild(development);const learn=document.createElement("button");learn.textContent="Consultar aprendizaje pendiente";learn.addEventListener("click",()=>{$("journalModal").classList.add("hidden");SU.disciplineProgress?.();});root.appendChild(learn);}
   if(game.activeQuest){const q=questObj(game.activeQuest),r=document.createElement("p");r.textContent="Misión actual: "+q.title+" — "+q.summary+(game.readyReport?" / Regresá a informar.":"");root.appendChild(r);}
@@ -2801,6 +2842,7 @@
    stopWalking();show("welcome");$("continueGame").disabled=false;
   });
   $("touchUse").addEventListener("click",interact);
+  $("touchSprint")?.addEventListener("click",()=>{if(!pilotStreet()||overlayOpen()||game.combat?.active)return;touchSprint=!touchSprint;updateTouchSprint();});
   for(const b of document.querySelectorAll("[data-move]")){
    const dir=b.dataset.move;b.addEventListener("pointerdown",e=>{if(overlayOpen())return;e.preventDefault();touchMove=dir;b.setPointerCapture?.(e.pointerId);});
    ["pointerup","pointercancel","lostpointercapture"].forEach(evt=>b.addEventListener(evt,()=>{if(touchMove===dir)touchMove=null;}));
@@ -2827,7 +2869,7 @@
    const r=canvas.getBoundingClientRect();
    const x=(e.clientX-r.left)/r.width*480,y=(e.clientY-r.top)/r.height*300;
    if(P){
-      const route=P.path(game.scene,{x:game.x,y:game.y},{x,y});
+      const route=P.path(physicsScene(),{x:game.x,y:game.y},{x,y});
       walkTarget=route.shift()||null;walkRoute=route;
    }else{
       walkTarget={x:clamp(x,12,469),y:clamp(y,25,285)};walkRoute=[];

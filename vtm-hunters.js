@@ -38,11 +38,14 @@ window.VTM_HUNTERS=(()=>{
   }
   return s;
  }
- function sight(physics,x1,y1,x2,y2){
+ function physicalScene(g,physics){return physics.sceneFor?.(g)||"district";}
+ function sight(physics,scene,x1,y1,x2,y2){
+  // Preserve public legacy 5-argument helper; runtime passes explicit district geometry.
+  if(typeof scene!=="string"){y2=x2;x2=y1;y1=x1;x1=scene;scene="district";}
   const length=Math.hypot(x2-x1,y2-y1);
   for(let d=2;d<length;d+=3){
    const t=d/length;
-   if(!physics.canStand("district",x1+(x2-x1)*t,y1+(y2-y1)*t,3))return false;
+   if(!physics.canStand(scene,x1+(x2-x1)*t,y1+(y2-y1)*t,3))return false;
   }
   return true;
  }
@@ -50,10 +53,11 @@ window.VTM_HUNTERS=(()=>{
   const episode=source(g);if(!episode||!physics)return null;
   const s=init(g),id=episode.night+":"+episode.district;
   if(s.resolved[id])return null;
-  if(s.follower)return s.follower.source===id&&s.follower.night===g.clock.night?s.follower:null;
+  const scene=physicalScene(g,physics);
+  if(s.follower){if(s.follower.source!==id||s.follower.night!==g.clock.night)return null;if(scene==="district:hemeroteca"&&!physics.canStand(scene,s.follower.x,s.follower.y)){const safe=physics.nearestFree(scene,s.follower.x,s.follower.y);s.follower.x=safe.x;s.follower.y=safe.y;routes.delete(g);}return s.follower;}
   const possible=[[320,225],[80,169],[420,260],[240,260]]
-   .map(([x,y])=>physics.nearestFree("district",x,y))
-   .filter(p=>physics.canStand("district",p.x,p.y)&&Math.hypot(g.x-p.x,g.y-p.y)>=75)
+   .map(([x,y])=>physics.nearestFree(scene,x,y))
+   .filter(p=>physics.canStand(scene,p.x,p.y)&&Math.hypot(g.x-p.x,g.y-p.y)>=75)
    .sort((a,b)=>Math.hypot(g.x-b.x,g.y-b.y)-Math.hypot(g.x-a.x,g.y-a.y));
   if(!possible.length)return null;
   const p=possible[0];
@@ -80,16 +84,17 @@ window.VTM_HUNTERS=(()=>{
   return [{type,text:message}];
  }
  function follow(g,p,physics,dt){
+  const scene=physicalScene(g,physics);
   let route=routes.get(g);
   if(!route||route.delay<=0||route.source!==p.source||route.points.length===0||Math.hypot(g.x-route.x,g.y-route.y)>28){
-   route={source:p.source,delay:.8,x:g.x,y:g.y,points:physics.path("district",{x:p.x,y:p.y},{x:g.x,y:g.y}).slice(0,85)};
+   route={source:p.source,delay:.8,x:g.x,y:g.y,points:physics.path(scene,{x:p.x,y:p.y},{x:g.x,y:g.y}).slice(0,85)};
    routes.set(g,route);
   }else route.delay-=dt;
   const next=route.points[0];if(!next)return;
   const dist=Math.hypot(next.x-p.x,next.y-p.y);
   if(dist<4){route.points.shift();return;}
-  const t=Math.min(48*dt,dist)/dist;
-  const moved=physics.slide("district",p.x,p.y,(next.x-p.x)*t,(next.y-p.y)*t);
+  const speed=scene==="district:hemeroteca"?20:48,t=Math.min(speed*dt,dist)/dist;
+  const moved=physics.slide(scene,p.x,p.y,(next.x-p.x)*t,(next.y-p.y)*t);
   if(moved.moved){p.x=moved.x;p.y=moved.y;}else route.delay=0;
  }
  function step(g,dt,physics,options={}){
@@ -101,7 +106,7 @@ window.VTM_HUNTERS=(()=>{
   p.elapsed+=time;
   if(p.elapsed>=55)return finish(g,"vanished","La silueta desapareció sin dejar pruebas de sus intenciones.");
   const dist=Math.hypot(g.x-p.x,g.y-p.y),hidden=!!g.stealthChase?.crouched;
-  const seen=sight(physics,p.x,p.y,g.x,g.y);
+  const seen=sight(physics,physicalScene(g,physics),p.x,p.y,g.x,g.y);
   const veil=window.VTM_WORLD_POWERS?.veilActive?.(g,{sprinting:!!options.sprinting});
   const observable=seen&&dist<=((hidden?45:100)+(options.sprinting&&!hidden?28:0))*(veil ? 0.45 : 1);
   if(observable){p.alert=clamp(p.alert+time*(options.moving?40:18),0,100);p.lost=0;}
@@ -124,7 +129,7 @@ window.VTM_HUNTERS=(()=>{
   const p=position(g);
   return !!(p&&p.mode==="tail"&&physics&&!g.combat?.active&&
    !g.hunters?.resolved?.[g.hunters.follower.source]&&Math.hypot(g.x-p.x,g.y-p.y)<=65&&
-   sight(physics,g.x,g.y,p.x,p.y));
+   sight(physics,physicalScene(g,physics),g.x,g.y,p.x,p.y));
  }
  function decide(g,physics,choice,success=false){
   if(!["withdraw","dialogue","defend"].includes(choice)||!canConfront(g,physics))return [];
@@ -174,7 +179,7 @@ window.VTM_HUNTERS=(()=>{
  function draw(ctx,g,time=0){
   const p=position(g);if(!p||!ctx)return;
   // Neutral silhouette: only position()/mode already visible to the player. No faction or identity information.
-  const noir=window.VTM_NOIR_BACKPLATE?.active()&&window.VTM_NOIR_ACTORS?.draw(ctx,p.x,p.y,{npc:{skin:"#8b8178",hair:"#30313a",color:"#292e38"},walking:p.mode==="tail",facing:"down",cycle:time,time,scale:.65});
+  const layout=window.VTM_URBAN_LAYOUT?.byId?.[g.district];const noir=(!!layout||window.VTM_NOIR_BACKPLATE?.active())&&window.VTM_NOIR_ACTORS?.draw(ctx,p.x,p.y,{npc:{skin:"#8b8178",hair:"#30313a",color:"#292e38"},walking:p.mode==="tail",facing:"down",cycle:time,time,scale:layout?.actorScale||.65,groundAnchor:!!layout});
   if(!noir){ctx.fillStyle="#141820aa";ctx.fillRect(p.x-9,p.y+9,18,4);
   ctx.fillStyle="#44434a";ctx.fillRect(p.x-6,p.y-11,12,19);
   ctx.fillStyle="#9f978e";ctx.fillRect(p.x-4,p.y-17,8,7);

@@ -26,7 +26,7 @@ const fixture=()=>({
 });
 function restore(game){
  const stub={init:()=>{},tick:()=>[]};
- const context={window,game,D,T,P,A:{factions:{camarilla:0,brujah:0,nosferatu:0,tremere:0}},
+ const context={window,game,D,T,P,physicsScene:()=>P.sceneFor(game),A:{factions:{camarilla:0,brujah:0,nosferatu:0,tremere:0}},
   V:{normalize:x=>x},K:{normalize:()=>{}},CASES:stub,H:stub,M:stub,
   ST:stub,TACT:stub,EQUIP:stub,ECON:stub,WORLD:stub,ELI:stub,POL:stub,
   ACT:stub,CITY:stub,REACT:stub,REGION:stub,CIV:stub,CHASE:stub,HUNTERS:stub,HCASE:{unlocked:()=>false,init:()=>{}},VITAE:stub,PRINC:stub,CONSP:stub,

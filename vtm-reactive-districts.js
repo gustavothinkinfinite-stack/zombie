@@ -222,7 +222,7 @@ window.VTM_REACTIVE_DISTRICTS=(()=>{
   return spots.filter(s=>s.id!=="authority"||now>=def.report)
    .filter(s=>s.id!=="person"||now<def.report)
    .filter(s=>s.id!=="witness"||!c.flags.intimidated)
-   .map(p=>({...p,title:p.id==="witness"?def.witness:p.id==="authority"?def.authority:p.id==="person"?def.person:def.title}));
+   .map(p=>({...p,...(window.VTM_URBAN_LAYOUT?.byId?.[g.district]?.regional?.[p.id]||{}),title:p.id==="witness"?def.witness:p.id==="authority"?def.authority:p.id==="person"?def.person:def.title}));
  }
  function near(g,range=30){
   return visible(g).map(s=>({...s,d:Math.hypot(g.x-s.x,g.y-s.y)}))
@@ -383,7 +383,8 @@ window.VTM_REACTIVE_DISTRICTS=(()=>{
   const points=visible(g);if(!points.length)return;
   const rectangle=(x,y,w,h,fill)=>{c.fillStyle=fill;c.fillRect(Math.round(x),Math.round(y),w,h);};
   for(const p of points){
-   const bob=Math.sin(time*2+p.x)*1.5;
+   const bob=Math.sin(time*2+p.x)*1.5,layout=window.VTM_URBAN_LAYOUT?.byId?.[g.district];
+   if(layout){if(p.id==="clue"){rectangle(p.x-3,p.y-2,6,3,"#cfb492");}else window.VTM_NOIR_ACTORS?.draw(c,p.x,p.y,{npc:{skin:"#c4a08c",hair:"#38313a",color:p.id==="authority"?"#546477":p.id==="person"?"#7e6256":"#755f74"},scale:layout.actorScale,groundAnchor:true,facing:"down",time});window.VTM_NOIR_GLYPHS?.marker(c,p.x,p.y-(p.id==="clue"?7:24)+bob*.3,"!");continue;}
    if(p.id==="clue"){rectangle(p.x-12,p.y-3,24,7,"#756b66");rectangle(p.x-6,p.y-6,13,4,"#cfb492");}
    else{
     rectangle(p.x-6,p.y+7,12,3,"#10111b88");
