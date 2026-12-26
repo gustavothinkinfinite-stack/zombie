@@ -291,6 +291,9 @@
  function notice(message){$("notice").textContent=message;$("notice").classList.remove("hidden");toastTimer=4;}
  function expandSave(){
   if(!game)return;
+  ST.migrateProgress?.(game,D,C);
+  if(!["house","study","quarters","paris","district","sidevenue","venue"].includes(game.scene)&&!(typeof game.scene==="string"&&game.scene.startsWith("case-"))){game.scene="house";game.x=240;game.y=220;}
+  if(!Number.isFinite(game.x)||!Number.isFinite(game.y)){game.x=240;game.y=220;}
   game.character.appearance=V.normalize(game.character.appearance);
   game.character.disciplines=game.character.disciplines||{};
   game.character.backgrounds=game.character.backgrounds||{};
@@ -351,6 +354,7 @@
   if(CIV){CIV.init(game);CIV.tick(game);}
   if(CHASE)CHASE.init(game);
   if(HUNTERS&&game.hunters)HUNTERS.init(game);
+  if(HCASE?.unlocked(game)&&game.hunters?.case03)HCASE.init(game);
   M.init(game);
   if(VITAE)VITAE.init(game);
   if(PRINC)PRINC.init(game);
@@ -564,7 +568,7 @@
   $("stageState").textContent=(game.embraced?"VÁSTAGO":"GHOUL")+" · "+game.character.clan.toUpperCase();
   $("stageClock").textContent="NOCHE "+game.clock.night+" · "+formatClock();
   $("stageRiskBar").style.width=game.exposure+"%";
-  $("questTitle").textContent=game.activeQuest?questObj(game.activeQuest).title:"Sin encargo activo";
+  $("questTitle").textContent=game.activeQuest?(questObj(game.activeQuest)?.title||"Encargo anterior sin referencia"):"Sin encargo activo";
   $("questDetail").textContent=domitorObjective();
   $("questPhase").textContent=game.readyReport?"LISTO PARA INFORMAR":game.activeQuest?"MISIÓN EN CURSO":"A LA ESPERA";
   if(H){

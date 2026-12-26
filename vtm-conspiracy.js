@@ -101,18 +101,22 @@ window.VTM_CONSPIRACY=(()=>{
   s.reunions=s.reunions&&typeof s.reunions==="object"&&!Array.isArray(s.reunions)?s.reunions:{};
   s.aftertalks=s.aftertalks&&typeof s.aftertalks==="object"&&!Array.isArray(s.aftertalks)?s.aftertalks:{};
   s.history=Array.isArray(s.history)?s.history.filter(x=>typeof x==="string").slice(-42):[];
-  s.revealed=!!s.revealed;
+  s.revealed=s.revealed===true;
   s.ending=ENDINGS[s.ending]?s.ending:null;
   s.endedNight=clamp(Math.floor(Number(s.endedNight)||0),0,100000);
   for(const lead of LEADS){
    if(!s.clues[lead.id]||typeof s.clues[lead.id]!=="object")s.clues[lead.id]={confirmed:false};
-   s.clues[lead.id].confirmed=!!s.clues[lead.id].confirmed;
+   s.clues[lead.id].confirmed=s.clues[lead.id].confirmed===true;
   }
+  if(s.ending){s.started=true;s.chapter=4;}
+  else if(LEADS.some(lead=>s.clues[lead.id]?.confirmed))s.started=true;
   return s;
  }
  function secured(g){return Object.values(init(g).witnesses).filter(w=>w?.protected).length;}
  function supporters(g){return Object.entries(init(g).support).filter(([,v])=>v>=1).map(([id])=>id);}
  function count(g,act){return LEADS.filter(x=>x.act===act&&has(g,x.id)).length;}
+ function proofComplete(g){return [1,2,3].every(act=>{const verified=LEADS.filter(x=>x.act===act&&has(g,x.id));return verified.length>=3&&new Set(verified.map(x=>x.place)).size>=3;});}
+ function canReadRevelation(g){const s=init(g);return !!(s?.revealed&&s.chapter===4&&proofComplete(g));}
  function record(g,message){const s=init(g);s.history.unshift("Noche "+g.clock.night+": "+message);s.history=s.history.slice(0,42);bridge?.log?.(message);}
  function award(g,key,points){
   const s=init(g);
@@ -181,7 +185,7 @@ window.VTM_CONSPIRACY=(()=>{
   if(!s?.started)return {text:"",difficulty:0};
   const pressured=LEADS.some(lead=>lead.place===district&&s.clues?.[lead.id]?.confirmed&&s.witnessDecisions?.[lead.id]?.status==="pressured"&&Number(s.witnessDecisions[lead.id].night)<night);
   if(pressured)return {text:"Circulan rumores de una conversación áspera que dejó a alguien del barrio incómodo. Nadie identifica el asunto ni puede verificar las versiones.",difficulty:1};
-  if(s.ending==="rupture"&&s.revealed&&Number(s.endedNight)>0&&Number(s.endedNight)<night&&["bastilla","elysee","saintdenis"].includes(district))
+  if(s.ending==="rupture"&&s.revealed===true&&s.chapter===4&&[1,2,3].every(act=>LEADS.filter(x=>x.act===act&&s.clues?.[x.id]?.confirmed===true).length>=3)&&Number(s.endedNight)>0&&Number(s.endedNight)<night&&["bastilla","elysee","saintdenis"].includes(district))
    return {text:"Se comenta que hubo desacuerdos entre personas influyentes. Las conversaciones son más reservadas; nadie puede explicar qué ocurre.",difficulty:1};
   return {text:"",difficulty:0};
  }
@@ -328,9 +332,14 @@ window.VTM_CONSPIRACY=(()=>{
   bridge?.save?.();bridge?.refresh?.();
   return {advanced:true,chapter:s.chapter,revealed:s.revealed};
  }
+ function recheckFinale(g){
+  const s=init(g);if(!s.started||s.ending||s.chapter!==4||canReadRevelation(g)||!proofComplete(g))return {error:"Aún faltan fuentes independientes."};
+  s.revealed=true;record(g,"Se contrastó el expediente conservado de los tres actos. La revelación queda documentada sin repetir recompensas.");
+  bridge?.save?.();bridge?.refresh?.();bridge?.ask?.("Revelación corroborada",SECRETS.identity,[{label:"Preparar la decisión final",action:menu}],"CAMPAÑA · REVISIÓN DE PRUEBAS");return {revealed:true};
+ }
  function finaleAvailable(g,choice){
   const s=init(g),ending=ENDINGS[choice];
-  if(!s.started||s.chapter!==4||!s.revealed||s.ending)return "Todavía no alcanzaste la decisión final.";
+  if(!s.started||s.chapter!==4||!canReadRevelation(g)||s.ending)return "Todavía no alcanzaste la decisión final.";
   if(!ending)return "Desenlace desconocido.";
   if(!(g.scene==="venue"&&g.venue==="elysee"&&g.access?.elysee))return "La decisión final exige llegar al Elíseo y acceder a la corte.";
   if(count(g,3)<3||count(g,2)<3||count(g,1)<3)return "Faltan pruebas independientes para sostener la revelación.";
@@ -384,7 +393,7 @@ window.VTM_CONSPIRACY=(()=>{
   return {started:s.started,chapter:s.chapter,chapterName:ACTS[s.chapter].name,
    counts:[1,2,3].map(n=>count(g,n)),total:LEADS.length,
    verified:LEADS.filter(x=>has(g,x.id)).length,pressure:s.pressure,protected:secured(g),
-   support:supporters(g),revealed:s.revealed,ending:s.ending,
+   support:supporters(g),revealed:canReadRevelation(g),ending:s.ending,
    history:s.history.slice(0,10)};
  }
  function journal(g){
@@ -394,8 +403,8 @@ window.VTM_CONSPIRACY=(()=>{
   out.push("Testigos protegidos: "+p.protected+" · apoyos: "+(p.support.join(", ")||"ninguno")+".");
   if(!s.ending){const pending=LEADS.filter(x=>x.act<=Math.min(s.chapter,3)&&!has(g,x.id));if(pending.length)out.push("Fuentes aún revisables: "+pending.map(x=>x.title+" ("+x.place+")").join("; ")+".");const retry=LEADS.filter(x=>s.witnessDecisions[x.id]?.status==="retry"&&!s.credits["witness:"+x.id]);if(retry.length)out.push("Protección pendiente: "+retry.map(x=>x.title).join(", ")+". Volvé otra noche.");}
   for(const lead of LEADS){const r=witnessReaction(g,lead.id);if(r&&(r.eligible||r.aftermathEligible))out.push(r.name+" ("+lead.place+"): conversación disponible · "+r.mood+".");}
-  if(s.revealed)out.push("Revelación comprobada: "+SECRETS.report);
-  if(s.ending)out.push("Desenlace: "+ENDINGS[s.ending].name+". "+ENDINGS[s.ending].text);
+  if(canReadRevelation(g))out.push("Revelación comprobada: "+SECRETS.report);
+  if(s.ending)out.push(canReadRevelation(g)?"Desenlace: "+ENDINGS[s.ending].name+". "+ENDINGS[s.ending].text:"Un desenlace anterior está registrado; el guardado no conserva suficientes referencias para mostrar su contenido.");
   out.push(...p.history);
   return out;
  }
@@ -415,7 +424,7 @@ window.VTM_CONSPIRACY=(()=>{
    "\nPruebas por acto: "+p.counts.join(" / ")+" · testigos protegidos "+p.protected+
    " · presión "+p.pressure+"/100 · apoyos: "+(p.support.join(", ")||"ninguno")+".\n\n";
   if(s.ending){
-   body=ENDINGS[s.ending].text+"\n\n"+SECRETS.report+"\n\nTu final está registrado. Las otras misiones de París siguen activas.";
+   body=canReadRevelation(g)?ENDINGS[s.ending].text+"\n\n"+SECRETS.report+"\n\nTu final está registrado. Las otras misiones de París siguen activas.":"Tu final anterior sigue registrado. No quedan suficientes referencias en este guardado para reconstruir la revelación. Las otras misiones de París siguen activas.";
   }else if(s.chapter<=3){
    for(const lead of LEADS.filter(x=>x.act===s.chapter)){
     const proved=has(g,lead.id);
@@ -436,7 +445,10 @@ window.VTM_CONSPIRACY=(()=>{
     opts.push({label:s.chapter===3?"Comparar todas las pruebas de identidad":"Concluir este acto y abrir el siguiente",
      action:()=>closeAct(g)});
   }else{
-   body+=SECRETS.identity+"\n\n";
+   if(canReadRevelation(g))body+=SECRETS.identity+"\n\n";else{
+    body+="El expediente anterior no conserva todas las referencias necesarias para formular una acusación. Volvé a las fuentes pendientes.\n\n";
+    if(proofComplete(g))opts.push({label:"Revisar el expediente y corroborar la revelación",action:()=>recheckFinale(g)});
+   }
    for(const [id,ending]of Object.entries(ENDINGS)){
     const reason=finaleAvailable(g,id);
     opts.push({label:ending.name+(reason?" · "+reason:""),disabled:!!reason,
@@ -474,5 +486,5 @@ window.VTM_CONSPIRACY=(()=>{
     opts,"FASE XXI · LA CONSPIRACIÓN");
  }
  return Object.freeze({LEADS,ACTS,ENDINGS,bind,init,start,tick,count,secured,supporters,
-  investigate,protect,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
+  investigate,protect,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,proofComplete,canReadRevelation,recheckFinale,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
 })();
