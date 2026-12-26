@@ -953,22 +953,31 @@
   const net=Math.max(0,hits-ones),botch=hits===0&&ones>0;
   return {dice,success:net>0,net,botch,count,modifiers};
  }
+ // Presupuesto de encargo estándar: mismo contraste de 20 min que el caso inicial.
+ // El modo discreto aumenta la dificultad, pero atenúa el rastro del fallo (9−4,
+ // misma diferencia que la preparación en encargos personales).
+ function standardQuestPlan(subject,q,hard){
+  const prepared=!!subject.story?.locations?.[q.place]?.success;
+  const attr=hard?"Astucia":q.attr,skill=hard?"Sigilo":q.skill;
+  const difficulty=Math.max(4,q.difficulty+(hard?1:0)-(prepared?1:0));
+  return {attr,skill,difficulty,prepared,minutes:20,successRisk:0,failureRisk:hard?5:9};
+ }
  function questAction(q,hard){
   if(game?.mechanics?.health===0){notice("Estás incapacitado. Regresá al refugio o buscá atención.");return;}
   if(!game||game.activeQuest!==q?.id||game.readyReport||game.scene!=="venue"||game.venue!==q.place)return;
-  const prepared=!!ST.init(game).locations[q.place]?.success;
-  const checks=hard?{skill:"Sigilo",attr:"Astucia",difficulty:q.difficulty+1}:{skill:q.skill,attr:q.attr,difficulty:q.difficulty};
-  if(prepared)checks.difficulty=Math.max(4,checks.difficulty-1);
+  const checks=standardQuestPlan(game,q,hard),prepared=checks.prepared;
   const rolled=dicePool(checks.attr,checks.skill,checks.difficulty);
   const reward=rolled.success?q.praise+(hard?6:0)+(prepared?5:0):-(q.penalty+(hard?3:0)-(prepared?2:0));
   game.readyReport={id:q.id,success:rolled.success,praise:reward,detail:rolled.success?q.normal:q.fail,
    dice:rolled.dice,net:rolled.net,skill:checks.skill,attribute:checks.attr,difficulty:checks.difficulty};
-  const narrative=rolled.success?q.normal:q.fail;
+  const narrative=rolled.success?q.normal:q.fail,risk=rolled.success?checks.successRisk:checks.failureRisk;
+  if(risk)exposure(risk,"El encargo dejó un rastro para la Mascarada.");
+  advanceClock(checks.minutes);
   log(q.title+": "+(rolled.success?"resultado favorable":"resultado adverso")+".");
   const desc=narrative+"\n\nTirada: "+checks.attr+" ("+game.character.attr[checks.attr]+") + "+checks.skill+
    " ("+(game.character.skills[checks.skill]||0)+"), dificultad "+checks.difficulty+
    ". Dados: ["+rolled.dice.join(", ")+"] · Éxitos netos: "+rolled.net+(rolled.botch?" · PIFIA":"")+
-   (prepared?". La investigación previa facilitó el encargo.":"")+". Volvé con tu maestro para informar del resultado.";
+   (prepared?". La investigación previa facilitó el encargo.":"")+".\n\n"+ST.decisionOutcome({success:rolled.success,minutes:checks.minutes,exposure:risk})+". Volvé con tu maestro para informar del resultado.";
   askMenu(rolled.success?"Objetivo cumplido":"La misión se complicó",desc,[{label:"Volver a informar",action:()=>{}}],rolled.success?"ÉXITO":"FRACASO");
   hud();save();
  }
@@ -1602,8 +1611,10 @@
    askMenu("Rumores de la noche",npc.rumor,[{label:"Tomar nota",action:()=>{}}],"INFORMACIÓN");
   }});
   if(!state.aid){
-   opts.push({label:"Solicitar una ayuda o referencia ("+(trust>=1?"confianza suficiente":"requiere confianza +1")+")",disabled:trust<1,action:()=>{
-    if(game!==owner||!npcAtVenue(npc)||state.aid||trust<1)return;
+   const summoned=TACT.invocationAudience?.(game,npc.id)===true;
+   opts.push({label:summoned?"Solicitar una referencia en la audiencia convocada":"Solicitar una ayuda o referencia ("+(trust>=1?"confianza suficiente":"requiere confianza +1")+")",disabled:trust<1&&!summoned,action:()=>{
+    if(game!==owner||!npcAtVenue(npc)||state.aid)return;
+    if(summoned){if(!TACT.consumeInvocation?.(game,npc.id))return;}else if(trust<1)return;
     state.aid=true;game.access[npc.aidKey]=true;
     if(npc.id==="dupont"){game.relations.dupont=clamp(game.relations.dupont+1,-5,5);game.npcRelations.dupont=clamp(game.relations.dupont,-3,3);}
     log(npc.name+" te debe un pequeño favor.");hud();save();
@@ -1702,12 +1713,10 @@
  }
  function resolveStandardQuest(q){
   if(game?.mechanics?.health===0){askMenu(q.title,"Estás incapacitado. El encargo queda pendiente; podés consultar tu informe, volver al refugio o buscar atención.",[{label:"Regresar",action:()=>{}}],"ENCARGO");return;}
-  const choices=[
-   {label:"Proceder con "+q.attr+" + "+q.skill+" (dificultad "+q.difficulty+")",action:()=>questAction(q,false)},
-   {label:"Intentar una aproximación discreta · Astucia + Sigilo (dif. "+(q.difficulty+1)+")",action:()=>questAction(q,true)},
-   {label:"Posponer el encargo",action:()=>{}}
-  ];
-  askMenu(q.title,q.summary+"\n\nTu maestro evaluará tanto el resultado como la discreción.",choices,"OBJETIVO DEL DOMITOR");
+  const owner=game,night=game.clock.night,venue=game.venue;
+  const choices=[false,true].map(hard=>{const p=standardQuestPlan(game,q,hard);return {label:ST.decisionLabel({label:hard?"Intentar una aproximación discreta":"Proceder",...p,forecast:decisionForecast(game,p.attr,p.skill,p.difficulty)}),action:()=>{if(game===owner&&game.clock.night===night&&game.scene==="venue"&&game.venue===venue&&game.activeQuest===q.id&&!game.readyReport)questAction(q,hard);}};});
+  choices.push({label:"Posponer el encargo",action:()=>{}});
+  askMenu(q.title,q.summary+"\n\nTu maestro evaluará el resultado y la discreción. Ambos enfoques consumen 20 minutos. El fallo puede dejar un rastro; la cobertura existente puede reducir la exposición base mostrada. El enfoque discreto es más exigente, pero reduce ese riesgo.",choices,"OBJETIVO DEL DOMITOR");
  }
  function exposure(delta,reason){
   if(delta>0&&game.mechanics?.tokens?.cobertura>0){game.mechanics.tokens.cobertura--;delta=Math.max(0,delta-5);log("Una cobertura preparada redujo el riesgo de exposición.");}

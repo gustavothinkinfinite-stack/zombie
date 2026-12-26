@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
-const window={};for(const f of ["vtm-data.js","vtm-mechanics.js","vtm-tactics.js","vtm-shops.js","vtm-story.js","vtm-world-powers.js"])vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"..",f),"utf8"),{window});
+const window={};for(const f of ["vtm-data.js","vtm-npcs.js","vtm-arcs.js","vtm-mechanics.js","vtm-tactics.js","vtm-shops.js","vtm-story.js","vtm-world-powers.js"])vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"..",f),"utf8"),{window});
 const T=window.VTM_TACTICS,M=window.VTM_MECHANICS,W=window.VTM_WORLD_POWERS;
 const rng=()=>.99;
 const attrs=Object.fromEntries(["Carisma","Percepción","Manipulación","Destreza","Fuerza","Resistencia","Astucia","Inteligencia","Apariencia"].map(k=>[k,5]));
@@ -16,6 +16,11 @@ let verified=0;for(const name of names){
    assert.equal(cat[0].passive,true);assert.ok(T.cast(g,name,0,rng).error);
    const baseline=sample(name,0),normal=T.action(baseline,"golpe",rng),powered=T.action(g,"golpe",rng);
    assert.equal(powered.damageToEnemy-normal.damageToEnemy,rank);
+  }
+  else if(name==="Presencia"&&rank===4){
+   assert.equal(cat.at(-1).available,false);assert.match(T.cast(g,name,3,rng).error,/audiencia/);assert.equal(g.mechanics.blood,6);
+   delete g.combat.active;g.clock.minutes=1320;g.x=130;g.y=143;g.knownNpcs=["marcus"];g.npcRelations={marcus:0};g.npcFlags={};g.access={};
+   const r=T.cast(g,name,3,rng);assert.equal(r.success,true);assert.equal(r.level,4);assert.equal(r.changed.invocation,true);assert.equal(g.mechanics.invocation.npc,"marcus");assert.equal(g.mechanics.blood,4);assert.ok(T.cast(g,name,3,rng).error);
   }
   else{
    const i=name==="Celeridad"?0:rank-1,r=T.cast(g,name,i,rng);
