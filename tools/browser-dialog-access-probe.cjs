@@ -1,0 +1,49 @@
+"use strict";
+/* Real-browser accessibility/portrait conversation QA on a synthetic save. */
+const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("node:assert/strict");
+const url="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
+(async()=>{
+ const browser=await chromium.launch({headless:true}),results=[],errors=[];
+ try{
+ for(const [name,width,height,touch] of [["desktop",1280,720,false],["horizontal",844,390,true],["vertical",390,844,true]]){
+  const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:"reduce"});
+  try{
+   const page=await context.newPage();page.on("pageerror",e=>errors.push(String(e)));await page.goto(url,{waitUntil:"load"});
+   await page.evaluate(key=>{
+    const d=window.VTM_DATA,attr=Object.fromEntries(Object.values(d.attributes).flat().map(n=>[n,2])),skills=Object.fromEntries(Object.values(d.abilities).flat().map(n=>[n,1])),backgrounds=Object.fromEntries(d.backgrounds.map(n=>[n,0]));
+    const character={name:"QA accesibilidad",concept:"Investigador",nature:"Superviviente",demeanor:"Protector",clan:"Toreador",attr,skills,backgrounds,virtues:{Conciencia:3,Autocontrol:3,Coraje:3},humanity:6,willpower:3,disciplines:{},appearance:window.VTM_APPEARANCE.normalize()};
+    localStorage.setItem(key,JSON.stringify({version:1,character,scene:"house",x:240,y:155,appreciation:0,activeQuest:null,readyReport:null,questIndex:0,history:[],embraced:false,hasSpoken:false,disciplineSpent:0,observed:{},arc:{clues:[],outcome:null,visited:[]},relations:{dupont:0},exposure:10,cityPos:{x:46,y:267},venue:null,district:null,districtVisited:[],districtNotes:{},venueReturn:null,sidevenue:null,sideReturn:null,localPlaces:{},localClues:[],localCases:{},contactMemory:{},contactIntroductions:{},contactLeads:[],flags:{},npcRelations:{},npcFlags:{},knownNpcs:[],access:{},sideQuests:{},factions:{camarilla:0,brujah:0,nosferatu:0,tremere:0},clock:{night:1,minutes:1380}}));
+   },key);
+   await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();await page.evaluate(()=>scrollTo(0,0));
+   const world=page.locator("#world");await world.focus();await page.keyboard.press("e");
+   await page.locator("#dialogTitle").filter({hasText:"Pierre Duvalier"}).waitFor();await page.waitForFunction(()=>document.activeElement.id==="dialogTitle");
+   if(await page.evaluate(()=>!!window.VTM_NOIR_PORTRAITS?.known("duvalier")))await page.waitForFunction(()=>document.getElementById("npcPortrait").dataset.noirPortrait==="duvalier");
+   const size=await page.evaluate(()=>{
+    const box=e=>{const r=e.getBoundingClientRect();return {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
+    const shell=document.querySelector(".dialogue-shell"),opts=document.getElementById("dialogOptions");
+    return {viewport:{width:innerWidth,height:innerHeight},shell:box(shell),portrait:box(document.getElementById("portraitPanel")),options:box(opts),scrollHeight:opts.scrollHeight,clientHeight:opts.clientHeight,optionTargets:[...opts.querySelectorAll("button")].map(box)};
+   });
+   assert.ok(size.shell.top>=-3&&size.shell.left>=-3&&size.shell.right<=width+3&&size.shell.bottom<=height+3,"modal escapes viewport: "+JSON.stringify(size));
+   assert.ok(size.portrait.width>25&&size.portrait.height>60,"portrait absent");
+   assert.ok(size.optionTargets.length>0,"dialog has options");
+   if(touch)assert.ok(size.optionTargets.every(r=>r.height>=44),"touch target below 44px");
+   await page.keyboard.press("Tab");await page.waitForFunction(()=>document.activeElement===document.querySelector("#dialogOptions button:not([disabled])"));
+   await page.keyboard.press("Shift+Tab");await page.waitForFunction(()=>document.activeElement.id==="dialogClose");
+   await page.keyboard.press("Tab");await page.waitForFunction(()=>document.activeElement===document.querySelector("#dialogOptions button:not([disabled])"));
+   const choice=page.locator("#dialogOptions button").filter({hasText:"Preguntar por la corte"});await choice.click();
+   await page.waitForFunction(()=>document.activeElement.id==="dialogTitle");
+   assert.equal(await page.locator("#portraitPanel").isVisible(),false,"portrait stale after non-NPC dialog");
+   await page.keyboard.press("Escape");await page.waitForFunction(()=>document.activeElement.id==="world");
+   assert.equal(await page.locator("#dialog").isVisible(),false);
+   await page.locator("#characterBtn").click();await page.waitForFunction(()=>document.activeElement.id==="sheetTitle");
+   await page.keyboard.press("Tab");await page.waitForFunction(()=>document.activeElement.id==="sheetClose");
+   await page.keyboard.press("Escape");await page.waitForFunction(()=>document.activeElement.id==="characterBtn");
+   await world.focus();await page.keyboard.press("e");await page.waitForFunction(()=>document.activeElement.id==="dialogTitle");
+   await page.screenshot({path:"rework-dialog-"+name+".png"});await page.locator("#dialogClose").click();
+   await page.waitForFunction(()=>document.activeElement.id==="world");
+   results.push({name,width,height,size,trap:true,focusReturn:true,stalePortrait:false});
+  }finally{await context.close();}
+ }
+ assert.deepEqual(errors,[]);fs.writeFileSync("browser-dialog-access-probe.json",JSON.stringify(results,null,2));console.log("DIALOG ACCESS PROBE "+JSON.stringify(results));
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
