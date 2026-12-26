@@ -494,6 +494,238 @@ window.VTM_URBAN_LAYOUT=(()=>{
       "y": 247
     }
   }
+},tuneles:{
+  "unitScale": 10,
+  "radius": 5,
+  "clearance": 8,
+  "actorScale": 0.43,
+  "civilianScale": 0.39,
+  "carScale": 1.35,
+  "vehiclePolicy": "none",
+  "surface": "underground",
+  "roads": [],
+  "passages": [
+    {
+      "x": 17,
+      "y": 128,
+      "w": 153,
+      "h": 66,
+      "id": "west-passage"
+    },
+    {
+      "x": 170,
+      "y": 128,
+      "w": 172,
+      "h": 87,
+      "id": "dry-chamber"
+    },
+    {
+      "x": 278,
+      "y": 0,
+      "w": 64,
+      "h": 128,
+      "id": "north-stairs"
+    },
+    {
+      "x": 342,
+      "y": 148,
+      "w": 83,
+      "h": 67,
+      "id": "east-passage"
+    },
+    {
+      "x": 197,
+      "y": 215,
+      "w": 53,
+      "h": 85,
+      "id": "surface-egress"
+    }
+  ],
+  "plaza": {
+    "x": 170,
+    "y": 128,
+    "w": 172,
+    "h": 87
+  },
+  "obstacles": [
+    {
+      "x": 17,
+      "y": 42,
+      "w": 261,
+      "h": 86,
+      "id": "vault-nw"
+    },
+    {
+      "x": 342,
+      "y": 42,
+      "w": 121,
+      "h": 106,
+      "id": "vault-ne"
+    },
+    {
+      "x": 17,
+      "y": 194,
+      "w": 153,
+      "h": 91,
+      "id": "vault-sw"
+    },
+    {
+      "x": 170,
+      "y": 215,
+      "w": 27,
+      "h": 70,
+      "id": "egress-wall-west"
+    },
+    {
+      "x": 250,
+      "y": 215,
+      "w": 213,
+      "h": 70,
+      "id": "vault-se"
+    },
+    {
+      "x": 425,
+      "y": 148,
+      "w": 38,
+      "h": 67,
+      "id": "deadend-east"
+    },
+    {
+      "x": 258,
+      "y": 196,
+      "w": 72,
+      "h": 14,
+      "id": "drain-channel"
+    },
+    {
+      "x": 260,
+      "y": 145,
+      "w": 22,
+      "h": 24,
+      "id": "pump-island"
+    }
+  ],
+  "spawn": {
+    "x": 223,
+    "y": 180
+  },
+  "anchors": {
+    "venue": {
+      "x": 374,
+      "y": 160,
+      "range": 23
+    },
+    "rejilla": {
+      "x": 325,
+      "y": 99,
+      "range": 18,
+      "marker": {
+        "x": 332,
+        "y": 99
+      }
+    },
+    "desague": {
+      "x": 294,
+      "y": 180,
+      "range": 18,
+      "marker": {
+        "x": 294,
+        "y": 188
+      }
+    },
+    "tuneles-almacen": {
+      "x": 102,
+      "y": 140,
+      "range": 18
+    },
+    "tuneles-electronica": {
+      "x": 222,
+      "y": 140,
+      "range": 18
+    },
+    "map": {
+      "x": 223,
+      "y": 267,
+      "range": 20
+    }
+  },
+  "exits": {
+    "north": {
+      "x": 310,
+      "y": 62,
+      "range": 20
+    },
+    "west": {
+      "x": 39,
+      "y": 160,
+      "range": 20
+    }
+  },
+  "walkers": [
+    {
+      "lo": 55,
+      "hi": 164,
+      "y": 177,
+      "vertical": false
+    },
+    {
+      "lo": 55,
+      "hi": 121,
+      "x": 310,
+      "vertical": true
+    },
+    {
+      "lo": 180,
+      "hi": 245,
+      "y": 181,
+      "vertical": false
+    },
+    {
+      "lo": 160,
+      "hi": 204,
+      "x": 405,
+      "vertical": true
+    }
+  ],
+  "events": [
+    {
+      "x": 150,
+      "y": 172
+    },
+    {
+      "x": 330,
+      "y": 170
+    }
+  ],
+  "cars": [],
+  "consequences": {
+    "witness": {
+      "x": 202,
+      "y": 200
+    },
+    "patrol": {
+      "x": 403,
+      "y": 183
+    }
+  },
+  "regional": {
+    "clue": {
+      "x": 188,
+      "y": 154
+    },
+    "witness": {
+      "x": 76,
+      "y": 172
+    },
+    "authority": {
+      "x": 315,
+      "y": 136
+    },
+    "person": {
+      "x": 398,
+      "y": 202
+    }
+  }
 }});
  const rooms=freeze({"Ventrue:study":{
   "unitScale": 36,
@@ -894,6 +1126,7 @@ window.VTM_URBAN_LAYOUT=(()=>{
  function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
  function drawFallback(c,id){
   const l=byId[id];if(!l)return false;
+  if(id==="tuneles"){rect(c,0,0,480,300,"#141e24");for(const p of l.passages)rect(c,p.x,p.y,p.w,p.h,"#53625d");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id==="drain-channel"?"#254f48":o.id==="pump-island"?"#625849":"#27332f");c.strokeStyle="#87907a";c.lineWidth=.65;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}for(let y=4;y<62;y+=6)rect(c,288,y,44,1.4,"#aca48a");for(let x=4;x<48;x+=6)rect(c,x,139,1.4,42,"#aca48a");for(let y=264;y<298;y+=5)rect(c,202,y,43,1.4,"#aca48a");for(const [x,y,w]of [[94,126,16],[214,126,16],[364,146,20]])rect(c,x,y,w,2,"#c2aa7f");c.save();c.textAlign="center";c.font="bold 7px Georgia";c.fillStyle="#dfcba7";c.fillText("ALMACÉN",102,118);c.fillText("TALLER",222,118);c.fillText("ACCESO",374,139);c.restore();return true;}
   if(id==="passy"){rect(c,0,0,480,300,"#333a43");rect(c,12,32,456,258,"#6b6a65");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,"#303844");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,"#55634a");rect(c,83,180,25,14,"#95856d");for(const o of l.obstacles){const color=o.id.startsWith("fence")?"#27332b":o.id.startsWith("hedge")?"#415541":o.id==="fountain"?"#536c6d":"#302b2e";rect(c,o.x,o.y,o.w,o.h,color);if(!o.id.startsWith("fence")){c.strokeStyle="#9f8f78";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}}for(const [x,y,w,h]of [[130,134,350,2],[202,204,278,2],[128,136,2,68],[130,204,8,2],[136,206,2,94],[202,206,2,94]])rect(c,x,y,w,h,"#b7a48b");c.save();c.textAlign="center";c.font="bold 8px Georgia";c.fillStyle="#e4d2af";c.fillText("RÉSIDENCE",145,91);c.fillText("ANTIQUITÉS",345,91);c.fillText("CONCIERGERIE",353,260);c.restore();rect(c,139,116,12,2,"#c6b28a");rect(c,86,116,12,2,"#c6b28a");rect(c,339,116,12,2,"#c6b28a");rect(c,340,222,26,24,"#574b3b");rect(c,343,220,20,2,"#bda98a");return true;}
   rect(c,0,0,480,300,"#333a43");rect(c,12,32,456,258,"#77716b");
   for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,"#303844");

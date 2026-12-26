@@ -1,0 +1,37 @@
+{
+  "notice": "PREACTIVATION ONLY. Do not modify live modules until root approves next tunnel candidate. No other neighborhood, sound or new venue activated.",
+  "layoutSource": "docs/tuneles-layout-precontract.json",
+  "fallbackConditional": "  if(id===\"tuneles\"){rect(c,0,0,480,300,\"#141e24\");for(const p of l.passages)rect(c,p.x,p.y,p.w,p.h,\"#53625d\");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id===\"drain-channel\"?\"#254f48\":o.id===\"pump-island\"?\"#625849\":\"#27332f\");c.strokeStyle=\"#87907a\";c.lineWidth=.65;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}for(let y=4;y<62;y+=6)rect(c,288,y,44,1.4,\"#aca48a\");for(let x=4;x<48;x+=6)rect(c,x,139,1.4,42,\"#aca48a\");for(let y=264;y<298;y+=5)rect(c,202,y,43,1.4,\"#aca48a\");for(const [x,y,w]of [[94,126,16],[214,126,16],[364,146,20]])rect(c,x,y,w,2,\"#c2aa7f\");c.save();c.textAlign=\"center\";c.font=\"bold 7px Georgia\";c.fillStyle=\"#dfcba7\";c.fillText(\"ALMACÉN\",102,118);c.fillText(\"TALLER\",222,118);c.fillText(\"ACCESO\",374,139);c.restore();return true;}",
+  "backplateReplace": {
+    "old": "load(\"direct\",id===\"passy\"&&window.VTM_URBAN_LAYOUT?.byId?.passy?\"passy-urban.webp\":directFiles[id]);",
+    "new": "load(\"direct\",id===\"tuneles\"&&window.VTM_URBAN_LAYOUT?.byId?.tuneles?\"tuneles-urban.webp\":id===\"passy\"&&window.VTM_URBAN_LAYOUT?.byId?.passy?\"passy-urban.webp\":directFiles[id]);"
+  },
+  "cityDrawHunk": {
+    "old": "vehicles=Math.min(baseVehicles,[\"tuneles\",\"passy\"].includes(g.district)?1",
+    "new": "vehicles=layout?.vehiclePolicy===\"none\"?0:Math.min(baseVehicles,[\"tuneles\",\"passy\"].includes(g.district)?1",
+    "note": "No pathPosition on empty cars; preserve legacy vehicle count for old layouts and other districts."
+  },
+  "districtMarkerHunk": {
+    "old": "if(pictorial){noirMarker(c,spot.x,spot.y-14,found?\"✓\":\"?\",found);continue;}",
+    "new": "if(pictorial){const m=l?.anchors?.[spot.id]?.marker;noirMarker(c,m?.x??spot.x,m?m.y+10:spot.y-14,found?\"✓\":\"?\",found);continue;}",
+    "note": "Optional note presentation only, public range and anchor unchanged."
+  },
+  "atmosphereHunks": [
+    {
+      "replaceExisting": "districtSpec helper",
+      "new": "const districtSpec=g=>g?.district===\"tuneles\"&&window.VTM_URBAN_LAYOUT?.byId?.tuneles?{pools:[[102,137,29],[222,137,30],[374,157,35],[310,62,28],[39,160,28],[223,267,25],[272,158,26],[333,100,18],[294,198,20]],rgb:\"171,199,174\",surface:\"underground\"}:g?.district===\"passy\"&&window.VTM_URBAN_LAYOUT?.byId?.passy?{pools:[[145,122,34],[92,122,25],[345,122,30],[353,218,34],[106,185,18]],rgb:\"237,190,129\",surface:\"garden\"}:districtLight[g?.district];"
+    },
+    {
+      "old": "for(let i=0;i<3;i++){const x=[83,241,391][i]+Math.sin(time*.28+i)*8,y=[178,207,145][i];",
+      "new": "const wet=window.VTM_URBAN_LAYOUT?.byId?.[g.district]?.surface===\"underground\"?[[294,201],[310,97],[403,183]]:[[83,178],[241,207],[391,145]];for(let i=0;i<3;i++){const x=wet[i][0]+Math.sin(time*.28+i)*8,y=wet[i][1];",
+      "note": "Keep legacy positions exactly for nonpilot."
+    }
+  ],
+  "technical": [
+    "Existing P.sceneFor measured district capability, 10u/m, groundAnchor, movement and migration for tunnels; actual grid12 preflight 272/272 after drain top196.",
+    "N/Bastilla W/Archivo Policial only; map egress is existing abstract map return, no extra south neighbor. Real routes and inverse returns.",
+    "Existing tuneles venue remains legacy/current Ingrid and workfield/display/npc/exit, no separate invented private entrance. C03/C07 workfield and Ingrid public schedule remain existing rules.",
+    "CITY no vehicles in measured underground, no rain; public pedestrian counts/IDs/time, CIV/REGION/HUNTERS/CHASE remain current by district; use capability (not hardcode) with tests. Shops and note use existing IDs.",
+    "Browser actual continuous paths from both stairs and return, each portal/note/map, zero vehicle draw, mobile, save migration, blocked direct art fallback same geometry, performance and state regression. Do not activate room concept without new gate."
+  ]
+}
