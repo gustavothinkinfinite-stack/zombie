@@ -45,7 +45,12 @@ window.VTM_COURT=(()=>{
   s.recognized=!!s.recognized;
   s.prestige=clamp(Math.floor(Number(s.prestige)||0),-30,50);
   s.permits=s.permits&&typeof s.permits==="object"?s.permits:{};
-  s.cases=Array.isArray(s.cases)?s.cases.filter(x=>x&&T[x.tradition]&&["open","dismissed","warning","sanctioned"].includes(x.status)).slice(0,50):[];
+  const cases=Array.isArray(s.cases)?s.cases.filter(x=>x&&T[x.tradition]&&["open","dismissed","warning","sanctioned"].includes(x.status)):[];
+  // Acotar sólo el archivo resuelto: una causa abierta no desaparece por superar un límite visual.
+  s.caseSources=s.caseSources&&typeof s.caseSources==="object"&&!Array.isArray(s.caseSources)?s.caseSources:{};
+  for(const item of cases)if(item.source)s.caseSources[item.tradition+"|"+item.source]=true;
+  const archives=new Set(cases.filter(x=>x.status==="dismissed").slice(-50));
+  s.cases=cases.filter(x=>x.status!=="dismissed"||archives.has(x));
   s.disputes=s.disputes&&typeof s.disputes==="object"?s.disputes:{};
   s.research=s.research&&typeof s.research==="object"?s.research:{};
   s.research.fragments=Array.isArray(s.research.fragments)?[...new Set(s.research.fragments.filter(k=>["policia","stjuly","passy","tuneles"].includes(k)))]:[];
@@ -56,7 +61,7 @@ window.VTM_COURT=(()=>{
   s.sanctions.restrictedUntil=Math.max(0,Math.floor(Number(s.sanctions.restrictedUntil)||0));
   s.history=Array.isArray(s.history)?s.history.slice(0,60):[];
   s.lastExposureBand=clamp(Math.floor(Number(s.lastExposureBand)||0),0,3);
-  s.idCounter=clamp(Math.floor(Number(s.idCounter)||0),0,99999);
+  s.idCounter=s.cases.reduce((max,x)=>Math.max(max,Math.floor(Number(x.id)||0)),Math.max(Math.floor(Number(s.idCounter)||0),0));
   g.court=s;return s;
  }
  function addLog(g,summary){
@@ -67,7 +72,8 @@ window.VTM_COURT=(()=>{
   if(!T[tradition]||!source)return null;
   const found=c.cases.find(x=>x.source===source&&x.tradition===tradition);
   if(found)return found;
-  c.idCounter++;
+  const sourceKey=tradition+"|"+source;if(c.caseSources[sourceKey])return null;
+  c.caseSources[sourceKey]=true;c.idCounter++;
   const value={id:c.idCounter,tradition,source,evidence:clamp(evidence,0,3),description,
     status:"open",openedNight:g.clock.night,hearingNight:0,decision:null};
   c.cases.push(value);
@@ -123,6 +129,7 @@ window.VTM_COURT=(()=>{
  }
  function canAudience(g,allowRestricted=false){
   if(!g?.embraced)return "Sólo los Vástagos pueden comparecer ante la corte";
+  if(g.combat?.active)return "Primero debés terminar el combate.";
   if(g.scene!=="venue"||g.venue!=="elysee")return "La audiencia se solicita dentro del Elíseo";
   if(!g.access?.elysee)return "Necesitás autorización de entrada al Elíseo";
   const c=init(g);
@@ -130,8 +137,25 @@ window.VTM_COURT=(()=>{
   if(!allowRestricted&&c.sanctions.restrictedUntil>=g.clock.night&&c.recognized)return "Debés resolver primero las restricciones de la corte";
   return null;
  }
+ function apologyTarget(g){
+  const c=init(g),night=g.clock.night;
+  const candidates=c.cases.filter(x=>x.status==="warning"||x.status==="sanctioned");
+  const order=x=>x.status==="sanctioned"?(Number(x.resolvedNight)||0)+1>=night?2:1:0;
+  return candidates.sort((a,b)=>order(b)-order(a)||(Number(b.resolvedNight)||0)-(Number(a.resolvedNight)||0))[0]||null;
+ }
+ function petitionReason(g,type,meta={}){
+  const reason=canAudience(g,type==="apology");if(reason)return reason;
+  const c=init(g);
+  if(!PETITIONS[type])return "Petición desconocida";
+  if(type==="present"&&c.recognized)return "Ya estás reconocido por el príncipe.";
+  if(type!=="present"&&!c.recognized)return "Primero debés ser reconocido por el príncipe";
+  if(type==="inquiry"&&c.research.authorized)return "La autorización documental ya está concedida.";
+  if(type==="territory"){if(!HUNT_DOMAINS[meta.place])return "El destino no requiere esta autorización";if((c.permits[meta.place]||0)>=g.clock.night)return "La licencia de ese dominio sigue vigente.";}
+  if(type==="apology"&&!apologyTarget(g))return "No hay sanción que reconsiderar";
+  return null;
+ }
  function audience(g,type,roll,meta={}){
-  const c=init(g),rule=PETITIONS[type],access=canAudience(g,type==="apology");
+  const c=init(g),rule=PETITIONS[type],access=petitionReason(g,type,meta);
   if(!rule||access)return {error:access||"Petición desconocida"};
   if(!roll||!Array.isArray(roll.dice)||typeof roll.success!=="boolean")return {error:"Tirada inválida"};
   if(type==="apology"&&!c.cases.some(x=>x.status==="warning"||x.status==="sanctioned"))return {error:"No hay sanción que reconsiderar"};
@@ -161,10 +185,12 @@ window.VTM_COURT=(()=>{
    }else outcome.description=evidenceScore<2?"No hay suficientes indicios corroborados para autorizar la pesquisa.":"La corte exige una solicitud más sólida o un respaldo político.";
   }else if(type==="apology"){
    if(success){
-    const caution=c.cases.find(x=>x.status==="warning"||x.status==="sanctioned");
+    const caution=apologyTarget(g);
     if(caution){caution.status="dismissed";caution.decision="reconsidered";}
-    c.sanctions.restrictedUntil=0;c.prestige=clamp(c.prestige+1,-30,50);
-    outcome.description="La corte reconsidera una amonestación previa y levanta las restricciones que dependían de ella.";
+    // Sólo se levanta la restricción asociada a esta causa. Las demás censuras vigentes permanecen.
+    c.sanctions.restrictedUntil=c.cases.filter(x=>x.status==="sanctioned").reduce((max,x)=>Math.max(max,Number(x.resolvedNight)>0?Number(x.resolvedNight)+1:c.sanctions.restrictedUntil),0);
+    c.prestige=clamp(c.prestige+1,-30,50);
+    outcome.description="La corte reconsidera la medida registrada: "+caution?.description+". "+(c.sanctions.restrictedUntil>=g.clock.night?"Otra censura sigue vigente hasta la noche "+c.sanctions.restrictedUntil+".":"No queda una restricción vigente por las censuras registradas.");
    }else outcome.description="La amonestación se mantiene. Un nuevo intento podrá presentarse otra noche.";
   }
   if(sponsorship&&success)outcome.description+=" Tu recomendación fue reconocida por el protocolo.";
@@ -175,17 +201,30 @@ window.VTM_COURT=(()=>{
  function hearable(g){
   return init(g).cases.filter(x=>x.status==="open");
  }
- function trial(g,caseId,method,roll){
+ function documentSupport(g){
+  // Las nuevas fuentes parciales no son documentos corroborados. Las fichas antiguas
+  // conservan su respaldo procedural previo sin inferir una clasificación nueva.
+  const clues=Array.isArray(g.arc?.clues)?g.arc.clues:[];
+  return clues.filter(id=>g.arc?.findings?.[id]?.quality!=="partial").length+(init(g).research.fragments.length>=2?1:0);
+ }
+ function trialReason(g,caseId,method){
   const c=init(g);
-  if(!g.embraced||g.scene!=="venue"||g.venue!=="elysee"||!g.access?.elysee)return {error:"Debés comparecer personalmente ante la Guardiana"};
+  if(!g.embraced||g.scene!=="venue"||g.venue!=="elysee"||!g.access?.elysee||g.combat?.active)return "Debés comparecer personalmente ante la Guardiana, fuera de combate";
   const record=c.cases.find(x=>x.id===caseId&&x.status==="open");
-  if(!record)return {error:"Expediente inexistente o ya resuelto"};
-  if(record.hearingNight===g.clock.night)return {error:"Este expediente ya fue oído esta noche"};
-  if(!["testimony","documents","restitution"].includes(method))return {error:"Defensa desconocida"};
+  if(!record)return "Expediente inexistente o ya resuelto";
+  if(record.hearingNight===g.clock.night)return "Este expediente ya fue oído esta noche";
+  if(!["testimony","documents","restitution"].includes(method))return "Defensa desconocida";
+  const finance=window.VTM_ECONOMY;
+  if(method==="restitution"&&(!finance||finance.init(g).cash<35))return "Se requieren 35 € para costear una reparación verificable";
+  return null;
+ }
+ function trial(g,caseId,method,roll){
+  const reason=trialReason(g,caseId,method);if(reason)return {error:reason};
+  const c=init(g),record=c.cases.find(x=>x.id===caseId&&x.status==="open");
   if(method!=="restitution"&&(!roll||typeof roll.net!=="number"||!Array.isArray(roll.dice)))return {error:"Falta la prueba de defensa"};
   const finance=window.VTM_ECONOMY;
   if(method==="restitution"&&(!finance||finance.init(g).cash<35))return {error:"Se requieren 35 € para costear una reparación verificable"};
-  const boost=method==="documents"?(g.arc?.clues?.length||0)+(c.research.fragments.length>=2?1:0):0;
+  const boost=method==="documents"?documentSupport(g):0;
   const rating=method==="restitution"?3:Math.max(0,roll.net)+boost;
   record.hearingNight=g.clock.night;
   let verdict="dismissed",text="";
@@ -206,6 +245,7 @@ window.VTM_COURT=(()=>{
   }
   record.status=verdict;record.decision=method;record.resolvedNight=g.clock.night;
   const delta=verdict==="dismissed"?2:verdict==="warning"?-3:-9;
+  g.factions=g.factions||{};
   c.prestige=clamp(c.prestige+delta,-30,50);
   g.factions.camarilla=clamp((g.factions.camarilla||0)+delta,-100,100);
   if(verdict==="sanctioned")c.sanctions.restrictedUntil=Math.max(c.sanctions.restrictedUntil,g.clock.night+1);
@@ -291,5 +331,5 @@ window.VTM_COURT=(()=>{
    " · anomalías documentadas "+c.research.fragments.length+"/4";
  }
  return {TRADITIONS:T,DISPUTES,PETITIONS,HUNT_DOMAINS,init,addCase,exposureReview,hunting,evidence,
-  canAudience,audience,hearable,trial,archiveFragment,disputeOptions,arbitrate,summary,huntingPreview};
+  canAudience,petitionReason,apologyTarget,audience,hearable,trialReason,documentSupport,trial,archiveFragment,disputeOptions,arbitrate,summary,huntingPreview};
 })();

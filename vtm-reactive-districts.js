@@ -261,7 +261,8 @@ window.VTM_REACTIVE_DISTRICTS=(()=>{
  ]);
  function disciplineReason(g,route){
   if(!disciplineRoutes.includes(route))return "Poder no aplicable a este incidente.";
-  if(!g?.embraced||(Number(g.character?.disciplines?.[route.discipline])||0)<route.rank)return "No conocés este poder.";
+  if(!g?.embraced||g.initialDisciplines?.status==="pending"||(Number(g.character?.disciplines?.[route.discipline])||0)<route.rank)return "No conocés este poder.";
+  if(g.mechanics?.health===0)return "Estás incapacitado; necesitás recuperarte.";
   if((Number(g.mechanics?.blood)||0)<route.cost)return "No queda Vitae suficiente.";
   if(g.combat?.active||near(g)?.id!==route.point)return "La oportunidad ya no está al alcance.";
   const c=init(g).cases[g.district];

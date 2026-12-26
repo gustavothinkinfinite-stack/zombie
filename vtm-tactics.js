@@ -92,6 +92,7 @@ window.VTM_TACTICS=(()=>{
  function init(g){
   g.combat=g.combat||{};
   g.combat.records=g.combat.records||{};
+  g.combat.serial=Math.max(0,Math.floor(Number(g.combat.serial)||0));
   if(EQ)EQ.init(g);
   if(g.combat.active?.enemy){const enemy=g.combat.active.enemy,def=ENEMIES[g.combat.active.place];if(def)for(const key of ["willpower","armor","style","ammo"])if(enemy[key]===undefined)enemy[key]=def[key];}
   const m=g.mechanics||{};
@@ -99,8 +100,20 @@ window.VTM_TACTICS=(()=>{
   m.damage=m.damage||{contundente:0,letal:0,agravado:0};
   if(oldHealthOnly&&Number.isFinite(m.health)&&m.health<7)m.damage.contundente=Math.max(0,7-m.health);
   for(const k of ["contundente","letal","agravado"])m.damage[k]=clamp(Number(m.damage[k])||0,0,7);
-  // Existing saves contain only numerical health; retain that value.
+  // La Salud del guardado es autoritativa. Conservar severidad registrada hasta
+  // la pérdida efectiva y tratar el faltante histórico sin categoría como contundente.
   m.health=clamp(Number.isFinite(m.health)?m.health:7,0,7);
+  let remaining=7-m.health;
+  for(const kind of ["agravado","letal","contundente"]){m.damage[kind]=Math.min(m.damage[kind],remaining);remaining-=m.damage[kind];}
+  m.damage.contundente+=remaining;
+  const active=g.combat.active;
+  if(active){
+   if(!Number.isInteger(active.encounterId)||active.encounterId<1){
+    active.encounterId=++g.combat.serial;
+    const old=g.clock?.night+"|celerity|"+active.round;
+    if(m.powerHistory?.[old])m.powerHistory[g.clock?.night+"|celerity|"+active.encounterId+"|"+active.round]=true;
+   }else g.combat.serial=Math.max(g.combat.serial,active.encounterId);
+  }
   m.guard=clamp(Number(m.guard)||0,0,4);
   m.battleSpeed=clamp(Number(m.battleSpeed)||0,0,6);
   m.claws=!!m.claws;
@@ -119,7 +132,7 @@ window.VTM_TACTICS=(()=>{
    (EQ?" · "+EQ.summary(g):"");
  }
  function deal(g,damage,type){
-  init(g);const m=g.mechanics,amount=clamp(Math.floor(damage),0,7);
+  init(g);const m=g.mechanics,amount=clamp(Math.floor(damage),0,m.health);
   m.damage[type]=(m.damage[type]||0)+amount;
   m.health=clamp(m.health-amount,0,7);
   return {amount,health:m.health,type};
@@ -142,7 +155,8 @@ window.VTM_TACTICS=(()=>{
   if(g.combat.active)return {error:"Ya participás en un combate."};
   if(g.combat.records[place]==="won")return {error:"Ya neutralizaste la amenaza de este lugar."};
   if(g.mechanics.health<=0)return {error:"Estás incapacitado; necesitás recuperarte."};
-  g.combat.active={place,round:1,enemy:{name:e.name,health:e.health,max:e.health,dex:e.dex,wits:e.wits,str:e.str,stamina:e.stamina,skill:e.skill,damage:e.damage,willpower:e.willpower,armor:e.armor,ammo:e.ammo,style:e.style},history:[],ended:false,tactical:ADV?{distance:1}:undefined};
+  g.mechanics.guard=0;g.mechanics.battleSpeed=0;g.mechanics.claws=false;
+  g.combat.active={place,encounterId:++g.combat.serial,round:1,enemy:{name:e.name,health:e.health,max:e.health,dex:e.dex,wits:e.wits,str:e.str,stamina:e.stamina,skill:e.skill,damage:e.damage,willpower:e.willpower,armor:e.armor,ammo:e.ammo,style:e.style},history:[],ended:false,tactical:ADV?{distance:1}:undefined};
   ADV?.init(g);
   return {started:true,enemy:e.name};
  }
@@ -152,12 +166,14 @@ window.VTM_TACTICS=(()=>{
    return {error:"No existe una amenaza civil que justifique este combate."};
   init(g);
   if(g.combat.active)return {error:"Ya hay un combate activo."};
+  if(g.mechanics.health<=0)return {error:"Estás incapacitado; necesitás recuperarte."};
   const place="street-vigilante:"+g.hunters.follower.source;
   if(g.combat.records[place])return {error:"Este encuentro ya se resolvió."};
   const enemy={name:"Vigilante hostil sin identificar",health:5,max:5,
    dex:3,wits:2,str:2,stamina:2,skill:2,willpower:3,armor:0,ammo:0,
    style:"evasivo",damage:"contundente"};
-  g.combat.active={place,round:1,enemy,history:[],ended:false,
+  g.mechanics.guard=0;g.mechanics.battleSpeed=0;g.mechanics.claws=false;
+  g.combat.active={place,encounterId:++g.combat.serial,round:1,enemy,history:[],ended:false,
    tactical:ADV?{distance:1}:undefined};
   ADV?.init(g);
   return {started:true,enemy:enemy.name,place};
@@ -165,6 +181,10 @@ window.VTM_TACTICS=(()=>{
  function action(g,choice,rng=Math.random){
   init(g);
   const encounter=g.combat.active;if(!encounter||encounter.ended)return {error:"No hay combate activo."};
+  if(g.mechanics.health<=0){
+   g.combat.records[encounter.place]="lost";g.combat.active=null;g.mechanics.guard=0;g.mechanics.battleSpeed=0;g.mechanics.claws=false;
+   return {ended:true,defeat:true,place:encounter.place,round:encounter.round,choice,playerInit:0,enemyInit:0,damageToPlayer:0,log:["La Salud estaba agotada; el encuentro termina por incapacidad."]};
+  }
   const e=encounter.enemy;
   const valid=["golpe","arma","disparo","esquiva","huida","recargar",...(ADV?.MOVES||[])].includes(choice);
   if(!valid)return {error:"Acción no admitida."};
@@ -224,10 +244,10 @@ window.VTM_TACTICS=(()=>{
    if(dodge.net>=attack.net&&dodge.net>0){log.push("Evitaste el ataque por Esquivar.");return;}
    const dmg=dice(e.str+Math.max(0,attack.net-1)+(e.damage==="letal"?1:0),6,rng);
    const absorb=soak(g,e.damage,dmg.net,rng);
-   if(absorb.damage>0)deal(g,absorb.damage,e.damage);
+   const actual=absorb.damage>0?deal(g,absorb.damage,e.damage).amount:0;
    log.push("El enemigo causó "+dmg.net+" de daño "+e.damage+"; absorción "+absorb.soaked+
-    "; daño sufrido "+absorb.damage+".");
-   outcome.damageToPlayer=absorb.damage;
+    "; daño sufrido (pérdida efectiva de Salud) "+actual+".");
+   outcome.damageToPlayer=actual;
    if(g.mechanics.health<=0){
     done=true;encounter.ended=true;g.combat.records[encounter.place]="lost";outcome.ended=true;outcome.defeat=true;
     log.push("Quedaste incapacitado. El combate terminó.");
@@ -245,7 +265,7 @@ window.VTM_TACTICS=(()=>{
   encounter.history.push({round:encounter.round,choice,log:[...log]});
   encounter.history=encounter.history.slice(-10);
   if(!outcome.ended)encounter.round++;
-  else{outcome.place=encounter.place;g.combat.active=null;}
+  else{outcome.place=encounter.place;g.combat.active=null;g.mechanics.guard=0;g.mechanics.battleSpeed=0;g.mechanics.claws=false;}
   return outcome;
  }
  function recover(g,amount,type="contundente"){
@@ -261,7 +281,7 @@ window.VTM_TACTICS=(()=>{
   return healed;
  }
  function known(g,name){
-  return keys.includes(name)&&g.embraced&&power(g,name)>0;
+  return keys.includes(name)&&g.embraced&&g.initialDisciplines?.status!=="pending"&&power(g,name)>0;
  }
  function powerContextReason(g,name,index){
   const effect=POWERS[name]?.[index]?.[1],fight=g.combat?.active;
@@ -273,6 +293,7 @@ window.VTM_TACTICS=(()=>{
   return null;
  }
  function catalog(g,name){
+  init(g);
   if(!known(g,name))return [];
   if(name==="Fortaleza"||name==="Potencia"){
    const level=Math.min(5,power(g,name)),label=name+" "+level,description=POWERS[name][level-1][3];
@@ -280,14 +301,14 @@ window.VTM_TACTICS=(()=>{
   }
   if(name==="Celeridad"){
    const level=Math.min(5,power(g,name)),label="Celeridad "+level,description=POWERS[name][level-1][3];
-   const k=g.clock.night+"|celerity|"+(g.combat.active?.round||0);
-   return [{name,level,label,effect:"speed",cost:1,description,available:!!g.combat.active&&(g.mechanics?.blood||0)>0,
+   const k=g.clock.night+"|celerity|"+(g.combat.active?.encounterId||0)+"|"+(g.combat.active?.round||0);
+   return [{name,level,label,effect:"speed",cost:1,description,available:!!g.combat.active&&(g.mechanics?.blood||0)>0&&g.mechanics.health>0,reason:g.mechanics.health<=0?"Estás incapacitado.":!g.combat.active?"Sólo durante un combate.":null,
       used:!!g.mechanics?.powerHistory?.[k]}];
   }
   return POWERS[name].slice(0,Math.min(5,power(g,name))).map(([label,effect,cost,description],i)=>({
    name,level:i+1,label,effect,cost,description,
-   available:(g.mechanics?.blood||0)>=cost&&!powerContextReason(g,name,i),
-   reason:powerContextReason(g,name,i),
+   available:g.mechanics.health>0&&(g.mechanics?.blood||0)>=cost&&!powerContextReason(g,name,i),
+   reason:g.mechanics.health<=0?"Estás incapacitado.":powerContextReason(g,name,i),
    used:!!g.mechanics?.powerHistory?.[g.clock.night+"|"+name+"|"+(i+1)]
   }));
  }
@@ -304,9 +325,10 @@ window.VTM_TACTICS=(()=>{
   init(g);
   if(!known(g,name))return {error:"No adquiriste esa Disciplina."};
   if(name==="Fortaleza"||name==="Potencia")return {error:"Esta Disciplina es pasiva: sus círculos ya funcionan automáticamente."};
+  if(g.mechanics.health<=0)return {error:"Estás incapacitado; necesitás recuperarte antes de activar poderes."};
   if(name==="Celeridad"){
    if(!g.combat.active)return {error:"Celeridad se activa durante un turno de combate."};
-   const m=g.mechanics,level=Math.min(5,power(g,name)),day=g.clock.night+"|celerity|"+g.combat.active.round;
+   const m=g.mechanics,level=Math.min(5,power(g,name)),day=g.clock.night+"|celerity|"+g.combat.active.encounterId+"|"+g.combat.active.round;
    m.powerHistory=m.powerHistory||{};
    if(m.powerHistory[day])return {error:"Ya utilizaste Celeridad este turno."};
    if((m.blood||0)<1)return {error:"Reserva de Sangre insuficiente."};

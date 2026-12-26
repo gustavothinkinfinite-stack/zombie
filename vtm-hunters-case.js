@@ -271,7 +271,8 @@ window.VTM_HUNTERS_CASE=(()=>{
   {stage:"operational",id:"itinerario",discipline:"Animalismo",rank:1,cost:1,attr:"Carisma",skill:"Trato con Animales",diff:7,label:"Consultar la fauna para contrastar el itinerario"}
  ]);
  function alternativeReason(g,d){
-  if(!disciplineAlternatives.includes(d)||!g?.embraced||!(g.character?.disciplines?.[d.discipline]>=d.rank))return "Disciplina o rango no adquirido.";
+  if(!disciplineAlternatives.includes(d)||!g?.embraced||g.initialDisciplines?.status==="pending"||!(g.character?.disciplines?.[d.discipline]>=d.rank))return "Disciplina o rango no adquirido.";
+  if(g.mechanics?.health===0)return "Estás incapacitado; necesitás recuperarte.";
   if(!Number.isFinite(g.mechanics?.blood)||g.mechanics.blood<d.cost)return "Sangre insuficiente.";
   return d.stage==="initial"?canAttempt(g,d.id):canOperational(g,d.id);
  }

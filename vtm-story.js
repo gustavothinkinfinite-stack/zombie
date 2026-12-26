@@ -112,7 +112,8 @@ window.VTM_STORY=(()=>{
  function qualifications(g,path){
   if(path.min&&((g.character.skills?.[path.skill]||0)<path.min))return "Requiere "+path.skill+" "+path.min;
   if(path.background&&(g.character.backgrounds?.[path.background]||0)<path.minBackground)return "Requiere "+path.background+" "+path.minBackground;
-  if(path.power&&(!g.embraced||(g.character.disciplines?.[path.power]||0)<(path.minPower||1)))return "Requiere "+path.power+" y el Abrazo";
+  if(path.power&&(!g.embraced||g.initialDisciplines?.status==="pending"||(g.character.disciplines?.[path.power]||0)<(path.minPower||1)))return "Requiere "+path.power+" y el Abrazo";
+  if(path.power&&g.mechanics?.health===0)return "Estás incapacitado; necesitás recuperarte.";
   if(powerCost(path)>0&&(g.mechanics?.blood||0)<powerCost(path))return "Sangre insuficiente";
   return null;
  }

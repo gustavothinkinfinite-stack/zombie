@@ -109,7 +109,8 @@ window.VTM_LOCAL_CASES=(()=>{
  }
  function alternativeReason(game,shop,route){
   if(!alternatives.includes(route)||route.shop!==shop?.id)return "La Disciplina no se aplica a esta fuente.";
-  if(!game.embraced||Number(game.character?.disciplines?.[route.discipline]||0)<route.rank)return "No conocés este poder.";
+  if(!game.embraced||game.initialDisciplines?.status==="pending"||Number(game.character?.disciplines?.[route.discipline]||0)<route.rank)return "No conocés este poder.";
+  if(game.mechanics?.health===0)return "Estás incapacitado; necesitás recuperarte."
   if(game.scene!=="sidevenue"||game.sidevenue!==shop.id||game.combat?.active)return "Necesitás estar en ese establecimiento.";
   const p=atShop(game,shop);
   if(!p?.eligible||p.blockedUntil||p.priorEvidence)return "Esta fuente ya fue investigada o está pendiente otra noche.";

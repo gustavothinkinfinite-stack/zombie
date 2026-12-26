@@ -62,7 +62,8 @@ window.VTM_WORLD_POWERS=(()=>{
  function available(g,name){
   const rule=RULES[name],ctx=context(g);
   if(!ctx||!rule)return "Sólo disponible al explorar lugares reales";
-  if(!g.embraced)return "Requiere el Abrazo";
+  if(!g.embraced||g.initialDisciplines?.status==="pending")return "Requiere el Abrazo y los círculos confirmados";
+  if(g.mechanics?.health===0)return "Estás incapacitado; necesitás recuperarte.";
   if((g.character.disciplines?.[name]||0)<rule.rank)return "Disciplina no adquirida";
   if(g.combat?.active)return "No disponible durante el combate";
   if(rule.mode==="passive")return "Ya está activa de forma permanente";
@@ -105,7 +106,10 @@ window.VTM_WORLD_POWERS=(()=>{
      clue=ctx.shop.clue;
     }else if(g.activeQuest==="archivos"&&["policia","stjuly","hemeroteca"].includes(ctx.id)&&!g.readyReport){
      if(!g.arc)g.arc={clues:[],visited:[]};
-     if(!g.arc.clues.includes(ctx.id))g.arc.clues.push(ctx.id);
+     if(!g.arc.clues.includes(ctx.id)){
+      g.arc.clues.push(ctx.id);g.arc.findings=g.arc.findings||{};
+      g.arc.findings[ctx.id]={quality:"partial",method:name,night:g.clock.night};
+     }
      clue="Identificaste un indicio adicional para la investigación del periodista.";
     }else{
      clue="La escena ofrece detalles que podrás utilizar en una investigación futura.";
