@@ -97,6 +97,9 @@ window.VTM_CONSPIRACY=(()=>{
   s.witnesses=s.witnesses&&typeof s.witnesses==="object"&&!Array.isArray(s.witnesses)?s.witnesses:{};
   s.support=s.support&&typeof s.support==="object"&&!Array.isArray(s.support)?s.support:{};
   s.credits=s.credits&&typeof s.credits==="object"&&!Array.isArray(s.credits)?s.credits:{};
+  s.witnessDecisions=s.witnessDecisions&&typeof s.witnessDecisions==="object"&&!Array.isArray(s.witnessDecisions)?s.witnessDecisions:{};
+  s.reunions=s.reunions&&typeof s.reunions==="object"&&!Array.isArray(s.reunions)?s.reunions:{};
+  s.aftertalks=s.aftertalks&&typeof s.aftertalks==="object"&&!Array.isArray(s.aftertalks)?s.aftertalks:{};
   s.history=Array.isArray(s.history)?s.history.filter(x=>typeof x==="string").slice(-42):[];
   s.revealed=!!s.revealed;
   s.ending=ENDINGS[s.ending]?s.ending:null;
@@ -152,9 +155,61 @@ window.VTM_CONSPIRACY=(()=>{
   for(const message of notes)record(g,message);
   return notes;
  }
+ // Los contactos tienen memoria: una conversación posterior no repite la recompensa ni reescribe el testimonio.
+ const NPC_VOICES=Object.freeze({
+  ingrid:{name:"Ingrid",tone:"No prometas por mis informantes. Lo que viste vos no es todo lo que vieron ellos.",repair:"Podemos hablar de nuevo si respetás el límite de lo que puedo decir.",after:"Las rutas siguen abiertas, pero no esperes que mis fuentes se expongan innecesariamente."},
+  lucien:{name:"Lucien",tone:"No confundas la bronca de Bastilla con una prueba. Si tenés fechas, mostralas.",repair:"No me pidas confianza a cambio de amenazas. Mostrame que sabés escuchar.",after:"Lo que pase con París no me autoriza a poner una palabra en boca de otro Brujah."},
+  isabelle:{name:"Isabelle Dubois",tone:"Un sello auténtico no vuelve auténtico todo lo que lleva dentro. Separá las dos afirmaciones.",repair:"La precisión vale más que tu insistencia. Respeto lo que podemos comprobar.",after:"El expediente no se convierte en certeza sobre cada incidente sólo porque tenga un desenlace."},
+  john:{name:"John Winthrop",tone:"No invoques a un cargo de la corte como prueba de que una orden es legítima.",repair:"Necesito garantías, no otra acusación. Revisemos lo que realmente consta.",after:"Mi función no cambia porque hayas tomado una decisión. Las responsabilidades todavía requieren pruebas."}
+ });
+ function witnessReaction(g,id){
+  const s=init(g),lead=BY_ID[id],voice=NPC_VOICES[lead?.witness],w=s?.witnesses[lead?.witness];
+  if(!s?.started||!lead||!voice||!has(g,id))return null;
+  const d=s.witnessDecisions[id],recorded=s.reunions[id];
+  const trust=Number(w?.trust)||0;
+  const mood=trust>=2?"receptivo":trust<0?"receloso":"reservado";
+  const after=!!s.ending&&g.clock.night>s.endedNight;
+  const eligible=!s.ending&&!!d&&g.clock.night>d.night&&!recorded;
+  const aftermathEligible=after&&!s.aftertalks[id];
+  const here=at(g,lead.place)&&!g.combat?.active;
+  const available=here&&eligible,aftermath=here&&aftermathEligible;
+  return {name:voice.name,mood,text:after?voice.after:trust<0?voice.repair:voice.tone,
+   available,aftermath,eligible,aftermathEligible,approach:d?.status==="pressured"?"repair":"respect"};
+ }
+ function publicReaction(g,district){
+  const s=g?.conspiracy,night=Number(g?.clock?.night)||1;
+  if(!s?.started)return {text:"",difficulty:0};
+  const pressured=LEADS.some(lead=>lead.place===district&&s.clues?.[lead.id]?.confirmed&&s.witnessDecisions?.[lead.id]?.status==="pressured"&&Number(s.witnessDecisions[lead.id].night)<night);
+  if(pressured)return {text:"Circulan rumores de una conversación áspera que dejó a alguien del barrio incómodo. Nadie identifica el asunto ni puede verificar las versiones.",difficulty:1};
+  if(s.ending==="rupture"&&s.revealed&&Number(s.endedNight)>0&&Number(s.endedNight)<night&&["bastilla","elysee","saintdenis"].includes(district))
+   return {text:"Se comenta que hubo desacuerdos entre personas influyentes. Las conversaciones son más reservadas; nadie puede explicar qué ocurre.",difficulty:1};
+  return {text:"",difficulty:0};
+ }
+ function witnessConversation(g,id,choice){
+  const s=init(g),r=witnessReaction(g,id),lead=BY_ID[id];
+  if(!r||!(r.available&&["reassure","listen"].includes(choice)||r.aftermath&&choice==="aftermath"))
+   return {error:"No hay una conversación nueva disponible con esta fuente aquí."};
+  if(choice==="aftermath"){
+   s.aftertalks[id]={night:g.clock.night,ending:s.ending};
+   const message=r.name+": "+r.text+" Tu decisión sigue registrada. No hay nueva prueba ni recompensa.";
+   record(g,message);bridge?.advance?.(8);bridge?.save?.();bridge?.refresh?.();
+   bridge?.ask?.(r.name,message,[{label:"Volver al expediente",action:menu}],"CAMPAÑA · CONSECUENCIAS");
+   return {success:true,choice};
+  }
+  const roll=choice==="reassure"?bridge?.roll?.("Carisma","Empatía",r.mood==="receloso"?8:6)||{success:false,dice:[]}:null;
+  const w=s.witnesses[lead.witness]||{trust:0,protected:false,contacts:[]};
+  if(choice==="reassure"&&roll.success)w.trust=clamp((Number(w.trust)||0)+1,-3,3);
+  // No se borra intimidación previa ni se consigue protección, apoyo o una prueba adicional.
+  s.witnesses[lead.witness]=w;
+  s.reunions[id]={night:g.clock.night,choice,success:!!roll?.success};
+  const message=r.name+": "+r.text+" "+(choice==="listen"?"Aceptaste sus límites y registraste su posición.":roll.success?"Reconoce tu intención de recuperar la confianza. El testimonio y la decisión anterior no cambian.":"Aún no acepta tus garantías. Su decisión anterior permanece.");
+  record(g,message);bridge?.advance?.(10);bridge?.save?.();bridge?.refresh?.();
+  bridge?.ask?.(r.name,message,[{label:"Volver al expediente",action:menu}],"CAMPAÑA · MEMORIA DE TESTIGOS");
+  return {success:choice==="listen"||!!roll?.success,choice,trust:w.trust};
+ }
  function investigate(g,id,method="document"){
   const s=init(g),lead=BY_ID[id];
-  if(!s.started||s.ending||!lead||lead.act!==s.chapter)return {error:"La fuente no está disponible en este capítulo."};
+  if(!s.started||s.ending||!lead||lead.act>Math.min(s.chapter,3))return {error:"La fuente no está disponible en este capítulo."};
   if(!at(g,lead.place))return {error:"Tenés que visitar "+lead.place+" para contrastar esta pista."};
   if(has(g,id))return {error:"Esta prueba ya está incorporada al dossier."};
   if(!["document","witness"].includes(method))return {error:"Método desconocido."};
@@ -191,21 +246,31 @@ window.VTM_CONSPIRACY=(()=>{
    [{label:"Revisar las pistas",action:menu}],"FASE XXI · DOSSIER");
   return {success:true,id,method,px};
  }
+ function witnessDecisionReason(g,id){
+  const s=init(g),d=s.witnessDecisions[id];
+  // An old irreversible marker cannot be reinterpreted as a failed attempt.
+  if(s.credits["witness:"+id]||["protected","pressured"].includes(d?.status))return "Ya tomaste una decisión irreversible sobre esta fuente.";
+  if(d?.night===g.clock.night)return "El testigo ya recibió una propuesta esta noche.";
+  return null;
+ }
  function protect(g,id,choice){
   const s=init(g),lead=BY_ID[id];
   if(!lead||!has(g,id)||!at(g,lead.place)||!["protect","pressure"].includes(choice)||s.ending)
    return {error:"No podés intervenir sobre este testimonio aquí."};
-  const key="witness:"+id;if(s.credits[key])return {error:"Ya tomaste una decisión irreversible sobre esta fuente."};
+  const key="witness:"+id,reason=witnessDecisionReason(g,id);if(reason)return {error:reason};
+  const trust=Number(s.witnesses[lead.witness]?.trust)||0;
   const roll=bridge?.roll?.(choice==="protect"?"Carisma":"Manipulación",
-   choice==="protect"?"Empatía":"Intimidación",choice==="protect"?6:7)||{success:false,dice:[]};
-  s.credits[key]=true;
+   choice==="protect"?"Empatía":"Intimidación",choice==="protect"?clamp(6+(trust<0?1:trust>=2?-1:0),5,7):7)||{success:false,dice:[]};
+  const terminal=choice==="pressure"||roll.success;
+  if(terminal)s.credits[key]=true;
+  s.witnessDecisions[id]={status:choice==="pressure"?"pressured":roll.success?"protected":"retry",night:g.clock.night};
   let w=s.witnesses[lead.witness]||{trust:0,protected:false,contacts:[]};
   w.trust=clamp(w.trust+(choice==="protect"?(roll.success?2:0):-2),-3,3);
   if(choice==="protect"&&roll.success)w.protected=true;
   s.witnesses[lead.witness]=w;
   let message;
   if(choice==="protect"){
-   message=roll.success?"La fuente acepta custodia discreta y se compromete a sostener lo que vio.":"El testigo todavía no confía en una protección que no puede comprobar.";
+   message=roll.success?"La fuente acepta custodia discreta y se compromete a sostener lo que vio.":"El testigo todavía no confía en una protección que no puede comprobar. Podés volver a ofrecer garantías otra noche.";
    if(roll.success&&lead.faction){
     s.support[lead.faction]=Math.max(1,s.support[lead.faction]||0);
     g.npcRelations=g.npcRelations||{};
@@ -222,6 +287,21 @@ window.VTM_CONSPIRACY=(()=>{
    "\nResultado ["+(roll.dice||[]).join(", ")+"] · "+(roll.success?"éxito":"fracaso")+".",
    [{label:"Continuar",action:menu}],"FASE XXI · TESTIGOS");
   return {success:!!roll.success,choice,id,protected:!!w.protected};
+ }
+ function secureRecords(g){
+  const s=init(g),key=g.clock.night+":safe-records";
+  if(!s.started||s.ending||!["house","study","quarters"].includes(g.scene)||!LEADS.some(x=>has(g,x.id))||
+     s.pressure<1||s.attempts[key])return {error:"Esta noche no hay una nueva reorganización del expediente disponible."};
+  s.attempts[key]=true;
+  const roll=bridge?.roll?.("Inteligencia","Investigación",6)||{success:false,dice:[]};
+  const previous=s.pressure;
+  if(roll.success)s.pressure=clamp(s.pressure-6,0,100);
+  const message=roll.success?"Reorganizaste la custodia del expediente en el refugio. Separaste referencias y contactos sin publicar nuevos datos. La presión disminuye; las pruebas se conservan.":
+   "La reorganización no aporta una custodia más fiable. Conservás las pruebas, sin reducir la presión.";
+  record(g,message);bridge?.advance?.(20);bridge?.save?.();bridge?.refresh?.();
+  bridge?.ask?.("Custodia del expediente",message+"\n\nPresión "+previous+" → "+s.pressure+".",
+   [{label:"Volver al expediente",action:menu}],"CAMPAÑA · CUSTODIA");
+  return {success:!!roll.success,pressure:s.pressure};
  }
  function closeAct(g){
   const s=init(g),act=s.chapter,info=ACTS[act];
@@ -312,6 +392,8 @@ window.VTM_CONSPIRACY=(()=>{
   const out=["Conspiración: "+p.chapterName+" · referencias "+p.verified+"/12 · presión "+p.pressure+"/100."];
   for(const a of [1,2,3])out.push("Acto "+a+": "+p.counts[a-1]+"/4 pruebas reunidas.");
   out.push("Testigos protegidos: "+p.protected+" · apoyos: "+(p.support.join(", ")||"ninguno")+".");
+  if(!s.ending){const pending=LEADS.filter(x=>x.act<=Math.min(s.chapter,3)&&!has(g,x.id));if(pending.length)out.push("Fuentes aún revisables: "+pending.map(x=>x.title+" ("+x.place+")").join("; ")+".");const retry=LEADS.filter(x=>s.witnessDecisions[x.id]?.status==="retry"&&!s.credits["witness:"+x.id]);if(retry.length)out.push("Protección pendiente: "+retry.map(x=>x.title).join(", ")+". Volvé otra noche.");}
+  for(const lead of LEADS){const r=witnessReaction(g,lead.id);if(r&&(r.eligible||r.aftermathEligible))out.push(r.name+" ("+lead.place+"): conversación disponible · "+r.mood+".");}
   if(s.revealed)out.push("Revelación comprobada: "+SECRETS.report);
   if(s.ending)out.push("Desenlace: "+ENDINGS[s.ending].name+". "+ENDINGS[s.ending].text);
   out.push(...p.history);
@@ -345,7 +427,7 @@ window.VTM_CONSPIRACY=(()=>{
      opts.push({label:"Entrevistar testigo · "+lead.title+" ("+lead.altAttr+" + "+lead.altSkill+")",
       action:()=>investigate(g,lead.id,"witness")});
     }
-    if(proved&&at(g,lead.place)&&!s.credits["witness:"+lead.id]){
+    if(proved&&at(g,lead.place)&&!witnessDecisionReason(g,lead.id)){
      opts.push({label:"Proteger una fuente · "+lead.title,action:()=>protect(g,lead.id,"protect")});
      opts.push({label:"Presionar a la fuente · "+lead.title,action:()=>protect(g,lead.id,"pressure")});
     }
@@ -361,10 +443,36 @@ window.VTM_CONSPIRACY=(()=>{
       action:()=>conclude(g,id)});
    }
   }
+  if(!s.ending){
+   const revisitable=LEADS.filter(x=>x.act<s.chapter);
+   if(revisitable.length){
+    body+="\n\nFuentes de actos anteriores: podés regresar por pruebas no contrastadas o por protección de testigos. No se repiten recompensas.\n";
+    for(const lead of revisitable){
+     const proved=has(g,lead.id),decision=s.witnessDecisions[lead.id],here=at(g,lead.place);
+     if(!proved){
+      body+="○ "+lead.title+" · "+lead.place+" · pendiente\n";
+      if(here&&!s.attempts[g.clock.night+":"+lead.id]){
+       opts.push({label:"Retomar examen · "+lead.title,action:()=>investigate(g,lead.id,"document")});
+       opts.push({label:"Retomar entrevista · "+lead.title,action:()=>investigate(g,lead.id,"witness")});
+      }
+     }else if(!s.credits["witness:"+lead.id]){
+      body+="✓ "+lead.title+" · "+lead.place+" · "+(decision?.status==="retry"?"protección pendiente de nuevo intento":"testigo disponible para proteger")+"\n";
+     }
+     if(proved&&here&&!witnessDecisionReason(g,lead.id)){
+      opts.push({label:"Proteger una fuente anterior · "+lead.title,action:()=>protect(g,lead.id,"protect")});
+      opts.push({label:"Presionar a una fuente anterior · "+lead.title,action:()=>protect(g,lead.id,"pressure")});
+     }
+    }
+   }
+   if(["house","study","quarters"].includes(g.scene)&&LEADS.some(x=>has(g,x.id))&&s.pressure>0&&!s.attempts[g.clock.night+":safe-records"])
+    opts.push({label:"Resguardar el expediente · Investigación (20 min, una vez esta noche)",action:()=>secureRecords(g)});
+   if(s.chapter===4)body+="\nAntes de elegir final: regresá al Elíseo con permiso. Para una presentación pública necesitás dos testigos protegidos y presión inferior a 75; podés volver a las fuentes si faltan garantías.";
+  }
+  for(const lead of LEADS){const r=witnessReaction(g,lead.id);if(!r)continue;if(r.available||r.aftermath){body+="\n"+r.name+" · "+r.mood+": "+r.text+"\n";if(r.aftermath)opts.push({label:"Hablar sobre las consecuencias · "+r.name,action:()=>witnessConversation(g,lead.id,"aftermath")});else{opts.push({label:"Escuchar sin exigir nada · "+r.name,action:()=>witnessConversation(g,lead.id,"listen")});opts.push({label:"Ofrecer garantías · "+r.name+" (Empatía)",action:()=>witnessConversation(g,lead.id,"reassure")});}}}
   opts.push({label:"Cerrar",action:()=>{}});
   bridge?.ask?.(s.ending?"El destino del Principado":"Crónicas de París · "+chapter.name,body,
     opts,"FASE XXI · LA CONSPIRACIÓN");
  }
  return Object.freeze({LEADS,ACTS,ENDINGS,bind,init,start,tick,count,secured,supporters,
-  investigate,protect,closeAct,finaleAvailable,conclude,summary,journal,menu,version:"21.0"});
+  investigate,protect,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
 })();

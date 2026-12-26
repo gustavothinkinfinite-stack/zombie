@@ -82,6 +82,7 @@ window.VTM_STORY_UI=(()=>{
  }
  function training(){
   const g=game();if(!g)return;S.init(g);
+  if(S.initialDisciplinesPending(g)){api.ask("Primeros dones de la sangre","Antes de invertir PX, completá la asignación inicial de tus tres círculos. Volvé al juego para retomar la ceremonia.",[{label:"Continuar",action:()=>{}}],"PROGRESIÓN");return;}
   const categories=["Atributo","Habilidad","Virtud","Humanidad","Voluntad"];
   if(g.embraced)categories.push("Disciplina");
   api.ask("Experiencia y aprendizaje","Puntos de experiencia disponibles: "+g.story.xp+

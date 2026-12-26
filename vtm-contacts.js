@@ -158,17 +158,18 @@ window.VTM_CONTACTS=(()=>{
    if(decision==="help")helped++;
    if(decision==="pressure")pressured++;
   }
-  return {helped,pressured,
-    label:pressured?"Aquí también escucharon que intimidaste a otro comerciante.":helped?"Aquí recuerdan que colaboraste con un negocio vecino.":""};
+  const campaign=window.VTM_CONSPIRACY?.publicReaction?.(game,shop.district)||{text:"",difficulty:0};
+  return {helped,pressured,campaignDifficulty:campaign.difficulty||0,
+    label:campaign.text||(pressured?"Aquí también escucharon que intimidaste a otro comerciante.":helped?"Aquí recuerdan que colaboraste con un negocio vecino.":"")};
  }
  function inquiryDifficulty(game,shop){
-  const {helped,pressured}=districtContext(game,shop);
+  const {helped,pressured,campaignDifficulty}=districtContext(game,shop);
   const introduction=!!game.contactIntroductions?.[shop.id];
   const lead=(game.contactLeads||[]).some(s=>typeof s==="string"&&s.endsWith("->"+shop.id));
   // Los efectos locales se acumulan con las referencias, pero nunca garantizan
   // automáticamente una pista ni bloquean el acceso a las misiones principales.
   const supernatural=window.VTM_WORLD_POWERS?.socialPressure?.(game,shop.id)||0;
-  return clamp(7+pressured-helped-(introduction?1:0)-(lead?1:0)+supernatural,5,9);
+  return clamp(7+pressured-helped+(campaignDifficulty||0)-(introduction?1:0)-(lead?1:0)+supernatural,5,9);
  }
  function nightNews(game,shop){
   const e=game.contactMemory?.[shop?.id];const current=nightOf(game);

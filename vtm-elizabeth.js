@@ -66,6 +66,7 @@ window.VTM_ELIZABETH=(()=>{
   s.history=Array.isArray(s.history)?s.history.slice(-20):[];
   s.outcome=endings[s.outcome]?s.outcome:null;
   s.interviewedEtienne=!!s.interviewedEtienne;
+  s.mediationChoice=["listen","summary"].includes(s.mediationChoice)?s.mediationChoice:null;
   s.confrontation=s.confrontation||null;
   s.confrontNight=Math.max(0,Math.floor(Number(s.confrontNight)||0));
   s.court=s.court||null;
@@ -145,10 +146,19 @@ window.VTM_ELIZABETH=(()=>{
   s.history.push("Noche "+g.clock.night+": detectada vigilancia humana cerca de un refugio de Bapthiste.");
   s.history=s.history.slice(-20);return true;
  }
+ function mediation(g,choice){
+  const s=init(g);
+  if(s.status==="dormant"||s.evidence.length<2||s.interviewedEtienne||localPlace(g)!=="stjuly"||!["listen","summary"].includes(choice))return null;
+  s.interviewedEtienne=true;s.mediationChoice=choice;
+  if(choice==="summary"){g.npcRelations=g.npcRelations||{};g.npcRelations.etienne=clamp((g.npcRelations.etienne||0)+1,-3,3);}
+  const message=choice==="summary"?"La Senescal recibe un resumen limitado y reconoce tu disposición a colaborar. Conservás las pruebas originales; no has demostrado culpabilidad ni identidad alguna.":"Escuchás la propuesta, pero no revelás nuevas pruebas ni comprometés su custodia. Podrás elegir a quién presentar el informe.";
+  s.history.push("Noche "+g.clock.night+": "+message);s.history=s.history.slice(-20);
+  return {choice,message};
+ }
  function summary(g){
   const s=init(g);
   const next=scenes.filter(d=>!has(s,d.id)).filter(d=>!d.any||d.any.some(k=>has(s,k))).map(d=>d.place+" — "+d.label);
-  return {status:s.status,count:s.evidence.length,total:scenes.length,alert:s.alert,outcome:s.outcome,bapthisteOutcome:s.bapthisteOutcome||null,clues:s.evidence.map(id=>byId[id].label),next:next.slice(0,4),court:s.court,hunters:s.hunters,history:[...s.history]};
+  return {status:s.status,count:s.evidence.length,total:scenes.length,alert:s.alert,outcome:s.outcome,bapthisteOutcome:s.bapthisteOutcome||null,clues:s.evidence.map(id=>byId[id].label),next:next.slice(0,4),court:s.court,hunters:s.hunters,mediationChoice:s.mediationChoice,history:[...s.history]};
  }
  function refresh(message){
   if(message)api?.log?.(message);
@@ -161,7 +171,10 @@ window.VTM_ELIZABETH=(()=>{
    (s.status==="reported"?"Informe entregado a "+({sheriff:"Wyndham",lucien:"Lucien",etienne:"Etienne Moreau"})[s.outcome]+".":"Investigación activa.")+
    "\n\nPruebas verificadas:\n"+(d.clues.map(x=>"• "+x).join("\n")||"Todavía ninguna.")+
    "\n\nSiguientes vías:\n"+(d.next.map(x=>"• "+x).join("\n")||"Sin nuevas pistas por ahora.")+
-   (canReport(g)?"\n\nYa podés presentar el informe desde Passy.":"");
+   (canReport(g)?"\n\nYa podés presentar el informe desde Passy.":"")+
+   (s.status==="reported"?"\n\nRevisá EP/47 para preparar la audiencia documental; si descubriste vigilancia en los túneles, podés continuar con el Caso 03. El expediente de coincidencias del Principado es una pesquisa independiente.":"")+
+   (s.mediationChoice?"\nMediación: "+(s.mediationChoice==="summary"?"compartiste un resumen limitado.":"conservaste las pruebas bajo tu control."):"")+
+   (s.court?"\nPetición ante la corte: "+({custody:"custodia",inquiry:"investigación independiente",witness:"protección de testigos"})[s.court]+". No equivale a una sentencia.":"");
  }
  function investigate(id){
   const g=get(),d=byId[id];if(!g||!d||canAttempt(g,id))return;
@@ -183,8 +196,8 @@ window.VTM_ELIZABETH=(()=>{
   const g=get(),s=init(g);if(s.interviewedEtienne)return;
   api.ask("Etienne Moreau — Una propuesta prudente",
    "La Senescal desea evitar una disputa entre Wyndham y los Brujah. Ofrece mediar, pero quiere conocer qué habéis averiguado. La propuesta podría resolver la crisis política, pero compartir el expediente también implica ceder control sobre las pruebas.",
-   [{label:"Escuchar su propuesta sin entregar pruebas",action:()=>{s.interviewedEtienne=true;api.advance(10);refresh("Etienne ofreció colaboración institucional.");menu();}},
-    {label:"Compartir un resumen limitado del expediente",action:()=>{s.interviewedEtienne=true;api.advance(10);refresh("La Senescal conoce una parte de las pesquisas.");menu();}},
+   [{label:"Escuchar su propuesta sin entregar pruebas",action:()=>{const r=mediation(g,"listen");if(!r)return;api.advance(10);refresh(r.message);menu();}},
+    {label:"Compartir un resumen limitado del expediente",action:()=>{const r=mediation(g,"summary");if(!r)return;api.advance(10);refresh(r.message);menu();}},
     {label:"Posponer la reunión",action:menu}],"POLÍTICA · ST. JULY");
  }
  function confrontation(){
@@ -231,8 +244,9 @@ window.VTM_ELIZABETH=(()=>{
  function finishCourt(choice){
   const g=get();if(!court(g,choice))return;
   api.advance(20);refresh("La corte recibió una petición sobre el caso Elizabeth.");
+  const consequence=({custody:"La custodia exige detener y entregar al sospechoso conforme a la autoridad; no autoriza una ejecución.",inquiry:"La corte debe valorar las contradicciones documentales. Podés preparar la impugnación mediante EP/47.",witness:"La solicitud no protege por sí sola a los mortales. Podés elegir garantías de custodia mediante EP/47 y después ratificarlas."})[choice];
   api.ask("La decisión queda en manos del Príncipe",
-   "Pierre Duvalier toma nota y ordena evaluar la solicitud. La sentencia y la suerte de Bapthiste no se imponen automáticamente; la política del Principado continúa.",
+   "Pierre Duvalier toma nota y ordena evaluar la solicitud. "+consequence+" La sentencia y la suerte de Bapthiste no se imponen automáticamente; la política del Principado continúa.",
    [{label:"Volver al expediente",action:menu}],"CONSECUENCIA POLÍTICA");
  }
  function watchHunters(){
@@ -243,6 +257,19 @@ window.VTM_ELIZABETH=(()=>{
    "Detectás un vehículo de vigilancia y observadores mortales con información precisa sobre un refugio de Bapthiste. No conocés quién les facilitó los datos.":
    "Encontrás rastros de una vigilancia reciente. Los movimientos parecen humanos y deliberados, pero no identificás a los responsables.",
    [{label:"Registrar el descubrimiento",action:menu}],"NUEVA AMENAZA · "+roll.dice.join(", "));
+ }
+ function followupParker(id){
+  const g=get(),P=window.VTM_PARKER_POLITICS,r=P?.routes?.[id];
+  if(!g||!r||P.followupReason(g,id))return;
+  api.ask(r.title,r.description+"\n\nTirada: "+r.attr+" + "+r.skill+" (dif. "+r.difficulty+").\n"+r.benefit,
+   [{label:"Proceder al seguimiento",action:()=>{
+    if(P.followupReason(g,id))return;
+    const roll=api.roll(r.attr,r.skill,r.difficulty),result=P.followup(g,id,roll);if(!result)return;
+    if(result.exposure)api.exposure(result.exposure,"La consulta de seguimiento llamó la atención.");
+    api.advance(15);refresh(result.message);
+    api.ask(result.success?"Seguimiento corroborado":"Consulta pendiente",result.message+(result.benefit?"\n\n"+result.benefit:""),
+     [{label:"Volver a Elizabeth Parker",action:menu}],"EP/47 · SEGUIMIENTO");
+   }},{label:"Aplazar el seguimiento",action:menu}],"EP/47 · DILIGENCIAS");
  }
  function menu(){
   const g=get();if(!g||!api)return;
@@ -275,6 +302,13 @@ window.VTM_ELIZABETH=(()=>{
    if(place==="elysee"&&s.status==="reported"&&!s.court)options.push({label:"Intervenir en la audiencia ante Pierre Duvalier",action:hearing});
    if(place==="tuneles"&&s.status==="reported"&&!s.hunters)options.push({label:"Investigar la vigilancia humana",action:watchHunters});
   }
+  if(s.status==="reported"){
+   for(const path of window.VTM_PARKER_POLITICS?.next?.(g)||[]){
+    if(path.place===place&&!path.done)options.push({label:path.title+(path.reason?" · "+path.reason:""),disabled:!!path.reason,action:()=>followupParker(path.id)});
+   }
+   if(s.hunters&&window.VTM_HUNTERS_CASE?.menu)options.push({label:"Abrir Caso 03 · Los cazadores de la noche",action:window.VTM_HUNTERS_CASE.menu});
+   if(window.VTM_PRINCIPADO?.menu)options.push({label:"Consultar la investigación documental del Principado",action:window.VTM_PRINCIPADO.menu});
+  }
   options.push({label:"Cerrar expediente",action:()=>{}});
   api.ask("Expediente: Elizabeth Parker",detail(g)+
     (place?"\n\nUbicación actual: "+place+".":"\n\nAcercate a un lugar del mapa y entrá en él para buscar indicios."),
@@ -288,7 +322,8 @@ window.VTM_ELIZABETH=(()=>{
    (id==="bastilla"&&s.status!=="dormant")||
    (id==="passy"&&s.status==="active")||
    (id==="elysee"&&s.status==="reported"&&!s.court)||
-   (id==="tuneles"&&s.status==="reported"&&!s.hunters);
+   (id==="tuneles"&&s.status==="reported"&&!s.hunters)||
+   (s.status==="reported"&&!!window.VTM_PARKER_POLITICS?.next?.(g)?.some(path=>path.place===id&&!path.done));
  }
- return Object.freeze({bind,init,summary,start,canAttempt,attempt,canConfront,confront,canReport,report,court,hunters,atPlace,menu,scenes,endings,investigate,confrontation});
+ return Object.freeze({bind,init,summary,start,canAttempt,attempt,canConfront,confront,canReport,report,court,hunters,mediation,followupParker,atPlace,menu,scenes,endings,investigate,confrontation});
 })();
