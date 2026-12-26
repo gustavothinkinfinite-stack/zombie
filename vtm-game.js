@@ -1559,28 +1559,34 @@
  }
  function elyseeGate(){
   if(game.access.elysee){enterVenue(D.locations.find(l=>l.id==="elysee"));return;}
-  const opts=[];
+  const opts=[],owner=game,night=game.clock.night,origin=game.scene,originDistrict=game.district;
+  const current=()=>game===owner&&game.clock.night===night&&game.scene===origin&&game.district===originDistrict&&!game.access.elysee&&!game.combat?.active;
+  // Una denegación antigua sin fecha cuenta como intento de la noche actual.
+  if(game.npcFlags.elyseeAttempted===true&&!Number.isInteger(game.npcFlags.elyseeAttemptNight)){game.npcFlags.elyseeAttemptNight=night;save();}
   if(game.observed.invitation||game.access.courtReferral){
-   opts.push({label:"Presentar una recomendación reconocible",action:()=>{
+   opts.push({label:game.access.courtReferral?"Presentar una recomendación reconocible":"Mostrar el documento del Domitor para verificar tu presentación",action:()=>{
+    if(!current())return;
     game.access.elysee=true;log("El personal del Elíseo autorizó tu entrada.");
     hud();save();enterVenue(D.locations.find(l=>l.id==="elysee"));
    }});
   }
-  if(!game.npcFlags.elyseeAttempted){
-   opts.push({label:"Solicitar acceso mediante Carisma + Etiqueta (dificultad 7)",action:()=>{
-    game.npcFlags.elyseeAttempted=true;
+  if(game.npcFlags.elyseeAttemptNight!==night){
+   opts.push({label:"Solicitar acceso mediante Carisma + Etiqueta (dificultad 7 · 8 min)",action:()=>{
+    if(!current()||game.npcFlags.elyseeAttemptNight===night)return;
+    game.npcFlags.elyseeAttempted=true;game.npcFlags.elyseeAttemptNight=night;
     const roll=dicePool("Carisma","Etiqueta",7);
+    advanceClock(8);
     if(roll.success){
       game.access.elysee=true;log("Te autorizaron a entrar al Elíseo tras verificar tu presentación.");
       hud();save();enterVenue(D.locations.find(l=>l.id==="elysee"));
       notice("Tu petición fue aceptada.");
     }else{
       log("El Elíseo rechazó tu solicitud de acceso.");save();
-      askMenu("Acceso denegado","No figurás en la lista. Consultá las cartas de tu residencia o ganate un contacto que pueda recomendarte. Tu solicitud quedó registrada.",
+      askMenu("Acceso denegado","No figurás en la lista. Consultá las cartas de tu residencia o ganate un contacto que pueda recomendarte. Tu solicitud quedó registrada. Podés intentar nuevamente otra noche.",
         [{label:"Retirarte",action:()=>{}}],"PROTOCOLO DE LA CORTE · DADOS "+roll.dice.join(", "));
     }
    }});
-  }
+  }else opts.push({label:"Solicitud por Etiqueta · ya intentada esta noche",disabled:true,action:()=>{}});
   // Los Trasfondos alteran físicamente qué puertas puede abrir el personaje.
   for(const way of [
    {id:"influencia",trait:"Influencia",rank:2,attr:"Manipulación",skill:"Política",difficulty:6,label:"Solicitar acceso mediante Influencia institucional"},
@@ -1592,7 +1598,7 @@
    const done=M.used(game,"gate:"+way.id);
    opts.push({label:way.label+" · "+way.attr+" + "+way.skill+" (dif. "+way.difficulty+")"+(done?" · agotado":""),
     disabled:done,action:()=>{
-     if(M.used(game,"gate:"+way.id))return;
+     if(!current()||M.used(game,"gate:"+way.id))return;
      M.mark(game,"gate:"+way.id);
      const roll=dicePool(way.attr,way.skill,way.difficulty);
      const risk=way.id==="fama"?(roll.success?4:12):(roll.success?0:5);
@@ -1610,7 +1616,7 @@
     }});
   }
   opts.push({label:"Volver a la ciudad",action:()=>{}});
-  askMenu("Las puertas del Elíseo","Una guardia discreta custodia la entrada. No basta con conocer el nombre del príncipe Pierre Duvalier para presentarse ante la corte.",opts,"ACCESO RESTRINGIDO");
+  askMenu("Las puertas del Elíseo","Una guardia discreta custodia la entrada. No basta con conocer el nombre del príncipe Pierre Duvalier para presentarse ante la corte. Una presentación denegada no bloquea para siempre: podés revisar documentos de tu residencia, pedir una referencia o volver otra noche.",opts,"ACCESO RESTRINGIDO");
  }
  function resolveStandardQuest(q){
   const choices=[
@@ -2529,7 +2535,7 @@
   }
   if(ELI){
     const ep=ELI.summary(game);const line=document.createElement("p");
-    line.textContent="Elizabeth Parker: "+(ep.status==="dormant"?"Encargo pendiente en Passy":ep.status==="reported"?"Informe entregado":"Investigación abierta")+" · "+ep.count+"/"+ep.total+" pistas · alerta "+ep.alert+"/6.";
+    line.textContent="Elizabeth Parker: "+(ep.status==="dormant"?"Encargo pendiente en Passy":ep.status==="reported"?"Informe entregado":"Investigación abierta")+" · "+ep.count+"/"+ep.total+" pistas · alerta "+ep.alert+"/6. "+(ep.objective||"");
     root.appendChild(line);
     if(ep.bapthisteOutcome){const b=document.createElement("p");b.textContent="Bapthiste: "+({captured:"capturado con vida",escaped:"escapó del refugio"})[ep.bapthisteOutcome];root.appendChild(b);}
     for(const clue of ep.clues){const entry=document.createElement("p");entry.textContent="• Prueba Elizabeth: "+clue;root.appendChild(entry);}
@@ -2540,6 +2546,7 @@
     const report=HCASE.progress(game),row=document.createElement("p");
     row.textContent="Caso 03 · Los cazadores de la noche: "+report.found+"/"+report.total+" fuentes contrastadas · "+(report.decision?"informe preliminar "+(report.decision==="archive"?"resguardado":"comunicado"):"identidad y fuente sin verificar")+".";
     root.appendChild(row);
+    if(HCASE.nextObjective){const next=document.createElement("p");next.textContent=HCASE.nextObjective(game);root.appendChild(next);}
     for(const entry of report.evidence){const line=document.createElement("p");line.textContent="• Caso 03: "+entry;root.appendChild(line);}
     if(report.decision){for(const person of report.suspects){const line=document.createElement("p");line.textContent="• Persona de interés: "+person.name+" · "+person.status+" (sin acusación).";root.appendChild(line);}}
     if(report.followupDecision){const note=document.createElement("p");note.textContent="• Comprobaciones posteriores: "+report.crosschecked+"/"+report.checksTotal+" · "+(report.followupDecision==="protect"?"testigos protegidos":"observación discreta");root.appendChild(note);}
@@ -2553,7 +2560,7 @@
   if(PRINC){
    const state=PRINC.summary(game),line=document.createElement("p");
    line.textContent="Conspiración del Principado: "+state.found+"/"+state.total+
-    " fuentes corroboradas · "+(state.dossier?"dossier presentado":"sin dossier");
+    " fuentes corroboradas · "+(state.dossier?"dossier presentado":"sin dossier")+". "+(PRINC.nextObjective?.(game)||"");
    root.appendChild(line);
   }
   if(VITAE){

@@ -36,7 +36,7 @@ window.VTM_PRINCIPADO=(()=>{
   let s=g.principado;
   if(!s||typeof s!=="object"||Array.isArray(s))s=g.principado={};
   s.accepted=!!s.accepted;
-  s.dossier=!!s.dossier;
+  s.dossier=!!s.dossier;if(s.dossier){s.accepted=true;s.dossierRewarded=true;}
   s.threads=s.threads&&typeof s.threads==="object"&&!Array.isArray(s.threads)?s.threads:{};
   s.attempts=s.attempts&&typeof s.attempts==="object"&&!Array.isArray(s.attempts)?s.attempts:{};
   s.history=Array.isArray(s.history)?s.history.filter(x=>typeof x==="string").slice(-20):[];
@@ -52,19 +52,21 @@ window.VTM_PRINCIPADO=(()=>{
  function count(g){return THREADS.filter(t=>init(g).threads[t.id].confirmed).length;}
  function record(g,message){const s=init(g);s.history.unshift("Noche "+g.clock.night+": "+message);s.history=s.history.slice(0,20);bridge?.log?.(message);}
  function start(g){
-  const s=init(g);if(s.accepted)return false;
+  const s=init(g);if(s.accepted||g.combat?.active)return false;
   s.accepted=true;record(g,"Comenzaste a contrastar documentos incongruentes del Principado, sin acusar todavía a nadie.");
   bridge?.save?.();bridge?.refresh?.();return true;
  }
  const sourceDifficulty=(g,t)=>Math.max(4,t.difficulty-(window.VTM_PARKER_POLITICS?.prologueBonus?.(g,t.place)||0));
  const submissionDifficulty=g=>Math.max(4,7-(window.VTM_PARKER_POLITICS?.prologueBonus?.(g,"elysee")||0));
+ const guardianaPresent=g=>window.VTM_ARCS?.presence?.("guardiana",g.clock)??true;
+ const guardianaMeeting=g=>window.VTM_ARCS?.waitPlan?.("guardiana",g.clock)||null;
  function investigate(g,id){
   const s=init(g),t=byId[id];
-  if(!s.accepted||!t||!present(g,t)||s.threads[id].confirmed)return {error:"No podés seguir esa pista aquí."};
+  if(!s.accepted||!t||!present(g,t)||s.threads[id].confirmed||g.combat?.active)return {error:"No podés seguir esa pista aquí."};
   const marker=g.clock.night+":"+id;
   if(s.attempts[marker])return {error:"Ya investigaste esa fuente esta noche."};
   s.attempts[marker]=true;
-  const roll=bridge?.roll?.(t.attr,t.skill,sourceDifficulty(g,t))||{success:false,dice:[]};
+  const difficulty=sourceDifficulty(g,t),roll=bridge?.roll?.(t.attr,t.skill,difficulty)||{success:false,dice:[]};
   const found=!!roll.success;
   let message=found?t.success:t.fail;
   if(found){
@@ -81,7 +83,7 @@ window.VTM_PRINCIPADO=(()=>{
   record(g,t.name+": "+(found?"pista corroborada.":"sin corroboración."));
   bridge?.advance?.(12);bridge?.save?.();bridge?.refresh?.();
   bridge?.ask?.(found?"Referencia corroborada":"Fuente inconclusa",
-    message+"\n\n"+t.attr+" + "+t.skill+" (dif. "+t.difficulty+"): ["+(roll.dice||[]).join(", ")+"]"+
+    message+"\n\n"+t.attr+" + "+t.skill+" (dif. "+difficulty+"): ["+(roll.dice||[]).join(", ")+"]"+
     "\nLa prueba de una coincidencia no identifica por sí sola al responsable.",
     [{label:"Seguir investigando",action:menu}],"DOSSIER DEL PRINCIPADO");
   return {success:found,thread:id,found:count(g)};
@@ -90,24 +92,33 @@ window.VTM_PRINCIPADO=(()=>{
   const s=init(g);
   if(!s.accepted||s.dossier)return {error:"No hay un nuevo dossier pendiente."};
   if(count(g)<3)return {error:"Necesitás al menos tres fuentes independientes."};
-  if(!(g.scene==="venue"&&g.venue==="elysee"&&g.access?.elysee))
+  if(!(g.scene==="venue"&&g.venue==="elysee"&&g.access?.elysee)||g.combat?.active)
    return {error:"El informe sólo puede entregarse en el Elíseo con permiso de acceso."};
+  if(!guardianaPresent(g))return {error:"La Guardiana no atiende en este horario."};
   if(s.informedNight===g.clock.night)return {error:"Ya solicitaste una revisión esta noche."};
   s.informedNight=g.clock.night;
   const roll=bridge?.roll?.("Carisma","Etiqueta",submissionDifficulty(g))||{success:false,dice:[]};
+  let awarded=0;
+  const earnedBefore=!!s.dossierRewarded;
   if(roll.success){
    s.dossier=true;
    record(g,"La Guardiana recibió tu dossier de incongruencias. No formuló acusaciones ni adelantó conclusiones.");
    const story=window.VTM_STORY?.init?.(g);
-   if(story&&!s.dossierRewarded){story.xp+=3;story.totalXp+=3;s.dossierRewarded=true;}
+   if(story&&!earnedBefore){story.xp+=3;story.totalXp+=3;s.dossierRewarded=true;awarded=3;}
   }else record(g,"La Guardiana solicita revisar la presentación del dossier antes de registrarlo.");
   bridge?.advance?.(16);bridge?.save?.();bridge?.refresh?.();
   const text=roll.success?
-   "La Guardiana recibe las referencias y exige una verificación independiente. Nadie queda acusado. En la corte empiezan a circular preguntas nuevas.\n\nPrólogo completado · +3 PX.":
+   "La Guardiana recibe las referencias y exige una verificación independiente. Nadie queda acusado. En la corte empiezan a circular preguntas nuevas.\n\nPrólogo completado."+(awarded?" +"+awarded+" PX.":""):
    "La documentación es prometedora, pero su exposición ante la corte aún es confusa. Podés mejorar tu presentación en otra noche.";
   bridge?.ask?.(roll.success?"El dossier fue recibido":"Presentación aplazada",
    text,[{label:"Continuar",action:()=>{}}],"PRINCIPADO DE PARÍS");
   return {success:!!roll.success};
+ }
+ function nextObjective(g){
+  const s=init(g);if(s.dossier)return "Dossier entregado: podés abrir la investigación de la conspiración del Principado.";
+  if(!s.accepted)return "Abrí el expediente de coincidencias documentales, si querés iniciar esta investigación independiente.";
+  const missing=3-count(g);if(missing>0)return "Necesitás "+missing+" fuente(s) más; revisá "+THREADS.filter(t=>!s.threads[t.id].confirmed).map(t=>t.context).join(", ")+ ".";
+  const meeting=guardianaMeeting(g);return "Entregá el dossier en el Elíseo con permiso"+(meeting&&!meeting.present?" · Guardiana: noche "+meeting.night+" a las "+String(Math.floor(meeting.target/60)).padStart(2,"0")+":00":"")+". Si la presentación falla, intentá otra noche.";
  }
  function summary(g){
   const s=init(g);
@@ -129,7 +140,7 @@ window.VTM_PRINCIPADO=(()=>{
   }
   if(!s.dossier&&count(g)>=3&&g.scene==="venue"&&g.venue==="elysee"&&g.access?.elysee)
    options.push({label:"Presentar el dossier a la Guardiana · Carisma + Etiqueta (dif. "+submissionDifficulty(g)+")"+(submissionDifficulty(g)<7?" · referencia EP/47":""),
-    disabled:s.informedNight===g.clock.night,action:()=>submit(g)});
+    disabled:s.informedNight===g.clock.night||!guardianaPresent(g),action:()=>submit(g)});
   options.push({label:"Cerrar",action:()=>{}});
   const report=THREADS.map(t=>(s.threads[t.id].confirmed?"✓ ":"○ ")+t.name+
    " · "+t.context+"\n"+(s.threads[t.id].confirmed?t.success:t.premise)).join("\n\n");
@@ -137,8 +148,8 @@ window.VTM_PRINCIPADO=(()=>{
    "Prólogo de investigación documental. Las fechas y firmas discrepantes podrían no tener un origen común: no hay todavía una acusación fundamentada.\n\n"+
    "Fuentes corroboradas: "+progress.found+"/"+progress.total+
    " · dossier: "+(s.dossier?"entregado":"sin presentar")+
-   "\n\n"+report+"\n\nReuní al menos tres fuentes independientes y, si tenés acceso, presentalas formalmente en el Elíseo.",
+   "\n\n"+report+"\n\n"+nextObjective(g),
    options,"CONSPIRACIÓN · PRÓLOGO");
  }
- return Object.freeze({THREADS,bind,init,present,start,count,investigate,submit,summary,menu,sourceDifficulty,submissionDifficulty,version:"20.2"});
+ return Object.freeze({THREADS,bind,init,present,start,count,investigate,submit,summary,nextObjective,menu,sourceDifficulty,submissionDifficulty,version:"20.2"});
 })();

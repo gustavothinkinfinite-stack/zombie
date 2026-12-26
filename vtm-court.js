@@ -132,6 +132,7 @@ window.VTM_COURT=(()=>{
   if(g.combat?.active)return "Primero debés terminar el combate.";
   if(g.scene!=="venue"||g.venue!=="elysee")return "La audiencia se solicita dentro del Elíseo";
   if(!g.access?.elysee)return "Necesitás autorización de entrada al Elíseo";
+  if(!(window.VTM_ARCS?.presence?.("guardiana",g.clock)??true))return "La Guardiana no atiende en este horario.";
   const c=init(g);
   if(c.audiences.petitionNight===g.clock.night)return "Ya compareciste ante el príncipe esta noche";
   if(!allowRestricted&&c.sanctions.restrictedUntil>=g.clock.night&&c.recognized)return "Debés resolver primero las restricciones de la corte";
@@ -210,6 +211,7 @@ window.VTM_COURT=(()=>{
  function trialReason(g,caseId,method){
   const c=init(g);
   if(!g.embraced||g.scene!=="venue"||g.venue!=="elysee"||!g.access?.elysee||g.combat?.active)return "Debés comparecer personalmente ante la Guardiana, fuera de combate";
+  if(!(window.VTM_ARCS?.presence?.("guardiana",g.clock)??true))return "La Guardiana no atiende en este horario.";
   const record=c.cases.find(x=>x.id===caseId&&x.status==="open");
   if(!record)return "Expediente inexistente o ya resuelto";
   if(record.hearingNight===g.clock.night)return "Este expediente ya fue oído esta noche";

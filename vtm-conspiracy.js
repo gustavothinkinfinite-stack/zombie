@@ -319,7 +319,7 @@ window.VTM_CONSPIRACY=(()=>{
   if(distinct.size<3)return {error:"Las pruebas deben proceder de tres lugares diferentes."};
   const complete=act===3;
   s.chapter=act+1;
-  award(g,"act:"+act,3);
+  const px=award(g,"act:"+act,3);
   if(complete){
    s.revealed=true;
    record(g,"Las pruebas de identidad revelaron la sustitución del Senescal. Sólo una decisión consciente permitirá usar esta verdad.");
@@ -330,7 +330,7 @@ window.VTM_CONSPIRACY=(()=>{
    record(g,"El informe del acto "+act+" quedó contrastado. Comienza una nueva línea de investigación.");
    bridge?.ask?.("El siguiente capítulo",
     "Corroboraste "+count(g,act)+" referencias en lugares independientes. "+
-    ACTS[s.chapter].intro+"\n\nExperiencia de investigación +3 PX.",
+    ACTS[s.chapter].intro+(px?"\n\nExperiencia de investigación +"+px+" PX.":"\n\nEl avance ya estaba acreditado."),
     [{label:"Ver nuevas fuentes",action:menu}],"FASE XXI · CAPÍTULO "+s.chapter);
   }
   bridge?.save?.();bridge?.refresh?.();
@@ -345,7 +345,8 @@ window.VTM_CONSPIRACY=(()=>{
   const s=init(g),ending=ENDINGS[choice];
   if(!s.started||s.chapter!==4||!canReadRevelation(g)||s.ending)return "Todavía no alcanzaste la decisión final.";
   if(!ending)return "Desenlace desconocido.";
-  if(!(g.scene==="venue"&&g.venue==="elysee"&&g.access?.elysee))return "La decisión final exige llegar al Elíseo y acceder a la corte.";
+  if(!(g.scene==="venue"&&g.venue==="elysee"&&g.access?.elysee)||g.combat?.active)return "La decisión final exige llegar al Elíseo y acceder a la corte, fuera de combate.";
+  if(!(window.VTM_ARCS?.presence?.("guardiana",g.clock)??true))return "La Guardiana no atiende en este horario.";
   if(count(g,3)<3||count(g,2)<3||count(g,1)<3)return "Faltan pruebas independientes para sostener la revelación.";
   if(choice==="council"&&(secured(g)<2||s.pressure>=75))return "Para exponer el caso ante el Príncipe necesitás dos testigos protegidos y una exposición controlada.";
   if(choice==="shadows"&&(!s.support.nosferatu||secured(g)<1))return "Para operar con Erebos necesitás una fuente Nosferatu respaldada y un testigo protegido.";
@@ -392,9 +393,15 @@ window.VTM_CONSPIRACY=(()=>{
    [{label:"Volver a París",action:()=>{}}],"FASE XXI · FINAL DE CAMPAÑA");
   return {success:true,ending:choice,px};
  }
+ function nextObjective(g){
+  const s=init(g);if(!s.started)return allowed(g)||"Podés abrir la investigación del Principado.";if(s.ending)return "Desenlace registrado; las otras misiones y relaciones siguen activas.";
+  if(s.chapter<4){const missing=ACTS[s.chapter].threshold-count(g,s.chapter);return missing>0?"Contrastá "+missing+" fuente(s) más del acto "+s.chapter+": "+LEADS.filter(x=>x.act===s.chapter&&!has(g,x.id)).map(x=>x.title+" ("+x.place+")").join("; ")+".":"Ya podés cerrar el acto "+s.chapter+" desde el expediente.";}
+  if(!canReadRevelation(g))return "Revisá y completá las fuentes de los actos anteriores antes de corroborar la revelación.";
+  const meeting=window.VTM_ARCS?.waitPlan?.("guardiana",g.clock);return "Regresá al Elíseo con permiso para elegir desenlace"+(meeting&&!meeting.present?" · próxima atención de la Guardiana noche "+meeting.night+" a las "+String(Math.floor(meeting.target/60)).padStart(2,"0")+":00":"")+". Protegé testigos si querés presentar el caso públicamente; otros destinos tienen requisitos distintos.";
+ }
  function summary(g){
   const s=init(g);if(!s)return null;
-  return {started:s.started,chapter:s.chapter,chapterName:ACTS[s.chapter].name,
+  return {started:s.started,objective:nextObjective(g),chapter:s.chapter,chapterName:ACTS[s.chapter].name,
    counts:[1,2,3].map(n=>count(g,n)),total:LEADS.length,
    verified:LEADS.filter(x=>has(g,x.id)).length,pressure:s.pressure,protected:secured(g),
    support:supporters(g),revealed:canReadRevelation(g),ending:s.ending,
@@ -402,7 +409,7 @@ window.VTM_CONSPIRACY=(()=>{
  }
  function journal(g){
   const s=init(g),p=summary(g);if(!s?.started)return [];
-  const out=["Conspiración: "+p.chapterName+" · referencias "+p.verified+"/12 · presión "+p.pressure+"/100."];
+  const out=["Conspiración: "+p.chapterName+" · referencias "+p.verified+"/12 · presión "+p.pressure+"/100.",p.objective];
   for(const a of [1,2,3])out.push("Acto "+a+": "+p.counts[a-1]+"/4 pruebas reunidas.");
   out.push("Testigos protegidos: "+p.protected+" · apoyos: "+(p.support.join(", ")||"ninguno")+".");
   if(!s.ending){const pending=LEADS.filter(x=>x.act<=Math.min(s.chapter,3)&&!has(g,x.id));if(pending.length)out.push("Fuentes aún revisables: "+pending.map(x=>x.title+" ("+x.place+")").join("; ")+".");const retry=LEADS.filter(x=>s.witnessDecisions[x.id]?.status==="retry"&&!s.credits["witness:"+x.id]);if(retry.length)out.push("Protección pendiente: "+retry.map(x=>x.title).join(", ")+". Volvé otra noche.");}
@@ -492,5 +499,5 @@ window.VTM_CONSPIRACY=(()=>{
     opts,"FASE XXI · LA CONSPIRACIÓN");
  }
  return Object.freeze({LEADS,ACTS,ENDINGS,bind,init,start,tick,count,secured,supporters,
-  investigate,protect,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,proofComplete,canReadRevelation,recheckFinale,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
+  investigate,protect,nextObjective,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,proofComplete,canReadRevelation,recheckFinale,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
 })();

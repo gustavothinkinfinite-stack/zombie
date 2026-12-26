@@ -124,6 +124,17 @@ window.VTM_HUNTERS_CASE=(()=>{
    next:scenes.filter(d=>!evidence.includes(d.id)).map(d=>({place:d.place,title:d.title})),
    history:Array.isArray(s?.history)?s.history.slice(-8):[]};
  }
+ function nextObjective(g){
+  const p=progress(g);if(!p.unlocked)return "Primero examiná la vigilancia humana en los túneles del expediente Elizabeth Parker.";
+  const format=items=>items.map(x=>x.title+" ("+x.place+")").join("; ");
+  if(!p.ready)return "Contrastá las fuentes preliminares: "+format(p.next)+".";
+  if(!p.decision)return "Revisá el informe preliminar y decidí si resguardarlo o comunicar una advertencia.";
+  if(p.crosschecked<p.checksTotal)return "Contrastá las referencias cruzadas: "+format(p.nextChecks)+".";
+  if(!p.followupDecision)return "Elegí cómo tratar a los testigos; las personas de interés no son culpables confirmados.";
+  if(p.operationalFound<p.operationalTotal)return "Contrastá las fuentes operacionales: "+format(p.nextLeads)+".";
+  if(!p.operationalDecision)return "Decidí el destino del expediente operativo; aún no conocés al informante ni a los responsables.";
+  return "Expediente operativo cerrado. Las identidades y el origen de las filtraciones siguen sin verificarse.";
+ }
  function canAttempt(g,id){
   const d=byId[id];
   if(!d)return "No existe esa línea de investigación.";
@@ -415,8 +426,8 @@ window.VTM_HUNTERS_CASE=(()=>{
      "\nPor contrastar: "+p.nextChecks.map(x=>x.title+" ("+x.place+")").join("; ")):"")+
    (p.operationalOpen?"\n\nInvestigación operacional: "+p.operationalFound+"/"+p.operationalTotal+
     (p.operationalDecision?" · Expediente operativo cerrado; identidades e informante no establecidos.":" · Fuentes pendientes: "+p.nextLeads.map(x=>x.title+" ("+x.place+")").join("; ")):"")+
-   (aftermath(g)?"\n\n"+aftermath(g):"")+(review&&!review.complete?"\n\n"+review.text+" La revisión queda disponible en tu refugio.":""),
+   "\n\nSiguiente objetivo: "+nextObjective(g)+(aftermath(g)?"\n\n"+aftermath(g):"")+(review&&!review.complete?"\n\n"+review.text+" La revisión queda disponible en tu refugio.":""),
    options,"CRÓNICAS DE PARÍS · CASO 03");
  }
- return Object.freeze({scenes,byId,people,checks,bind,unlocked,localPlace,atPlace,read,init,progress,canAttempt,attempt,compare,canCorrelate,correlate,concludeCorrelations,aftermath,leads,canOperational,operationalAttempt,concludeOperational,huntReviewStatus,reviewHunt,disciplineAlternatives,alternativeReason,useAlternative,menu,version:"27D.4"});
+ return Object.freeze({scenes,byId,people,checks,bind,unlocked,localPlace,atPlace,read,init,progress,nextObjective,canAttempt,attempt,compare,canCorrelate,correlate,concludeCorrelations,aftermath,leads,canOperational,operationalAttempt,concludeOperational,huntReviewStatus,reviewHunt,disciplineAlternatives,alternativeReason,useAlternative,menu,version:"27D.4"});
 })();
