@@ -22,6 +22,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
   }
   await approach();await option("Hablar con Madeleine Roche").click();await page.locator("#dialogTitle").filter({hasText:"Madeleine Roche"}).waitFor();
   assert.equal(await page.locator("#portraitPanel").isVisible(),true,"Case NPC must have portrait");
+  if(await page.evaluate(()=>window.VTM_NOIR_PORTRAITS?.known("madeleine")))await page.waitForFunction(()=>document.getElementById("npcPortrait").dataset.noirPortrait==="madeleine");
   await option("Pedir su testimonio").click();await page.locator("#dialogTitle").filter({hasText:"Conversación con Madeleine"}).waitFor();
   const witness=await read();assert.equal(witness.caseActors.madeleine.interviewed,true);assert.ok(!witness.elizabeth.evidence.includes("apartment"),"Interview does not count as separate proof");
   await option("Continuar explorando").click();await approach();await option("Examinar · Teléfono y mensajes").click();assert.equal(await page.locator("#portraitPanel").isVisible(),false);

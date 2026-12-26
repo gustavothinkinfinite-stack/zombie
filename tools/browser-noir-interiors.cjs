@@ -6,6 +6,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
  try{
   const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});
   const page=await context.newPage();page.on("pageerror",e=>errors.push(String(e)));
+  await page.addInitScript(()=>{const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage;window.__qaPaintedActors={};proto.drawImage=function(source,...rest){if(source?.src&&source.src.includes("/art-prototype/characters/")){const key=source.src.split("/").at(-1);window.__qaPaintedActors[key]=(window.__qaPaintedActors[key]||0)+1;}return draw.call(this,source,...rest);};});
   await page.goto(url,{waitUntil:"load"});
   if(!await page.evaluate(()=>!!window.VTM_NOIR_INTERIORS)){console.log("Interiors not present in this snapshot");return;}
   await page.evaluate(key=>{
@@ -35,7 +36,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
    const canvas=page.locator("#npcPortrait");assert.equal(await canvas.getAttribute("width"),"432");assert.equal(await canvas.getAttribute("height"),"528");
    await canvas.screenshot({path:"rework-portrait-"+slug+".png"});checks.push({portrait:slug,id:name,hires:true});
   }
-  await reload();await plate("Toreador:house");await page.locator("#world").screenshot({path:"rework-interior-house.png"});
+  await reload();await plate("Toreador:house");if(await page.evaluate(()=>!!window.VTM_NOIR_CHARACTER_ART))await page.waitForFunction(()=>window.__qaPaintedActors["duvalier-seated.webp"]>0,null,{timeout:12000});await page.locator("#world").screenshot({path:"rework-interior-house.png"});
   await interact();await portrait("duvalier","Pierre Duvalier");
   await page.locator("#dialogOptions button").filter({hasText:"Preguntar por la corte"}).click();
   assert.equal(await page.locator("#portraitPanel").isVisible(),false,"Diálogo sin interlocutor no debe mostrar retrato anterior");
@@ -53,11 +54,12 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
   const portraits=[["stjuly","isabelle","Isabelle Dubois"],["passy","marcus","Marcus von Württemberg"],["hemeroteca","dupont","Pierre Dupont"],["bastilla","lucien","Lucien"]];
   if(await page.evaluate(()=>!!window.VTM_NOIR_PORTRAITS.known("ingrid")))portraits.push(["tuneles","ingrid","Ingrid"],["saintdenis","john","John Winthrop"],["elysee","guardiana","Guardiana del Elíseo"]);
   for(const [venue,slug,name] of portraits){
-   await position({scene:"venue",venue,district:null,x:240,y:145,clock:{night:1,minutes:1380}});await interact();await portrait(slug,name);await page.locator("#dialogClose").click();
+   await position({scene:"venue",venue,district:null,x:240,y:145,clock:{night:1,minutes:1380}});if(venue==="stjuly"&&await page.evaluate(()=>!!window.VTM_NOIR_CHARACTER_ART))await page.waitForFunction(()=>window.__qaPaintedActors["isabelle-standing.webp"]>0,null,{timeout:12000});await interact();await portrait(slug,name);await page.locator("#dialogClose").click();
   }
   await position({scene:"venue",venue:"policia",district:null,x:240,y:145,clock:{night:1,minutes:1380}});await interact();
   await page.locator("#dialogTitle").filter({hasText:"Encargado del archivo policial"}).waitFor();
-  const fallback=page.locator("#npcPortrait");assert.equal(await fallback.getAttribute("width"),"144");assert.equal(await fallback.getAttribute("data-noir-portrait"),null);
+  if(await page.evaluate(()=>window.VTM_NOIR_PORTRAITS.known("archivista")))await portrait("archivista","Encargado del archivo policial");
+  else{const fallback=page.locator("#npcPortrait");assert.equal(await fallback.getAttribute("width"),"144");assert.equal(await fallback.getAttribute("data-noir-portrait"),null);}
   // New case interiors are unlocked only via the actual Elizabeth dossier
   // actions; use synthetic already-discovered evidence, not a fabricated reveal.
   if(await page.evaluate(()=>window.VTM_NOIR_INTERIORS.status("case-apartment")!=="unavailable")){
@@ -90,7 +92,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
   }
   assert.equal(errors.length,0,errors.join("\n"));
   fs.writeFileSync("browser-noir-interiors.json",JSON.stringify({result:"passed",checks,errors},null,2)+"\n");
-  console.log("OK: cuatro interiores por transición real, retratos por identidad, fallback sin rostro stale");
+  console.log("OK: cuatro interiores por transición real, retratos por identidad, sin rostro stale al cambiar de diálogo");
  }catch(e){fs.writeFileSync("browser-noir-interiors.json",JSON.stringify({result:"failed",checks,errors,error:String(e)},null,2)+"\n");throw e;}
  finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
