@@ -18,7 +18,7 @@ const origin="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
      attr["Percepción"]=5;attr.Destreza=5;skills.Callejeo=5;skills.Sigilo=5;
      const backgrounds=Object.fromEntries(d.backgrounds.map(n=>[n,0]));
      backgrounds.Recursos=2;
-     const hunting=mode==="hunt",embrace=mode==="embrace",clan=embrace?"Toreador":hunting?"Brujah":"Malkavian";
+     const hunting=mode==="hunt"||mode==="hunt-fail",embrace=mode==="embrace",clan=embrace?"Toreador":hunting?"Brujah":"Malkavian";
      const disciplines=embrace?{}:hunting?{Celeridad:1,Potencia:1,Presencia:1}:{Auspex:1,"Ofuscación":1,"Dementación":1};
      const character={name:"QA "+mode,concept:"Investigador",nature:"Superviviente",demeanor:"Protector",clan,attr,skills,backgrounds,
       virtues:{Conciencia:3,Autocontrol:3,Coraje:3},humanity:7,willpower:5,disciplines,appearance:window.VTM_APPEARANCE.normalize()};
@@ -35,8 +35,8 @@ const origin="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
     const before=await read();
     const options=page.locator("#dialogOptions button"),action=()=>page.locator("#actionsBtn").click();
     const menu=label=>options.filter({hasText:label});
-    async function successfulChoice(button){
-     await page.evaluate(()=>{window.__qaOriginalRng=Math.random;Math.random=()=>.99;});
+    async function successfulChoice(button,rng=.99){
+     await page.evaluate(rng=>{window.__qaOriginalRng=Math.random;Math.random=()=>rng;},rng);
      try{await button.click();}finally{await page.evaluate(()=>{Math.random=window.__qaOriginalRng;delete window.__qaOriginalRng;});}
     }
     await run({page,read,before,action,menu,successfulChoice});
@@ -48,18 +48,47 @@ const origin="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
    assert.ok(await menu("Contener la Bestia").isEnabled());
    assert.ok(await menu("Caza habitual").isEnabled());
    assert.ok(await menu("Ceder a la urgencia de la Bestia").isEnabled());
+   let focused=false;
+   const focus=menu("Concentrarte con Voluntad");
+   if(await focus.count()){
+    const basePool=Number((await page.locator("#dialogText").innerText()).match(/(\d+) dados/)?.[1]);
+    await focus.click();assert.equal((await read()).mechanics.will,before.mechanics.will);
+    assert.equal(Number((await page.locator("#dialogText").innerText()).match(/(\d+) dados/)?.[1]),basePool+1);
+    await menu("Cazar sin gastar Voluntad").click();assert.equal((await read()).mechanics.will,before.mechanics.will);
+    await focus.click();focused=true;
+   }
    await successfulChoice(menu("Contener la Bestia"));
    const result=await read();
+   assert.equal(result.mechanics.will,before.mechanics.will-(focused?1:0));
    assert.equal(result.mechanics.blood,before.mechanics.blood+2);
    assert.equal(result.clock.minutes,before.clock.minutes+35);
    assert.equal(result.mechanics.huntHistory.at(-1).approach,"prudent");
    assert.equal(result.mechanics.huntHistory.at(-1).success,true);
-   await page.locator("#dialogClose").click();await action();assert.equal(await menu("Cazar · reponer Reserva de Sangre").isDisabled(),true);
+   if(await page.evaluate(()=>!!window.VTM_NOIR_SCENES)){
+    const pic=page.locator("#noirSceneIllustration");
+    await pic.waitFor({state:"visible"});assert.match(await pic.evaluate(e=>e.src||e.querySelector("img")?.src||""),/hunt-success\.webp/);
+   }
+   await page.locator("#dialogClose").click();
+   if(await page.evaluate(()=>!!window.VTM_NOIR_SCENES))assert.equal(await page.locator("#noirSceneIllustration").count(),0);await action();assert.equal(await menu("Cazar · reponer Reserva de Sangre").isDisabled(),true);
    await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();await action();
    assert.equal(await menu("Cazar · reponer Reserva de Sangre").isDisabled(),true);
    const restored=await read();assert.deepEqual(restored.mechanics.huntHistory,result.mechanics.huntHistory);assert.equal(restored.mechanics.blood,result.mechanics.blood);
-   checks.push({scenario:"Caza prudente",bloodBefore:before.mechanics.blood,bloodAfter:restored.mechanics.blood,minutes:35,repeatBlocked:true,reloadPersisted:true});
+   checks.push({scenario:"Caza prudente",bloodBefore:before.mechanics.blood,bloodAfter:restored.mechanics.blood,minutes:35,willSpentOnExecute:focused?1:0,repeatBlocked:true,reloadPersisted:true});
    console.log("OK: caza prudente, vitae y tiempo correctos, límite por noche persiste");
+  });
+  await fixture("hunt-fail",async({page,read,before,action,menu,successfulChoice})=>{
+   await action();await menu("Cazar · reponer Reserva de Sangre").click();
+   await successfulChoice(menu("Caza habitual"),0);
+   const result=await read();assert.equal(result.mechanics.blood,before.mechanics.blood);
+   assert.equal(result.mechanics.will,before.mechanics.will-1);assert.equal(result.mechanics.huntHistory.at(-1).success,false);
+   assert.equal(result.clock.minutes,before.clock.minutes+25);
+   if(await page.evaluate(()=>!!window.VTM_NOIR_SCENES)){
+    const pic=page.locator("#noirSceneIllustration");await pic.waitFor({state:"visible"});assert.match(await pic.evaluate(e=>e.src||e.querySelector("img")?.src||""),/hunt-failed\.webp/);
+   }
+   await page.locator("#dialogClose").click();if(await page.evaluate(()=>!!window.VTM_NOIR_SCENES))assert.equal(await page.locator("#noirSceneIllustration").count(),0);
+   await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();assert.equal((await read()).mechanics.huntHistory.at(-1).success,false);
+   checks.push({scenario:"Caza fallida",bloodUnchanged:true,willLost:1,reloadPersisted:true});
+   console.log("OK: caza fallida, coste Voluntad y desenlace guardado");
   });
   await fixture("discipline",async({page,read,before,action,menu,successfulChoice})=>{
    await action();await menu("Disciplinas aplicadas a personas y lugares").click();

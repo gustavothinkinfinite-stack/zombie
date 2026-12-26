@@ -50,15 +50,47 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
   await page.locator("#dialogOptions button").filter({hasText:"Entrar directamente al lugar"}).click();
   await plate("venue:stjuly");assert.equal((await read()).venue,"stjuly");await page.locator("#world").screenshot({path:"rework-interior-stjuly.png"});
   checks.push({interiors:["house","study","quarters","stjuly"],actualTransitions:true});
-  for(const [venue,slug,name] of [["stjuly","isabelle","Isabelle Dubois"],["passy","marcus","Marcus von Württemberg"],["hemeroteca","dupont","Pierre Dupont"],["bastilla","lucien","Lucien"]]){
+  const portraits=[["stjuly","isabelle","Isabelle Dubois"],["passy","marcus","Marcus von Württemberg"],["hemeroteca","dupont","Pierre Dupont"],["bastilla","lucien","Lucien"]];
+  if(await page.evaluate(()=>!!window.VTM_NOIR_PORTRAITS.known("ingrid")))portraits.push(["tuneles","ingrid","Ingrid"],["saintdenis","john","John Winthrop"],["elysee","guardiana","Guardiana del Elíseo"]);
+  for(const [venue,slug,name] of portraits){
    await position({scene:"venue",venue,district:null,x:240,y:145,clock:{night:1,minutes:1380}});await interact();await portrait(slug,name);await page.locator("#dialogClose").click();
   }
   await position({scene:"venue",venue:"policia",district:null,x:240,y:145,clock:{night:1,minutes:1380}});await interact();
   await page.locator("#dialogTitle").filter({hasText:"Encargado del archivo policial"}).waitFor();
   const fallback=page.locator("#npcPortrait");assert.equal(await fallback.getAttribute("width"),"144");assert.equal(await fallback.getAttribute("data-noir-portrait"),null);
+  // New case interiors are unlocked only via the actual Elizabeth dossier
+  // actions; use synthetic already-discovered evidence, not a fabricated reveal.
+  if(await page.evaluate(()=>window.VTM_NOIR_INTERIORS.status("case-apartment")!=="unavailable")){
+   await page.locator("#dialogClose").click();
+   await position({scene:"paris",venue:null,district:null,mapLocation:"elysee",access:{elysee:true}});
+   await interact();await page.locator("#dialogOptions button").filter({hasText:"Entrar directamente al lugar"}).click();
+   await plate("venue:elysee");assert.equal((await read()).venue,"elysee");await page.locator("#world").screenshot({path:"rework-interior-elysee.png"});
+   checks.push({interior:"venue:elysee",actualEntry:true,accessRequired:true});
+   const portals=[["hemeroteca","case-apartment","Entrar al apartamento de Elizabeth",[]],
+    ["saintdenis","case-garage","Entrar al garaje de Vasseur",["mathieu"]],
+    ["bastilla","case-hideout","Entrar al refugio de Bapthiste",["apartment","mathieu","lucien","garage"]]];
+   for(const [district,id,label,evidence] of portals){
+    const seed={scene:"district",district,venue:null,x:240,y:195,elizabeth:{status:"active",startedNight:1,evidence,attempts:{},history:[]}};
+    if(id==="case-garage"||id==="case-hideout"){
+     await position({...seed,elizabeth:{...seed.elizabeth,evidence:[]}});
+     await page.locator("#actionsBtn").click();await page.locator("#dialogOptions button").filter({hasText:"Expediente Elizabeth Parker"}).click();
+     assert.equal(await page.locator("#dialogOptions button").filter({hasText:label}).isDisabled(),true,"No abrir interior sin requisitos");
+     await page.locator("#dialogClose").click();
+    }
+    await position(seed);await page.locator("#actionsBtn").click();await page.locator("#dialogOptions button").filter({hasText:"Expediente Elizabeth Parker"}).click();
+    await page.locator("#dialogOptions button").filter({hasText:label}).click();await plate(id);
+    const entered=await read();assert.equal(entered.scene,id);assert.equal(entered.caseReturn.district,district);
+    await page.locator("#manualSaveBtn").click();await reload();await plate(id);
+    const restored=await read();assert.equal(restored.scene,id);assert.deepEqual(restored.elizabeth.evidence,entered.elizabeth.evidence);
+    await page.locator("#world").screenshot({path:"rework-interior-"+id+".png"});await interact();
+    const exited=await read();assert.equal(exited.scene,"district");assert.equal(exited.district,district);assert.equal(exited.caseReturn,null);
+    checks.push({caseInterior:id,actualPortal:true,requirementsChecked:true,reload:true,exit:true});
+   }
+   console.log("OK: Elíseo + tres interiores de Elizabeth por portales reales, requisitos, reload y salida conservada");
+  }
   assert.equal(errors.length,0,errors.join("\n"));
   fs.writeFileSync("browser-noir-interiors.json",JSON.stringify({result:"passed",checks,errors},null,2)+"\n");
-  console.log("OK: cuatro interiores por transición real, cinco retratos por identidad, fallback sin rostro stale");
+  console.log("OK: cuatro interiores por transición real, retratos por identidad, fallback sin rostro stale");
  }catch(e){fs.writeFileSync("browser-noir-interiors.json",JSON.stringify({result:"failed",checks,errors,error:String(e)},null,2)+"\n");throw e;}
  finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

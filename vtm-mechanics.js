@@ -138,7 +138,11 @@ window.VTM_MECHANICS=(()=>{
    if(action.skill==="Armas de Fuego")exposure=3;
   }else{
    exposure=action.skill==="Armas de Fuego"?14:4;
-   if(["Pelea","Armas Cuerpo a Cuerpo","Armas de Fuego"].includes(action.skill)&&m.tokens.cobertura===0)m.health=clamp(m.health-1,0,7);
+   if(["Pelea","Armas Cuerpo a Cuerpo","Armas de Fuego"].includes(action.skill)&&m.tokens.cobertura===0){
+    const before=m.health;m.health=clamp(before-1,0,7);
+    // Conserva la categoría ya registrada por combate; no inventa una herida al estar incapacitado.
+    if(before>m.health){if(!m.damage)m.damage={contundente:7-before,letal:0,agravado:0};const kind=action.skill==="Armas de Fuego"?"letal":"contundente";m.damage[kind]=clamp((Number(m.damage[kind])||0)+1,0,7);}
+   }
    else if(["Pelea","Armas Cuerpo a Cuerpo","Armas de Fuego"].includes(action.skill))m.tokens.cobertura--;
    description="El intento fracasa. Dejás rastros y un combate puede causarte heridas.";
   }
@@ -169,17 +173,55 @@ window.VTM_MECHANICS=(()=>{
   normal:Object.freeze({label:"Caza habitual",minutes:25,successHeat:2,failureHeat:12,maxBlood:3,difficulty:7,moral:false}),
   reckless:Object.freeze({label:"Ceder a la urgencia de la Bestia",minutes:15,successHeat:5,failureHeat:16,maxBlood:3,difficulty:7,moral:true})
  });
+ // Distribución exacta del motor de dados, sin RNG ni consumo de ventajas.
+ function huntForecast(pool,difficulty,maxBlood){
+  const n=clamp(Math.floor(Number(pool)||1),1,40),diff=clamp(Math.floor(Number(difficulty)||7),2,10),cap=clamp(Math.floor(Number(maxBlood)||3),1,3);
+  let distribution=new Map([[0,1]]);
+  const weights=[[-1,.1],[0,(diff-2)/10],[1,(11-diff)/10]];
+  for(let i=0;i<n;i++){const next=new Map();for(const [net,p] of distribution)for(const [delta,w] of weights)next.set(net+delta,(next.get(net+delta)||0)+p*w);distribution=next;}
+  let success=0,expectedBlood=0;for(const [net,p] of distribution)if(net>0){success+=p;expectedBlood+=Math.min(cap,net)*p;}
+  return {success,expectedBlood};
+ }
  function huntResult(game,roll,approach="normal"){
   if(!Object.prototype.hasOwnProperty.call(HUNT_APPROACHES,approach)||typeof roll?.success!=="boolean")return null;
   const a=HUNT_APPROACHES[approach];
   const m=init(game),key="hunt:"+(game.venue||game.scene);
-  if(!game.embraced||used(game,key)||m.blood===10)return null;
+  if(!game.embraced||!["paris","venue"].includes(game.scene)||game.combat?.active||used(game,key)||m.blood===10||window.VTM_VITAE?.feedingRestriction?.(game))return null;
   mark(game,key);
   m.huntHistory=Array.isArray(m.huntHistory)?m.huntHistory.filter(x=>x&&typeof x==="object").slice(-23):[];
   m.huntHistory.push({night:game.clock.night,place:game.venue||game.scene,approach,success:roll.success});
   if(roll.success){m.blood=clamp(m.blood+Math.max(1,Math.min(a.maxBlood,Number(roll.net)||1)),0,10);return {exposure:a.successHeat,minutes:a.minutes,approach,moral:a.moral,description:"Te alimentás sin matar a la víctima. Recuperás sangre, pero siempre queda algún riesgo."};}
   m.will=clamp(m.will-1,0,game.character.willpower);
   return {exposure:a.failureHeat,minutes:a.minutes,approach,moral:a.moral,description:"La presa escapa y los testigos advierten movimientos extraños. Perdés 1 Voluntad."};
+ }
+ // La convalecencia sólo trata heridas ordinarias; no crea Vitae, PX ni ventajas.
+ function refugeRecoveryReason(game){
+  const m=game?.mechanics||{};
+  if(!game?.embraced)return "Sólo los Vástagos pueden usar Vitae para regenerarse.";
+  if(game.initialDisciplines?.status==="pending")return "Primero completá el Abrazo.";
+  if(!["house","study","quarters"].includes(game.scene)||game.combat?.active)return "Necesitás estar en el refugio, fuera de combate.";
+  if((m.blood||0)<1)return "Necesitás al menos un punto de Vitae.";
+  if((Number.isFinite(m.health)?m.health:7)>=7)return "No hay heridas.";
+  if(m.damage&&!(Number(m.damage.contundente)>0||Number(m.damage.letal)>0))return "No hay daño ordinario que regenerar.";
+  if(m.used?.[game.clock.night+"|refuge-recovery"])return "Ya te regeneraste en el refugio esta noche.";
+  return null;
+ }
+ function refugeRecovery(game){
+  const error=refugeRecoveryReason(game);if(error)return {error};
+  const m=init(game);
+  if(!m.damage)m.damage={contundente:7-m.health,letal:0,agravado:0};
+  const kind=(m.damage.letal||0)>0?"letal":"contundente";
+  if(!(m.damage[kind]>0))return {error:"Las heridas registradas requieren atención especializada."};
+  mark(game,"refuge-recovery");m.blood--;m.health=Math.min(7,m.health+1);m.damage[kind]--;
+  return {ok:true,healed:1,kind,cost:1,minutes:18};
+ }
+ function ghoulRest(game){
+  if(!game||game.embraced||!["house","study","quarters"].includes(game.scene)||game.combat?.active||used(game,"ghoul-rest"))return 0;
+  const m=init(game);
+  if(m.health>=7)return 0;
+  if(!m.damage)m.damage={contundente:7-m.health,letal:0,agravado:0};
+  if(!(m.damage.contundente>0))return 0;
+  mark(game,"ghoul-rest");m.damage.contundente--;m.health++;return 1;
  }
  function nextNight(game){
   const m=init(game);
@@ -194,5 +236,5 @@ window.VTM_MECHANICS=(()=>{
    " · Ventajas: pistas "+t.pista+", cobertura "+t.cobertura+", influencia "+t.influencia+", preparación "+t.preparacion+
    (m.power?" · "+m.power.name+" ("+m.power.charges+" tiradas)":"");
  }
- return {actions:A,backgrounds:B,powers:POWERS,init,used,allowed,modifiers,actionResult,backgroundResult,powerResult,huntResult,HUNT_APPROACHES,nextNight,summary,reward,mark};
+ return {actions:A,backgrounds:B,powers:POWERS,init,used,allowed,modifiers,actionResult,backgroundResult,powerResult,huntResult,huntForecast,HUNT_APPROACHES,refugeRecoveryReason,refugeRecovery,ghoulRest,nextNight,summary,reward,mark};
 })();

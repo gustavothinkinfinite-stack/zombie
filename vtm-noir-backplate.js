@@ -11,6 +11,9 @@ window.VTM_NOIR_BACKPLATE=(()=>{
   passy:{file:"passy-backplate.webp",sy:[0,150,180,410,443,566,602,808,992],dy:basicY,upper:[0,40,586,638,675,914,950,1000,1550,1586],upperD:basicX,lower:[0,34,634,700,889,956,1554,1586],lowerD:lowerX},
   hemeroteca:{file:"hemeroteca-backplate.webp",sy:[0,159,420,448,564,575,792,992],dy:[0,51,121,127,193,198,248,300],upper:[0,49,568,597,660,934,990,1018,1534,1586],upperD:basicX,lower:[0,49,575,631,952,1009,1536,1586],lowerD:lowerX,lowerStart:4,center:{x:660,w:274,sy:[0,145,425,448],dy:[0,74,121,127]}},
   policia:{file:"policia-backplate.webp",sy:[0,151,421,455,563,575,817,992],dy:[0,51,121,127,193,198,248,300],upper:[0,32,590,620,655,934,964,1002,1559,1586],upperD:basicX,lower:[0,32,590,665,920,1004,1561,1586],lowerD:lowerX,lowerStart:4,center:{x:655,w:279,sy:[0,155,374,455],dy:[0,74,121,127]}},
+  elysee:{file:"elysee-backplate.webp",sy:[0,118,431,451,540,550,874,992],dy:[0,51,121,127,193,198,248,300],upper:[0,42,601,615,668,903,950,965,1556,1586],upperD:basicX,lower:[0,39,611,669,907,924,1560,1586],lowerD:lowerX,lowerStart:4,center:{x:668,w:235,sy:[0,140,420,451],dy:[0,74,121,127]}},
+  saintdenis:{file:"saintdenis-backplate.webp",sy:[0,124,434,444,520,552,872,992],dy:[0,51,121,127,193,198,248,300],upper:[0,24,593,608,651,910,955,977,1558,1586],upperD:basicX,lower:[0,18,639,680,886,925,1567,1586],lowerD:lowerX,lowerStart:4,center:{x:651,w:259,sy:[0,135,430,444],dy:[0,74,121,127]}},
+  tuneles:{file:"tuneles-backplate.webp",sy:[0,117,431,443,535,552,874,992],dy:[0,51,121,127,193,198,248,300],upper:[0,34,617,631,658,925,950,975,1550,1586],upperD:basicX,lower:[0,34,643,660,910,936,1550,1586],lowerD:lowerX,lowerStart:4,center:{x:658,w:267,sy:[0,145,421,443],dy:[0,74,121,127]}},
   bastilla:{file:"bastille-backplate.webp",sy:[0,116,186,423,452,576,593,856,992],dy:basicY,upper:[0,55,576,650,685,897,935,1005,1536,1586],upperD:basicX,lower:[0,47,606,705,879,979,1535,1586],lowerD:lowerX}
  };
  const assets=new Map();let current=null;
@@ -36,5 +39,5 @@ window.VTM_NOIR_BACKPLATE=(()=>{
   if(m.center){const f=m.center;for(let i=0;i<f.sy.length-1;i++)c.drawImage(a.image,f.x,f.sy[i],f.w,f.sy[i+1]-f.sy[i],206,f.dy[i],68,f.dy[i+1]-f.dy[i]);}
   c.imageSmoothingEnabled=old;return true;
  }
- return Object.freeze({draw,status,markDistrict,active,version:"noir-backplates-03"});
+ return Object.freeze({draw,status,markDistrict,active,version:"noir-backplates-04"});
 })();

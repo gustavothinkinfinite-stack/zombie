@@ -135,7 +135,10 @@ window.VTM_EQUIPMENT=(()=>{
   const isLethal=(m.damage?.letal||0)>0;
   if((m.damage?.agravado||0)>0&&(m.damage?.contundente||0)===0&&!isLethal)
    return {error:"El daño agravado no puede curarse con este botiquín."};
-  const actual=tactics.recover(game,isLethal?1:2,isLethal?"letal":"contundente");
+  const ordinary=m.damage?Math.max(0,Number(m.damage.contundente)||0)+Math.max(0,Number(m.damage.letal)||0):7-m.health;
+  const amount=Math.min(isLethal?1:2,ordinary);
+  if(amount<=0)return {error:"No hay heridas ordinarias que tratar."};
+  const actual=tactics.recover(game,amount,isLethal?"letal":"contundente");
   if(!actual)return {error:"Necesitás atención especializada."};
   e.kits--;
   return {ok:true,healed:actual,remaining:e.kits};

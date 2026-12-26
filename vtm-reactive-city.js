@@ -35,7 +35,7 @@ window.VTM_REACTIVE_CITY=(()=>{
    s.case={id:ID,night:initialNight(g),stage:"pending",outcome:null,history:[],flags:{},attempts:{},memory:{witness:0,police:0,neighbors:0}};
   }
   const c=s.case;
-  if(c.id!==ID){c.id=ID;c.night=initialNight(g);c.stage="pending";c.outcome=null;c.history=[];c.flags={};c.attempts={};c.memory={witness:0,police:0,neighbors:0};}
+  if(c.id!==ID){c.id=ID;c.night=initialNight(g);c.stage="pending";c.outcome=null;c.history=[];c.flags={};c.attempts={};c.milestones={};c.memory={witness:0,police:0,neighbors:0};}
   c.night=Math.max(1,Math.floor(Number(c.night)||initialNight(g)));
   c.flags=c.flags&&typeof c.flags==="object"&&!Array.isArray(c.flags)?c.flags:{};
   c.attempts=c.attempts&&typeof c.attempts==="object"&&!Array.isArray(c.attempts)?c.attempts:{};
@@ -43,6 +43,8 @@ window.VTM_REACTIVE_CITY=(()=>{
   for(const p of ["witness","police","neighbors"])c.memory[p]=Math.max(-3,Math.min(3,Number(c.memory[p])||0));
   c.history=Array.isArray(c.history)?c.history.filter(x=>x&&typeof x.text==="string").slice(-28):[];
   if(!["pending","robbery","patrol","search","closed"].includes(c.stage))c.stage="pending";
+  if(!c.milestones||typeof c.milestones!=="object"||Array.isArray(c.milestones))c.milestones={};
+  const order=["pending","robbery","patrol","search","closed"];for(const id of ["robbery","patrol","search"])if(order.indexOf(c.stage)>=order.indexOf(id))c.milestones[id]=true;
   if(!["detained","escaped","unresolved","concealed","retrieved",null].includes(c.outcome))c.outcome=null;
   s.rumors=Array.isArray(s.rumors)?s.rumors.filter(x=>x&&typeof x.id==="string"&&typeof x.district==="string").slice(-24):[];
   return s;
@@ -82,7 +84,8 @@ window.VTM_REACTIVE_CITY=(()=>{
   if(now<START)return changes;
   for(const m of milestones){
    if(now<m.at)continue;
-   if(history(c,m.id,m.text,m.at)){
+   if(!c.milestones[m.id]){
+    c.milestones[m.id]=true;history(c,m.id,m.text,m.at);
     changes.push({type:m.id,text:m.text});
     spread(g,m.id,m.at,rumorTargets[m.id],rumorText[m.id]);
    }
@@ -99,7 +102,7 @@ window.VTM_REACTIVE_CITY=(()=>{
  function visible(g){
   const s=init(g)?.case;
   if(!s||s.stage==="pending"||s.stage==="closed"||g.scene!=="district"||g.district!=="bastilla")return[];
-  const now=time(g,s);
+  const now=time(g,s);if(now<START||now>=END)return[];
   const actors=[
    {id:"scene",x:247,y:215,title:"Lugar del robo",kind:"clue"},
    {id:"witness",x:185,y:213,title:"Testigo nerviosa",kind:"npc"}
@@ -118,7 +121,7 @@ window.VTM_REACTIVE_CITY=(()=>{
   return c?.stage!=="pending"&&c?.stage!=="closed";
  }
  function mutate(g,flag,text,adjust={}){
-  const s=init(g),c=s.case;if(c.flags[flag]||c.outcome)return false;
+  const s=init(g),c=s.case;if(c.flags[flag]||c.outcome||time(g,c)<START||time(g,c)>=END)return false;
   c.flags[flag]=true;
   for(const [id,value]of Object.entries(adjust))c.memory[id]=Math.max(-3,Math.min(3,c.memory[id]+value));
   history(c,"action-"+flag,text,time(g,c));
@@ -130,7 +133,7 @@ window.VTM_REACTIVE_CITY=(()=>{
  }
  function roll(g,flag,attr,skill,diff,yes,no,adjust={}){
   const c=init(g).case;
-  if(c.flags[flag]||c.attempts[flag]===g.clock.night||c.outcome)return;
+  if(c.flags[flag]||c.attempts[flag]===g.clock.night||c.outcome||time(g,c)<START||time(g,c)>=END)return;
   const r=bridge?.roll?.(attr,skill,diff)||{success:false,dice:[]};
   c.attempts[flag]=g.clock.night;
   if(r.success)mutate(g,flag,yes,adjust);
@@ -155,6 +158,7 @@ window.VTM_REACTIVE_CITY=(()=>{
    }
    if(!c.flags.intimidated&&c.attempts.intimidated!==g.clock.night){
     options.push({label:"Presionarla para que calle · Manipulación + Intimidación (dif. 7)",action:()=>{
+     if(c.outcome||c.flags.intimidated||c.attempts.intimidated===g.clock.night||time(g,c)<START||time(g,c)>=END)return;
      const res=bridge?.roll?.("Manipulación","Intimidación",7)||{success:false,dice:[]};
      c.attempts.intimidated=g.clock.night;
      if(res.success)mutate(g,"intimidated","La testigo se marcha aterrorizada y evita hablar del caso.",{witness:-2,police:-1});
@@ -183,7 +187,7 @@ window.VTM_REACTIVE_CITY=(()=>{
    }
    if((c.flags.evidence||c.flags.intervened)&&!c.flags.concealed&&!c.flags.reported){
     options.push({label:"Ocultar las pruebas recuperadas",action:()=>{
-      mutate(g,"concealed","Ocultás elementos que podrían ayudar a resolver el robo. Los testigos notan tu intervención.",{neighbors:-2,police:-2});
+      if(!mutate(g,"concealed","Ocultás elementos que podrían ayudar a resolver el robo. Los testigos notan tu intervención.",{neighbors:-2,police:-2}))return;
       bridge?.advance?.(5);respond(g,"Los efectos no son inmediatos. La policía seguirá buscando, pero dispondrá de menos información.",true);
     }});
    }
@@ -196,7 +200,7 @@ window.VTM_REACTIVE_CITY=(()=>{
      if(c.flags.concealed)return respond(g,"Ya retiraste deliberadamente parte de las pruebas. La declaración no puede deshacer lo sucedido.",false);
      if(!(c.flags.testimony||c.flags.evidence||c.flags.camera||c.flags.intervened))
       return respond(g,"El agente solicita un testimonio verificable o pruebas concretas antes de iniciar una detención.",false);
-     mutate(g,"reported","La policía recibe información verificable y activa una búsqueda dirigida.",{police:2,neighbors:1});
+     if(!mutate(g,"reported","La policía recibe información verificable y activa una búsqueda dirigida.",{police:2,neighbors:1}))return;
      bridge?.advance?.(10);respond(g,"La patrulla incorpora las pruebas al informe. La detención no se considera automática hasta que avance la investigación.",true);
     }});
    }

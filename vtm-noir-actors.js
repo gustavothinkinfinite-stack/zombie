@@ -6,6 +6,14 @@ window.VTM_NOIR_ACTORS=(()=>{
  const get=(a,k)=>window.VTM_APPEARANCE?.palettes?.[k]?.find(p=>p.id===a?.[k]);
  const clanAcc={Toreador:"#be778f",Ventrue:"#b5b5a3",Tremere:"#a68abe",Nosferatu:"#729a80",Brujah:"#c57e77",Gangrel:"#94a786",Malkavian:"#baa1c8"};
  const named={
+  madeleine:{skin:"#d3ae9a",hair:"#807981",coat:"#665565",trim:"#b09b9e",hairStyle:"recogido",detail:"bufanda"},
+  claire:{skin:"#b38b77",hair:"#302c32",coat:"#435a67",trim:"#90a7a8",hairStyle:"recogido",detail:"ninguno"},
+  vasseur:{skin:"#bda28f",hair:"#20202a",coat:"#313d48",trim:"#687783",hairStyle:"corto",detail:"ninguno"},
+  bapthiste:{skin:"#885b49",hair:"#15151b",coat:"#39232d",trim:"#986054",hairStyle:"corto",detail:"broche"},
+  watchman:{skin:"#b9a08d",hair:"#26232a",coat:"#393c40",trim:"#73747a",hairStyle:"corto",detail:"ninguno"},
+  ingrid:{skin:"#b3a894",hair:"#242927",coat:"#465747",trim:"#604243",hairStyle:"corto",detail:"bufanda"},
+  john:{skin:"#ccafa4",hair:"#332b27",coat:"#415467",trim:"#667785",hairStyle:"corto",detail:"ninguno"},
+  guardiana:{skin:"#d7b1a1",hair:"#2c252e",coat:"#663f4b",trim:"#a88986",hairStyle:"recogido",detail:"broche"},
   "domitor-toreador":{skin:"#d0b1a4",hair:"#6f6665",coat:"#55443d",trim:"#c1a48c",hairStyle:"corto",detail:"broche"},
   "domitor-tremere":{skin:"#c8a7a3",hair:"#c0b8af",coat:"#4f3c61",trim:"#b28fba",hairStyle:"corto",detail:"broche"},
   "marcus":{skin:"#c8a7a3",hair:"#c0b8af",coat:"#4f3c61",trim:"#b28fba",hairStyle:"corto",detail:"broche"},
@@ -39,7 +47,7 @@ window.VTM_NOIR_ACTORS=(()=>{
    if(side)c.scale(facing==="left"?-1:1,1);
    c.translate(0,-bob);
    const leg=(i,shift)=>{
-     if(o.seated){const q=i*4.2;path(c,[['M',q-3,3],['Q',q+i*1.5,5,q+i*2.6,9],['L',q+i*2.1,14],['L',q-2.5,14],['Q',q-3.8,7,q-3,3],['Z']],grad(c,q-4,3,q+3,14,shade(l.coat,.65),"#1a2029"),"#131722");oval(c,q+i*1.8,15,3.6,1.9,"#14161c");return;}
+     if(o.seated){const q=i*4.2;path(c,[['M',q-3,5],['L',q+3,5],['Q',i*8.3,8,i*9,15],['L',i*8.8,27],['L',i*4.6,27],['L',i*4.3,17],['Q',i*2.8,11,q-3,5],['Z']],grad(c,q-4,3,q+3,14,shade(l.coat,.65),"#1a2029"),"#131722");oval(c,i*6.7,27.4,3.5,1.8,"#14161c");line(c,i*6.5,12,i*7.5,15,shade(l.coat,.85),.65);return;}
 
      const lx=i*4.2,foot=lx+shift*.85;
      path(c,[['M',lx-3,7],['L',lx+2.8,7],['Q',foot+2.2,14,foot+2.5,19],['L',foot-2.5,19],['Q',lx-3.8,14,lx-3,7],['Z']],grad(c,lx-3,9,lx+3,17,shade(l.coat,.52),"#1a2029"),"#131722");
@@ -61,7 +69,7 @@ window.VTM_NOIR_ACTORS=(()=>{
      for(let j=0;j<3;j++)oval(c,1,1+j*4,.55,.55,shade(l.trim,.9));
      if(l.detail==="broche")oval(c,4,-5,.9,.9,l.embraced?(clanAcc[l.clan]||"#bca48b"):"#ddc395");
    }else{line(c,0,-10,0,12,shade(l.coat,.67),.7);line(c,-5,6,5,6,shade(l.trim,.65),.65);}
-   arm(1,step*.45);
+   arm(1,step*.45);if(o.seated){for(const i of [-1,1]){line(c,i*9,3,i*8,13,shade(l.coat,.8),3.6);oval(c,i*8,13,1.8,2.2,shade(l.skin,.92));}}
    if(l.detail==="bufanda"){path(c,[['M',-4,-12],['Q',0,-9,4,-12],['L',4,-8],['L',2,-7],['L',4,5],['L',.5,6],['L',-1,-7],['L',-4,-8],['Z']],l.embraced?(clanAcc[l.clan]||"#85505b"):"#85505b","#492d36");}
    // Head and haircut; antialiased silhouettes with subtle facet shading.
    oval(c,0,-11.4,2.2,1.8,shade(l.skin,.72));

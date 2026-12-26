@@ -2,7 +2,7 @@
 /* Original portrait art, explicitly keyed to known identities. The prior portrait remains
  * visible until asynchronous image load succeeds. Unknown identities never borrow faces. */
 window.VTM_NOIR_PORTRAITS=(()=>{
- const files={"domitor-toreador":"duvalier",isabelle:"isabelle",dupont:"dupont",marcus:"marcus","domitor-tremere":"marcus",lucien:"lucien","domitor-brujah":"lucien"};
+ const files={ingrid:"ingrid",john:"john",guardiana:"guardiana","domitor-toreador":"duvalier",isabelle:"isabelle",dupont:"dupont",marcus:"marcus","domitor-tremere":"marcus",lucien:"lucien","domitor-brujah":"lucien"};
  const cache=new Map(),requests=new WeakMap();
  function reset(canvas){
   if(!canvas)return;

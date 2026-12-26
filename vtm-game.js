@@ -434,10 +434,11 @@
    if(game&&ST.initialDisciplinesPending(game)){disciplineCeremony();return;}
    if(!game||!["house","study","quarters"].includes(game.scene)){notice("Regresá a tu refugio para descansar.");return;}
    const due=POL.agenda?.(game).filter(x=>x.kind==="debt"&&x.remaining<=0&&!x.overdue)||[];
-   const cautions=(game.embraced?" Al despertar consumirás un punto de Vitae si disponés de él.":"")+(due.length?" Si descansás ahora quedarán vencidas obligaciones con "+due.map(x=>x.name).join(", ")+".":"");
+   const cautions=(game.embraced?" Al despertar consumirás un punto de Vitae si disponés de él.":" El reposo en el refugio puede aliviar una herida contundente.")+(due.length?" Si descansás ahora quedarán vencidas obligaciones con "+due.map(x=>x.name).join(", ")+".":"");
    askMenu("Descansar hasta la próxima noche",
      "Podés retirarte al refugio y dejar pasar las horas de luz. Los personajes de París continuarán sus actividades. Algunas relaciones podrán cambiar durante tu ausencia."+cautions,
      [{label:"Descansar y avanzar una noche",action:()=>{
+       if(M.ghoulRest(game))log("El reposo del ghoul alivió una herida contundente.");
        if(CITY)CITY.tick(game,true);
        processReactiveNight(true);
        game.clock.night++;game.clock.minutes=1215;
@@ -631,7 +632,7 @@
  }
  function questObj(id){return D.quests.find(q=>q.id===id);}
  function askMenu(title,text,choices,label="CONVERSACIÓN"){
-  stopWalking();dialogOpen=true;$("dialog").classList.remove("hidden");$("dialogEyebrow").textContent=label;$("dialogTitle").textContent=title;$("dialogText").textContent=text;
+  window.VTM_NOIR_SCENES?.clear();stopWalking();dialogOpen=true;$("dialog").classList.remove("hidden");$("dialogEyebrow").textContent=label;$("dialogTitle").textContent=title;$("dialogText").textContent=text;
   $("portraitPanel").classList.add("hidden");
   document.querySelector(".dialogue-shell")?.classList.remove("has-portrait");
   const target=$("dialogOptions");target.innerHTML="";
@@ -643,7 +644,7 @@
   }
   renderSpeakerPortrait(title);
  }
- function closeDialog(){$("dialog").classList.add("hidden");dialogOpen=false;keys.clear();walkTarget=null;}
+ function closeDialog(){window.VTM_NOIR_SCENES?.clear();$("dialog").classList.add("hidden");dialogOpen=false;keys.clear();walkTarget=null;}
  function addAppreciation(n,why){game.appreciation=clamp(game.appreciation+n,0,100);log((n>=0?"+":"")+n+" aprecio · "+why);hud();save();}
  function speak(){
   if(!game.hasSpoken){game.hasSpoken=true;log("Has hablado con tu Domitor por primera vez.");save();}
@@ -766,7 +767,7 @@
  }
  function traitsPowers(){TACTUI.powersMenu();}
  function traitsPowerUse(name){TACTUI.powersMenu();}
- function traitsHunt(){
+ function traitsHunt(focus=false){
    // A la vista del jugador, las tres alternativas son decisiones RPG; el
    // motor mantiene el límite compartido por lugar y noche.
    const preview=VITAE?.huntPreview(game);
@@ -774,9 +775,12 @@
     if(!game.embraced||!["paris","venue"].includes(game.scene)||M.used(game,"hunt:"+(game.venue||game.scene))||M.init(game).blood>=10||game.combat?.active)return;
     const restriction=VITAE?.feedingRestriction(game);
     if(restriction){askMenu("Restricción de la sangre",restriction,[{label:"Regresar",action:traitsMenu}],"LA SANGRE");return;}
+    const cost=focus?1:0;
+    if(cost&&M.init(game).will<cost){notice("No queda Voluntad para concentrarte.");return;}
+    if(cost)M.init(game).will-=cost;
     if(VITAE&&M.init(game).blood<=2)VITAE.frenzy(game,"hambre antes de cazar");
     else if(!VITAE)SU.checkHunger();
-    const roll=dicePool("Percepción","Callejeo",7);
+    const roll=dicePool("Percepción","Callejeo",7,cost);
     const result=M.huntResult(game,roll,approach);
     if(!result)return;
     VITAE?.afterHunt(game,result,roll);
@@ -789,16 +793,20 @@
      log(account);result.description+=" "+account;
     }
     log(roll.success?"Te alimentaste sin matar.":"La presa escapó.");
-    advanceClock(result.minutes||25);hud();save();traitsResult("La sed de sangre",result,roll);
+    advanceClock(result.minutes||25);hud();save();traitsResult("La sed de sangre",result,roll);window.VTM_NOIR_SCENES?.present(roll.success?"hunt_success":"hunt_failed");
    }
    if(!preview||!preview.approaches.length){execute("normal");return;}
    if(!preview.allowed){askMenu("La sed de sangre",preview.blocked,[{label:"Regresar",action:traitsMenu}],"LA SANGRE");return;}
+   const profile=diceProfile(JSON.parse(JSON.stringify(game)),"Percepción","Callejeo",focus?1:0);
+   const chances=M.huntForecast(profile.count,7,3);
    const choices=preview.approaches.map(a=>({
     label:a.label+" · "+a.minutes+" min · sangre 1–"+a.maxBlood+" · exposición +"+a.successHeat+"/+"+a.failureHeat+(a.moral?" · Conciencia":""),
     action:()=>execute(a.id)
    }));
+   if(!focus&&preview.will>0)choices.push({label:"Concentrarte con Voluntad · +1 dado (1 punto sólo al cazar)",action:()=>traitsHunt(true)});
+   if(focus)choices.push({label:"Cazar sin gastar Voluntad",action:()=>traitsHunt(false)});
    choices.push({label:"Postergar la caza",action:traitsMenu});
-   askMenu("La sed de sangre","Sangre "+preview.blood+"/10 · Voluntad "+preview.will+"\n\n"+
+   askMenu("La sed de sangre","Sangre "+preview.blood+"/10 · Voluntad "+preview.will+" · "+profile.count+" dados · probabilidad de éxito "+Math.round(chances.success*100)+"%"+(focus?" (incluye 1 Voluntad al confirmar)":"")+"\n\n"+
     [...preview.warnings,...preview.costs].join("\n")+"\n\nÉxito / fallo: riesgo base antes de cobertura; el fallo cuesta 1 Voluntad. Ceder a la Bestia requiere una prueba de Conciencia.",
     choices,"LA SANGRE · ELECCIÓN");
  }
@@ -842,25 +850,37 @@
      choices.push({label:"Disciplinas aplicadas a personas y lugares",disabled:!WORLD.context(game),action:WORLDUI.menu});
      choices.push({label:"Cazar · reponer Reserva de Sangre",disabled:!["paris","venue"].includes(game.scene)||m.blood>=10||M.used(game,"hunt:"+(game.venue||game.scene))||!!VITAE?.feedingRestriction(game),action:traitsHunt});
    }
+   if(game.embraced&&["house","study","quarters"].includes(game.scene)){
+    const blocked=M.refugeRecoveryReason(game);
+    choices.push({label:"Regenerar una herida ordinaria · 1 Vitae · 18 min"+(blocked?" · "+blocked:""),disabled:!!blocked,action:()=>{
+     askMenu("Regeneración en el refugio","Regenerás un nivel de daño ordinario (letal o contundente) a cambio de un punto de Vitae y 18 minutos. El daño agravado permanece.",[
+      {label:"Consumir 1 Vitae y descansar",action:()=>{const r=M.refugeRecovery(game);if(r.error){notice(r.error);return;}log("Regeneraste una herida "+r.kind+"; consumiste un punto de Vitae.");advanceClock(r.minutes);hud();save();traitsMenu();}},
+      {label:"Conservar la sangre",action:traitsMenu}],"VITAE · CONVALECENCIA");
+    }});
+   }
    choices.push({label:"Gastar Voluntad para mejorar futuras pruebas",disabled:m.will<=0||M.used(game,"will"),action:traitsWill});
    choices.push({label:"Cerrar",action:()=>{}});
    askMenu("Lo que sabés hacer","Las decisiones se resuelven mediante Atributos + Habilidades. Los Trasfondos influyen de forma directa y las Disciplinas pueden gastar Sangre tras el Abrazo. Las ventajas obtenidas no se acumulan indefinidamente.\n\n"+M.summary(game),choices,"ACCIONES DEL PERSONAJE");
  }
 
- function dicePool(attribute,skill,difficulty){
-  const c=game.character;
+ function diceProfile(subject,attribute,skill,extraDice=0){
+  const c=subject.character;
   const buffs={"Callejeo":"tunnelContact","Pelea":"brujahContact","Política":"sheriffWarning","Ocultismo":"tremereReference","Empatía":"pressContact","Investigación":"policeReference","Etiqueta":"courtProtocol"};
   const patron={"Etiqueta":"camarilla","Política":"camarilla","Pelea":"brujah","Callejeo":"nosferatu","Ocultismo":"tremere"}[skill];
-  const faction=patron?(game.factions[patron]||0):0;
+  const faction=patron?(subject.factions?.[patron]||0):0;
   const politicalDie=faction>=25?1:faction<=-25?-1:0;
-  const bonus=(game.access?.[buffs[skill]]?1:0)+politicalDie;
-  const traits=M.modifiers(game,attribute,skill);
-  const clan=VITAE?.weakness(game,attribute,skill)||{bonus:0,description:""};
-  const count=Math.max(1,(c.attr[attribute]||1)+(c.skills[skill]||0)+bonus+traits.bonus+clan.bonus);
+  const bonus=(subject.access?.[buffs[skill]]?1:0)+politicalDie;
+  const traits=M.modifiers(subject,attribute,skill);
+  const clan=VITAE?.weakness(subject,attribute,skill)||{bonus:0,description:""};
+  const count=Math.max(1,(c.attr[attribute]||1)+(c.skills[skill]||0)+bonus+traits.bonus+clan.bonus)+extraDice;
+  return {count,modifiers:[traits.description,clan.description,extraDice?"Voluntad +"+extraDice:""].filter(Boolean).join("; ")};
+ }
+ function dicePool(attribute,skill,difficulty,extraDice=0){
+  const {count,modifiers}=diceProfile(game,attribute,skill,extraDice);
   const dice=Array.from({length:count},()=>Math.floor(Math.random()*10)+1);
   const hits=dice.filter(d=>d>=difficulty).length,ones=dice.filter(d=>d===1).length;
   const net=Math.max(0,hits-ones),botch=hits===0&&ones>0;
-  return {dice,success:net>0,net,botch,count,modifiers:[traits.description,clan.description].filter(Boolean).join("; ")};
+  return {dice,success:net>0,net,botch,count,modifiers};
  }
  function questAction(q,hard){
   if(!game||game.activeQuest!==q?.id||game.readyReport||game.scene!=="venue"||game.venue!==q.place)return;
@@ -980,14 +1000,15 @@
     CASES.choices.map(choice=>({label:choice.label,action:()=>resolveLocalCase(id,choice.id)}))
       .concat([{label:"Decidir más adelante",action:()=>{}}]),"EXPEDIENTE · "+c.count+"/"+c.total);
  }
- function investigateLocalCase(shop){
+ function investigateLocalCase(shop,route=null){
    if(!CASES)return;
    const status=CASES.atShop(game,shop);
    if(!status?.eligible||status.blockedUntil)return;
+   if(route&&CASES.alternativeReason(game,shop,route))return;
    const prior=status.priorEvidence;
    const difficulty=H?.inquiryDifficulty(game,shop)||7;
-   const roll=prior?null:dicePool("Percepción","Investigación",difficulty);
-   const result=CASES.attempt(game,shop,prior||!!roll?.success);
+   const roll=prior?null:route?dicePool(route.attr,route.skill,route.discipline==="Presencia"?Math.max(route.difficulty,difficulty):route.difficulty):dicePool("Percepción","Investigación",difficulty);
+   const result=route?CASES.useAlternative(game,shop,route,roll):CASES.attempt(game,shop,prior||!!roll?.success);
    if(!result)return;
    if(result.success){
      log("Expediente "+result.title+": pista "+result.count+"/"+result.total+" en "+shop.name+".");
@@ -1000,13 +1021,13 @@
           {label:"Resolver más adelante",action:()=>{}}]
        :[{label:"Seguir la pista cuando estés preparado",action:()=>{}}];
      askMenu("Nueva conexión: "+result.title,result.message+direction+
-       (prior?"\n\nEste indicio ya figuraba entre tus notas; no necesitaste repetir la tirada.":"\n\nTirada: "+roll.dice.join(", ")+"."),
+       (prior?"\n\nEste indicio ya figuraba entre tus notas; no necesitaste repetir la tirada.":"\n\nTirada: "+roll.dice.join(", ")+".")+(route?"\n"+route.discipline+": gastaste "+result.cost+" Vitae. La fuente sigue siendo la misma.":""),
        opts,"INVESTIGACIÓN ENCADENADA");
    }else{
      exposure(3,"Tu inspección en "+shop.name+" despertó suspicacias.");
      advanceClock(8);hud();save();
      askMenu("Un indicio sin verificar",result.message+
-       "\n\nTirada: "+roll.dice.join(", ")+".",
+       "\n\nTirada: "+roll.dice.join(", ")+". "+(route?"Se consumió "+result.cost+" Vitae.":""),
        [{label:"Regresar otra noche",action:()=>{}}],"INVESTIGACIÓN ENCADENADA");
    }
  }
@@ -1017,10 +1038,11 @@
    if(p.ready&&p.steps[p.steps.length-1]===shop.id)return [
      {label:"Cerrar expediente: "+p.title,action:()=>localCaseConclusions(p.id)}
    ];
-   if(p.eligible)return [
-     {label:"Contrastar indicios: "+p.title+" ("+(p.count+1)+"/"+p.total+")",
-       disabled:p.blockedUntil,action:()=>investigateLocalCase(shop)}
-   ];
+   if(p.eligible){const options=[{label:"Contrastar indicios: "+p.title+" ("+(p.count+1)+"/"+p.total+")",disabled:p.blockedUntil,action:()=>investigateLocalCase(shop)}];
+     for(const route of CASES.alternatives||[]){if(route.shop!==shop.id||!game.embraced||(game.character.disciplines?.[route.discipline]||0)<route.rank)continue;
+      const reason=CASES.alternativeReason(game,shop,route);options.push({label:route.label+" · "+route.discipline+" "+route.rank+" · "+route.cost+" Vitae"+(reason?" · "+reason:""),disabled:!!reason,action:()=>investigateLocalCase(shop,route)});}
+     return options;
+   }
    return[];
  }
 
@@ -1944,7 +1966,7 @@
     G.character(g,x,y,{master:type==="master",npc,clan:npc?.clan||game.character.clan,
       embraced:!!game.embraced,facing:type==="player"?(game.facing||"down"):"down",
       walking:type==="player"&&!!game.walking,cycle:game.walkCycle||0,time:visualTime,
-      mapScale:game.scene==="paris",districtScale:game.scene==="district",interiorScale:["house","study","quarters","venue"].includes(game.scene),seated:type==="master"&&game.scene==="house"&&game.character.clan==="Toreador",
+      mapScale:game.scene==="paris",districtScale:game.scene==="district",interiorScale:["house","study","quarters","venue"].includes(game.scene)||!!CI?.byId(game.scene),seated:type==="master"&&game.scene==="house"&&game.character.clan==="Toreador",
       appearance:type==="player"?game.character.appearance:null});
     return;
   }
@@ -2227,7 +2249,7 @@
  function drawCaseInterior(){
   if(!CI?.byId(game.scene))return;
   CI.draw(g,game.scene,visualTime,game);
-  if(VIS)VIS.draw(g,game.scene,visualTime,game,effectsEnabled);
+  if(VIS&&!window.VTM_NOIR_INTERIORS?.active())VIS.draw(g,game.scene,visualTime,game,effectsEnabled);
   if(ACT)ACT.draw(g,game,visualTime,G);
   portrait(game.x,game.y,"player",game.embraced?"#a65164":"#8fa2a0");
  }
@@ -2244,7 +2266,7 @@
   if(["house","study","quarters"].includes(game.scene))drawHouse();else if(game.scene==="venue")drawVenue();else if(game.scene==="sidevenue")drawShop();else if(game.scene==="district")drawDistrict();else if(CI?.byId(game.scene))drawCaseInterior();else{drawParis();if(!G&&effectsEnabled)rainOverlay();}
   if(G&&effectsEnabled)G.effects(g,(game.scene==="paris"||game.scene==="district")?"paris":"interior",visualTime,game.scene==="venue"?game.venue:game.character.clan,game.scene);
   if(G&&effectsEnabled&&visualTime<embraceFxUntil)G.transformation(g,game.x,game.y,visualTime,embraceFxUntil-visualTime,game.character.clan);
-  const noirScene=game.scene==="district"?window.VTM_NOIR_BACKPLATE?.status(game.district)==="ready":["house","study","quarters","venue"].includes(game.scene)&&window.VTM_NOIR_INTERIORS?.active();
+  const noirScene=game.scene==="district"?window.VTM_NOIR_BACKPLATE?.status(game.district)==="ready":(["house","study","quarters","venue"].includes(game.scene)||CI?.byId(game.scene))&&window.VTM_NOIR_INTERIORS?.active();
   if(B&&G&&!noirScene)B.foreground(g,game.scene,game.scene==="district"?game.district:game.scene==="venue"?game.venue:game.character.clan,visualTime,effectsEnabled,{x:game.x,y:game.y});
   // Legacy decoration is omitted over the original pictorial art. Exposure comes only from game state.
   if(noirScene)window.VTM_NOIR_TENSION?.draw(g,game,visualTime,effectsEnabled);

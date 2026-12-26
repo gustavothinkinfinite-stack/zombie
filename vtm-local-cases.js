@@ -31,9 +31,14 @@ window.VTM_LOCAL_CASES=(()=>{
   {id:"archive",label:"Archivar las pruebas y mantenerlas fuera de circulación"},
   {id:"witnesses",label:"Informar discretamente a los testigos implicados"}
  ];
+ // Rutas de historia alternativas sobre las mismas fuentes; nunca añaden una quinta prueba.
+ const alternatives=Object.freeze([
+  ...["passy-anticuario","hemeroteca-encuadernacion","elysee-notaria","bastilla-estudio","tuneles-electronica"].map(shop=>Object.freeze({shop,discipline:"Auspex",rank:3,cost:1,attr:"Percepción",skill:"Investigación",difficulty:6,label:"Examinar el objeto con El Toque del Espíritu"})),
+  ...["passy-conserjeria","stjuly-floristeria","stjuly-cafe","saintdenis-lavanderia","bastilla-bar","policia-cafeteria"].map(shop=>Object.freeze({shop,discipline:"Presencia",rank:1,cost:1,attr:"Carisma",skill:"Empatía",difficulty:7,label:"Entablar conversación con magnetismo sobrenatural"}))
+ ]);
  const nInt=(value,min,max)=>Math.max(min,Math.min(max,Number.isFinite(Number(value))?Math.floor(Number(value)):min));
  const night=game=>nInt(game?.clock?.night,1,100000);
- function empty(){return{evidence:[],attempts:{},resolution:null,completedNight:0,startedNight:0};}
+ function empty(){return{evidence:[],attempts:{},resolution:null,completedNight:0,startedNight:0,methods:{}};}
  function init(game){
   if(!game||typeof game!=="object")return {};
   const data=game.localCases&&typeof game.localCases==="object"&&!Array.isArray(game.localCases)?game.localCases:{};
@@ -47,6 +52,7 @@ window.VTM_LOCAL_CASES=(()=>{
     if(rawEvidence.includes(shop))r.evidence.push(shop);
     else break;
    }
+   for(const shop of r.evidence){const method=raw.methods?.[shop];if(method==="ordinary"||alternatives.some(a=>a.shop===shop&&a.discipline===method))r.methods[shop]=method;}
    const tries=raw.attempts&&typeof raw.attempts==="object"?raw.attempts:{};
    for(const shop of d.steps)if(Number.isFinite(Number(tries[shop]))&&Number(tries[shop])>0)r.attempts[shop]=nInt(tries[shop],1,100000);
    r.resolution=choices.some(c=>c.id===raw.resolution)?raw.resolution:null;
@@ -84,7 +90,7 @@ window.VTM_LOCAL_CASES=(()=>{
     priorEvidence:Array.isArray(game.localClues)&&game.localClues.includes(shop.id),
     blockedUntil:(game.localCases[caseId].attempts[shop.id]||0)>=night(game),index};
  }
- function attempt(game,shop,success){
+ function attempt(game,shop,success,method="ordinary"){
   const available=atShop(game,shop);
   if(!available?.eligible||available.blockedUntil)return null;
   const row=game.localCases[available.id];
@@ -92,7 +98,7 @@ window.VTM_LOCAL_CASES=(()=>{
   if(!success&&!available.priorEvidence)return{success:false,id:available.id,title:available.title,
     message:"No pudiste corroborar la pista. Podrás revisar esta fuente en otra noche."};
   if(row.evidence.length===0)row.startedNight=night(game);
-  row.evidence.push(shop.id);
+  row.evidence.push(shop.id);row.methods[shop.id]=method;
   if(!Array.isArray(game.localClues))game.localClues=[];
   if(!game.localClues.includes(shop.id))game.localClues.push(shop.id);
   const p=progress(game,available.id);
@@ -100,6 +106,22 @@ window.VTM_LOCAL_CASES=(()=>{
     message:shop.clue,
     next:p.nextShop?{id:p.nextShop.id,name:p.nextShop.name,district:p.nextShop.district}:null,
     ready:p.ready,count:p.count,total:p.total};
+ }
+ function alternativeReason(game,shop,route){
+  if(!alternatives.includes(route)||route.shop!==shop?.id)return "La Disciplina no se aplica a esta fuente.";
+  if(!game.embraced||Number(game.character?.disciplines?.[route.discipline]||0)<route.rank)return "No conocés este poder.";
+  if(game.scene!=="sidevenue"||game.sidevenue!==shop.id||game.combat?.active)return "Necesitás estar en ese establecimiento.";
+  const p=atShop(game,shop);
+  if(!p?.eligible||p.blockedUntil||p.priorEvidence)return "Esta fuente ya fue investigada o está pendiente otra noche.";
+  if((Number(game.mechanics?.blood)||0)<route.cost)return "No queda Vitae suficiente.";
+  return null;
+ }
+ function useAlternative(game,shop,route,roll){
+  if(alternativeReason(game,shop,route)||typeof roll?.success!=="boolean")return null;
+  const result=attempt(game,shop,roll.success,route.discipline);
+  if(!result)return null;
+  game.mechanics.blood-=route.cost;
+  return {...result,cost:route.cost,discipline:route.discipline};
  }
  function resolve(game,id,choice){
   const p=progress(game,id);
@@ -123,5 +145,5 @@ window.VTM_LOCAL_CASES=(()=>{
     maxEvidence:definitions.reduce((n,d)=>n+d.steps.length,0),
     cases:data};
  }
- return Object.freeze({definitions,byId,byShop,choices,init,progress,atShop,attempt,resolve,summary,version:"1.0"});
+ return Object.freeze({definitions,byId,byShop,choices,init,progress,atShop,attempt,alternatives,alternativeReason,useAlternative,resolve,summary,version:"1.0"});
 })();

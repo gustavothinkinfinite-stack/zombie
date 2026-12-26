@@ -11,6 +11,23 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
   assert.equal(await page.locator("#continueGame").isDisabled(),true,"Demo inicia sin guardados de jugador");
   await page.locator("#startNew").click();await page.locator("#creator-name").fill("QA demo privada");await page.locator("#nextStep").click();
   assert.match(await page.locator("#stepMark").innerText(),/PASO 2 \/ 6/);
+  // Verify every lazy runtime image exposed by the current illustrated modules.
+  const pictures=await page.evaluate(async()=>{
+   const out=[];
+   for(const id of ["passy","stjuly","elysee","hemeroteca","bastilla","saintdenis","policia","tuneles"]){
+    const obj=window.VTM_NOIR_BACKPLATE;if(!obj)break;let state=obj.status(id);
+    for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}
+    out.push({kind:"district",id,state});
+   }
+   for(const id of ["Toreador:house","Toreador:study","Toreador:quarters","venue:stjuly","case-apartment","case-garage","case-hideout","venue:elysee"]){
+    const obj=window.VTM_NOIR_INTERIORS;if(!obj)break;let state=obj.status(id);
+    for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}
+    out.push({kind:"interior",id,state});
+   }
+   return out;
+  });
+  assert.ok(pictures.every(p=>["ready","unavailable"].includes(p.state)),JSON.stringify(pictures));
+  console.log("DEMO ASSETS "+JSON.stringify(pictures));
   assert.equal(errors.length,0,errors.join("\n"));
   console.log("OK: demo extraída abre en localhost, sin partida previa, creador funcional");
  }finally{await browser.close();}

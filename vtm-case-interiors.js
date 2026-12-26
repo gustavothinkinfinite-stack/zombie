@@ -130,6 +130,8 @@ window.VTM_CASE_INTERIORS=(()=>{
  function draw(c,id,time=0,game=null){
   const p=byId(id);if(!p)return false;
   c.save?.();
+  const noir=window.VTM_NOIR_INTERIORS?.draw(c,id)===true;
+  if(noir){const A=window.VTM_NOIR_INTERIORS;A.title(c,p.title.toUpperCase());A.door(c,240,278,"SALIR");for(const s of p.spots){const disabled=s.id==="bapthiste"&&!(game?.combat?.records?.bapthiste==="won"&&!game?.elizabeth?.bapthisteOutcome);if(s.id!=="exit"&&!disabled){A.marker(c,s.x,s.y-8,"?");c.save();c.font="6.5px Georgia";c.textAlign="center";c.fillStyle="#ebd9b8";c.fillText(s.name,s.x,s.y-17);c.restore();}}c.restore?.();return true;}
   if(id==="case-apartment")apartment(c);
   else if(id==="case-garage")garage(c);
   else hideout(c,game);

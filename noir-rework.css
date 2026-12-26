@@ -3,7 +3,7 @@
 body{background:#090d14;color:var(--paper)}
 .mast-modern{border-radius:0;background:linear-gradient(90deg,#1d2029,#0c111a);border-color:#78614170;min-height:70px;box-shadow:none;margin-bottom:12px}
 .mast-modern .brand .sigil{border-radius:50%;background:#1c151d;border-color:#92784f;box-shadow:inset 0 0 0 3px #161b22;transform:none}
-.welcome:not(.hidden){min-height:clamp(490px,78vh,790px);position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;padding:clamp(26px,6vw,105px);border-radius:0;border:1px solid #9a7e5c70;overflow:hidden;background:linear-gradient(90deg,rgba(8,12,19,.96) 0%,rgba(8,12,19,.86) 32%,rgba(8,12,19,.38) 61%,rgba(8,12,19,.05) 100%),url("art-prototype/street.png") center / cover no-repeat}
+.welcome:not(.hidden){min-height:clamp(490px,78vh,790px);position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;padding:clamp(26px,6vw,105px);border-radius:0;border:1px solid #9a7e5c70;overflow:hidden;background:linear-gradient(90deg,rgba(8,12,19,.96) 0%,rgba(8,12,19,.86) 32%,rgba(8,12,19,.38) 61%,rgba(8,12,19,.05) 100%),url("art-prototype/street.webp") center / cover no-repeat}
 .welcome:before,.welcome:after{display:none}
 .welcome .ornament{font-size:.73rem;color:#d5b482;letter-spacing:.24em;margin-bottom:20px;max-width:100%}
 .welcome h1{font:normal clamp(45px,5.7vw,93px)/1.03 Georgia,serif;letter-spacing:-.045em;margin:0 0 24px;max-width:780px;color:#ead9c1}
@@ -24,7 +24,7 @@ body{background:#090d14;color:var(--paper)}
 .dialog-options button{border-radius:0}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #d3ac72;outline-offset:2px}
 #play #world{image-rendering:auto}
-@media(max-width:650px){.welcome:not(.hidden){min-height:600px;background:linear-gradient(90deg,#080c13eb,#080c1399),url("art-prototype/street.png") 42% center / cover no-repeat;padding:26px 20px}.welcome h1{font-size:clamp(38px,11vw,58px)}.welcome-actions{flex-direction:column;align-self:stretch}.welcome>p{font-size:16px}.welcome .tags{display:none}.mast-modern{padding:8px}.mast-modern .brand .sigil{width:42px;height:42px;line-height:40px;font-size:26px}}
+@media(max-width:650px){.welcome:not(.hidden){min-height:600px;background:linear-gradient(90deg,#080c13eb,#080c1399),url("art-prototype/street.webp") 42% center / cover no-repeat;padding:26px 20px}.welcome h1{font-size:clamp(38px,11vw,58px)}.welcome-actions{flex-direction:column;align-self:stretch}.welcome>p{font-size:16px}.welcome .tags{display:none}.mast-modern{padding:8px}.mast-modern .brand .sigil{width:42px;height:42px;line-height:40px;font-size:26px}}
 
 /* Horizontal phone: keep active play in viewport; side controls retain 44px hit targets. The status panels remain below and reachable by intentional scroll. */
 @media (orientation:landscape) and (max-height:550px) and (pointer:coarse){
@@ -50,3 +50,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 }
 
 #npcPortrait[data-noir-portrait]{image-rendering:auto}
+
+#noirSceneIllustration{display:block;width:100%;max-height:clamp(128px,30dvh,280px);aspect-ratio:3/2;object-fit:cover;object-position:center 54%;border:1px solid #8c684b;border-radius:2px;margin:0 0 12px;box-shadow:0 5px 22px #08080bcc}
+@media(max-height:520px) and (orientation:landscape){#noirSceneIllustration{max-height:122px;object-position:center 52%}}
