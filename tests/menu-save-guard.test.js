@@ -20,6 +20,7 @@ function pressMenu({saved,restored}){
  vm.runInNewContext(handlerSource,{
   $,save:()=>{calls.push("save");return saved;},
   load:()=>{calls.push("load");return restored;},
+  stopWalking:()=>calls.push("stopWalking"),
   show:id=>calls.push("show:"+id),
   notice:message=>calls.push("notice:"+message)
  });
@@ -41,6 +42,6 @@ assert.equal(unreadable.button.disabled,true);
 console.log("OK: si no se puede recuperar el guardado, el juego sigue abierto");
 
 const verified=pressMenu({saved:true,restored:{version:1,character:{clan:"Toreador"}}});
-assert.deepEqual(verified.calls,["save","load","show:welcome"]);
+assert.deepEqual(verified.calls,["save","load","stopWalking","show:welcome"]);
 assert.equal(verified.button.disabled,false);
 console.log("OK: sólo un guardado recuperable permite volver al menú");
