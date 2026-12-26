@@ -40,6 +40,7 @@ window.VTM_NOIR_ACTORS=(()=>{
    return {skin,hair:valid(get(a,'hair')?.color||o.hair||o.npc?.hair,"#29262b"),coat:valid(get(a,'coat')?.color||o.coat||o.npc?.color,"#45434b"),trim:valid(get(a,'coat')?.trim,"#887f76"),hairStyle:a?.hairstyle||o.hairstyle||"corto",detail:a?.detail||o.detail||"ninguno",clan:o.clan,embraced:!!o.embraced};
  }
  function draw(c,x,y,o={}){
+   if(o.appearance&&!o.npc&&!o.master&&!o.mapScale&&window.VTM_PAINTED_AVATAR?.draw(c,x,y,o))return true;
    if(!c?.ellipse||!c?.createLinearGradient||!c?.quadraticCurveTo)return false;
    const known=named[o.npc?.id||(o.master?"domitor-"+String(o.clan).toLowerCase():"")];
    const l={...look(o),...known},facing=o.facing||"down",side=facing==="left"||facing==="right",back=facing==="up";
