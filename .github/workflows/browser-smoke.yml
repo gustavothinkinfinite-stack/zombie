@@ -43,6 +43,7 @@ jobs:
           node tools/browser-post-verdict-probe.cjs
           node tools/browser-game-audio-probe.cjs
           node tools/browser-discipline-context-gates-probe.cjs
+          node tools/browser-atlas-continuity-probe.cjs
           node tests/browser-smoke.cjs
           node tools/browser-rework-probe.cjs
           node tools/browser-rpg-probe.cjs
@@ -143,6 +144,7 @@ jobs:
             browser-post-verdict-probe.json
             browser-game-audio-probe.json
             browser-discipline-context-gates-probe.json
+            browser-atlas-continuity-probe.json
             browser-budget-probe.json
             rework-*.png
           if-no-files-found: warn

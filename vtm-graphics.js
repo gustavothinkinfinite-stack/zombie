@@ -34,7 +34,7 @@ function registerBackplates(items,prefix){
    scenePictures[prefix+name]={url:"./"+url+"?v=escenarios-2",img:null,ready:false,loading:false,failed:false};
  }
 }
-registerBackplates({paris:"assets/paris-nocturno.svg"},"map:");
+registerBackplates({paris:"assets/paris-nocturno-bridge-fallback.svg"},"map:");
 registerBackplates(artScenes,"venue:");
 registerBackplates(artResidences,"residence:");
 registerBackplates(artRooms,"room:");
@@ -629,7 +629,9 @@ function drawCity(c,game,D,N,time,travel=null){
  // En la primera carga se muestra papel oscuro en vez de la vieja retícula.
  const noir=window.VTM_NOIR_CITY_MAP?.draw(c)===true;
  if(!noir&&!renderBackplate(c,"map:paris")){
-  if(typeof Image==="function")rect(c,0,0,W,H,"#1c2833");
+  const routeMap=window.VTM_ATLAS_NAV;
+  if(routeMap){rect(c,0,0,W,H,"#1c2833");const [north,south]=routeMap.water;rect(c,0,north,W,south-north,"#12334d");rect(c,0,north-1,W,1,"#849299");rect(c,0,south,W,1,"#849299");if(c.beginPath){c.save();c.strokeStyle="#71828a66";c.lineWidth=1;for(const [a,b] of routeMap.edges){const p=routeMap.nodes[a],q=routeMap.nodes[b];c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke();}c.restore();}for(const [lo,hi] of routeMap.bridgeBands){rect(c,lo,north,hi-lo,south-north,"#ac9873");rect(c,lo,north,1,south-north,"#ddd0a9");rect(c,hi-1,north,1,south-north,"#ddd0a9");}}
+  else if(typeof Image==="function")rect(c,0,0,W,H,"#1c2833");
   else drawCached(c,"paris",cityBackground);
  }
  window.VTM_NOIR_CITY_MAP?.route(c,game,travel);if(noir){c.save();c.font="italic 8px Georgia";c.fillStyle="#dfdcc9a8";c.textAlign="center";c.fillText("LA SEINE",39,198);c.strokeStyle="#d1b9937a";c.lineWidth=.55;c.beginPath();c.moveTo(464,8);c.lineTo(464,26);c.moveTo(455,17);c.lineTo(473,17);c.stroke();c.fillStyle="#e7d4b6";c.font="6px Georgia";c.fillText("N",464,6);c.restore();}

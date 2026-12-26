@@ -1,0 +1,1458 @@
+{
+  "notice": "PRECONTRACT only, symbolic atlas coordinates; no runtime. Preserve D.locations/hitboxes/saves. Visible bridge centerlines approximated from approved atlas.",
+  "water": [
+    173,
+    208
+  ],
+  "bridgeBands": [
+    [
+      95,
+      111
+    ],
+    [
+      230,
+      246
+    ],
+    [
+      369,
+      385
+    ]
+  ],
+  "nodes": {
+    "destination:hemeroteca": {
+      "x": 149.52380952380952,
+      "y": 83.75
+    },
+    "destination:stjuly": {
+      "x": 282.85714285714283,
+      "y": 85
+    },
+    "destination:elysee": {
+      "x": 417.85714285714283,
+      "y": 94.75
+    },
+    "destination:saintdenis": {
+      "x": 427.38095238095235,
+      "y": 228.5
+    },
+    "destination:tuneles": {
+      "x": 267.38095238095235,
+      "y": 239.75
+    },
+    "destination:policia": {
+      "x": 127.85714285714285,
+      "y": 232.5
+    },
+    "destination:passy": {
+      "x": 361.4285714285714,
+      "y": 163
+    },
+    "destination:bastilla": {
+      "x": 188.33333333333331,
+      "y": 154.75
+    },
+    "destination:residencia": {
+      "x": 46,
+      "y": 269
+    },
+    "bol103": {
+      "x": 103,
+      "y": 124
+    },
+    "bol150": {
+      "x": 150,
+      "y": 124
+    },
+    "bol238": {
+      "x": 238,
+      "y": 124
+    },
+    "bol283": {
+      "x": 283,
+      "y": 124
+    },
+    "bol376": {
+      "x": 376,
+      "y": 124
+    },
+    "bol418": {
+      "x": 418,
+      "y": 124
+    },
+    "n103": {
+      "x": 103,
+      "y": 170
+    },
+    "n188": {
+      "x": 188,
+      "y": 170
+    },
+    "n238": {
+      "x": 238,
+      "y": 170
+    },
+    "n361": {
+      "x": 361,
+      "y": 170
+    },
+    "n376": {
+      "x": 376,
+      "y": 170
+    },
+    "s103": {
+      "x": 103,
+      "y": 212
+    },
+    "s128": {
+      "x": 128,
+      "y": 212
+    },
+    "s238": {
+      "x": 238,
+      "y": 212
+    },
+    "s267": {
+      "x": 267,
+      "y": 212
+    },
+    "s376": {
+      "x": 376,
+      "y": 212
+    },
+    "s427": {
+      "x": 427,
+      "y": 212
+    },
+    "lower103": {
+      "x": 103,
+      "y": 269
+    },
+    "lower238": {
+      "x": 238,
+      "y": 240
+    },
+    "bol188": {
+      "x": 188,
+      "y": 124
+    },
+    "lower103mid": {
+      "x": 103,
+      "y": 232
+    }
+  },
+  "edges": [
+    [
+      "bol103",
+      "bol150"
+    ],
+    [
+      "bol238",
+      "bol283"
+    ],
+    [
+      "bol283",
+      "bol376"
+    ],
+    [
+      "bol376",
+      "bol418"
+    ],
+    [
+      "n103",
+      "n188"
+    ],
+    [
+      "n188",
+      "n238"
+    ],
+    [
+      "n238",
+      "n361"
+    ],
+    [
+      "n361",
+      "n376"
+    ],
+    [
+      "s103",
+      "s128"
+    ],
+    [
+      "s128",
+      "s238"
+    ],
+    [
+      "s238",
+      "s267"
+    ],
+    [
+      "s267",
+      "s376"
+    ],
+    [
+      "s376",
+      "s427"
+    ],
+    [
+      "bol103",
+      "n103"
+    ],
+    [
+      "n103",
+      "s103"
+    ],
+    [
+      "bol238",
+      "n238"
+    ],
+    [
+      "n238",
+      "s238"
+    ],
+    [
+      "bol376",
+      "n376"
+    ],
+    [
+      "n376",
+      "s376"
+    ],
+    [
+      "destination:hemeroteca",
+      "bol150"
+    ],
+    [
+      "destination:stjuly",
+      "bol283"
+    ],
+    [
+      "destination:elysee",
+      "bol418"
+    ],
+    [
+      "destination:passy",
+      "n361"
+    ],
+    [
+      "destination:bastilla",
+      "n188"
+    ],
+    [
+      "destination:policia",
+      "s128"
+    ],
+    [
+      "destination:saintdenis",
+      "s427"
+    ],
+    [
+      "destination:tuneles",
+      "lower238"
+    ],
+    [
+      "destination:residencia",
+      "lower103"
+    ],
+    [
+      "s238",
+      "lower238"
+    ],
+    [
+      "bol150",
+      "bol188"
+    ],
+    [
+      "bol188",
+      "bol238"
+    ],
+    [
+      "bol188",
+      "destination:bastilla"
+    ],
+    [
+      "s103",
+      "lower103mid"
+    ],
+    [
+      "lower103mid",
+      "lower103"
+    ],
+    [
+      "lower103mid",
+      "destination:policia"
+    ]
+  ],
+  "routeQA": {
+    "count": 72,
+    "edges": 35,
+    "nodes": 30,
+    "bridgeEdges": 3,
+    "offBridgeEdges": 0,
+    "crossBankDirectedRoutes": 40,
+    "minLength": 109,
+    "maxLength": 546.25,
+    "maxStretch": 1.9
+  },
+  "routes": [
+    {
+      "from": "hemeroteca",
+      "to": "stjuly",
+      "route": [
+        "destination:hemeroteca",
+        "bol150",
+        "bol188",
+        "bol238",
+        "bol283",
+        "destination:stjuly"
+      ],
+      "length": 212.25,
+      "stretch": 1.592,
+      "crossesRiver": false
+    },
+    {
+      "from": "hemeroteca",
+      "to": "elysee",
+      "route": [
+        "destination:hemeroteca",
+        "bol150",
+        "bol188",
+        "bol238",
+        "bol283",
+        "bol376",
+        "bol418",
+        "destination:elysee"
+      ],
+      "length": 337.5,
+      "stretch": 1.257,
+      "crossesRiver": false
+    },
+    {
+      "from": "hemeroteca",
+      "to": "saintdenis",
+      "route": [
+        "destination:hemeroteca",
+        "bol150",
+        "bol188",
+        "bol238",
+        "n238",
+        "s238",
+        "s267",
+        "s376",
+        "s427",
+        "destination:saintdenis"
+      ],
+      "length": 421.76,
+      "stretch": 1.346,
+      "crossesRiver": true
+    },
+    {
+      "from": "hemeroteca",
+      "to": "tuneles",
+      "route": [
+        "destination:hemeroteca",
+        "bol150",
+        "bol188",
+        "bol238",
+        "n238",
+        "s238",
+        "lower238",
+        "destination:tuneles"
+      ],
+      "length": 273.63,
+      "stretch": 1.4,
+      "crossesRiver": true
+    },
+    {
+      "from": "hemeroteca",
+      "to": "policia",
+      "route": [
+        "destination:hemeroteca",
+        "bol150",
+        "bol103",
+        "n103",
+        "s103",
+        "lower103mid",
+        "destination:policia"
+      ],
+      "length": 220.11,
+      "stretch": 1.464,
+      "crossesRiver": true
+    },
+    {
+      "from": "hemeroteca",
+      "to": "passy",
+      "route": [
+        "destination:hemeroteca",
+        "bol150",
+        "bol188",
+        "bol238",
+        "n238",
+        "n361",
+        "destination:passy"
+      ],
+      "length": 304.27,
+      "stretch": 1.345,
+      "crossesRiver": false
+    },
+    {
+      "from": "hemeroteca",
+      "to": "bastilla",
+      "route": [
+        "destination:hemeroteca",
+        "bol150",
+        "bol188",
+        "destination:bastilla"
+      ],
+      "length": 109,
+      "stretch": 1.347,
+      "crossesRiver": false
+    },
+    {
+      "from": "hemeroteca",
+      "to": "residencia",
+      "route": [
+        "destination:hemeroteca",
+        "bol150",
+        "bol103",
+        "n103",
+        "s103",
+        "lower103mid",
+        "lower103",
+        "destination:residencia"
+      ],
+      "length": 289.25,
+      "stretch": 1.363,
+      "crossesRiver": true
+    },
+    {
+      "from": "stjuly",
+      "to": "hemeroteca",
+      "route": [
+        "destination:stjuly",
+        "bol283",
+        "bol238",
+        "bol188",
+        "bol150",
+        "destination:hemeroteca"
+      ],
+      "length": 212.25,
+      "stretch": 1.592,
+      "crossesRiver": false
+    },
+    {
+      "from": "stjuly",
+      "to": "elysee",
+      "route": [
+        "destination:stjuly",
+        "bol283",
+        "bol376",
+        "bol418",
+        "destination:elysee"
+      ],
+      "length": 203.25,
+      "stretch": 1.502,
+      "crossesRiver": false
+    },
+    {
+      "from": "stjuly",
+      "to": "saintdenis",
+      "route": [
+        "destination:stjuly",
+        "bol283",
+        "bol376",
+        "n376",
+        "s376",
+        "s427",
+        "destination:saintdenis"
+      ],
+      "length": 287.5,
+      "stretch": 1.412,
+      "crossesRiver": true
+    },
+    {
+      "from": "stjuly",
+      "to": "tuneles",
+      "route": [
+        "destination:stjuly",
+        "bol283",
+        "bol238",
+        "n238",
+        "s238",
+        "lower238",
+        "destination:tuneles"
+      ],
+      "length": 229.38,
+      "stretch": 1.475,
+      "crossesRiver": true
+    },
+    {
+      "from": "stjuly",
+      "to": "policia",
+      "route": [
+        "destination:stjuly",
+        "bol283",
+        "bol238",
+        "n238",
+        "s238",
+        "s128",
+        "destination:policia"
+      ],
+      "length": 302.5,
+      "stretch": 1.414,
+      "crossesRiver": true
+    },
+    {
+      "from": "stjuly",
+      "to": "passy",
+      "route": [
+        "destination:stjuly",
+        "bol283",
+        "bol376",
+        "n376",
+        "n361",
+        "destination:passy"
+      ],
+      "length": 200.01,
+      "stretch": 1.807,
+      "crossesRiver": false
+    },
+    {
+      "from": "stjuly",
+      "to": "bastilla",
+      "route": [
+        "destination:stjuly",
+        "bol283",
+        "bol238",
+        "bol188",
+        "destination:bastilla"
+      ],
+      "length": 164.75,
+      "stretch": 1.402,
+      "crossesRiver": false
+    },
+    {
+      "from": "stjuly",
+      "to": "residencia",
+      "route": [
+        "destination:stjuly",
+        "bol283",
+        "bol238",
+        "n238",
+        "n188",
+        "n103",
+        "s103",
+        "lower103mid",
+        "lower103",
+        "destination:residencia"
+      ],
+      "length": 421,
+      "stretch": 1.404,
+      "crossesRiver": true
+    },
+    {
+      "from": "elysee",
+      "to": "hemeroteca",
+      "route": [
+        "destination:elysee",
+        "bol418",
+        "bol376",
+        "bol283",
+        "bol238",
+        "bol188",
+        "bol150",
+        "destination:hemeroteca"
+      ],
+      "length": 337.5,
+      "stretch": 1.257,
+      "crossesRiver": false
+    },
+    {
+      "from": "elysee",
+      "to": "stjuly",
+      "route": [
+        "destination:elysee",
+        "bol418",
+        "bol376",
+        "bol283",
+        "destination:stjuly"
+      ],
+      "length": 203.25,
+      "stretch": 1.502,
+      "crossesRiver": false
+    },
+    {
+      "from": "elysee",
+      "to": "saintdenis",
+      "route": [
+        "destination:elysee",
+        "bol418",
+        "bol376",
+        "n376",
+        "s376",
+        "s427",
+        "destination:saintdenis"
+      ],
+      "length": 226.75,
+      "stretch": 1.691,
+      "crossesRiver": true
+    },
+    {
+      "from": "elysee",
+      "to": "tuneles",
+      "route": [
+        "destination:elysee",
+        "bol418",
+        "bol376",
+        "n376",
+        "n361",
+        "n238",
+        "s238",
+        "lower238",
+        "destination:tuneles"
+      ],
+      "length": 354.63,
+      "stretch": 1.697,
+      "crossesRiver": true
+    },
+    {
+      "from": "elysee",
+      "to": "policia",
+      "route": [
+        "destination:elysee",
+        "bol418",
+        "bol376",
+        "n376",
+        "n361",
+        "n238",
+        "s238",
+        "s128",
+        "destination:policia"
+      ],
+      "length": 427.75,
+      "stretch": 1.332,
+      "crossesRiver": true
+    },
+    {
+      "from": "elysee",
+      "to": "passy",
+      "route": [
+        "destination:elysee",
+        "bol418",
+        "bol376",
+        "n376",
+        "n361",
+        "destination:passy"
+      ],
+      "length": 139.26,
+      "stretch": 1.573,
+      "crossesRiver": false
+    },
+    {
+      "from": "elysee",
+      "to": "bastilla",
+      "route": [
+        "destination:elysee",
+        "bol418",
+        "bol376",
+        "bol283",
+        "bol238",
+        "bol188",
+        "destination:bastilla"
+      ],
+      "length": 290,
+      "stretch": 1.222,
+      "crossesRiver": false
+    },
+    {
+      "from": "elysee",
+      "to": "residencia",
+      "route": [
+        "destination:elysee",
+        "bol418",
+        "bol376",
+        "n376",
+        "n361",
+        "n238",
+        "n188",
+        "n103",
+        "s103",
+        "lower103mid",
+        "lower103",
+        "destination:residencia"
+      ],
+      "length": 546.25,
+      "stretch": 1.33,
+      "crossesRiver": true
+    },
+    {
+      "from": "saintdenis",
+      "to": "hemeroteca",
+      "route": [
+        "destination:saintdenis",
+        "s427",
+        "s376",
+        "n376",
+        "n361",
+        "n238",
+        "bol238",
+        "bol188",
+        "bol150",
+        "destination:hemeroteca"
+      ],
+      "length": 421.76,
+      "stretch": 1.346,
+      "crossesRiver": true
+    },
+    {
+      "from": "saintdenis",
+      "to": "stjuly",
+      "route": [
+        "destination:saintdenis",
+        "s427",
+        "s376",
+        "n376",
+        "bol376",
+        "bol283",
+        "destination:stjuly"
+      ],
+      "length": 287.5,
+      "stretch": 1.412,
+      "crossesRiver": true
+    },
+    {
+      "from": "saintdenis",
+      "to": "elysee",
+      "route": [
+        "destination:saintdenis",
+        "s427",
+        "s376",
+        "n376",
+        "bol376",
+        "bol418",
+        "destination:elysee"
+      ],
+      "length": 226.75,
+      "stretch": 1.691,
+      "crossesRiver": true
+    },
+    {
+      "from": "saintdenis",
+      "to": "tuneles",
+      "route": [
+        "destination:saintdenis",
+        "s427",
+        "s376",
+        "s267",
+        "s238",
+        "lower238",
+        "destination:tuneles"
+      ],
+      "length": 262.89,
+      "stretch": 1.639,
+      "crossesRiver": false
+    },
+    {
+      "from": "saintdenis",
+      "to": "policia",
+      "route": [
+        "destination:saintdenis",
+        "s427",
+        "s376",
+        "s267",
+        "s238",
+        "s128",
+        "destination:policia"
+      ],
+      "length": 336,
+      "stretch": 1.122,
+      "crossesRiver": false
+    },
+    {
+      "from": "saintdenis",
+      "to": "passy",
+      "route": [
+        "destination:saintdenis",
+        "s427",
+        "s376",
+        "n376",
+        "n361",
+        "destination:passy"
+      ],
+      "length": 131.52,
+      "stretch": 1.415,
+      "crossesRiver": true
+    },
+    {
+      "from": "saintdenis",
+      "to": "bastilla",
+      "route": [
+        "destination:saintdenis",
+        "s427",
+        "s376",
+        "n376",
+        "n361",
+        "n238",
+        "n188",
+        "destination:bastilla"
+      ],
+      "length": 312.76,
+      "stretch": 1.25,
+      "crossesRiver": true
+    },
+    {
+      "from": "saintdenis",
+      "to": "residencia",
+      "route": [
+        "destination:saintdenis",
+        "s427",
+        "s376",
+        "s267",
+        "s238",
+        "s128",
+        "s103",
+        "lower103mid",
+        "lower103",
+        "destination:residencia"
+      ],
+      "length": 454.5,
+      "stretch": 1.185,
+      "crossesRiver": false
+    },
+    {
+      "from": "tuneles",
+      "to": "hemeroteca",
+      "route": [
+        "destination:tuneles",
+        "lower238",
+        "s238",
+        "n238",
+        "bol238",
+        "bol188",
+        "bol150",
+        "destination:hemeroteca"
+      ],
+      "length": 273.63,
+      "stretch": 1.4,
+      "crossesRiver": true
+    },
+    {
+      "from": "tuneles",
+      "to": "stjuly",
+      "route": [
+        "destination:tuneles",
+        "lower238",
+        "s238",
+        "n238",
+        "bol238",
+        "bol283",
+        "destination:stjuly"
+      ],
+      "length": 229.38,
+      "stretch": 1.475,
+      "crossesRiver": true
+    },
+    {
+      "from": "tuneles",
+      "to": "elysee",
+      "route": [
+        "destination:tuneles",
+        "lower238",
+        "s238",
+        "n238",
+        "bol238",
+        "bol283",
+        "bol376",
+        "bol418",
+        "destination:elysee"
+      ],
+      "length": 354.63,
+      "stretch": 1.697,
+      "crossesRiver": true
+    },
+    {
+      "from": "tuneles",
+      "to": "saintdenis",
+      "route": [
+        "destination:tuneles",
+        "lower238",
+        "s238",
+        "s267",
+        "s376",
+        "s427",
+        "destination:saintdenis"
+      ],
+      "length": 262.89,
+      "stretch": 1.639,
+      "crossesRiver": false
+    },
+    {
+      "from": "tuneles",
+      "to": "policia",
+      "route": [
+        "destination:tuneles",
+        "lower238",
+        "s238",
+        "s128",
+        "destination:policia"
+      ],
+      "length": 187.88,
+      "stretch": 1.345,
+      "crossesRiver": false
+    },
+    {
+      "from": "tuneles",
+      "to": "passy",
+      "route": [
+        "destination:tuneles",
+        "lower238",
+        "s238",
+        "n238",
+        "n361",
+        "destination:passy"
+      ],
+      "length": 229.4,
+      "stretch": 1.89,
+      "crossesRiver": true
+    },
+    {
+      "from": "tuneles",
+      "to": "bastilla",
+      "route": [
+        "destination:tuneles",
+        "lower238",
+        "s238",
+        "n238",
+        "n188",
+        "destination:bastilla"
+      ],
+      "length": 164.64,
+      "stretch": 1.418,
+      "crossesRiver": true
+    },
+    {
+      "from": "tuneles",
+      "to": "residencia",
+      "route": [
+        "destination:tuneles",
+        "lower238",
+        "s238",
+        "s128",
+        "s103",
+        "lower103mid",
+        "lower103",
+        "destination:residencia"
+      ],
+      "length": 306.38,
+      "stretch": 1.372,
+      "crossesRiver": false
+    },
+    {
+      "from": "policia",
+      "to": "hemeroteca",
+      "route": [
+        "destination:policia",
+        "lower103mid",
+        "s103",
+        "n103",
+        "bol103",
+        "bol150",
+        "destination:hemeroteca"
+      ],
+      "length": 220.11,
+      "stretch": 1.464,
+      "crossesRiver": true
+    },
+    {
+      "from": "policia",
+      "to": "stjuly",
+      "route": [
+        "destination:policia",
+        "s128",
+        "s238",
+        "n238",
+        "bol238",
+        "bol283",
+        "destination:stjuly"
+      ],
+      "length": 302.5,
+      "stretch": 1.414,
+      "crossesRiver": true
+    },
+    {
+      "from": "policia",
+      "to": "elysee",
+      "route": [
+        "destination:policia",
+        "s128",
+        "s238",
+        "n238",
+        "bol238",
+        "bol283",
+        "bol376",
+        "bol418",
+        "destination:elysee"
+      ],
+      "length": 427.75,
+      "stretch": 1.332,
+      "crossesRiver": true
+    },
+    {
+      "from": "policia",
+      "to": "saintdenis",
+      "route": [
+        "destination:policia",
+        "s128",
+        "s238",
+        "s267",
+        "s376",
+        "s427",
+        "destination:saintdenis"
+      ],
+      "length": 336,
+      "stretch": 1.122,
+      "crossesRiver": false
+    },
+    {
+      "from": "policia",
+      "to": "tuneles",
+      "route": [
+        "destination:policia",
+        "s128",
+        "s238",
+        "lower238",
+        "destination:tuneles"
+      ],
+      "length": 187.88,
+      "stretch": 1.345,
+      "crossesRiver": false
+    },
+    {
+      "from": "policia",
+      "to": "passy",
+      "route": [
+        "destination:policia",
+        "s128",
+        "s238",
+        "n238",
+        "n361",
+        "destination:passy"
+      ],
+      "length": 302.51,
+      "stretch": 1.241,
+      "crossesRiver": true
+    },
+    {
+      "from": "policia",
+      "to": "bastilla",
+      "route": [
+        "destination:policia",
+        "lower103mid",
+        "s103",
+        "n103",
+        "n188",
+        "destination:bastilla"
+      ],
+      "length": 187.12,
+      "stretch": 1.9,
+      "crossesRiver": true
+    },
+    {
+      "from": "policia",
+      "to": "residencia",
+      "route": [
+        "destination:policia",
+        "lower103mid",
+        "lower103",
+        "destination:residencia"
+      ],
+      "length": 118.86,
+      "stretch": 1.326,
+      "crossesRiver": false
+    },
+    {
+      "from": "passy",
+      "to": "hemeroteca",
+      "route": [
+        "destination:passy",
+        "n361",
+        "n238",
+        "bol238",
+        "bol188",
+        "bol150",
+        "destination:hemeroteca"
+      ],
+      "length": 304.27,
+      "stretch": 1.345,
+      "crossesRiver": false
+    },
+    {
+      "from": "passy",
+      "to": "stjuly",
+      "route": [
+        "destination:passy",
+        "n361",
+        "n376",
+        "bol376",
+        "bol283",
+        "destination:stjuly"
+      ],
+      "length": 200.01,
+      "stretch": 1.807,
+      "crossesRiver": false
+    },
+    {
+      "from": "passy",
+      "to": "elysee",
+      "route": [
+        "destination:passy",
+        "n361",
+        "n376",
+        "bol376",
+        "bol418",
+        "destination:elysee"
+      ],
+      "length": 139.26,
+      "stretch": 1.573,
+      "crossesRiver": false
+    },
+    {
+      "from": "passy",
+      "to": "saintdenis",
+      "route": [
+        "destination:passy",
+        "n361",
+        "n376",
+        "s376",
+        "s427",
+        "destination:saintdenis"
+      ],
+      "length": 131.52,
+      "stretch": 1.415,
+      "crossesRiver": true
+    },
+    {
+      "from": "passy",
+      "to": "tuneles",
+      "route": [
+        "destination:passy",
+        "n361",
+        "n238",
+        "s238",
+        "lower238",
+        "destination:tuneles"
+      ],
+      "length": 229.4,
+      "stretch": 1.89,
+      "crossesRiver": true
+    },
+    {
+      "from": "passy",
+      "to": "policia",
+      "route": [
+        "destination:passy",
+        "n361",
+        "n238",
+        "s238",
+        "s128",
+        "destination:policia"
+      ],
+      "length": 302.51,
+      "stretch": 1.241,
+      "crossesRiver": true
+    },
+    {
+      "from": "passy",
+      "to": "bastilla",
+      "route": [
+        "destination:passy",
+        "n361",
+        "n238",
+        "n188",
+        "destination:bastilla"
+      ],
+      "length": 195.27,
+      "stretch": 1.127,
+      "crossesRiver": false
+    },
+    {
+      "from": "passy",
+      "to": "residencia",
+      "route": [
+        "destination:passy",
+        "n361",
+        "n238",
+        "n188",
+        "n103",
+        "s103",
+        "lower103mid",
+        "lower103",
+        "destination:residencia"
+      ],
+      "length": 421.01,
+      "stretch": 1.265,
+      "crossesRiver": true
+    },
+    {
+      "from": "bastilla",
+      "to": "hemeroteca",
+      "route": [
+        "destination:bastilla",
+        "bol188",
+        "bol150",
+        "destination:hemeroteca"
+      ],
+      "length": 109,
+      "stretch": 1.347,
+      "crossesRiver": false
+    },
+    {
+      "from": "bastilla",
+      "to": "stjuly",
+      "route": [
+        "destination:bastilla",
+        "bol188",
+        "bol238",
+        "bol283",
+        "destination:stjuly"
+      ],
+      "length": 164.75,
+      "stretch": 1.402,
+      "crossesRiver": false
+    },
+    {
+      "from": "bastilla",
+      "to": "elysee",
+      "route": [
+        "destination:bastilla",
+        "bol188",
+        "bol238",
+        "bol283",
+        "bol376",
+        "bol418",
+        "destination:elysee"
+      ],
+      "length": 290,
+      "stretch": 1.222,
+      "crossesRiver": false
+    },
+    {
+      "from": "bastilla",
+      "to": "saintdenis",
+      "route": [
+        "destination:bastilla",
+        "n188",
+        "n238",
+        "s238",
+        "s267",
+        "s376",
+        "s427",
+        "destination:saintdenis"
+      ],
+      "length": 312.76,
+      "stretch": 1.25,
+      "crossesRiver": true
+    },
+    {
+      "from": "bastilla",
+      "to": "tuneles",
+      "route": [
+        "destination:bastilla",
+        "n188",
+        "n238",
+        "s238",
+        "lower238",
+        "destination:tuneles"
+      ],
+      "length": 164.64,
+      "stretch": 1.418,
+      "crossesRiver": true
+    },
+    {
+      "from": "bastilla",
+      "to": "policia",
+      "route": [
+        "destination:bastilla",
+        "n188",
+        "n103",
+        "s103",
+        "lower103mid",
+        "destination:policia"
+      ],
+      "length": 187.12,
+      "stretch": 1.9,
+      "crossesRiver": true
+    },
+    {
+      "from": "bastilla",
+      "to": "passy",
+      "route": [
+        "destination:bastilla",
+        "n188",
+        "n238",
+        "n361",
+        "destination:passy"
+      ],
+      "length": 195.27,
+      "stretch": 1.127,
+      "crossesRiver": false
+    },
+    {
+      "from": "bastilla",
+      "to": "residencia",
+      "route": [
+        "destination:bastilla",
+        "n188",
+        "n103",
+        "s103",
+        "lower103mid",
+        "lower103",
+        "destination:residencia"
+      ],
+      "length": 256.25,
+      "stretch": 1.404,
+      "crossesRiver": true
+    },
+    {
+      "from": "residencia",
+      "to": "hemeroteca",
+      "route": [
+        "destination:residencia",
+        "lower103",
+        "lower103mid",
+        "s103",
+        "n103",
+        "bol103",
+        "bol150",
+        "destination:hemeroteca"
+      ],
+      "length": 289.25,
+      "stretch": 1.363,
+      "crossesRiver": true
+    },
+    {
+      "from": "residencia",
+      "to": "stjuly",
+      "route": [
+        "destination:residencia",
+        "lower103",
+        "lower103mid",
+        "s103",
+        "n103",
+        "bol103",
+        "bol150",
+        "bol188",
+        "bol238",
+        "bol283",
+        "destination:stjuly"
+      ],
+      "length": 421,
+      "stretch": 1.404,
+      "crossesRiver": true
+    },
+    {
+      "from": "residencia",
+      "to": "elysee",
+      "route": [
+        "destination:residencia",
+        "lower103",
+        "lower103mid",
+        "s103",
+        "n103",
+        "bol103",
+        "bol150",
+        "bol188",
+        "bol238",
+        "bol283",
+        "bol376",
+        "bol418",
+        "destination:elysee"
+      ],
+      "length": 546.25,
+      "stretch": 1.33,
+      "crossesRiver": true
+    },
+    {
+      "from": "residencia",
+      "to": "saintdenis",
+      "route": [
+        "destination:residencia",
+        "lower103",
+        "lower103mid",
+        "s103",
+        "s128",
+        "s238",
+        "s267",
+        "s376",
+        "s427",
+        "destination:saintdenis"
+      ],
+      "length": 454.5,
+      "stretch": 1.185,
+      "crossesRiver": false
+    },
+    {
+      "from": "residencia",
+      "to": "tuneles",
+      "route": [
+        "destination:residencia",
+        "lower103",
+        "lower103mid",
+        "s103",
+        "s128",
+        "s238",
+        "lower238",
+        "destination:tuneles"
+      ],
+      "length": 306.38,
+      "stretch": 1.372,
+      "crossesRiver": false
+    },
+    {
+      "from": "residencia",
+      "to": "policia",
+      "route": [
+        "destination:residencia",
+        "lower103",
+        "lower103mid",
+        "destination:policia"
+      ],
+      "length": 118.86,
+      "stretch": 1.326,
+      "crossesRiver": false
+    },
+    {
+      "from": "residencia",
+      "to": "passy",
+      "route": [
+        "destination:residencia",
+        "lower103",
+        "lower103mid",
+        "s103",
+        "n103",
+        "n188",
+        "n238",
+        "n361",
+        "destination:passy"
+      ],
+      "length": 421.01,
+      "stretch": 1.265,
+      "crossesRiver": true
+    },
+    {
+      "from": "residencia",
+      "to": "bastilla",
+      "route": [
+        "destination:residencia",
+        "lower103",
+        "lower103mid",
+        "s103",
+        "n103",
+        "n188",
+        "destination:bastilla"
+      ],
+      "length": 256.25,
+      "stretch": 1.404,
+      "crossesRiver": true
+    }
+  ]
+}

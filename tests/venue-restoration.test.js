@@ -16,7 +16,7 @@ const source=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8");
 const start=source.indexOf(" function expandSave(){");
 const end=source.indexOf("\n function enterGame(){",start);
 assert.ok(start>=0&&end>start,"La migración debe estar disponible");
-const migration=source.slice(start,end);
+const a=source.indexOf(" function atlasDestination("),b=source.indexOf(" function enterDistrict(",a);assert.ok(a>=0&&b>a);const migration=source.slice(a,b)+"\n"+source.slice(start,end);
 const fixture=()=>({
  version:1,scene:"venue",venue:"interior-retirado",venueReturn:null,
  x:240,y:237,cityPos:{x:46,y:267},district:"passy",
