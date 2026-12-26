@@ -1,0 +1,5 @@
+# Elíseo E1 · recinto ceremonial medido
+
+Base C26A dd7b560ec674e717d044c31d6286ea41110d1e07 exacta verde Quality130/130 y Chromium51996938724. Arte aislado 665e7baff0f17fe6a32e07f518d5af2db53abe10, cinco hunks layout, interiors, character-art, graphics contraste sin mover label legacy y atmosphere. Calle Elíseo queda legado intacto, no nuevo destino ni NPC. Guardiana identidad existente, master:true/seated:false, pública 20–04; EP47 autorización/presencia/tiempo intactos. Workfield protocolo y display estatua. Escala 36u/m/clearance11 puerta54u.
+
+V8 P real 30/30 trayectos por seis puntos,10609 muestras segmentos .5u; N roles reales, placa 960×600 y Guardiana cutout grounded. Fixtures históricos que ubicaban NPC en antiguo (240,145) actualizados al ancla semántica medida sin relajar permisos/horario/tiempo; browser físico nueva escena, fallback/migración, móvil, conversación, regreso, EP47 y fresh completo. WebPs runtime seleccionados; PNG fuentes preservados en rama arte, no demo. No producción ni gate afirmado hasta finalizar.

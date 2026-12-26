@@ -45,6 +45,7 @@ jobs:
           node tools/browser-passy-metric-probe.cjs
           node tools/browser-tuneles-metric-probe.cjs
           node tools/browser-passy-venue-probe.cjs
+          node tools/browser-elysee-venue-probe.cjs
           node tools/browser-post-verdict-probe.cjs
           node tools/browser-post-verdict-power-probe.cjs
           node tools/browser-game-audio-probe.cjs
@@ -153,6 +154,7 @@ jobs:
             browser-passy-metric-probe.json
             browser-tuneles-metric-probe.json
             browser-passy-venue-probe.json
+            browser-elysee-venue-probe.json
             browser-post-verdict-probe.json
             browser-post-verdict-power-probe.json
             browser-game-audio-probe.json

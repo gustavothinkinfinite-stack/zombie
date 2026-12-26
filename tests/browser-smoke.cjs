@@ -278,7 +278,7 @@ if(verifyBrowserAssets){
     ep.on("pageerror",error=>epErrors.push(String(error)));
     const source=await page.evaluate(saveKey=>JSON.parse(localStorage.getItem(saveKey)),key);
     assert.ok(source&&source.version===1,"Se necesita una partida compatible para EP/47");
-    source.scene="venue";source.venue="elysee";source.district=null;source.x=240;source.y=145;source.access={...(source.access||{}),elysee:true};source.clock={...(source.clock||{}),minutes:1300};
+    source.scene="venue";source.venue="elysee";source.district=null;source.x=315;source.y=129;source.access={...(source.access||{}),elysee:true};source.clock={...(source.clock||{}),minutes:1300};
     source.elizabeth={status:"reported",evidence:["apartment","police"],history:[]};
     source.parkerDossier={};
     delete source.parkerPolitics;

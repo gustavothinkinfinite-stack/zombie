@@ -95,7 +95,7 @@ const routes=["xxiv-confirm","xxiv-rollback","xxiv-unrelated","xxv-historical","
     // Valid new documentary hearing. Positions are solely synthetic, UI click is actual.
     async function position(scene,venue,x,y,minutes,authorized){
      await close();
-     await page.evaluate(({KEY,scene,venue,x,y,minutes,authorized})=>{const g=JSON.parse(localStorage.getItem(KEY));Object.assign(g,{scene,venue,x,y});g.clock.minutes=minutes;g.access.elysee=authorized;sessionStorage.setItem("__ep47LegacyQa",JSON.stringify(g));},{KEY,scene,venue,x,y,minutes,authorized});
+     await page.evaluate(({KEY,scene,venue,x,y,minutes,authorized})=>{const g=JSON.parse(localStorage.getItem(KEY));Object.assign(g,{scene,venue,x,y});if(scene==="venue"&&venue==="elysee"&&x===240&&y===145){const a=VTM_URBAN_LAYOUT.rooms["venue:elysee"].anchors.npc;g.x=a.x;g.y=a.y+22;}g.clock.minutes=minutes;g.access.elysee=authorized;sessionStorage.setItem("__ep47LegacyQa",JSON.stringify(g));},{KEY,scene,venue,x,y,minutes,authorized});
      await reload();await open();
     }
     async function denied(pattern){assert(await page.locator("#ep-hearing").isDisabled());assert.match(await body(),pattern);assert.match(await body(),/Inventario del apartamento/);assert.equal((await read()).parkerDossier.verdict,undefined);}

@@ -1,0 +1,27 @@
+{
+  "notice": "PREACTIVATION ONLY. Apply selective hunks to actual candidate after root gate; current Elíseo old plate remains active. No street, no new NPC or audio.",
+  "layoutSource": "docs/elysee-venue-precontract.json",
+  "interiorsHunk": {
+    "insertBefore": " const entries=new Map();",
+    "line": " if(window.VTM_URBAN_LAYOUT?.rooms?.[\"venue:elysee\"])maps[\"venue:elysee\"]={file:\"elysee-venue-pilot\",direct:true};"
+  },
+  "characterArtAdd": {
+    "files": "guardiana:\"guardiana-standing.webp\"",
+    "scope": "if(o?.npc?.id===\"guardiana\"&&o?.groundAnchor&&!o?.seated)return \"guardiana\";",
+    "note": "Actual venue portrait invokes master:true,seated:false; do not use !master. Existing seated domitor identity check stays separate."
+  },
+  "graphicsNameHunk": {
+    "old": "c.fillText(opts.npc?.name||\"DOMITOR\",x,y-(groundAnchor&&!opts.seated?47*scale+6:opts.seated?26:24));c.restore();",
+    "new": "const label=opts.npc?.name||\"DOMITOR\",ly=y-(groundAnchor&&!opts.seated?47*scale+6:opts.seated?26:24);if(opts.npc?.id===\"guardiana\"&&groundAnchor){c.strokeStyle=\"#211c24\";c.lineWidth=1.6;c.strokeText(label,x,ly);}c.fillText(label,x,ly);c.restore();",
+    "note": "Contrast of exact named Guardiana against pale marble, no state. Existing optional marker from C18 unchanged."
+  },
+  "atmosphereHunk": {
+    "insertBefore": "  if(g.scene===\"venue\")return g.venue===\"elysee\"",
+    "line": "  if(g.scene===\"venue\"&&g.venue===\"elysee\"&&window.VTM_URBAN_LAYOUT?.rooms?.[\"venue:elysee\"])return [[90,42,44],[390,42,44],[240,76,42],[174,178,32],[240,264,39],[414,221,29]];"
+  },
+  "technical": [
+    "Use existing generic measured venue P/N/G/game helpers. P preflight 30/30 directed pairs clearance11 incl conversation(315,129). Explicit role approach and door source IDs unchanged.",
+    "Guardiana public NPC 20–04, C42 authorization and >=20m for EP47; do not alter rule. Workfield protocol/document consult independent, display neutral statue. Élodie semantically existing interaction, no new static actor, no throne/prince invented.",
+    "Actual browser: enter venue from existing Elíseo street, workfield, display, Guardiana when present incl correct portrait and time gating, exit/return/migration, direct source blocked fallback, mobile portrait/focus. Validate columns near side benches and no route crossing footprints. No street topology change."
+  ]
+}

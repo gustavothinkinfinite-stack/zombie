@@ -16,7 +16,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
  async function position(scene){await page.evaluate(({key,scene})=>{const g=JSON.parse(localStorage.getItem(key));g.scene=scene;
   if(scene==="house"){g.x=240;g.y=155;g.venue=null;g.district=null;}
   else if(scene==="paris"){const l=window.VTM_DATA.locations.find(x=>x.id==="elysee");g.x=(l.x+l.w/2)/2.1;g.y=(l.y+l.h/2)/2;g.cityPos={x:g.x,y:g.y};g.venue=null;g.district=null;}
-  else {g.venue="elysee";g.x=240;g.y=145;g.clock={night:g.clock.night,minutes:1080};} // independent schedule fixture time, same saved character
+  else {g.venue="elysee";const a=VTM_URBAN_LAYOUT.rooms["venue:elysee"].anchors.npc;g.x=a.x;g.y=a.y+22;g.clock={night:g.clock.night,minutes:1080};} // independent schedule fixture time, same saved character
   sessionStorage.setItem("__scheduleQa",JSON.stringify(g));
  },{key,scene});await reload();}
  const gate=async()=>{await interact();await menu("Entrar directamente al lugar").click();await page.locator("#dialogTitle").filter({hasText:"Las puertas del Elíseo"}).waitFor();};
