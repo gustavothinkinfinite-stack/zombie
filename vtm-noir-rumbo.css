@@ -4,14 +4,31 @@
 #play #noirRumboProgress{font:600 10px/1.15 system-ui;color:#d4cabb;margin-top:1px}
 #play #noirRumboProgress[hidden]{display:none}
 #play #noirRumboAccessible{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#play .stage-rail:has(#noirRumbo) .stage-status{flex-shrink:1}
-#play .stage-rail:has(#noirRumbo) .stage-identity strong{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#play .stage-rail:has(#noirRumbo:not([hidden])) .stage-status{flex-shrink:1}
+#play .stage-rail:has(#noirRumbo:not([hidden])) .stage-identity strong{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:650px){#play #noirRumbo{max-width:100%;min-width:0;flex:1 1 auto}#play #noirRumboNext{font-size:11px}}
 @media(orientation:landscape) and (max-height:550px) and (pointer:coarse){
  #play #noirRumbo{width:100%;flex:0 0 auto;min-height:22px;padding:1px 3px;text-align:center;border-left:0;border-top:1px solid #8b735149}
  #play #noirRumboNext{font-size:10px;line-height:1.15}
  #play #noirRumboProgress{font-size:9px;line-height:1.1}
- #play .stage-rail:has(#noirRumbo) .stage-identity{display:none}
- #play .stage-rail:has(#noirRumbo) .stage-status{flex:0 0 auto}
+ #play .stage-rail:has(#noirRumbo:not([hidden])) .stage-identity{display:none}
+ #play .stage-rail:has(#noirRumbo:not([hidden])) .stage-status{flex:0 0 auto}
 }
 @media(orientation:landscape) and (max-height:350px) and (pointer:coarse){#play #noirRumbo{padding:0 2px;min-height:20px}#play #noirRumboNext{font-size:9.5px}#play #noirRumboProgress{font-size:9px}}
+
+#play #noirRumbo[hidden]{display:none!important}
+@media(orientation:landscape) and (max-height:350px) and (pointer:coarse){#play .stage-rail:has(#noirRumbo:not([hidden])){padding-top:0;padding-bottom:0}}
+@media(orientation:portrait) and (max-width:650px) and (pointer:coarse){
+ #play .game-top{gap:5px;padding-bottom:4px}
+ #play .game-buttons{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));width:100%;gap:3px;margin:0;padding:0}
+ #play .game-buttons button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:44px;min-width:44px;width:100%;padding:2px;font-size:0;line-height:1;white-space:nowrap}
+ #play .game-buttons .btn-symbol{display:none}
+ #play .game-buttons button::before{content:attr(data-mobile-symbol);font-size:17px;line-height:19px}
+ #play .game-buttons button::after{content:attr(data-mobile-label);font-size:10px;line-height:13px}
+ #play .game-buttons #visualEffectsBtn[aria-pressed="false"]::before{text-decoration:line-through}
+ #play .controls{display:none}
+ #play #touchUse{min-height:44px}
+ #play .stage-rail:has(#noirRumbo:not([hidden])) #floatingHint{display:none}
+ #play .stage-rail:has(#noirRumbo:not([hidden])) .stage-bottom{min-width:70px;flex:0 1 95px}
+ #play .stage-rail:has(#noirRumbo:not([hidden])) .stage-threat{min-width:0;width:100%;flex:1}
+}

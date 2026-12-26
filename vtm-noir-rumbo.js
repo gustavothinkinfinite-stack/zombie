@@ -57,11 +57,12 @@
   else if(!g.embraced||g.questIndex===0){phase="encargo";next="Pedí otro encargo";detail=home()+" También podés explorar sin aceptarlo.";}
   const progressText=progress?progress.collected+"/"+progress.required+" ref. · "+progress.verified+" contr.":"";
   const progressDetail=progress?"Referencias reunidas "+progress.collected+" de "+progress.required+"; contrastadas "+progress.verified+"; parciales "+progress.partial+"; sin contraste confirmado "+progress.unclassified+".":"";
-  return {phase,next,detail,progress,progressText,progressDetail,link,target,context:{role,near},accessible:[next,progressDetail,detail].filter(Boolean).join(". ")};
+  return {phase,next,detail,progress,progressText,progressDetail,link,target,context:{role,near},accessible:[next,progressDetail,detail].filter(Boolean).map(x=>x.replace(/[.]+$/,"")).join(". ")+"."};
  }
  function render(doc,m){
   const node=doc.getElementById("noirRumbo"),title=doc.getElementById("noirRumboNext"),progress=doc.getElementById("noirRumboProgress"),accessible=doc.getElementById("noirRumboAccessible");
   if(!node||!title||!progress||!accessible)return false;
+  node.hidden=false;
   if(title.textContent!==m.next)title.textContent=m.next;
   if(progress.textContent!==m.progressText)progress.textContent=m.progressText;
   progress.hidden=!m.progressText;node.dataset.phase=m.phase;node.title=m.accessible;
