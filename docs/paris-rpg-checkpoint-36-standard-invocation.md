@@ -1,0 +1,18 @@
+# Checkpoint RPG 36 — ritmo del encargo estándar y Presencia 4
+
+Lote aislado posterior C35. No modificar C11, geometría, identidad de personas, final Caso03 (P5) ni estado histórico.
+
+## P2: encargo estándar
+El mismo handler aplica a El altercado de Saint-Denis y los restantes servicios estándar. Antes, éxito/fracaso modificaban informe pero 0 minutos/exposición aun cuando narraban testigos. Se utiliza el presupuesto existente de 20 min del caso Dupont; exposición base 0 éxito, +9 fallo (fuente inicial fallida), +5 fallo discreto (reducción de cuatro como preparación en encargos personales). La vía discreta conserva su +1 dificultad, y el aprecio/bonificaciones/penalizaciones preexistentes, incluida investigación previa. No introduce heridas ni sanciones inesperadas. Se muestran tiempo, dificultad real, dados, probabilidad inicial exacta, exposición base de ambos resultados y posible cobertura. Una única confirmación cobra 20 min y como máximo una exposición; informe listo impide dobles intentos; callback de noche, lugar o partida distintos no actúa. No aplica costes retroactivamente a informes ya guardados.
+
+## P4: Invocación, Presencia 4
+Adaptación de la mecánica al contexto actual, no transcripción de reglas:
+- En lugar de generar influencia global sin blanco, convoca una **audiencia** con un Vástago conocido y neutral del lugar: Isabelle, Ingrid, Lucien, John o Marcus, según el PNJ existente del interior y sus horarios. Se exige ancla semántica de trabajo o PNJ, 10 minutos de disponibilidad, nivel adquirido, salud y reserva. No se añade NPC, teleport ni identidad, no se usa sobre adversario en combate, transeúnte, testigo humano o Guardiana.
+- Si el vínculo es hostil, no fuerza obediencia; si ya confía lo suficiente, se muestra la posibilidad ordinaria de pedir ayuda sin gastar Vitae. No se repite si ya concedió su referencia.
+- Una única tirada Carisma + Expresión a dif.6 (heridas aplicables), **2 Vitae y 10 min**, éxito/fallo previsualizados; fallo sin audiencia, sin influencia, relación ni referencia. Éxito registra aceptación por esa noche y esa persona, sin otorgar automáticamente ningún favor. Interacción posterior en el ancla del PNJ abre la opción «Solicitar una referencia en la audiencia convocada» bajo aceptación y condiciones vigentes. Consumir audiencia, aplicando el beneficio previo del contacto, no da PX ni cambia confianza/favor formal. Se conserva ruta ordinaria, no hay acumulación ni reutilización, ticket no viaja de barrio ni noche. Mismo registro nocturno de poder conocido; partidas antiguas no reciben ticket retroactivo.
+- Se mantiene el comportamiento del resto de rangos, y el gasto/efectos existentes salvo este caso específico. Revisión de otros contextos abstractos permanece CTO futuro.
+
+## QA
+`tests/rpg-standard-quest-invocation.test.js` ejecutado en Node por dos bloques, módulos completos y funciones exactas extraídas de vtm-game. 2 clanes (Toreador/Ventrue), 2 enfoques × 2 resultados estándar = 8; preview coincide, costes una vez, guardado v1 exacto, informe/aprecio sin alteración, callback noche cambiada bloqueado. Invocación real mediante UI: habitaciones, falta contacto, ancla distante, horario, falta Vitae, callback trasladado, rechazo, siguiente noche aceptación, cambio de posición antes de consumir, audiencia y referencia reales mediante meetNPC, sin influencia/XP/relación, recarga v1, no repetición y uso legado sin permiso creado.
+`tests/discipline-coverage.test.js`: 55/55 con Invocación correctamente negada en combate y habilitada en escena neutral; resto de poderes y contexto W preservados. PASS.
+No se ha probado aún navegador ni integración CI. Resolver P5 más adelante tras evaluar propósito de elecciones y canon.

@@ -394,6 +394,116 @@ window.VTM_URBAN_LAYOUT=(()=>{
     "w": 446,
     "h": 243
   }
+},"sidevenue:hemeroteca-libreria":{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "obstacles": [
+    {
+      "x": 17,
+      "y": 42,
+      "w": 53,
+      "h": 243,
+      "id": "wall-west"
+    },
+    {
+      "x": 410,
+      "y": 42,
+      "w": 53,
+      "h": 243,
+      "id": "wall-east"
+    },
+    {
+      "x": 78,
+      "y": 60,
+      "w": 22,
+      "h": 146,
+      "id": "shelf-west"
+    },
+    {
+      "x": 380,
+      "y": 60,
+      "w": 22,
+      "h": 146,
+      "id": "shelf-east"
+    },
+    {
+      "x": 198,
+      "y": 76,
+      "w": 84,
+      "h": 28,
+      "id": "counter"
+    },
+    {
+      "x": 117,
+      "y": 144,
+      "w": 76,
+      "h": 32,
+      "id": "clue"
+    },
+    {
+      "x": 287,
+      "y": 144,
+      "w": 76,
+      "h": 32,
+      "id": "display"
+    }
+  ],
+  "anchors": {
+    "clerk": {
+      "x": 240,
+      "y": 116,
+      "range": 28
+    },
+    "clue": {
+      "x": 155,
+      "y": 188,
+      "range": 28
+    },
+    "shelf": {
+      "x": 325,
+      "y": 188,
+      "range": 28
+    }
+  },
+  "clerk": {
+    "x": 240,
+    "y": 60
+  },
+  "spawn": {
+    "x": 240,
+    "y": 250
+  },
+  "door": {
+    "x": 240,
+    "y": 278,
+    "width": 34,
+    "range": 24
+  },
+  "bounds": {
+    "x": 70,
+    "y": 42,
+    "w": 340,
+    "h": 243
+  },
+  "customers": [
+    {
+      "x": 151,
+      "y": 247
+    },
+    {
+      "x": 180,
+      "y": 247
+    },
+    {
+      "x": 311,
+      "y": 247
+    },
+    {
+      "x": 342,
+      "y": 247
+    }
+  ]
 }});
  function roomObjects(room,clan,objects=[]){const l=rooms[clan+":"+room];return l?objects.map(o=>l.anchors[o.id]?{...o,...l.anchors[o.id]}:o):objects;}
  function pathPosition(points,progress,turn=32){
@@ -411,6 +521,6 @@ window.VTM_URBAN_LAYOUT=(()=>{
   for(const [x,y,w,h]of [[112,142,174,2],[350,142,130,2],[112,212,8,2],[184,212,296,2],[284,0,2,144],[350,0,2,144],[118,212,2,88],[184,212,2,88]])rect(c,x,y,w,h,"#b7a48b");
   c.save();c.textAlign="center";c.font="bold 8px Georgia";c.fillStyle="#e4d2af";c.fillText("HEMEROTECA",145,91);c.fillText("ENCUADERNACIÓN",415,91);c.fillText("LIBRERÍA",250,260);c.restore();return true;
  }
- function drawRoomFallback(c,key){const l=rooms[key];if(!l)return false;rect(c,0,0,480,300,"#171a25");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#655346");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,"#392b27");c.strokeStyle="#a38a70";c.strokeRect(o.x,o.y,o.w,o.h);}rect(c,240-l.door.width/2,285,l.door.width,13,"#92755a");return true;}
+ function drawRoomFallback(c,key){const l=rooms[key];if(!l)return false;rect(c,0,0,480,300,"#171a25");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#655346");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#1c2524":"#392b27");c.strokeStyle="#a38a70";c.strokeRect(o.x,o.y,o.w,o.h);}rect(c,240-l.door.width/2,285,l.door.width,13,"#92755a");return true;}
  return Object.freeze({byId,rooms,roomObjects,pathPosition,drawFallback,drawRoomFallback,version:"urban-pilot-01"});
 })();

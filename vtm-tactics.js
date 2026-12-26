@@ -65,7 +65,7 @@ window.VTM_TACTICS=(()=>{
    ["Fascinación","social",1,"Tu carisma provoca interés inmediato."],
    ["Mirada Aterradora","terror",1,"Intimidás con una presencia sobrenatural."],
    ["Encantamiento","social",1,"Un interlocutor siente una simpatía difícil de explicar."],
-   ["Invocación","social",2,"Hacés llegar una llamada irresistible a alguien que te conoce."],
+   ["Invocación","invocation",2,"Convocás a un contacto conocido que todavía no te ha concedido su referencia. Puede aceptar o rechazar la audiencia; no lo obliga a servirte."],
    ["Majestad","social",2,"Tu porte exige respeto y paraliza una confrontación." ]],
   Protean:[
    ["Ojos de la Bestia","intel",1,"Distinguís formas y movimientos en la oscuridad."],
@@ -284,8 +284,34 @@ window.VTM_TACTICS=(()=>{
  function known(g,name){
   return keys.includes(name)&&g.embraced&&g.initialDisciplines?.status!=="pending"&&power(g,name)>0;
  }
+ // Sólo convoca una audiencia con un contacto conocido y neutral del lugar.
+ // La autorización es específica para esa conversación, no una ventaja general.
+ const invocationFactions={ingrid:"nosferatu",lucien:"brujah",isabelle:"tremere",marcus:"tremere",john:"camarilla"};
+ function invocationTrust(g,npc){const faction=invocationFactions[npc.id],standing=faction?(g.factions?.[faction]||0):0;return (g.npcRelations?.[npc.id]||0)+(standing>=20?1:standing<=-20?-1:0);}
+ function invocationContext(g){
+  const N=window.VTM_NPCS,A=window.VTM_ARCS,npc=N?.byLocation?.[g?.venue];
+  const deny=reason=>({reason,npc:null});
+  if(!g?.embraced||g.initialDisciplines?.status==="pending"||power(g,"Presencia")<4)return deny("Requiere Presencia 4 después del Abrazo.");
+  if(g.mechanics?.health===0)return deny("Estás incapacitado.");
+  if(g?.combat?.active)return deny("Invocación requiere una audiencia, no un adversario en combate.");
+  if(g?.scene!=="venue"||!npc||!invocationFactions[npc.id])return deny("Entrá en un lugar con un contacto elegible (Isabelle, Ingrid, Lucien, John o Marcus).");
+  if(!g.knownNpcs?.includes(npc.id))return deny("Primero conocé a "+npc.name+" mediante una conversación ordinaria.");
+  if(!["workfield","npc"].includes(N.nearby?.(g)?.role))return deny("Acercate a la zona de trabajo o al interlocutor.");
+  if(!A?.presence?.(npc.id,g.clock)||!A.presence(npc.id,{minutes:(g.clock.minutes+10)%1440}))return deny(npc.name+" no puede atender durante los próximos diez minutos. Regresá en su horario.");
+  if(g.npcFlags?.[npc.id]?.aid||g.access?.[npc.aidKey])return deny("Este contacto ya te concedió su referencia; no hay otra que pedir mediante Invocación.");
+  const trust=invocationTrust(g,npc);
+  if(trust<0)return deny(npc.name+" desconfía de vos. La convocatoria no fuerza una relación hostil.");
+  if(trust>=1)return deny(npc.name+" ya confía en vos. Podés solicitar su referencia sin gastar Vitae.");
+  return {reason:null,npc,minutes:10,difficulty:6,dice:Math.max(1,Math.min(30,Math.round(rank(g,"Carisma")+skill(g,"Expresión")+(g.mechanics?.health<=5?(g.mechanics.health<=3?-2:-1):0))))};
+ }
+ function invocationAudience(g,id){
+  const ticket=g?.mechanics?.invocation,N=window.VTM_NPCS,A=window.VTM_ARCS,npc=N?.byLocation?.[g?.venue];
+  return !!(g?.embraced&&g.initialDisciplines?.status!=="pending"&&power(g,"Presencia")>=4&&g.mechanics?.health>0&&!g.combat?.active&&g.scene==="venue"&&ticket?.status==="accepted"&&ticket.night===g.clock.night&&ticket.venue===g.venue&&ticket.npc===id&&npc?.id===id&&N.nearby?.(g)?.role==="npc"&&A?.presence?.(id,g.clock)&&invocationTrust(g,npc)>=0&&!g.npcFlags?.[id]?.aid&&!g.access?.[npc.aidKey]);
+ }
+ function consumeInvocation(g,id){if(!invocationAudience(g,id))return false;g.mechanics.invocation.status="used";return true;}
  function powerContextReason(g,name,index){
   const effect=POWERS[name]?.[index]?.[1],fight=g.combat?.active;
+  if(effect==="invocation")return invocationContext(g).reason;
   if(effect==="command"&&!fight)return "Necesitás un adversario presente en combate.";
   if(effect==="claws"&&!fight)return "Las garras sólo se activan ante un enfrentamiento.";
   if(effect==="strength"&&!fight)return "La proeza de Potencia requiere un desafío físico.";
@@ -307,7 +333,7 @@ window.VTM_TACTICS=(()=>{
       used:!!g.mechanics?.powerHistory?.[k]}];
   }
   return POWERS[name].slice(0,Math.min(5,power(g,name))).map(([label,effect,cost,description],i)=>({
-   name,level:i+1,label,effect,cost,description,
+   name,level:i+1,label,effect,cost,description,invocation:effect==="invocation"?invocationContext(g):null,
    available:g.mechanics.health>0&&(g.mechanics?.blood||0)>=cost&&!powerContextReason(g,name,i),
    reason:g.mechanics.health<=0?"Estás incapacitado.":powerContextReason(g,name,i),
    used:!!g.mechanics?.powerHistory?.[g.clock.night+"|"+name+"|"+(i+1)]
@@ -349,6 +375,11 @@ window.VTM_TACTICS=(()=>{
   const contextReason=powerContextReason(g,name,index);
   if(contextReason)return {error:contextReason};
   m.powerHistory[day]=true;m.blood-=cost;
+  if(effect==="invocation"){
+   const context=invocationContext(g),roll=dice(context.dice,context.difficulty,rng),accepted=roll.success;
+   m.invocation={night:g.clock.night,venue:g.venue,npc:context.npc.id,status:accepted?"accepted":"declined"};
+   return {name,label,level:index+1,cost,effect,risk:0,minutes:context.minutes,success:accepted,roll,target:context.npc.name,changed:{invocation:accepted},description:accepted?context.npc.name+" acepta una audiencia. Acercate a esa persona para pedir su referencia esta noche. No te ha concedido aún ningún favor.":context.npc.name+" rechaza la convocatoria. Gastaste la Vitae; no cambia su relación ni se obtiene una referencia."};
+  }
   let opposed=null;
   if(fight&&(["command","terror","social","read","calm"].includes(effect)||(name==="Taumaturgia"&&index===3))){
    opposed=resist(g,fight.enemy,name==="Taumaturgia"&&index===3?"blood":effect,rng);
@@ -390,5 +421,5 @@ window.VTM_TACTICS=(()=>{
   if(name==="Ofuscación"&&index>=1)changed.exposure=-Math.min(10,index*2+2);
   return {name,label,level:magnitude,cost,effect,risk,description:message,changed,opposed};
  }
- return {ENEMIES,POWERS,init,dice,wounds,status,deal,soak,start,startStreet,action,recover,catalog,cast,resist};
+ return {ENEMIES,POWERS,init,dice,wounds,status,deal,soak,start,startStreet,action,recover,catalog,cast,resist,invocationContext,invocationAudience,consumeInvocation};
 })();

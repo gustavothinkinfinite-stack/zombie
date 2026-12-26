@@ -300,6 +300,16 @@ window.VTM_SHOPS=(()=>{
  const backgrounds=new Map();
  function draw(c,game,time,fx=true){
   const shop=byId[game.sidevenue];if(!shop)return;
+  const key="sidevenue:"+shop.id,l=window.VTM_URBAN_LAYOUT?.rooms?.[key];
+  if(l){
+   const A=window.VTM_NOIR_INTERIORS;
+   if(!A?.draw(c,key))window.VTM_URBAN_LAYOUT.drawRoomFallback(c,key);
+   c.save();c.textAlign="center";c.font="9px Georgia";c.fillStyle="#dfc7a5";c.fillText(shop.name.toUpperCase(),240,13);c.restore();A?.door(c,l.door.x,l.door.y,"SALIR");
+   A?.marker(c,l.anchors.clerk.x,l.anchors.clerk.y,"…");
+   A?.marker(c,l.anchors.clue.x,l.anchors.clue.y,"?",!!game.localClues?.includes(shop.id));
+   A?.marker(c,l.anchors.shelf.x,l.anchors.shelf.y,"≡");
+   return;
+  }
   let cached=backgrounds.get(shop.id);
   if(!cached&&typeof document!=="undefined"&&document.createElement){
    const canvas=document.createElement("canvas");canvas.width=480;canvas.height=300;
@@ -322,10 +332,12 @@ window.VTM_SHOPS=(()=>{
  }
  function nearest(game){
   if(game.scene!=="sidevenue"||!byId[game.sidevenue])return null;
+  const l=window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:"+game.sidevenue];
   const places=[{type:"exit",x:240,y:270,r:43,name:"Salir al barrio"},
    {type:"clerk",x:240,y:104,r:60,name:"Conversar con el encargado"},
    {type:"clue",x:130,y:143,r:55,name:"Revisar el mostrador"},
    {type:"shelf",x:350,y:146,r:55,name:"Examinar la estantería"}];
+  if(l)for(const p of places){const a=p.type==="exit"?l.door:l.anchors[p.type];if(a){p.x=a.x;p.y=a.y;p.r=a.range;}}
   return places.map(k=>({...k,d:Math.hypot(game.x-k.x,game.y-k.y)})).filter(k=>k.d<k.r).sort((a,b)=>a.d-b.d)[0]||null;
  }
  function normalize(game){
