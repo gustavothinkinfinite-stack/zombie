@@ -6,8 +6,8 @@ const c={window:{},document:{createElement(){created++;return {getContext:()=>mo
 vm.runInNewContext(read("vtm-noir-atmosphere.js"),c);
 const a=c.window.VTM_NOIR_ATMOSPHERE;
 assert.equal(a.draw(mock,{scene:"district",district:"elysee"},1,false),false);assert.equal(created,0);
-assert(a.draw(mock,{scene:"district",district:"elysee"},1,true));assert.equal(created,1);assert.equal(stack,0);
-assert(a.draw(mock,{scene:"district",district:"elysee"},2,true));assert.equal(created,1);
+assert(a.ground(mock,{scene:"district",district:"elysee"},1,true));assert.equal(created,1);assert.equal(stack,0);
+assert(a.ground(mock,{scene:"district",district:"elysee"},2,true));assert.equal(created,1);
 assert(a.draw(mock,{scene:"case-hideout"},1,true));assert.equal(created,2);assert(a.draw(mock,{scene:"paris"},1,true));assert.equal(created,3);assert.equal(stack,0);
 vm.runInNewContext(read("vtm-noir-glyphs.js"),c);const g=c.window.VTM_NOIR_GLYPHS;
 for(const mark of ["?","✓","!","↑","↓","←","→","↧","lock","investigate","favor","policy","combat","home","note"])assert(g.marker(mock,240,150,mark,false));

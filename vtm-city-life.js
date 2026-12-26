@@ -159,7 +159,7 @@ window.VTM_CITY_LIFE=(()=>{
     // These cars are decorative, not collidable. Fade near a true actor rather than painting a person inside a car.
     let fade=1;for(const p of [g,...people])fade=Math.min(fade,Math.max(0,Math.min(1,(Math.hypot((p.x-x)/1.8,p.y-y)-8)/9)));
     const fleet={passy:["sedan","limo"],stjuly:["taxi","compact","sedan"],elysee:["limo","sedan"],hemeroteca:["compact","van"],bastilla:["compact","taxi","sedan"],saintdenis:["service","van","compact"],policia:["sedan","van"],tuneles:["service"]}[g.district]||["sedan"];const variant=fleet[i%fleet.length],color=variant==="taxi"?"#8a7449":variant==="service"?"#536966":variant==="van"?"#68757e":["#455b72","#6a4b5e","#595d54"][i%3];
-    c.save();c.globalAlpha*=fade;const drawn=window.VTM_NOIR_ACTORS.car(c,x,y,direction,color,variant);c.restore();if(drawn)continue;
+    c.save();c.globalAlpha*=fade;if(fx)window.VTM_NOIR_ATMOSPHERE?.headlight(c,g,x,y,direction);const drawn=window.VTM_NOIR_ACTORS.car(c,x,y,direction,color,variant);c.restore();if(drawn)continue;
    }
    rect(c,x-15,y-5,30,11,["#455b72","#6a4b5e","#595d54"][i%3]);
    rect(c,x-9,y-6,16,3,"#a2a2ad");rect(c,x-7,y-4,14,5,"#2c3844");
@@ -168,8 +168,9 @@ window.VTM_CITY_LIFE=(()=>{
   }
   for(let j=0;j<people.length;j++){
    const w=people[j],prior=pedestrian(g,j,time-.12),dx=w.x-prior.x,dy=w.y-prior.y;
-   const facing=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
-   if(window.VTM_NOIR_BACKPLATE?.active()&&window.VTM_NOIR_ACTORS?.draw(c,w.x,w.y-3,{coat:w.coat,skin:w.face,scale:.52,walking:true,facing,cycle:time*.38+j,time,hair:["#392d2c","#837b78","#1d2026","#604538"][j%4],hairstyle:["corto","recogido","largo","corto"][j%4],detail:["ninguno","bufanda","broche","lentes"][j%4]}))continue;
+   const facing0=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
+   const headFacing=fx?window.VTM_NOIR_ATMOSPHERE?.civilianPose(g,w,facing0,time,j)||facing0:facing0;
+   if(window.VTM_NOIR_BACKPLATE?.active()&&window.VTM_NOIR_ACTORS?.draw(c,w.x,w.y-3,{coat:w.coat,skin:w.face,scale:.52,walking:true,facing:facing0,headFacing,cycle:time*.38+j,time,hair:["#392d2c","#837b78","#1d2026","#604538"][j%4],hairstyle:["corto","recogido","largo","corto"][j%4],detail:["ninguno","bufanda","broche","lentes"][j%4]}))continue;
    human(c,w.x,w.y,w.coat,w.face,time);
   }
   for(const s of active(g)){
