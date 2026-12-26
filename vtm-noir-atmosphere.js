@@ -27,8 +27,9 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
   return {phase,stage,retained:stage==="pressure"?.58:stage==="warning"?.82:1,
    warmth:evening?1:deep?.77:late?.68:.89,air:late?"126,164,197":deep?"101,132,169":"131,154,178"};
  }
+ const districtSpec=g=>g?.district==="passy"&&window.VTM_URBAN_LAYOUT?.byId?.passy?{pools:[[145,122,34],[92,122,25],[345,122,30],[353,218,34],[106,185,18]],rgb:"237,190,129",surface:"garden"}:districtLight[g?.district];
  const fixed=new Map(),circle=(c,x,y,r,rgb,strength)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"rgba("+rgb+","+strength+")");g.addColorStop(1,"rgba("+rgb+",0)");c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
- const locations=(g)=>{if(g.scene==="paris")return [[103,181,38],[238,181,42],[376,181,38]];if(g.scene==="district")return districtLight[g.district]?.pools||[[186,132,32],[292,182,40]];
+ const locations=(g)=>{if(g.scene==="paris")return [[103,181,38],[238,181,42],[376,181,38]];if(g.scene==="district")return districtSpec(g)?.pools||[[186,132,32],[292,182,40]];
   if(g.scene==="house")return [[58,142,57],[364,138,50],[240,86,41]];
   if(g.scene==="study")return g.character?.clan==="Ventrue"&&window.VTM_URBAN_LAYOUT?.rooms?.["Ventrue:study"]?[[92,70,40],[388,70,40],[260,190,42],[240,65,55]]:[[132,113,55],[220,198,43],[344,120,45]];
   if(g.scene==="quarters")return [[240,79,65],[420,111,47]];
@@ -67,7 +68,7 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
  }
  function ground(c,g,time=0,enabled=true){
   if(!enabled||g?.scene!=="district"||!districtLight[g.district]||!c?.createRadialGradient||!c.ellipse)return false;
-  const d=districtLight[g.district],p=profile(g);c.save();const cv=layer(g);if(cv)c.drawImage(cv,0,0,480,300);
+  const d=districtSpec(g),p=profile(g);c.save();const cv=layer(g);if(cv)c.drawImage(cv,0,0,480,300);
   // Reflections adhere to street surfaces and their sources, never to actors.
   for(let i=0;i<d.pools.length;i++){const [x,y,r]=d.pools[i],fade=(.027+.013*Math.sin(time*.8+i*1.23))*p.retained*p.warmth;
    c.save();c.translate(x,y+14);c.scale(1,.29);circle(c,0,0,r*.85,d.rgb,fade);c.restore();}

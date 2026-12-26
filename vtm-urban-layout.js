@@ -237,6 +237,263 @@ window.VTM_URBAN_LAYOUT=(()=>{
       "y": 102
     }
   }
+},passy:{
+  "unitScale": 10,
+  "radius": 5,
+  "clearance": 8,
+  "actorScale": 0.43,
+  "civilianScale": 0.39,
+  "carScale": 1.35,
+  "roads": [
+    {
+      "x": 130,
+      "y": 136,
+      "w": 350,
+      "h": 68,
+      "id": "main"
+    },
+    {
+      "x": 138,
+      "y": 204,
+      "w": 64,
+      "h": 96,
+      "id": "south"
+    }
+  ],
+  "plaza": {
+    "x": 26,
+    "y": 155,
+    "w": 78,
+    "h": 64
+  },
+  "obstacles": [
+    {
+      "x": 22,
+      "y": 44,
+      "w": 250,
+      "h": 74,
+      "id": "mansion"
+    },
+    {
+      "x": 292,
+      "y": 44,
+      "w": 166,
+      "h": 74,
+      "id": "anticuario"
+    },
+    {
+      "x": 22,
+      "y": 230,
+      "w": 96,
+      "h": 55,
+      "id": "gatehouse"
+    },
+    {
+      "x": 222,
+      "y": 222,
+      "w": 236,
+      "h": 63,
+      "id": "conserjeria"
+    },
+    {
+      "x": 22,
+      "y": 151,
+      "w": 86,
+      "h": 4,
+      "id": "fence-north"
+    },
+    {
+      "x": 22,
+      "y": 155,
+      "w": 4,
+      "h": 64,
+      "id": "fence-west"
+    },
+    {
+      "x": 22,
+      "y": 219,
+      "w": 86,
+      "h": 4,
+      "id": "fence-south"
+    },
+    {
+      "x": 104,
+      "y": 155,
+      "w": 4,
+      "h": 19,
+      "id": "fence-east-n"
+    },
+    {
+      "x": 104,
+      "y": 198,
+      "w": 4,
+      "h": 21,
+      "id": "fence-east-s"
+    },
+    {
+      "x": 40,
+      "y": 162,
+      "w": 22,
+      "h": 16,
+      "id": "hedge-north"
+    },
+    {
+      "x": 40,
+      "y": 192,
+      "w": 22,
+      "h": 17,
+      "id": "hedge-south"
+    },
+    {
+      "x": 74,
+      "y": 159,
+      "w": 18,
+      "h": 14,
+      "id": "fountain"
+    }
+  ],
+  "spawn": {
+    "x": 170,
+    "y": 198
+  },
+  "anchors": {
+    "venue": {
+      "x": 145,
+      "y": 128,
+      "range": 23
+    },
+    "portero": {
+      "x": 92,
+      "y": 128,
+      "range": 18
+    },
+    "jardin": {
+      "x": 83,
+      "y": 190,
+      "range": 18
+    },
+    "passy-anticuario": {
+      "x": 345,
+      "y": 128,
+      "range": 18
+    },
+    "passy-conserjeria": {
+      "x": 353,
+      "y": 213,
+      "range": 18
+    },
+    "map": {
+      "x": 122,
+      "y": 220,
+      "range": 20
+    }
+  },
+  "exits": {
+    "east": {
+      "x": 441,
+      "y": 170,
+      "range": 20
+    },
+    "south": {
+      "x": 170,
+      "y": 267,
+      "range": 20
+    }
+  },
+  "walkers": [
+    {
+      "lo": 50,
+      "hi": 270,
+      "y": 128,
+      "vertical": false
+    },
+    {
+      "lo": 225,
+      "hi": 446,
+      "y": 213,
+      "vertical": false
+    },
+    {
+      "lo": 224,
+      "hi": 277,
+      "x": 212,
+      "vertical": true
+    },
+    {
+      "lo": 160,
+      "hi": 219,
+      "x": 119,
+      "vertical": true
+    }
+  ],
+  "events": [
+    {
+      "x": 190,
+      "y": 128
+    },
+    {
+      "x": 290,
+      "y": 213
+    }
+  ],
+  "cars": [
+    [
+      [
+        502,
+        156
+      ],
+      [
+        158,
+        156
+      ],
+      [
+        158,
+        322
+      ]
+    ],
+    [
+      [
+        182,
+        322
+      ],
+      [
+        182,
+        188
+      ],
+      [
+        502,
+        188
+      ]
+    ]
+  ],
+  "consequences": {
+    "witness": {
+      "x": 122,
+      "y": 206
+    },
+    "patrol": {
+      "x": 402,
+      "y": 213
+    }
+  },
+  "regional": {
+    "clue": {
+      "x": 247,
+      "y": 128
+    },
+    "witness": {
+      "x": 48,
+      "y": 141
+    },
+    "authority": {
+      "x": 310,
+      "y": 128
+    },
+    "person": {
+      "x": 212,
+      "y": 247
+    }
+  }
 }});
  const rooms=freeze({"Ventrue:study":{
   "unitScale": 36,
@@ -514,7 +771,9 @@ window.VTM_URBAN_LAYOUT=(()=>{
  }
  function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
  function drawFallback(c,id){
-  const l=byId[id];if(!l)return false;rect(c,0,0,480,300,"#333a43");rect(c,12,32,456,258,"#77716b");
+  const l=byId[id];if(!l)return false;
+  if(id==="passy"){rect(c,0,0,480,300,"#333a43");rect(c,12,32,456,258,"#6b6a65");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,"#303844");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,"#55634a");rect(c,83,180,25,14,"#95856d");for(const o of l.obstacles){const color=o.id.startsWith("fence")?"#27332b":o.id.startsWith("hedge")?"#415541":o.id==="fountain"?"#536c6d":"#302b2e";rect(c,o.x,o.y,o.w,o.h,color);if(!o.id.startsWith("fence")){c.strokeStyle="#9f8f78";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}}for(const [x,y,w,h]of [[130,134,350,2],[202,204,278,2],[128,136,2,68],[130,204,8,2],[136,206,2,94],[202,206,2,94]])rect(c,x,y,w,h,"#b7a48b");c.save();c.textAlign="center";c.font="bold 8px Georgia";c.fillStyle="#e4d2af";c.fillText("RÉSIDENCE",145,91);c.fillText("ANTIQUITÉS",345,91);c.fillText("CONCIERGERIE",353,260);c.restore();rect(c,139,116,12,2,"#c6b28a");rect(c,86,116,12,2,"#c6b28a");rect(c,339,116,12,2,"#c6b28a");rect(c,340,222,26,24,"#574b3b");rect(c,343,220,20,2,"#bda98a");return true;}
+  rect(c,0,0,480,300,"#333a43");rect(c,12,32,456,258,"#77716b");
   for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,"#303844");
   rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,"#595a58");
   for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id==="fountain"?"#536c6d":"#242a32");c.strokeStyle="#9f8f78";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}
