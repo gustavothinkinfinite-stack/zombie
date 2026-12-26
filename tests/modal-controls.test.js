@@ -30,7 +30,7 @@ function environment(){
  const game={x:240,y:220,scene:"house",walking:true,character:{attr:{Destreza:2}},
   embraced:false,clock:{night:1},mechanics:null};
  const ctx={game,keys,touchMove:"up",walkTarget:{x:300,y:220},walkRoute:[{x:310,y:220}],
-  dialogOpen:false,$:id=>nodes[id],P:null,clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),
+  dialogOpen:false,ST:{initialDisciplinesPending:g=>!!g.disciplinesPending},$:id=>nodes[id],P:null,clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),
   nearInteractive:()=>"",Math};
  vm.runInNewContext(helpers,ctx);
  return{ctx,open,keys,game,nodes};
@@ -100,6 +100,15 @@ function environment(){
  send("e");
  assert.equal(interactions,1);
  console.log("OK: Escape, flechas, botones y campos de texto no generan acciones accidentales");
+}
+{
+ const t=environment();
+ t.game.disciplinesPending=true;
+ vm.runInNewContext(move+"\nmoveStep(0.1)",t.ctx);
+ assert.equal(t.game.y,220);assert.equal(t.game.walking,false);
+ t.game.disciplinesPending=false;
+ vm.runInNewContext("moveStep(0.1)",t.ctx);
+ assert.ok(t.game.y<220,"confirmar disciplinas libera el desplazamiento");
 }
 assert.match(source,/function interact\(\)\{\s*if\(!game\|\|overlayOpen\(\)\)return;/);
 assert.match(source,/canvas\.addEventListener\("pointerdown",e=>\{\s*if\(!game\|\|overlayOpen\(\)\)return;/);

@@ -308,6 +308,8 @@ window.VTM_CITY_LIFE=(()=>{
   const heat=Number(g.cityConsequences?.heat?.[district]);
   if(Number.isFinite(heat)&&heat>=40)
    note+=(note?" ":"")+"La atención policial en las calles hace que muchos midan sus palabras.";
+  const campaign=window.VTM_CONSPIRACY?.publicReaction?.(g,district)?.text;
+  if(campaign)note+=(note?" ":"")+campaign;
   return note;
  }
  // La reputación ya existente en los 16 comercios llega a la conversación

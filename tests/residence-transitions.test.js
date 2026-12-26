@@ -33,7 +33,7 @@ for(const t of transitions){
  const game={scene:t.from,x:t.x,y:t.y,walking:true,character:{clan:"Toreador"}};
  const keys=new Set(["w","e"]);
  const context={game,keys,touchMove:"up",walkTarget:{x:333,y:200},
-  walkRoute:[{x:333,y:200},{x:300,y:150}],dialogOpen:false,CI:null,
+  walkRoute:[{x:333,y:200},{x:300,y:150}],dialogOpen:false,CI:null,ST:{initialDisciplinesPending:()=>false},
   overlayOpen:()=>false,notice:()=>{},hud:()=>{},save:()=>{},
   C:{residences:{Toreador:{study:"Galería privada",quarters:"Habitaciones de servicio"}},
      residenceObjects:{house:[],study:[],quarters:[]}}};
@@ -48,6 +48,14 @@ for(const t of transitions){
  assert.equal(context.walkRoute.length,0,"La ruta anterior debe descartarse");
  assert.equal(game.walking,false,"La animación de marcha debe detenerse");
  console.log("OK: "+t.from+" -> "+t.to+" sin movimiento heredado");
+}
+{
+ const game={scene:"house",x:240,y:269,character:{clan:"Toreador"}};
+ let opened=0;
+ const context={game,overlayOpen:()=>false,ST:{initialDisciplinesPending:()=>true},disciplineCeremony:()=>{opened++;}};
+ vm.runInNewContext(logic+"\ninteract()",context);
+ assert.equal(opened,1);assert.equal(game.scene,"house");
+ assert.deepEqual([game.x,game.y],[240,269]);
 }
 // Los puntos de interacción principales siguen accesibles desde el ingreso.
 for(const [scene,spawn,targets] of [
