@@ -8,7 +8,7 @@ const url="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
  for(const [name,width,height,touch] of [["desktop",1280,720,false],["horizontal",844,390,true],["vertical",390,844,true]]){
   const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:"reduce"});
   try{
-   const page=await context.newPage();page.on("pageerror",e=>errors.push(String(e)));await page.goto(url,{waitUntil:"load"});
+   const page=await context.newPage();console.log("DIALOG ACCESS START "+name);page.on("pageerror",e=>errors.push(String(e)));await page.goto(url,{waitUntil:"load"});
    await page.evaluate(key=>{
     const d=window.VTM_DATA,attr=Object.fromEntries(Object.values(d.attributes).flat().map(n=>[n,2])),skills=Object.fromEntries(Object.values(d.abilities).flat().map(n=>[n,1])),backgrounds=Object.fromEntries(d.backgrounds.map(n=>[n,0]));
     const character={name:"QA accesibilidad",concept:"Investigador",nature:"Superviviente",demeanor:"Protector",clan:"Toreador",attr,skills,backgrounds,virtues:{Conciencia:3,Autocontrol:3,Coraje:3},humanity:6,willpower:3,disciplines:{},appearance:window.VTM_APPEARANCE.normalize()};
@@ -24,6 +24,7 @@ const url="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
     return {viewport:{width:innerWidth,height:innerHeight},shell:box(shell),portrait:box(document.getElementById("portraitPanel")),options:box(opts),scrollHeight:opts.scrollHeight,clientHeight:opts.clientHeight,optionTargets:[...opts.querySelectorAll("button")].map(box)};
    });
    assert.ok(size.shell.top>=-3&&size.shell.left>=-3&&size.shell.right<=width+3&&size.shell.bottom<=height+3,"modal escapes viewport: "+JSON.stringify(size));
+   console.log("DIALOG LAYOUT "+name+" "+JSON.stringify(size));
    assert.ok(size.portrait.width>25&&size.portrait.height>60,"portrait absent");
    assert.ok(size.optionTargets.length>0,"dialog has options");
    if(touch)assert.ok(size.optionTargets.every(r=>r.height>=44),"touch target below 44px");
@@ -36,17 +37,28 @@ const url="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
    await page.keyboard.press("Escape");await page.waitForFunction(()=>document.activeElement.id==="world");
    assert.equal(await page.locator("#dialog").isVisible(),false);
    await page.locator("#characterBtn").click();await page.waitForFunction(()=>document.activeElement.id==="sheetTitle");
+   await page.keyboard.press("Tab");await page.waitForFunction(()=>document.activeElement.textContent.includes("Mejorar rasgos"));
    await page.keyboard.press("Tab");await page.waitForFunction(()=>document.activeElement.id==="sheetClose");
+   await page.keyboard.press("Shift+Tab");await page.waitForFunction(()=>document.activeElement.textContent.includes("Mejorar rasgos"));
    await page.keyboard.press("Escape");await page.waitForFunction(()=>document.activeElement.id==="characterBtn");
    await page.locator("#manualSaveBtn").click();const preDossier=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
    await page.locator("#ep-open").click();await page.waitForFunction(()=>document.getElementById("ep-modal").contains(document.activeElement));
    for(let j=0;j<10;j++)await page.keyboard.press("Tab");assert.equal(await page.evaluate(()=>document.getElementById("ep-modal").contains(document.activeElement)),true);
    await page.keyboard.down("d");await page.waitForTimeout(300);await page.keyboard.up("d");await page.keyboard.press("Escape");await page.waitForFunction(()=>document.activeElement.id==="ep-open");
    await page.locator("#manualSaveBtn").click();const postDossier=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);assert.equal(postDossier.x,preDossier.x);assert.equal(postDossier.y,preDossier.y);
+   await page.locator("#appearanceBtn").click();await page.waitForFunction(()=>document.activeElement.id==="appearanceTitle");
+   const select=page.locator("#appearanceBody select[aria-label='Vestimenta']"),preview=page.locator("#appearanceBody canvas");
+   const savedLook=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).character.appearance,key),beforePreview=await preview.evaluate(c=>c.toDataURL());
+   const alternative=await select.evaluate(e=>[...e.options].find(o=>o.value!==e.value).value);await select.selectOption(alternative);
+   assert.notEqual(await preview.evaluate(c=>c.toDataURL()),beforePreview,"Preview must reflect chosen appearance");
+   await page.locator("#appearanceCancel").click();assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).character.appearance,key),savedLook);
+   await page.locator("#appearanceBtn").click();await select.selectOption(alternative);await page.locator("#appearanceApply").click();
+   assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).character.appearance.coat,key),alternative);
+   await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).character.appearance.coat,key),alternative);
    await world.focus();await page.keyboard.press("e");await page.waitForFunction(()=>document.activeElement.id==="dialogTitle");
    await page.screenshot({path:"rework-dialog-"+name+".png"});await page.locator("#dialogClose").click();
    await page.waitForFunction(()=>document.activeElement.id==="world");
-   results.push({name,width,height,size,trap:true,focusReturn:true,stalePortrait:false});
+   results.push({name,width,height,size,trap:true,focusReturn:true,stalePortrait:false,appearancePersisted:true});console.log("DIALOG ACCESS OK "+name);
   }finally{await context.close();}
  }
  assert.deepEqual(errors,[]);fs.writeFileSync("browser-dialog-access-probe.json",JSON.stringify(results,null,2));console.log("DIALOG ACCESS PROBE "+JSON.stringify(results));
