@@ -324,6 +324,46 @@ window.VTM_STORY=(()=>{
   if(category==="Voluntad")return cur;
   return null;
  }
+ // El primer expediente distingue reunir de contrastar. No crea nuevas
+ // fuentes ni recompensa reintentos. Los horarios se consultan, no se alteran.
+ function earlySourceReason(g,id){
+  const src=window.VTM_CONTENT?.investigation?.sources?.[id],a=g?.arc;
+  if(!src||!a||g.activeQuest!=="archivos"||g.readyReport||a.outcome)return "No hay una investigación inicial activa.";
+  if(g.scene!=="venue"||g.venue!==id||g.combat?.active)return "Entrá al lugar indicado.";
+  const f=a.findings?.[id];
+  if(f?.quality==="verified")return "La fuente ya está contrastada.";
+  if(f?.night===g.clock.night&&a.clues?.includes(id))return "Ya consultaste esta fuente esta noche.";
+  return null;
+ }
+ function earlySourcePaths(g,id){
+  if(earlySourceReason(g,id))return[];
+  const src=window.VTM_CONTENT.investigation.sources[id],recheck=g.arc.clues.includes(id);
+  const options=[{id:"direct",label:recheck?"Volver a contrastar la referencia":"Examinar la fuente",attr:src.attr,skill:src.skill,difficulty:src.difficulty,minutes:recheck?15:12}];
+  if((g.character.backgrounds?.Contactos||0)>=2)options.push({id:"contacts",label:"Consultar tus Contactos",attr:"Carisma",skill:"Callejeo",difficulty:6,minutes:recheck?20:15});
+  return options;
+ }
+ function recordEarlySource(g,id,method,roll){
+  if(!earlySourcePaths(g,id).some(o=>o.id===method)||typeof roll?.success!=="boolean")return null;
+  const a=g.arc,src=window.VTM_CONTENT.investigation.sources[id],first=!a.clues.includes(id),option=earlySourcePaths(g,id).find(o=>o.id===method);
+  a.findings=a.findings&&typeof a.findings==="object"&&!Array.isArray(a.findings)?a.findings:{};
+  a.findings[id]={quality:roll.success?"verified":a.findings[id]?.quality==="legacy"?"legacy":"partial",method,night:g.clock.night};
+  if(first)a.clues.push(id);
+  return {first,verified:roll.success,minutes:option.minutes,risk:roll.success?0:9,description:roll.success?src.success:src.failure};
+ }
+ function earlyObjectives(g){
+  if(!g||g.questIndex>0||g.arc?.outcome)return null;
+  if(!g.hasSpoken)return {primary:"Hablá con tu Domitor en la residencia.",optional:"Podés examinar el despacho o tus habitaciones antes de aceptar encargos."};
+  if(g.readyReport)return {primary:"Regresá con tu Domitor; informá el resultado, favorable o no.",optional:"Descansá en el refugio si necesitás recuperar tiempo o Salud."};
+  if(g.activeQuest!=="archivos")return {primary:"Pedí el primer encargo cuando estés listo.",optional:"Podés conocer París sin aceptar todavía."};
+  const a=g.arc||{},clues=a.clues||[],src=window.VTM_CONTENT?.investigation?.sources||{},verified=clues.filter(id=>a.findings?.[id]?.quality==="verified").length;
+  const pending=Object.entries(src).filter(([id])=>!clues.includes(id)).map(([id,q])=>({id,label:q.name,pool:(g.character.attr?.[q.attr]||1)+(g.character.skills?.[q.skill]||0)})).sort((x,y)=>y.pool-x.pool);
+  const recheck=clues.filter(id=>a.findings?.[id]?.quality!=="verified"&&a.findings?.[id]?.night!==g.clock.night);
+  const plan=window.VTM_ARCS?.waitPlan?.("dupont",g.clock);
+  const availability=plan&&!plan.present?" Dupont no atiende ahora; estará en la hemeroteca noche "+plan.night+" a las "+String(Math.floor(plan.target/60)).padStart(2,"0")+":00.":"";
+  return {primary:clues.length<2?"Reuní "+(2-clues.length)+" fuente(s) más del expediente.":"Conversá con Pierre Dupont en la hemeroteca."+availability,
+   optional:verified>=2?"Dos fuentes contrastadas: la negociación está mejor respaldada. Podés reunir la tercera si querés.":recheck.length?"Podés contrastar una referencia pendiente sin duplicar pistas: "+recheck.map(id=>src[id]?.name||id).join(", ")+".":pending.length?"Según tus rasgos base, "+pending[0].label+" tiene "+pending[0].pool+" dados antes de modificadores. Una pista parcial es útil, pero no equivale a evidencia contrastada.":"Podés volver otra noche para contrastar referencias parciales.",
+   verified,total:clues.length,available:pending,recheck,canDupont:clues.length>=2&&(!plan||plan.present)};
+ }
  // Un vínculo personal con el Domitor después del Abrazo, separado de los
  // favores políticos formales. Escenas originales del juego; no atribuyen
  // designios nuevos a los personajes ni cambian acontecimientos de campaña.
@@ -514,5 +554,5 @@ window.VTM_STORY=(()=>{
   if(!roll.success)g.mechanics.will=Math.max(0,g.mechanics.will-1);
   return {roll,afraid:!roll.success};
  }
- return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
+ return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,earlySourceReason,earlySourcePaths,recordEarlySource,earlyObjectives,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
 })();

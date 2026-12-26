@@ -536,6 +536,7 @@
  }
  function domitorObjective(){
   if(ST.initialDisciplinesPending(game))return "Terminá de elegir tus tres círculos iniciales del clan.";
+  const early=ST.earlyObjectives?.(game);if(early)return early.primary;
   if(game.readyReport)return "Regresá a la residencia y presentá el informe.";
   if(!game.activeQuest)return "Hablá con tu Domitor para recibir un encargo.";
   if(game.activeQuest==="archivos"){
@@ -1671,40 +1672,32 @@
   hud();save();
  }
  function rememberClue(locationId,success,description,roll,method="direct"){
-  if(!game||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome||!C.investigation.sources[locationId]||game.arc.clues.includes(locationId))return;
+  const result=ST.recordEarlySource(game,locationId,method,roll);if(!result)return;
   const arc=game.arc;
-  arc.findings=arc.findings&&typeof arc.findings==="object"&&!Array.isArray(arc.findings)?arc.findings:{};
-  arc.findings[locationId]={quality:success?"verified":"partial",method:method==="contacts"?"contacts":"direct",night:game.clock.night};
-  arc.clues.push(locationId);
-  if(!success)exposure(9,"Tu investigación dejó un rastro.");
-  log("Pista "+(success?"contrastada":"parcial")+": "+C.investigation.sources[locationId].name+". "+description);
-  const extra="Tirada: "+roll.dice.join(", ")+" · Éxitos netos "+roll.net+".";
-  askMenu("Una nueva pista",description+"\n\n"+extra+"\n\nFuentes reunidas: "+arc.clues.length+" de 2 necesarias. "+(success?"Esta fuente quedó contrastada.":"Retuviste una pista parcial.")+
-    (arc.clues.length>=2?" Ahora podés enfrentar a Pierre Dupont en la hemeroteca.":" Investigá otra fuente."),
+  if(result.risk)exposure(result.risk,"Tu investigación dejó un rastro.");
+  log("Pista "+(result.verified?"contrastada":"parcial")+": "+C.investigation.sources[locationId].name+". "+description);
+  const extra="Tirada: "+roll.dice.join(", ")+" · Éxitos netos "+roll.net+". Tiempo: "+result.minutes+" minutos.";
+  advanceClock(result.minutes);
+  askMenu(result.first?"Una nueva pista":"Contraste de una referencia",description+"\\n\\n"+extra+"\\n\\nFuentes reunidas: "+arc.clues.length+" de 2 necesarias. "+(result.verified?"Esta fuente quedó contrastada.":"Retuviste una pista parcial; podés contrastarla otra noche.")+
+    (arc.clues.length>=2?" Ahora podés hablar con Pierre Dupont en la hemeroteca o buscar otra fuente.":" Investigá otra fuente."),
     [{label:"Guardar esta información",action:()=>{}}],"INVESTIGACIÓN");
   hud();save();
  }
  function researchLead(location){
-  if(!game||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome)return;
-  const source=C.investigation.sources[location.id];
-  if(!source)return;
-  if(game.arc.clues.includes(location.id)){
-   askMenu(source.name,"Ya registraste esta fuente. Una vez guardada una pista, no podés conseguirla dos veces.",
-     [{label:"Regresar",action:()=>{}}],"PRUEBA OBTENIDA");return;
+  const reason=ST.earlySourceReason(game,location.id),source=C.investigation.sources[location.id];if(!source)return;
+  if(reason){askMenu(source.name,reason,[{label:"Regresar",action:()=>{}}],"EXPEDIENTE");return;}
+  const owner=game,night=game.clock.night,paths=ST.earlySourcePaths(game,location.id),choices=[];
+  for(const p of paths){
+   const profile=diceProfile(JSON.parse(JSON.stringify(game)),p.attr,p.skill);
+   const probability=Math.round(M.huntForecast(profile.count,p.difficulty,3).success*100);
+   choices.push({label:p.label+" · "+p.attr+" + "+p.skill+" (dif. "+p.difficulty+") · "+profile.count+" dados · "+probability+"% · "+p.minutes+" min",action:()=>{
+    if(game!==owner||game.clock.night!==night||!ST.earlySourcePaths(game,location.id).some(x=>x.id===p.id))return;
+    const roll=dicePool(p.attr,p.skill,p.difficulty);
+    rememberClue(location.id,roll.success,roll.success?source.success:source.failure,roll,p.id);
+   }});
   }
-  const bg=game.character.backgrounds.Contactos||0;
-  const choices=[{label:"Investigar con "+source.attr+" + "+source.skill+" (dificultad "+source.difficulty+")",action:()=>{
-   if(game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome||game.arc.clues.includes(location.id)||game.scene!=="venue"||game.venue!==location.id)return;
-   const roll=dicePool(source.attr,source.skill,source.difficulty);
-   rememberClue(location.id,roll.success,roll.success?source.success:source.failure,roll);
-  }}];
-  if(bg>=2)choices.push({label:"Pedir ayuda a tus Contactos ("+bg+" círculos; dificultad 6)",action:()=>{
-   if(game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome||game.arc.clues.includes(location.id)||game.scene!=="venue"||game.venue!==location.id)return;
-   const roll=dicePool("Carisma","Callejeo",6);
-   rememberClue(location.id,roll.success,roll.success?"Un contacto te facilita información: "+source.success:source.failure,roll,"contacts");
-  }});
   choices.push({label:"Aún no voy a arriesgarme",action:()=>{}});
-  askMenu(source.name,source.hint,choices,"BUSCAR EVIDENCIAS");
+  askMenu(source.name,source.hint+"\\nUn fallo deja una referencia parcial y un rastro; no bloquea el encargo. Podés contrastarla otra noche sin duplicar pruebas.",choices,"BUSCAR EVIDENCIAS");
  }
  function confrontDupont(){
   if(!game||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome)return;
@@ -1712,12 +1705,14 @@
     askMenu("Pierre Dupont","El periodista te estudia con cautela. Sin al menos dos pistas, no tenés argumentos suficientes para forzar una conversación útil.",
       [{label:"Seguir reuniendo pistas",action:()=>{}}],"HEMEROTECA");return;
   }
+  if(!npcIsPresent("dupont")){const plan=A.waitPlan("dupont",game.clock);askMenu("Pierre Dupont no está presente","Volvé durante su horario de atención (noche "+plan.night+", "+String(Math.floor(plan.target/60)).padStart(2,"0")+":00) o seguí investigando.",[{label:"Esperar al periodista",action:()=>waitForNPC(N.byLocation.hemeroteca)},{label:"Explorar otros lugares",action:()=>{}}],"HORARIOS DE PARÍS");return;}
+  const owner=game,night=game.clock.night;
   const verified=game.arc.clues.filter(id=>game.arc.findings?.[id]?.quality==="verified").length;
   const difficulty=(key,a)=>Math.max(4,a.difficulty-(key==="persuade"&&verified>=2?1:0));
   const options=Object.entries(C.investigation.approaches).map(([key,a])=>({
-   label:a.label+" · "+a.attr+" + "+a.skill+" (dif. "+difficulty(key,a)+")"+(key==="threaten"?" · riesgo para Humanidad y Mascarada":""),
+   label:a.label+" · "+a.attr+" + "+a.skill+" (dif. "+difficulty(key,a)+") · "+Math.round(M.huntForecast(diceProfile(JSON.parse(JSON.stringify(game)),a.attr,a.skill).count,difficulty(key,a),3).success*100)+"% · 20 min"+(key==="threaten"?" · riesgo para Humanidad y Mascarada":""),
    action:()=>{
-    if(game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome||game.scene!=="venue"||game.venue!=="hemeroteca")return;
+    if(game!==owner||game.clock.night!==night||!npcIsPresent("dupont")||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome||game.scene!=="venue"||game.venue!=="hemeroteca")return;
     const actualDifficulty=difficulty(key,a),roll=dicePool(a.attr,a.skill,actualDifficulty);
     const success=roll.success;
     let favor=0,rel=0,risk=0;
@@ -1732,7 +1727,7 @@
     const detail=(success?a.success:a.failure)+" Dados: ["+roll.dice.join(", ")+"] · éxitos netos: "+roll.net+"."+moralText;
     game.readyReport={id:"archivos",success,praise:favor,detail,dice:roll.dice,net:roll.net,skill:a.skill,attribute:a.attr,difficulty:actualDifficulty};
     log("Confrontación con Pierre Dupont: "+(success?"éxito":"complicaciones")+".");
-    hud();save();
+    advanceClock(20);hud();save();
     askMenu("El destino de las pruebas",detail+"\n\nAhora debés informar a tu Domitor.",
       [{label:"Regresar con los resultados",action:()=>{}}],"CONSECUENCIAS");
    }
@@ -2508,6 +2503,7 @@
   const root=$("journalDetail");root.innerHTML="";
   const p=document.createElement("p");p.textContent="Domitor: "+D.clans[game.character.clan].master+" · Aprecio: "+game.appreciation+"/100 · Encargos completados: "+game.questIndex+" · Estado: "+(game.embraced?"Vástago":"Ghoul");root.appendChild(p);
   const priorities=document.createElement("p");priorities.textContent="Prioridad de esta noche: "+domitorObjective()+" "+(ST.noviceGuidance?.(game)||"");root.appendChild(priorities);
+  const early=ST.earlyObjectives?.(game);if(early){const optional=document.createElement("p");optional.textContent="Opcional · "+early.optional;root.appendChild(optional);if(game.scene==="venue"&&game.activeQuest==="archivos"&&!ST.earlySourceReason(game,game.venue)){const field=document.createElement("button");field.textContent="Consultar la fuente de este lugar";field.addEventListener("click",()=>{$("journalModal").classList.add("hidden");researchLead(D.locations.find(x=>x.id===game.venue));});root.appendChild(field);}if(game.scene==="venue"&&game.venue==="hemeroteca"&&early.total>=2){const talk=document.createElement("button");talk.textContent="Hablar con Dupont o consultar su horario";talk.addEventListener("click",()=>{$("journalModal").classList.add("hidden");confrontDupont();});root.appendChild(talk);}}
   if(ST.mentorGuidance?.(game)){const mentor=document.createElement("p");mentor.textContent=ST.mentorGuidance(game);root.appendChild(mentor);}
   if(ST.developmentGuidance?.(game)){const development=document.createElement("p");development.textContent=ST.developmentGuidance(game);root.appendChild(development);const learn=document.createElement("button");learn.textContent="Consultar aprendizaje pendiente";learn.addEventListener("click",()=>{$("journalModal").classList.add("hidden");SU.disciplineProgress?.();});root.appendChild(learn);}
   if(game.activeQuest){const q=questObj(game.activeQuest),r=document.createElement("p");r.textContent="Misión actual: "+q.title+" — "+q.summary+(game.readyReport?" / Regresá a informar.":"");root.appendChild(r);}
