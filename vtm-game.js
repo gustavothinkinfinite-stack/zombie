@@ -692,7 +692,7 @@
   $("elyseeStatus").textContent=game.access.elysee?"Concedido":game.observed.invitation||game.access.courtReferral?"Con recomendación":"Pendiente";
   updateFactionHud();
   $("leadsStatus").textContent=game.activeQuest==="archivos"?"Referencias: "+game.arc.clues.length+"/2 como mínimo. "+(game.readyReport?"Informá al Domitor.":"Investigá al menos dos fuentes en París."):"Los sucesos nocturnos se ocultan entre rumores y silencios.";
-  renderRumbo();
+  if(typeof renderRumbo==="function")renderRumbo();
  }
  function questObj(id){return D.quests.find(q=>q.id===id);}
  function askMenu(title,text,choices,label="CONVERSACIÓN"){
@@ -2636,7 +2636,6 @@
   }
   return "";
  }
- let lastRumboHint=null;
  function moveStep(dt){
   if(!game)return;
   if(overlayOpen()){if(game.walking||walkTarget||keys.size||touchMove||touchSprint)stopWalking();return;}
@@ -2671,7 +2670,7 @@
    if(pos.moved)game.walkCycle=(game.walkCycle||0)+(pilot?walked*4/(14*1.55):dt*5.1);
    if(!pos.moved&&walkTarget){walkTarget=null;walkRoute=[];}
   }
-  const near=nearInteractive();const nextHint=near||"";if(lastRumboHint!==nextHint){lastRumboHint=nextHint;renderRumbo(near);}if(near)$("floatingHint").textContent=near;
+  const near=nearInteractive();const nextHint=near||"";if(typeof renderRumbo==="function"&&renderRumbo.lastHint!==nextHint){renderRumbo.lastHint=nextHint;renderRumbo(near);}if(near)$("floatingHint").textContent=near;
   else $("floatingHint").textContent=["house","study","quarters"].includes(game.scene)?"WASD: mover · E: explorar la residencia":"WASD: mover · E: investigar / regresar";
   const use=$("touchUse");if(use){const label=near?String(near).replace(/^E\s*[·:–-]\s*/i,""):"INTERACTUAR";if(use.textContent!==label){use.textContent=label;use.setAttribute("aria-label",label);}}
  }
