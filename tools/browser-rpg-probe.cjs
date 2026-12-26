@@ -18,16 +18,16 @@ const origin="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
      attr["Percepción"]=5;attr.Destreza=5;skills.Callejeo=5;skills.Sigilo=5;
      const backgrounds=Object.fromEntries(d.backgrounds.map(n=>[n,0]));
      backgrounds.Recursos=2;
-     const hunting=mode==="hunt",clan=hunting?"Brujah":"Malkavian";
-     const disciplines=hunting?{Celeridad:1,Potencia:1,Presencia:1}:{Auspex:1,"Ofuscación":1,"Dementación":1};
+     const hunting=mode==="hunt",embrace=mode==="embrace",clan=embrace?"Toreador":hunting?"Brujah":"Malkavian";
+     const disciplines=embrace?{}:hunting?{Celeridad:1,Potencia:1,Presencia:1}:{Auspex:1,"Ofuscación":1,"Dementación":1};
      const character={name:"QA "+mode,concept:"Investigador",nature:"Superviviente",demeanor:"Protector",clan,attr,skills,backgrounds,
       virtues:{Conciencia:3,Autocontrol:3,Coraje:3},humanity:7,willpower:5,disciplines,appearance:window.VTM_APPEARANCE.normalize()};
-     const game={version:1,character,scene:hunting?"venue":"district",venue:hunting?"stjuly":null,district:hunting?null:"stjuly",x:240,y:145,
-      appreciation:100,activeQuest:null,readyReport:null,questIndex:0,history:[],embraced:true,hasSpoken:true,disciplineSpent:3,
+     const game={version:1,character,scene:embrace?"house":hunting?"venue":"district",venue:hunting?"stjuly":null,district:embrace||hunting?null:"stjuly",x:240,y:embrace?155:145,
+      appreciation:100,activeQuest:null,readyReport:null,questIndex:0,history:[],embraced:!embrace,hasSpoken:true,disciplineSpent:embrace?0:3,
       observed:{},arc:{clues:[],outcome:null,visited:[]},relations:{dupont:0},exposure:10,cityPos:{x:46,y:267},districtVisited:[],
       districtNotes:{},venueReturn:null,sidevenue:null,sideReturn:null,localPlaces:{},localClues:[],localCases:{},contactMemory:{},
       contactIntroductions:{},contactLeads:[],flags:{},npcRelations:{},npcFlags:{},knownNpcs:[],access:{},sideQuests:{},
-      factions:{camarilla:0,brujah:0,nosferatu:0,tremere:0},clock:{night:3,minutes:1215},mechanics:{blood:4,will:5,used:{}}};
+      factions:{camarilla:0,brujah:0,nosferatu:0,tremere:0},clock:{night:3,minutes:1215},mechanics:{blood:embrace?0:4,will:5,used:{}}};
      localStorage.setItem(key,JSON.stringify(game));
     },{key,mode});
     await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();await page.locator("#play").waitFor();
@@ -74,6 +74,38 @@ const origin="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
    await action();await menu("Disciplinas aplicadas a personas y lugares").click();assert.equal(await power.isDisabled(),true);
    checks.push({scenario:"Ofuscación contextual",bloodBefore:before.mechanics.blood,bloodAfter:restored.mechanics.blood,veil:restored.worldPowers.veil,reloadPersisted:true,repeatBlocked:true});
    console.log("OK: Ofuscación contextual, coste, duración, guardado y límite persisten");
+  });
+  await fixture("embrace",async({page,read,before,action,menu})=>{
+   assert.equal(before.embraced,false);assert.deepEqual(before.character.disciplines,{});
+   async function domitor(){await page.evaluate(()=>document.activeElement?.blur());await page.keyboard.press("e");await menu("Solicitar el Abrazo").click();}
+   await domitor();assert.match(await page.locator("#dialogText").innerText(),/irreversible/);
+   await menu("Rechazo por ahora").click();assert.equal((await read()).embraced,false);
+   await domitor();await menu("Acepto el Abrazo y sus consecuencias").click();
+   await page.locator("#dialogTitle").filter({hasText:"Primeros dones de la sangre"}).waitFor();
+   const changed=await read();assert.equal(changed.embraced,true);assert.equal(changed.mechanics.blood,10);
+   assert.deepEqual(changed.character.disciplines,{});
+   const confirm=menu("Confirmar Disciplinas y continuar");
+   await menu("Añadir 1 · Auspex").click();await menu("Añadir 1 · Celeridad").click();
+   assert.equal(await confirm.isDisabled(),true);assert.deepEqual((await read()).character.disciplines,{});
+   await page.locator("#dialogClose").click();
+   assert.match(await page.locator("#dialogTitle").innerText(),/Primeros dones/);
+   await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();
+   await page.locator("#dialogTitle").filter({hasText:"Primeros dones de la sangre"}).waitFor();
+   assert.match(await page.locator("#dialogText").innerText(),/2\/3/);
+   assert.deepEqual((await read()).character.disciplines,{});
+   await menu("Añadir 1 · Presencia").click();assert.ok(await confirm.isEnabled());await confirm.click();
+   let completed=await read();assert.equal(Object.values(completed.character.disciplines).reduce((a,b)=>a+b,0),3);
+   assert.equal(completed.mechanics.blood,10);
+   await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();
+   assert.equal(await page.locator("#dialog").isVisible(),false,"No debe repetir ceremonia tras confirmación");
+   completed=await read();assert.equal(completed.embraced,true);assert.equal(completed.mechanics.blood,10);
+   assert.equal(Object.values(completed.character.disciplines).reduce((a,b)=>a+b,0),3);
+   await page.locator("#restNightBtn").click();assert.match(await page.locator("#dialogText").innerText(),/Vitae/);
+   await menu("Descansar y avanzar una noche").click();const tomorrow=await read();
+   assert.equal(tomorrow.clock.night,completed.clock.night+1);assert.equal(tomorrow.mechanics.blood,9);
+   await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();assert.equal((await read()).mechanics.blood,9);
+   checks.push({scenario:"Ghoul a Vástago",declinePreserved:true,partialDraftReload:true,exactlyThree:true,nightVitae:9,noDoubleCharge:true});
+   console.log("OK: rechazo o aceptación Abrazo, borrador 2/3 persistente, confirmación exacta, descanso consume una Vitae sin duplicar");
   });
   assert.equal(errors.length,0,errors.join("\n"));
   fs.writeFileSync("browser-rpg-probe.json",JSON.stringify({result:"passed",checks,errors},null,2)+"\n");
