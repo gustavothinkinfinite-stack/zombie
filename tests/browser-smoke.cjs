@@ -217,7 +217,7 @@ if(verifyBrowserAssets){
   for(const district of places){
    await page.evaluate(([saveKey,id])=>{
     const game=JSON.parse(localStorage.getItem(saveKey));
-    game.scene="district";game.district=id;game.x=236;game.y=216;game.clock.night=1;game.clock.minutes=23*60+50;
+    game.scene="district";game.district=id;const clue=window.VTM_URBAN_LAYOUT?.byId?.[id]?.regional?.clue;game.x=clue?.x??236;game.y=clue?.y??216;game.clock.night=1;game.clock.minutes=23*60+50;
     // La ficción del dossier existe sólo en este perfil aislado de Chromium.
     if(id==="passy"){
      game.principado=game.principado||{};game.principado.dossier=true;
