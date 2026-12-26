@@ -9,8 +9,8 @@ window.VTM_HUNTERS=(()=>{
   const n=Math.floor(Number(g?.clock?.night)||0);
   if(g?.scene!=="district"||!districts.has(g.district)||n<2||
    (Number.isInteger(g?.hunters?.cooldownUntilNight)&&n<=g.hunters.cooldownUntilNight))return null;
-  return Array.isArray(g.cityLife?.surveillanceEpisodes)?
-   g.cityLife.surveillanceEpisodes.find(e=>e&&e.night===n-1&&e.district===g.district&&e.choice==="observe"&&e.outcome==="noticed")||null:null;
+  const voluntary=Array.isArray(g.cityLife?.surveillanceEpisodes)?g.cityLife.surveillanceEpisodes.find(e=>e&&e.night===n-1&&e.district===g.district&&e.choice==="observe"&&e.outcome==="noticed"):null;
+  return voluntary||window.VTM_CITY_CONSEQUENCES?.feedingWatchSource?.(g)||null;
  }
  function init(g){
   if(!g||typeof g!=="object")return null;
