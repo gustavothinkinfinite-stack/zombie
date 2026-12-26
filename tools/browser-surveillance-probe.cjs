@@ -57,7 +57,13 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),{chromium}=requ
    await page.locator("#dialogClose").click();await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();
    let s=await read();assert.equal(s.mechanics.health,6);assert.equal(s.hunters.resolved["3:stjuly"],"shaken");assert.equal(s.hunters.follower,null);
    // Actual exit and return to refuge; no direct runtime mutation.
-   await page.locator("#stageMapExit").click();assert.equal((await read()).scene,"paris");await interact();assert.equal((await read()).scene,"house");
+   await page.locator("#stageMapExit").click();const atlas=await read();assert.equal(atlas.scene,"paris");assert.equal(atlas.cityDistrict,"stjuly");
+   // Returning from a district now correctly puts us at that district's atlas
+   // marker (instead of the obsolete saved residence). Use the real route.
+   await page.evaluate(()=>{const P=VTM_PHYSICS,old=P.slide;window.__qaRefugePos=null;P.slide=function(scene,x,y,dx,dy){const q=old(scene,x,y,dx,dy);if(scene==="paris")__qaRefugePos=q;return q;};});
+   await page.locator("#stageDestinations").click();await menu("Volver a la residencia").click();
+   await page.waitForFunction(()=>__qaRefugePos&&Math.hypot(__qaRefugePos.x-46,__qaRefugePos.y-269)<1.5,null,{timeout:35000});
+   await interact();assert.equal((await read()).scene,"house");
    await page.locator("#restNightBtn").click();await menu("Descansar y avanzar una noche").click();
    s=await read();assert.equal(s.clock.night,5);assert.equal(s.mechanics.health,7,"El ghoul cura herida contundente con descanso en refugio");assert.equal(s.mechanics.blood,0);
    await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();s=await read();assert.equal(s.mechanics.health,7);assert.equal(s.hunters.resolved["3:stjuly"],"shaken");
