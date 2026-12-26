@@ -65,6 +65,22 @@ window.VTM_HUNTERS_CASE=(()=>{
  const unlocked=g=>g?.elizabeth?.hunters===true;
  const localPlace=g=>g?.scene==="district"?g.district:g?.scene==="venue"?g.venue:null;
  const incapacity=g=>g?.mechanics?.health===0?"Estás incapacitado. Podés leer el expediente; retomá la investigación tras recuperarte.":null;
+ function localRelief(g,place,key){
+  const C=window.VTM_CITY_CONSEQUENCES,before=C?.repressionStatus?.(g,place)?.points||0,heat=C?.heat?.(g,place)||0;
+  if(!C?.communityResolution||(!before&&!heat))return false;
+  C.communityResolution(g,place,key,4);
+  return (C.repressionStatus?.(g,place)?.points||0)<before||(C.heat?.(g,place)||0)<heat;
+ }
+ const field=(g,place)=>g.scene==="venue"&&g.venue===place&&(!window.VTM_NPCS?.nearby||window.VTM_NPCS.nearby(g)?.role==="workfield");
+ function supportReason(g,state,place){
+  if(!state||!Number.isInteger(state.dueNight)||state.status!=="pending")return "No hay un compromiso pendiente.";
+  if(incapacity(g))return incapacity(g);
+  if(g.combat?.active)return "Primero terminá el encuentro.";
+  if(night(g)<state.dueNight)return "Disponible desde la noche "+state.dueNight+".";
+  if(state.attemptNight===night(g))return "Ya intentaste este contacto esta noche.";
+  if(!field(g,place))return "Acercate a la zona de investigación del lugar indicado.";
+  return null;
+ }
  function read(g){
   const s=g?.hunters?.case03;
   return s&&typeof s==="object"&&!Array.isArray(s)?s:null;
@@ -168,6 +184,7 @@ window.VTM_HUNTERS_CASE=(()=>{
      !["archive","warn"].includes(decision)||g.combat?.active)return null;
   const s=init(g);
   s.decision=decision;s.decisionNight=night(g);
+  if(decision==="warn")s.warningSupport={dueNight:night(g)+1,status:"pending"};
   const message=decision==="archive"?
    "Archivaste las tres fuentes bajo reserva. Los indicios son compatibles con una vigilancia humana coordinada, pero no prueban la identidad, los objetivos ni la fuente de la información.":
    "Compartiste una advertencia sin nombres con contactos de confianza. Los indicios apuntan a vigilancia humana coordinada, pero avisar puede atraer nuevas miradas; nadie ha identificado a los responsables.";
@@ -212,12 +229,63 @@ window.VTM_HUNTERS_CASE=(()=>{
    p.followupDecision||g?.combat?.active||!["protect","shadow"].includes(choice))return null;
   init(g);
   s.followupDecision=choice;s.followupNight=night(g);
+  s.witnessSupport={mode:choice,dueNight:night(g)+1,status:"pending"};
   const message=choice==="protect"?
    "Decidiste advertir de forma discreta a los testigos y mantener ambas fichas bajo reserva. Las fuentes muestran movimientos vinculados, pero no permiten acusar a Mercier ni a Perrin de cazar Vástagos.":
    "Decidiste observar a distancia los próximos movimientos de ambos contactos. El seguimiento añade exposición, aunque ninguna de las pruebas demuestra que Mercier o Perrin sean integrantes de la célula.";
   s.history.push("Noche "+night(g)+": "+(choice==="protect"?"testigos prevenidos;":"observación discreta decidida;")+" identidades sin confirmar.");
   s.history=s.history.slice(-16);
   return{choice,message,exposure:choice==="shadow"?5:0};
+ }
+ // Apoyos de decisiones nuevas; nunca se deducen de un guardado antiguo.
+ function warningRouteReason(g){
+  const s=read(g);if(s?.decision!=="warn")return "No hubo un aviso preliminar en esta decisión.";
+  const reason=supportReason(g,s.warningSupport,"stjuly");
+  return reason||canCorrelate(g,"porteria");
+ }
+ function warningRoute(g,roll){
+  if(warningRouteReason(g)||typeof roll?.success!=="boolean")return null;
+  const s=read(g),r=correlate(g,"porteria",roll);if(!r)return null;
+  s.warningSupport.attemptNight=night(g);if(roll.success)s.warningSupport.status="used";
+  return {...r,minutes:15,message:(roll.success?"El aviso previo permitió retomar la conversación con el portero. ":"El portero todavía no puede confirmar el relato. ")+r.message};
+ }
+ const witnessPlans={protect:{place:"stjuly",label:"Escuchar al portero tras la advertencia (apoyo voluntario y alivio local)",attr:"Carisma",skill:"Empatía",difficulty:6,minutes:15},shadow:{place:"saintdenis",label:"Contrastar las notas de observación (un cotejo alternativo)",attr:"Percepción",skill:"Alerta",difficulty:7,minutes:15}};
+ function witnessPlan(g){
+  const s=read(g),state=s?.witnessSupport,p=witnessPlans[state?.mode];
+  if(!p||s.operationalDecision||state.mode!==s.followupDecision||state.status!=="pending")return null;
+  return {...p,mode:state.mode,reason:supportReason(g,state,p.place),dueNight:state.dueNight};
+ }
+ function witnessFollowThrough(g,roll){
+  const plan=witnessPlan(g),s=read(g);if(!plan||plan.reason||typeof roll?.success!=="boolean")return null;
+  const state=s.witnessSupport;state.attemptNight=night(g);
+  if(roll.success){state.status="ready";state.readyNight=night(g);}
+  const relief=roll.success&&plan.mode==="protect"?localRelief(g,"stjuly","case03-protect"):false;
+  const message=plan.mode==="protect"?(roll.success?"El portero acepta seguir colaborando sin exponerse. Sus observaciones previas podrán acompañar el contraste del itinerario en Saint-Denis. Todavía no demuestran quién conduce.":"El portero no se siente preparado para participar. Conservás las fuentes y podés hablar otra noche."):(roll.success?"Ordenaste las observaciones ya disponibles. Podés cotejarlas con el material o el itinerario en una consulta documental; aún no corroboran ninguno.":"Las observaciones siguen siendo ambiguas. Podés contrastarlas otra noche o usar la investigación ordinaria.");
+  s.history.push("Noche "+night(g)+": "+message);s.history=s.history.slice(-16);
+  return {success:roll.success,mode:plan.mode,minutes:plan.minutes,exposure:roll.success?0:3,relief,message};
+ }
+ const supportPaths=Object.freeze([
+  {mode:"protect",id:"itinerario",label:"Contrastar el itinerario con el relato voluntario del portero",attr:"Carisma",skill:"Empatía",difficulty:6},
+  {mode:"shadow",id:"itinerario",label:"Cotejar las anotaciones de observación con el itinerario",attr:"Inteligencia",skill:"Investigación",difficulty:6},
+  {mode:"shadow",id:"material",label:"Cotejar las anotaciones con el material recuperado",attr:"Percepción",skill:"Alerta",difficulty:6}
+ ]);
+ function supportPathReason(g,p){
+  const s=read(g),state=s?.witnessSupport,d=byLead[p?.id];
+  if(!supportPaths.includes(p)||!state||state.mode!==p.mode||state.status!=="ready"||s.followupDecision!==p.mode)return "No hay un apoyo de esta decisión disponible.";
+  if(!field(g,d.place))return "Acercate a la zona de investigación del lugar.";
+  return canOperational(g,p.id);
+ }
+ function witnessSupportPaths(g){
+  const s=read(g),state=s?.witnessSupport;
+  if(state?.status!=="ready"||s.operationalDecision)return [];
+  return supportPaths.filter(p=>p.mode===state.mode&&localPlace(g)===byLead[p.id].place).map(p=>({...p,reason:supportPathReason(g,p)}));
+ }
+ function useWitnessSupport(g,id,roll){
+  const s=read(g),p=supportPaths.find(x=>x.id===id&&x.mode===s?.witnessSupport?.mode);
+  if(!p||supportPathReason(g,p)||typeof roll?.success!=="boolean")return null;
+  const r=operationalAttempt(g,id,roll);if(!r)return null;
+  if(roll.success)s.witnessSupport.status="used";
+  return {...r,minutes:15,message:r.message+(roll.success?" El apoyo se utilizó en esta fuente; no constituye una segunda prueba.":" El expediente permanece abierto y el apoyo no se pierde.")};
  }
  function aftermath(g){
   const state=read(g),n=night(g);
@@ -280,12 +348,33 @@ window.VTM_HUNTERS_CASE=(()=>{
   const p=progress(g);
   if(!p.operationalOpen||p.operationalFound!==leads.length||p.operationalDecision||g?.combat?.active||!["secure","alert"].includes(choice))return null;
   const s=init(g);s.operationalDecision=choice;s.operationalNight=night(g);
+  if(choice==="alert")s.closureSupport={dueNight:night(g)+1,status:"pending"};
   const message=choice==="secure"?
    "Cerraste el expediente operativo con custodia discreta. Las fuentes independientes documentan una red de vigilancia vinculada a la caza de Vástagos y avisos anónimos. No identifican a sus miembros ni al informante.":
    "Distribuiste un aviso de seguridad restringido. Las fuentes independientes documentan una red de vigilancia vinculada a la caza de Vástagos y avisos anónimos; alertar a los contactos deja un rastro. No identifican al informante ni permiten acusar a Mercier o Perrin.";
   s.history.push("Noche "+night(g)+": expediente operativo cerrado; "+(choice==="secure"?"custodia discreta.":"aviso restringido."));
   s.history=s.history.slice(-16);
   return{choice,message,exposure:choice==="alert"?4:0};
+ }
+ // Respuesta local tras el aviso final, sin alterar el expediente ni la identidad de nadie.
+ function closurePlan(g){
+  const s=read(g),state=s?.closureSupport;if(s?.operationalDecision!=="alert"||state?.status!=="pending")return null;
+  return {place:"saintdenis",label:"Escuchar la respuesta al aviso de seguridad (alivio local)",attr:"Carisma",skill:"Etiqueta",difficulty:6,minutes:15,dueNight:state.dueNight,reason:supportReason(g,state,"saintdenis")};
+ }
+ function closureFollowThrough(g,roll){
+  const plan=closurePlan(g),s=read(g);if(!plan||plan.reason||typeof roll?.success!=="boolean")return null;
+  const state=s.closureSupport;state.attemptNight=night(g);if(roll.success)state.status="used";
+  const relief=roll.success?localRelief(g,"saintdenis","case03-alert"):false;
+  const message=roll.success?"Los contactos reciben el aviso limitado y aceptan mantener el asunto bajo reserva. La inquietud local puede disminuir. El expediente sigue cerrado; no hay identidades nuevas.":"Aún no hay una respuesta que permita calmar la inquietud. El expediente permanece cerrado; podés volver otra noche.";
+  s.history.push("Noche "+night(g)+": "+message);s.history=s.history.slice(-16);
+  return {success:roll.success,minutes:plan.minutes,exposure:roll.success?0:3,relief,message};
+ }
+ function routeSummary(g){
+  const s=read(g),out=[];
+  if(s?.warningSupport?.status==="pending"&&!s.followupDecision&&!s.correlations?.includes("porteria"))out.push("Aviso inicial: conversación voluntaria con el portero, desde noche "+s.warningSupport.dueNight+" en St. July.");
+  const w=s?.witnessSupport;if(w&&!s.operationalDecision){if(w.status==="pending")out.push((w.mode==="protect"?"Protección: escuchar al portero en St. July":"Observación: ordenar notas en Saint-Denis")+" desde noche "+w.dueNight+".");if(w.status==="ready"&&supportPaths.some(p=>p.mode===w.mode&&!s.operationalEvidence?.includes(p.id)))out.push(w.mode==="protect"?"El relato voluntario puede apoyar el próximo contraste del itinerario en Saint-Denis.":"Las notas pueden ayudar en un contraste del material o el itinerario. Elegí uno.");}
+  if(s?.closureSupport?.status==="pending")out.push("Respuesta al aviso final: Saint-Denis desde noche "+s.closureSupport.dueNight+".");
+  return out.join("\n");
  }
  // Alternativas a la investigación convencional. La tirada comprueba los
  // mismos indicios, no crea fuentes adicionales ni acredita culpabilidades.
@@ -323,6 +412,14 @@ window.VTM_HUNTERS_CASE=(()=>{
   const wasOpen=!!read(g);init(g);
   if(!wasOpen){api.log?.("Abierto el Caso 03: examinar quién vigila las calles sin prejuzgar identidades.");api.save?.();}
   const p=progress(g),place=localPlace(g),options=[];
+  const owner=g,n=night(g),current=()=>api.getGame()===owner&&night(owner)===n;
+  function presentResult(label,r){if(!r)return;if(r.exposure)api.exposure?.(r.exposure,"Una diligencia posterior del Caso 03 dejó un rastro.");api.advance?.(r.minutes);api.log?.(r.message);api.refresh?.();api.save?.();api.ask(label,r.message+(r.relief?"\n\nLa tensión local disminuyó; no se borraron informes ni testimonios.":""),[{label:"Volver al expediente",action:menu}],"CASO 03 · CONSECUENCIAS");}
+  const follow=(plan,getPlan,apply)=>{if(!plan||plan.place!==place)return;options.push({label:plan.label+" · "+plan.attr+" + "+plan.skill+" (dif. "+plan.difficulty+") · "+plan.minutes+" min · fallo exposición +3"+(plan.reason?" · "+plan.reason:""),disabled:!!plan.reason,action:()=>{if(!current())return;const now=getPlan(owner);if(!now||now.reason)return;presentResult(plan.label,apply(owner,api.roll(plan.attr,plan.skill,plan.difficulty)));}});};
+  follow(witnessPlan(g),witnessPlan,witnessFollowThrough);follow(closurePlan(g),closurePlan,closureFollowThrough);
+  if(read(g)?.warningSupport?.status==="pending"&&!p.followupDecision&&place==="stjuly"&&!read(g).correlations.includes("porteria")){
+   const reason=warningRouteReason(g),label="Retomar la conversación con el portero tras el aviso";options.push({label:label+" · Carisma + Etiqueta (dif. 6) · 15 min"+(reason?" · "+reason:""),disabled:!!reason,action:()=>{if(!current()||warningRouteReason(g))return;presentResult(label,warningRoute(g,api.roll("Carisma","Etiqueta",6)));}});
+  }
+  for(const s of witnessSupportPaths(g))options.push({label:s.label+" · "+s.attr+" + "+s.skill+" (dif. "+s.difficulty+") · 15 min"+(s.reason?" · "+s.reason:""),disabled:!!s.reason,action:()=>{const p=supportPaths.find(x=>x.mode===s.mode&&x.id===s.id);if(!current()||supportPathReason(g,p))return;presentResult(s.label,useWitnessSupport(g,s.id,api.roll(s.attr,s.skill,s.difficulty)));}});
   for(const d of scenes.filter(x=>x.place===place)){
    const reason=canAttempt(g,d.id);
    options.push({label:d.title+(reason?" · "+reason:""),disabled:!!reason,action:()=>{
@@ -358,7 +455,7 @@ window.VTM_HUNTERS_CASE=(()=>{
    if(p.crosschecked===checks.length&&!p.followupDecision){
     for(const [id,label]of [["protect","Proteger a los testigos sin formular acusaciones"],
       ["shadow","Observar los próximos movimientos sin confrontar"]]){
-     options.push({label,action:()=>{
+     options.push({label:label+(id==="protect"?" · apoyo voluntario desde mañana, sin exposición adicional":" · cotejo documental desde mañana, exposición +5"),action:()=>{
       const result=concludeCorrelations(g,id);if(!result)return;
       if(result.exposure)api.exposure?.(result.exposure,"Seguir a personas de interés atrajo miradas.");
       api.advance?.(10);api.log?.("Caso 03: "+result.message);api.refresh?.();api.save?.();
@@ -371,7 +468,7 @@ window.VTM_HUNTERS_CASE=(()=>{
   }
   if(p.ready&&!p.decision){
    for(const [id,label]of [["archive","Resguardar el informe preliminar"],["warn","Compartir una advertencia discreta"]]){
-    options.push({label,action:()=>{
+    options.push({label:label+(id==="warn"?" · abre conversación alternativa mañana, exposición +3":" · sin exposición"),action:()=>{
      const result=compare(g,id);if(!result)return;
      if(result.exposure)api.exposure?.(result.exposure,"Una advertencia sobre vigilancia humana dejó rastros.");
      api.advance?.(10);api.log?.("Caso 03: "+result.message);api.refresh?.();api.save?.();
@@ -394,7 +491,7 @@ window.VTM_HUNTERS_CASE=(()=>{
    }
    if(p.operationalFound===leads.length&&!p.operationalDecision){
     for(const [id,label] of [["secure","Resguardar el expediente operativo"],["alert","Compartir un aviso de seguridad restringido"]]){
-     options.push({label,action:()=>{
+     options.push({label:label+(id==="alert"?" · respuesta local desde mañana, exposición +4":" · sin exposición"),action:()=>{
       const result=concludeOperational(g,id);if(!result)return;
       if(result.exposure)api.exposure?.(result.exposure,"El aviso de seguridad dejó un rastro.");
       api.advance?.(10);api.log?.("Caso 03: "+result.message);api.refresh?.();api.save?.();
@@ -433,8 +530,8 @@ window.VTM_HUNTERS_CASE=(()=>{
      "\nPor contrastar: "+p.nextChecks.map(x=>x.title+" ("+x.place+")").join("; ")):"")+
    (p.operationalOpen?"\n\nInvestigación operacional: "+p.operationalFound+"/"+p.operationalTotal+
     (p.operationalDecision?" · Expediente operativo cerrado; identidades e informante no establecidos.":" · Fuentes pendientes: "+p.nextLeads.map(x=>x.title+" ("+x.place+")").join("; ")):"")+
-   "\n\nSiguiente objetivo: "+nextObjective(g)+(incapacity(g)?"\n\n"+incapacity(g):"")+(aftermath(g)?"\n\n"+aftermath(g):"")+(review&&!review.complete?"\n\n"+review.text+" La revisión queda disponible en tu refugio.":""),
+   "\n\nSiguiente objetivo: "+nextObjective(g)+(routeSummary(g)?"\n\nConsecuencias opcionales:\n"+routeSummary(g):"")+(incapacity(g)?"\n\n"+incapacity(g):"")+(aftermath(g)?"\n\n"+aftermath(g):"")+(review&&!review.complete?"\n\n"+review.text+" La revisión queda disponible en tu refugio.":""),
    incapacity(g)?[{label:"Cerrar expediente",action:()=>{}}]:options,"CRÓNICAS DE PARÍS · CASO 03");
  }
- return Object.freeze({scenes,byId,people,checks,bind,unlocked,localPlace,atPlace,read,init,progress,nextObjective,canAttempt,attempt,compare,canCorrelate,correlate,concludeCorrelations,aftermath,leads,canOperational,operationalAttempt,concludeOperational,huntReviewStatus,reviewHunt,disciplineAlternatives,alternativeReason,useAlternative,menu,version:"27D.4"});
+ return Object.freeze({scenes,byId,people,checks,bind,unlocked,localPlace,atPlace,read,init,progress,nextObjective,canAttempt,attempt,compare,canCorrelate,correlate,concludeCorrelations,aftermath,leads,canOperational,operationalAttempt,concludeOperational,huntReviewStatus,reviewHunt,warningRouteReason,warningRoute,witnessPlan,witnessFollowThrough,witnessSupportPaths,useWitnessSupport,closurePlan,closureFollowThrough,routeSummary,disciplineAlternatives,alternativeReason,useAlternative,menu,version:"27D.4"});
 })();
