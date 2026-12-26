@@ -25,7 +25,9 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   if(!s||typeof s!=="object"||Array.isArray(s))s=g.cityConsequences={};
   s.heat=s.heat&&typeof s.heat==="object"&&!Array.isArray(s.heat)?s.heat:{};
   for(const id of DISTRICTS)s.heat[id]=cap(Number(s.heat[id])||0,0,100);
-  s.reports=Array.isArray(s.reports)?s.reports.filter(v=>v&&valid.has(v.district)&&typeof v.id==="string").slice(-96):[];
+  const reports=Array.isArray(s.reports)?s.reports.filter(v=>v&&valid.has(v.district)&&typeof v.id==="string"):[];
+  const kept=new Set(reports.filter(r=>r.processed).slice(-96));
+  s.reports=reports.filter(r=>!r.processed||kept.has(r)||(r.kind==="supernatural"&&r.observed&&!s.courtReviewed?.[r.id]));
   s.known=s.known&&typeof s.known==="object"&&!Array.isArray(s.known)?s.known:{};
   s.attempts=s.attempts&&typeof s.attempts==="object"&&!Array.isArray(s.attempts)?s.attempts:{};
   s.seen=s.seen&&typeof s.seen==="object"&&!Array.isArray(s.seen)?s.seen:{};
@@ -33,6 +35,14 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   s.history=Array.isArray(s.history)?s.history.slice(-60):[];
   s.lastNight=Math.max(1,Math.floor(Number(s.lastNight)||g.clock?.night||1));
   s.lastCaseSync=Number(s.lastCaseSync)||0;
+  s.courtCases=s.courtCases&&typeof s.courtCases==="object"&&!Array.isArray(s.courtCases)?s.courtCases:{};
+  if(!s.courtReviewed||typeof s.courtReviewed!=="object"||Array.isArray(s.courtReviewed)){
+   s.courtReviewed={};
+   // El marcador anterior no conservaba fuentes por expediente. Ningún aviso ya
+   // procesado en esa versión debe crear una sanción retroactiva al actualizar.
+   if(s.known["court:evidence"])for(const r of s.reports)if(r.processed&&r.observed&&r.kind==="supernatural")s.courtReviewed[r.id]=true;
+  }
+  s.courtSerial=Object.keys(s.courtCases).reduce((n,key)=>Math.max(n,Number(key.split(":").at(-1))||0),Math.max(0,Math.floor(Number(s.courtSerial)||0)));
   return s;
  }
  function init(g){return state(g);}
@@ -59,7 +69,7 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   const id="report:"+key;
   const r={id,night,district:d,kind,reason:sanitizeText(reason),observed:!!observed,
     due:night+1,processed:false};
-  s.reports.push(r);s.reports=s.reports.slice(-96);
+  s.reports.push(r);
   if(observed)witness(s,d,night,key);
   push(s,key,night,"En "+d+" se registró "+(kind==="supernatural"?"un indicio inusual":"una denuncia potencial")+
     (observed?" con testigo.":"."));
@@ -133,20 +143,31 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   if(g.embraced){
    // Sólo testimonios sobrenaturales independientes y corroborados abren un
    // expediente preliminar; no se dicta una condena por la barra de sospecha.
-   const corroborated=s.reports.filter(r=>r.processed&&r.observed&&r.kind==="supernatural");
-   const origins=[...new Set(corroborated.map(r=>r.id))];
-   if(origins.length>=2&&!s.known["court:evidence"]){
-    const COURT=window.VTM_COURT;
-    if(COURT?.addCase){
-     COURT.addCase(g,"mascarada","city-consequences:corroborated",1,
-      "Se recibieron dos referencias sobre posibles manifestaciones sobrenaturales en lugares públicos. Es necesaria una audiencia y verificación.");
-     s.known["court:evidence"]=true;
-     const msg="La corte inició una comprobación preliminar sobre dos testimonios relacionados con la Mascarada.";
-     if(push(s,"court",night,msg))notes.push(msg);
-    }
+   const corroborated=s.reports.filter(r=>r.processed&&r.observed&&r.kind==="supernatural"&&!s.courtReviewed[r.id]);
+   const pending=[...new Map(corroborated.map(r=>[r.id,r])).values()];
+   const COURT=window.VTM_COURT;
+   while(pending.length>=2&&COURT?.addCase){
+    const group=pending.splice(0,2),source="city-consequences:corroborated:"+Math.max(1,s.courtSerial+1);
+    const record=COURT.addCase(g,"mascarada",source,1,
+     "Se recibieron dos referencias sobre posibles manifestaciones sobrenaturales en lugares públicos. Es necesaria una audiencia y verificación.");
+    if(!record)break;
+    s.courtSerial++;s.courtCases[source]={night,reports:group.map(r=>({id:r.id,district:r.district,night:r.night}))};
+    for(const r of group)s.courtReviewed[r.id]=true;
+    const msg="La corte inició una comprobación preliminar sobre dos testimonios nuevos relacionados con la Mascarada.";
+    if(push(s,"court:"+s.courtSerial,night,msg))notes.push(msg);
    }
   }
   return notes;
+ }
+ function witnessSupport(g,record){
+  const state=g?.cityConsequences,group=state?.courtCases?.[record?.source];
+  if(!group||record?.tradition!=="mascarada"||!Array.isArray(group.reports))return 0;
+  return group.reports.some(r=>{const w=state.witnesses?.[r.district+":"+r.night];const key=typeof r.id==="string"?r.id.slice("report:".length):"";return w?.speaks===true&&(Number(w.trust)||0)>=1&&Array.isArray(w.seenSources)&&w.seenSources.includes(key);})?1:0;
+ }
+ function localWitness(g,d){
+  const s=state(g);if(!d)return null;
+  const priority=w=>!w.speaks&&Object.entries(s.courtCases).some(([source,group])=>g.court?.cases?.some(r=>r.source===source&&r.status==="open")&&group.reports?.some(r=>r.district===w.district&&r.night===w.firstNight))?1:0;
+  return Object.values(s.witnesses).filter(w=>w.district===d&&w.firstNight>=g.clock.night-2&&w.firstNight<=g.clock.night).sort((a,b)=>priority(b)-priority(a)||b.firstNight-a.firstNight)[0]||null;
  }
  function heat(g,d){return state(g)?.heat[valid.has(d)?d:district(g)]||0;}
  function visible(g){
@@ -158,8 +179,8 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
    out.push({id:"patrol",x:patrol?.x??WALK.x,y:patrol?.y??WALK.y,
     title:level>=55?"Patrulla investigadora":"Patrulla nocturna"});
   }
-  if(Object.values(s.witnesses).some(w=>w.district===d&&w.firstNight>=g.clock.night-2))
-   out.push({id:"witness",x:WITNESS.x,y:WITNESS.y,title:"Testigo del barrio"});
+  const witness=localWitness(g,d);if(witness)
+   out.push({id:"witness",x:WITNESS.x,y:WITNESS.y,title:witness.speaks?"Testigo · relato escuchado":"Testigo del barrio"});
   return out;
  }
  function near(g,range=30){
@@ -167,9 +188,10 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
    .filter(v=>v.d<range).sort((a,b)=>a.d-b.d);
   return sorted[0]||null;
  }
- function attempt(g,kind,attr,skill,difficulty){
+ function attempt(g,kind,attr,skill,difficulty,expectedDistrict){
   const s=state(g),d=district(g),key=g.clock.night+":"+d+":"+kind;
-  if(!d||s.attempts[key])return null;
+  if(!d||expectedDistrict!==d||g.combat?.active||!["clarify","rumor","contact","witness"].includes(kind)||s.attempts[key])return null;
+  if(kind==="witness"&&(g.scene!=="district"||!localWitness(g,d)))return null;
   s.attempts[key]=true;
   const roll=bridge?.roll?.(attr,skill,difficulty)||{success:false,dice:[]};
   let message;
@@ -183,9 +205,9 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
    if(roll.success){s.heat[d]=cap(s.heat[d]-11,0,100);message="Un contacto ayuda a ordenar información verificable sin borrar las pruebas.";}
    else{message="El contacto no consigue información suficiente para intervenir esta noche.";}
   }else if(kind==="witness"){
-   const list=Object.values(s.witnesses).filter(w=>w.district===d);
-   if(roll.success){for(const w of list){w.trust=cap(w.trust+1,-3,3);w.speaks=true;}message="El testigo relata los hechos sin añadir acusaciones no comprobadas.";}
-   else{for(const w of list)w.trust=cap(w.trust-1,-3,3);message="El testigo evita dar detalles y pide que no lo presiones.";}
+   const w=localWitness(g,d);
+   if(roll.success){w.trust=cap(w.trust+1,-3,3);w.speaks=true;message="El testigo relata circunstancias sin añadir acusaciones no comprobadas. Si este relato corresponde a una causa abierta de la Corte, puede apoyar tu declaración; no elimina evidencia.";
+   }else{w.trust=cap(w.trust-1,-3,3);message="El testigo evita dar detalles y pide que no lo presiones.";}
   }
   push(s,"attempt:"+key,g.clock.night,message);
   bridge?.log?.(message);bridge?.advance?.(10);bridge?.refresh?.();bridge?.save?.();
@@ -197,13 +219,13 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   const d=district(g),s=state(g),base=g.clock.night+":"+d+":";
   const opts=[];
   if(p.id==="patrol"){
-   if(!s.attempts[base+"clarify"])opts.push({label:"Explicar tu presencia · Carisma + Etiqueta (dif. 7)",action:()=>attempt(g,"clarify","Carisma","Etiqueta",7)});
+   if(!s.attempts[base+"clarify"])opts.push({label:"Explicar tu presencia · Carisma + Etiqueta (dif. 7)",action:()=>attempt(g,"clarify","Carisma","Etiqueta",7,d)});
    opts.push({label:"Retirarte sin enfrentarte a la patrulla",action:()=>{}});
    bridge?.ask?.(p.title,"El agente conoce algunas denuncias locales, pero no su significado sobrenatural. Estar bajo observación no constituye una condena.",
      opts,"POLICÍA · "+d.toUpperCase());return;
   }
   if(p.id==="witness"){
-   if(!s.attempts[base+"witness"])opts.push({label:"Escuchar al testigo · Carisma + Empatía (dif. 6)",action:()=>attempt(g,"witness","Carisma","Empatía",6)});
+   if(!s.attempts[base+"witness"])opts.push({label:"Escuchar al testigo · Carisma + Empatía (dif. 6)",action:()=>attempt(g,"witness","Carisma","Empatía",6,d)});
    opts.push({label:"Dejarlo continuar su camino",action:()=>{}});
    bridge?.ask?.("Testigo de "+d,"Una persona recuerda algo ocurrido en el barrio. Puede corroborar circunstancias sin conocer la existencia de Vástagos.",opts,"MEMORIA DE PARÍS");
   }
@@ -215,12 +237,12 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   const key=g.clock.night+":"+d+":",out=[];
   if(heat(g,d)>0&&!s.attempts[key+"rumor"])
    out.push({label:"Aclarar los rumores del barrio · Manipulación + Subterfugio (dif. 7)",
-     action:()=>attempt(g,"rumor","Manipulación","Subterfugio",7)});
-  const trust=Object.values(g.contactMemory||{}).some(c=>(Number(c.trust)||0)>=1);
+     action:()=>attempt(g,"rumor","Manipulación","Subterfugio",7,d)});
+  const trust=Object.entries(g.contactMemory||{}).some(([id,c])=>window.VTM_SHOPS?.byId?.[id]?.district===d&&(Number(c.trust)||0)>=1);
   const ally=(Number(g.factions?.nosferatu)||0)>=10||(Number(g.factions?.brujah)||0)>=10;
   if(heat(g,d)>=12&&(trust||ally)&&!s.attempts[key+"contact"])
    out.push({label:"Consultar un contacto discreto · Inteligencia + Investigación (dif. 7)",
-     action:()=>attempt(g,"contact","Inteligencia","Investigación",7)});
+     action:()=>attempt(g,"contact","Inteligencia","Investigación",7,d)});
   return out;
  }
  function summary(g){
@@ -229,14 +251,14 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   return {district:d,local:d?s.heat[d]:0,total,worst,high:s.heat[worst],
    pending:s.reports.filter(r=>!r.processed).length,
    witnesses:Object.keys(s.witnesses).length,
-   knownCases:s.history.filter(x=>x.id==="court").length,
+   knownCases:Object.keys(s.courtCases).length+(s.known["court:evidence"]?1:0),
    logs:s.history.slice(-10).map(x=>x.text)};
  }
  function bulletin(g){
   const s=state(g);
   return "LA CIUDAD RECUERDA\n\n"+DISTRICTS.map(d=>d+": vigilancia "+s.heat[d]+"/100").join("\n")+
    "\n\nTestimonios: "+Object.keys(s.witnesses).length+
-   " · avisos pendientes: "+s.reports.filter(r=>!r.processed).length+
+   " · avisos pendientes: "+s.reports.filter(r=>!r.processed).length+" · testimonios de casos: "+Object.keys(s.courtCases).filter(source=>witnessSupport(g,{source,tradition:"mascarada"})).length+
    "\n\nÚltimas novedades:\n"+(s.history.slice(-8).reverse().map(x=>"• "+x.text).join("\n")||"Sin incidentes registrados.")+
    "\n\nLos rumores no equivalen a una infracción probada de la Mascarada.";
  }
@@ -255,5 +277,5 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
    c.fillStyle=police?"#a1c1d7":"#cbb697";c.fillRect(x-7,y-28+Math.sin(time*2),14,5);
   }
  }
- return Object.freeze({DISTRICTS,bind,init,state,district,report,exposure,power,syncCases,tick,heat,visible,near,interact,options,summary,bulletin,menu,draw,version:"18.0"});
+ return Object.freeze({DISTRICTS,bind,init,state,district,report,exposure,power,syncCases,tick,witnessSupport,heat,visible,near,interact,options,summary,bulletin,menu,draw,version:"18.0"});
 })();

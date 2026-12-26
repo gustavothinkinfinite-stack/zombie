@@ -136,7 +136,7 @@ window.VTM_COURT_UI=(()=>{
   ];
   ask(C.TRADITIONS[record.tradition].name,
    record.description+"\n\nGrado de prueba inicial: "+record.evidence+"/3. Una cifra baja puede indicar únicamente que alguien hizo circular un rumor.\n\n"+
-   "Descargo documental: "+C.documentSupport(g)+" referencias de apoyo; no sustituyen la prueba del caso. Para archivar por descargo o testimonio se requieren "+(2+record.evidence)+" puntos de valoración (éxitos netos más apoyo documental cuando corresponda). La reparación cuesta 35 € y no equivale a admitir culpabilidad.",
+   "Descargo documental: "+C.documentSupport(g)+" referencias de apoyo. Testimonio local contrastado de esta causa: "+(window.VTM_CITY_CONSEQUENCES?.witnessSupport?.(g,record)||0)+" de apoyo. Ninguno reemplaza la prueba. Para archivar por descargo o testimonio se requieren "+(2+record.evidence)+" puntos de valoración (éxitos netos más respaldo aplicable). La reparación cuesta 35 € y no equivale a admitir culpabilidad.",
    actions,"TRÁMITE DISCIPLINARIO");
  }
  function hear(id,mode,attr,skill,difficulty){
@@ -148,7 +148,7 @@ window.VTM_COURT_UI=(()=>{
   save("Audiencia disciplinaria: "+result.verdict+".",20);
   ask(result.verdict==="dismissed"?"Expediente archivado":result.verdict==="warning"?"Amonestación de la corte":"Censura política",
    result.description+"\n\nResolución: "+result.verdict+" · reputación Camarilla "+(result.delta>=0?"+":"")+result.delta+
-    (roll?"\nTirada ["+roll.dice.join(", ")+"] · "+roll.net+" éxitos netos.":"\nCosto de reparación: "+result.cost+" €.")+
+    (roll?"\nTirada ["+roll.dice.join(", ")+"] · "+roll.net+" éxitos netos"+(result.support?" +"+result.support+" respaldo aplicable":"")+".":"\nCosto de reparación: "+result.cost+" €.")+
     "\n\nLas medidas afectan tus relaciones y el reconocimiento de la corte. No son una condena automática por un rumor.",
    [{label:"Volver al registro",action:casebook}],"FALLO DE DUVALIER");
  }

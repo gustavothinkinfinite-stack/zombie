@@ -224,7 +224,7 @@ window.VTM_COURT=(()=>{
   if(method!=="restitution"&&(!roll||typeof roll.net!=="number"||!Array.isArray(roll.dice)))return {error:"Falta la prueba de defensa"};
   const finance=window.VTM_ECONOMY;
   if(method==="restitution"&&(!finance||finance.init(g).cash<35))return {error:"Se requieren 35 € para costear una reparación verificable"};
-  const boost=method==="documents"?documentSupport(g):0;
+  const boost=method==="documents"?documentSupport(g):method==="testimony"?(window.VTM_CITY_CONSEQUENCES?.witnessSupport?.(g,record)||0):0;
   const rating=method==="restitution"?3:Math.max(0,roll.net)+boost;
   record.hearingNight=g.clock.night;
   let verdict="dismissed",text="";
@@ -256,7 +256,7 @@ window.VTM_COURT=(()=>{
    addLog(g,"La Guardiana notificó la censura al Domitor, responsable de orientar al nuevo Vástago.");
   }
   addLog(g,T[record.tradition].name+": "+(verdict==="dismissed"?"archivado":verdict==="warning"?"amonestado":"censura")+".");
-  return {ok:true,verdict,description:text,delta,cost:method==="restitution"?35:0};
+  return {ok:true,verdict,description:text,delta,support:boost,cost:method==="restitution"?35:0};
  }
  function archiveFragment(g,place,roll){
   const c=init(g);
