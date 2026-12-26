@@ -764,7 +764,7 @@
  }
  function traitsPowers(){TACTUI.powersMenu();}
  function traitsPowerUse(name){TACTUI.powersMenu();}
- function traitsHunt(){
+ function traitsHunt(focus=false){
    // A la vista del jugador, las tres alternativas son decisiones RPG; el
    // motor mantiene el límite compartido por lugar y noche.
    const preview=VITAE?.huntPreview(game);
@@ -772,9 +772,12 @@
     if(!game.embraced||!["paris","venue"].includes(game.scene)||M.used(game,"hunt:"+(game.venue||game.scene))||M.init(game).blood>=10||game.combat?.active)return;
     const restriction=VITAE?.feedingRestriction(game);
     if(restriction){askMenu("Restricción de la sangre",restriction,[{label:"Regresar",action:traitsMenu}],"LA SANGRE");return;}
+    const cost=focus?1:0;
+    if(cost&&M.init(game).will<cost){notice("No queda Voluntad para concentrarte.");return;}
+    if(cost)M.init(game).will-=cost;
     if(VITAE&&M.init(game).blood<=2)VITAE.frenzy(game,"hambre antes de cazar");
     else if(!VITAE)SU.checkHunger();
-    const roll=dicePool("Percepción","Callejeo",7);
+    const roll=dicePool("Percepción","Callejeo",7,cost);
     const result=M.huntResult(game,roll,approach);
     if(!result)return;
     VITAE?.afterHunt(game,result,roll);
@@ -791,12 +794,16 @@
    }
    if(!preview||!preview.approaches.length){execute("normal");return;}
    if(!preview.allowed){askMenu("La sed de sangre",preview.blocked,[{label:"Regresar",action:traitsMenu}],"LA SANGRE");return;}
+   const profile=diceProfile(JSON.parse(JSON.stringify(game)),"Percepción","Callejeo",focus?1:0);
+   const chances=M.huntForecast(profile.count,7,3);
    const choices=preview.approaches.map(a=>({
     label:a.label+" · "+a.minutes+" min · sangre 1–"+a.maxBlood+" · exposición +"+a.successHeat+"/+"+a.failureHeat+(a.moral?" · Conciencia":""),
     action:()=>execute(a.id)
    }));
+   if(!focus&&preview.will>0)choices.push({label:"Concentrarte con Voluntad · +1 dado (1 punto sólo al cazar)",action:()=>traitsHunt(true)});
+   if(focus)choices.push({label:"Cazar sin gastar Voluntad",action:()=>traitsHunt(false)});
    choices.push({label:"Postergar la caza",action:traitsMenu});
-   askMenu("La sed de sangre","Sangre "+preview.blood+"/10 · Voluntad "+preview.will+"\n\n"+
+   askMenu("La sed de sangre","Sangre "+preview.blood+"/10 · Voluntad "+preview.will+" · "+profile.count+" dados · probabilidad de éxito "+Math.round(chances.success*100)+"%"+(focus?" (incluye 1 Voluntad al confirmar)":"")+"\n\n"+
     [...preview.warnings,...preview.costs].join("\n")+"\n\nÉxito / fallo: riesgo base antes de cobertura; el fallo cuesta 1 Voluntad. Ceder a la Bestia requiere una prueba de Conciencia.",
     choices,"LA SANGRE · ELECCIÓN");
  }
@@ -845,20 +852,24 @@
    askMenu("Lo que sabés hacer","Las decisiones se resuelven mediante Atributos + Habilidades. Los Trasfondos influyen de forma directa y las Disciplinas pueden gastar Sangre tras el Abrazo. Las ventajas obtenidas no se acumulan indefinidamente.\n\n"+M.summary(game),choices,"ACCIONES DEL PERSONAJE");
  }
 
- function dicePool(attribute,skill,difficulty){
-  const c=game.character;
+ function diceProfile(subject,attribute,skill,extraDice=0){
+  const c=subject.character;
   const buffs={"Callejeo":"tunnelContact","Pelea":"brujahContact","Política":"sheriffWarning","Ocultismo":"tremereReference","Empatía":"pressContact","Investigación":"policeReference","Etiqueta":"courtProtocol"};
   const patron={"Etiqueta":"camarilla","Política":"camarilla","Pelea":"brujah","Callejeo":"nosferatu","Ocultismo":"tremere"}[skill];
-  const faction=patron?(game.factions[patron]||0):0;
+  const faction=patron?(subject.factions?.[patron]||0):0;
   const politicalDie=faction>=25?1:faction<=-25?-1:0;
-  const bonus=(game.access?.[buffs[skill]]?1:0)+politicalDie;
-  const traits=M.modifiers(game,attribute,skill);
-  const clan=VITAE?.weakness(game,attribute,skill)||{bonus:0,description:""};
-  const count=Math.max(1,(c.attr[attribute]||1)+(c.skills[skill]||0)+bonus+traits.bonus+clan.bonus);
+  const bonus=(subject.access?.[buffs[skill]]?1:0)+politicalDie;
+  const traits=M.modifiers(subject,attribute,skill);
+  const clan=VITAE?.weakness(subject,attribute,skill)||{bonus:0,description:""};
+  const count=Math.max(1,(c.attr[attribute]||1)+(c.skills[skill]||0)+bonus+traits.bonus+clan.bonus)+extraDice;
+  return {count,modifiers:[traits.description,clan.description,extraDice?"Voluntad +"+extraDice:""].filter(Boolean).join("; ")};
+ }
+ function dicePool(attribute,skill,difficulty,extraDice=0){
+  const {count,modifiers}=diceProfile(game,attribute,skill,extraDice);
   const dice=Array.from({length:count},()=>Math.floor(Math.random()*10)+1);
   const hits=dice.filter(d=>d>=difficulty).length,ones=dice.filter(d=>d===1).length;
   const net=Math.max(0,hits-ones),botch=hits===0&&ones>0;
-  return {dice,success:net>0,net,botch,count,modifiers:[traits.description,clan.description].filter(Boolean).join("; ")};
+  return {dice,success:net>0,net,botch,count,modifiers};
  }
  function questAction(q,hard){
   if(!game||game.activeQuest!==q?.id||game.readyReport||game.scene!=="venue"||game.venue!==q.place)return;
