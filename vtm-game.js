@@ -397,6 +397,7 @@
   TACT.init(game);
   EQUIP.init(game);
   ECON.init(game);
+  window.VTM_MAIN_LEARNING?.init(game);
   WORLD.init(game);
   POL.init(game);
   COURT.init(game);
@@ -2039,8 +2040,9 @@
  function reportQuest(){
   if(!game?.readyReport||game.readyReport.id!==game.activeQuest)return;
   const r=game.readyReport,owner=game,expectedIndex=game.questIndex,master=D.clans[game.character.clan].master;
-  const current=()=>game===owner&&game.questIndex===expectedIndex&&game.readyReport===r&&game.activeQuest===r.id;
-  askMenu("Tu informe al Domitor",master+": «"+D.domitorDialogue[game.character.clan].report+"»\n\n"+r.detail+"\n\n¿Cómo presentarás tu informe?",
+  const current=()=>game===owner&&game.scene==="house"&&!game.combat?.active&&game.questIndex===expectedIndex&&game.readyReport===r&&game.activeQuest===r.id;
+  const learning=window.VTM_MAIN_LEARNING?.describe(game,r)||"";
+  askMenu("Tu informe al Domitor",master+": «"+D.domitorDialogue[game.character.clan].report+"»\n\n"+r.detail+(learning?"\n\n"+learning:"")+"\n\n¿Cómo presentarás tu informe?",
     [{label:"Informar con honestidad (aprecio "+(r.praise>=0?"+":"")+r.praise+")",action:()=>{if(current())endQuest(r.praise,"Presentaste un informe veraz.","honest");}},
      {label:"Disimular las dificultades (arriesgado)",action:()=>{
       if(!current())return;
@@ -2050,12 +2052,14 @@
      }}],"INFORME FINAL");
  }
  function endQuest(points,reason,reportChoice=null){
-  if(!game?.readyReport||game.readyReport.id!==game.activeQuest)return;
+  if(!game?.readyReport||game.scene!=="house"||game.combat?.active||game.readyReport.id!==game.activeQuest)return;
   const last=game.readyReport.id;
   if(reportChoice)ST.recordMentorReport?.(game,reportChoice,game.readyReport.success);
+  const learning=window.VTM_MAIN_LEARNING?.settle(game,game.readyReport);
+  if(learning?.points)log("Aprendizaje del servicio: +"+learning.points+" PX.");
   if(last){const honorarium=ECON.creditOnce(game,"main:"+game.questIndex+":"+last,points>=0?30:10,"Servicio para el Domitor");if(honorarium)log("Compensación por el encargo: +"+honorarium+" €.");}
   game.activeQuest=null;game.readyReport=null;game.questIndex++;addAppreciation(points,reason);
-  askMenu("Una sentencia del maestro",reason+(game.appreciation>=100&&!game.embraced?"\n\nHas ganado su favor. El Abrazo es ahora una posibilidad, nunca una obligación.":"\n\nTodavía quedan pruebas por superar."),
+  askMenu("Una sentencia del maestro",reason+(learning?.points?"\n\nAprendizaje +"+learning.points+" PX · disponibles "+game.story.xp+".":"")+(game.appreciation>=100&&!game.embraced?"\n\nHas ganado su favor. El Abrazo es ahora una posibilidad, nunca una obligación.":"\n\nTodavía quedan pruebas por superar."),
     [{label:game.appreciation>=100&&!game.embraced?"Hablar del Abrazo":"Continuar mi servicio",action:()=>{if(game.appreciation>=100&&!game.embraced)offerEmbrace();}}],"APRECIO "+game.appreciation+" / 100");
   save();
  }
