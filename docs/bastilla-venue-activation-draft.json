@@ -1,0 +1,42 @@
+{
+  "base": "487d0ec64996bac2e46319913157546f8865bed8",
+  "activated": false,
+  "scene": "venue:bastilla",
+  "hunks": [
+    {
+      "path": "vtm-urban-layout.js",
+      "from": "const rooms=freeze({\"Ventrue:study\":",
+      "to": "const rooms=freeze({\"venue:bastilla\":{\n  \"unitScale\": 36,\n  \"radius\": 8,\n  \"clearance\": 11,\n  \"actorScale\": 0.83,\n  \"bounds\": {\n    \"x\": 17,\n    \"y\": 42,\n    \"w\": 446,\n    \"h\": 243\n  },\n  \"obstacles\": [\n    {\n      \"x\": 38,\n      \"y\": 50,\n      \"w\": 31,\n      \"h\": 65,\n      \"id\": \"locker-west\"\n    },\n    {\n      \"x\": 88,\n      \"y\": 100,\n      \"w\": 100,\n      \"h\": 38,\n      \"id\": \"workfield\"\n    },\n    {\n      \"x\": 95,\n      \"y\": 145,\n      \"w\": 22,\n      \"h\": 22,\n      \"id\": \"reading-chair\"\n    },\n    {\n      \"x\": 340,\n      \"y\": 50,\n      \"w\": 96,\n      \"h\": 18,\n      \"id\": \"display\"\n    },\n    {\n      \"x\": 221,\n      \"y\": 134,\n      \"w\": 22,\n      \"h\": 22,\n      \"id\": \"meeting-chair-west\"\n    },\n    {\n      \"x\": 281,\n      \"y\": 134,\n      \"w\": 22,\n      \"h\": 22,\n      \"id\": \"meeting-chair-east\"\n    },\n    {\n      \"x\": 208,\n      \"y\": 159,\n      \"w\": 110,\n      \"h\": 42,\n      \"id\": \"meeting-table\"\n    },\n    {\n      \"x\": 409,\n      \"y\": 136,\n      \"w\": 27,\n      \"h\": 81,\n      \"id\": \"bench-east\"\n    },\n    {\n      \"x\": 40,\n      \"y\": 222,\n      \"w\": 104,\n      \"h\": 33,\n      \"id\": \"settee-west\"\n    }\n  ],\n  \"anchors\": {\n    \"workfield\": {\n      \"x\": 138,\n      \"y\": 151,\n      \"range\": 29,\n      \"marker\": {\n        \"x\": 175,\n        \"y\": 108\n      }\n    },\n    \"display\": {\n      \"x\": 388,\n      \"y\": 82,\n      \"range\": 27,\n      \"marker\": {\n        \"x\": 420,\n        \"y\": 49\n      }\n    },\n    \"npc\": {\n      \"x\": 252,\n      \"y\": 98,\n      \"range\": 32\n    },\n    \"exit\": {\n      \"x\": 344,\n      \"y\": 267,\n      \"range\": 24\n    }\n  },\n  \"npc\": {\n    \"x\": 252,\n    \"y\": 98\n  },\n  \"spawn\": {\n    \"x\": 344,\n    \"y\": 240\n  },\n  \"door\": {\n    \"x\": 344,\n    \"y\": 278,\n    \"width\": 42,\n    \"range\": 24\n  }\n},\"Ventrue:study\":"
+    },
+    {
+      "path": "vtm-urban-layout.js",
+      "from": "function drawRoomFallback(c,key){const l=rooms[key];if(!l)return false;rect(c,0,0,480,300,\"#171a25\");",
+      "to": "function drawBastillaRoomFallback(c,l){rect(c,0,0,480,300,\"#211a22\");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,\"#624a3e\");for(let y=l.bounds.y;y<l.bounds.y+l.bounds.h;y+=9){c.fillStyle=\"#3c302955\";c.fillRect(l.bounds.x,y,l.bounds.w,1);}for(const o of l.obstacles){const color=o.id===\"display\"?\"#8d6b55\":o.id===\"locker-west\"?\"#454b51\":o.id===\"settee-west\"?\"#68413b\":\"#876045\";rect(c,o.x,o.y,o.w,o.h,color);c.strokeStyle=\"#c3a783\";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,\"#a28a6c\");return true;}\n function drawRoomFallback(c,key){const l=rooms[key];if(!l)return false;if(key===\"venue:bastilla\")return drawBastillaRoomFallback(c,l);rect(c,0,0,480,300,\"#171a25\");"
+    },
+    {
+      "path": "vtm-noir-interiors.js",
+      "from": " const maps={",
+      "to": " const maps={\n  \"venue:bastilla\":{file:\"bastilla-venue-pilot\",direct:true},"
+    },
+    {
+      "path": "vtm-noir-character-art.js",
+      "from": "files={guardiana:",
+      "to": "files={lucien:\"lucien-standing.webp\",guardiana:"
+    },
+    {
+      "path": "vtm-noir-character-art.js",
+      "from": "  if(o?.npc?.id===\"guardiana\"",
+      "to": "  if(o?.npc?.id===\"lucien\"&&o?.groundAnchor&&!o?.seated)return \"lucien\";\n  if(o?.npc?.id===\"guardiana\""
+    },
+    {
+      "path": "vtm-graphics.js",
+      "from": "A.title(c,env.label.toUpperCase());A.door(c,240,278,\"SALIR\");if(spatial)",
+      "to": "A.title(c,env.label.toUpperCase());A.door(c,spatial?.door?.x??240,spatial?.door?.y??278,\"SALIR\");if(spatial)"
+    }
+  ],
+  "assets": [
+    "art-prototype/interiors/bastilla-venue-pilot.webp",
+    "art-prototype/characters/lucien-standing.webp"
+  ],
+  "notes": "Integrar selectivo con P1 y otros layouts vigentes: no reemplazar room registry entero. G.door usa spatial.door x/y con fallback legacy. C25C rol npc intacto. No main."
+}
