@@ -36,8 +36,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  #play .game-buttons button{flex:0 0 auto;min-height:44px;white-space:nowrap;padding:6px 8px}
  #play .game-layout{gap:8px}
  #play .gamepane{display:grid;grid-template-columns:minmax(0,1fr) 158px;gap:5px;align-items:center;min-height:0}
- #play .canvas-wrap{width:min(100%,calc((100dvh - 64px)*1.6));max-width:100%;margin-inline:auto;align-self:start}
- #play #world{width:100%;height:auto;aspect-ratio:8/5;max-height:calc(100dvh - 64px);image-rendering:auto}
+ #play .canvas-wrap{width:min(100%,calc((100dvh - 84px)*1.6));max-width:100%;margin-inline:auto;align-self:start}
+ #play #world{width:100%;height:auto;aspect-ratio:8/5;max-height:calc(100dvh - 84px);image-rendering:auto}
  #play .controls{display:none}
  #play #touchPanel{display:flex;flex-direction:column;gap:5px;justify-content:center;align-items:center;padding:4px}
  #play #touchPanel .touch-dpad button{width:44px;height:44px;min-width:44px;min-height:44px;touch-action:none;margin:1px}
