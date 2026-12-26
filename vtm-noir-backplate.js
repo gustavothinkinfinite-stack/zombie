@@ -24,7 +24,7 @@ window.VTM_NOIR_BACKPLATE=(()=>{
   const a={image:null,state:"unavailable",mode:"direct"};assets.set(id,a);
   if(typeof Image==="function"){
    const load=(mode,file)=>{const im=new Image();a.image=im;a.mode=mode;a.state="loading";const fallback=()=>{if(mode==="direct"&&!window.VTM_URBAN_LAYOUT?.byId?.[id])load("legacy",maps[id].file);else a.state="failed";};im.onload=()=>{const w=mode==="direct"?960:1586,h=mode==="direct"?600:992;if(im.naturalWidth===w&&im.naturalHeight===h)a.state="ready";else fallback();};im.onerror=fallback;im.src="art-prototype/"+file;};
-   load("direct",id==="bastilla"&&window.VTM_URBAN_LAYOUT?.byId?.bastilla?"bastilla-urban.webp":id==="tuneles"&&window.VTM_URBAN_LAYOUT?.byId?.tuneles?"tuneles-urban.webp":id==="passy"&&window.VTM_URBAN_LAYOUT?.byId?.passy?"passy-urban.webp":directFiles[id]);
+   load("direct",id==="policia"&&window.VTM_URBAN_LAYOUT?.byId?.policia?"policia-urban.webp":id==="bastilla"&&window.VTM_URBAN_LAYOUT?.byId?.bastilla?"bastilla-urban.webp":id==="tuneles"&&window.VTM_URBAN_LAYOUT?.byId?.tuneles?"tuneles-urban.webp":id==="passy"&&window.VTM_URBAN_LAYOUT?.byId?.passy?"passy-urban.webp":directFiles[id]);
   }
   return a;
  }

@@ -11,7 +11,7 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
  hemeroteca:{pools:[[155,138,34],[415,138,30],[250,220,30]],rgb:"222,172,121",surface:"stone"},
  bastilla:{pools:[[70,139,28],[410,185,33],[238,120,26]],rgb:"230,151,90",surface:"brick"},
  saintdenis:{pools:[[94,139,30],[380,184,31],[240,119,29]],rgb:"172,186,214",surface:"industry"},
- policia:{pools:[[87,139,28],[391,139,28],[240,119,34]],rgb:"160,202,218",surface:"stone"},
+ policia:{pools:[[344,112,34],[403,112,25],[72,232,25],[390,218,26]],rgb:"160,202,218",surface:"stone"},
  tuneles:{pools:[[105,139,36],[365,184,32],[240,118,28]],rgb:"133,188,169",surface:"underground"}
  };
  // Clock is the same player-facing clock used in the HUD. Repression is an

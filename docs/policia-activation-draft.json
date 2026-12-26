@@ -1,0 +1,42 @@
+{
+  "vtm-urban-layout.js": [
+    [
+      "const byId=freeze({hemeroteca:",
+      "const byId=freeze({policia:{\n  \"unitScale\": 10,\n  \"radius\": 5,\n  \"clearance\": 8,\n  \"actorScale\": 0.43,\n  \"civilianScale\": 0.39,\n  \"carScale\": 1.35,\n  \"roads\": [\n    {\n      \"x\": 120,\n      \"y\": 0,\n      \"w\": 64,\n      \"h\": 126,\n      \"id\": \"north\"\n    },\n    {\n      \"x\": 120,\n      \"y\": 126,\n      \"w\": 360,\n      \"h\": 68,\n      \"id\": \"east\"\n    }\n  ],\n  \"plaza\": {\n    \"x\": 106,\n    \"y\": 194,\n    \"w\": 158,\n    \"h\": 91\n  },\n  \"obstacles\": [\n    {\n      \"x\": 230,\n      \"y\": 35,\n      \"w\": 228,\n      \"h\": 73,\n      \"id\": \"archive\"\n    },\n    {\n      \"x\": 22,\n      \"y\": 44,\n      \"w\": 76,\n      \"h\": 66,\n      \"id\": \"service-office\"\n    },\n    {\n      \"x\": 22,\n      \"y\": 236,\n      \"w\": 96,\n      \"h\": 49,\n      \"id\": \"cafeteria\"\n    },\n    {\n      \"x\": 270,\n      \"y\": 222,\n      \"w\": 188,\n      \"h\": 63,\n      \"id\": \"copisteria\"\n    },\n    {\n      \"x\": 31,\n      \"y\": 176,\n      \"w\": 47,\n      \"h\": 19,\n      \"id\": \"parked-service\"\n    },\n    {\n      \"x\": 203,\n      \"y\": 67,\n      \"w\": 19,\n      \"h\": 47,\n      \"id\": \"delivery-van\"\n    },\n    {\n      \"x\": 202,\n      \"y\": 245,\n      \"w\": 26,\n      \"h\": 6,\n      \"id\": \"plaza-bench\"\n    },\n    {\n      \"x\": 232,\n      \"y\": 258,\n      \"w\": 20,\n      \"h\": 12,\n      \"id\": \"planter\"\n    }\n  ],\n  \"spawn\": {\n    \"x\": 188,\n    \"y\": 216\n  },\n  \"anchors\": {\n    \"venue\": {\n      \"x\": 344,\n      \"y\": 119,\n      \"range\": 23\n    },\n    \"patrulla\": {\n      \"x\": 55,\n      \"y\": 163,\n      \"range\": 18,\n      \"marker\": {\n        \"x\": 55,\n        \"y\": 170\n      }\n    },\n    \"expedientes\": {\n      \"x\": 403,\n      \"y\": 119,\n      \"range\": 18,\n      \"marker\": {\n        \"x\": 402,\n        \"y\": 94\n      }\n    },\n    \"policia-cafeteria\": {\n      \"x\": 72,\n      \"y\": 225,\n      \"range\": 18\n    },\n    \"policia-copisteria\": {\n      \"x\": 390,\n      \"y\": 211,\n      \"range\": 18\n    },\n    \"map\": {\n      \"x\": 163,\n      \"y\": 267,\n      \"range\": 20\n    }\n  },\n  \"exits\": {\n    \"north\": {\n      \"x\": 152,\n      \"y\": 62,\n      \"range\": 20\n    },\n    \"east\": {\n      \"x\": 441,\n      \"y\": 160,\n      \"range\": 20\n    }\n  },\n  \"walkers\": [\n    {\n      \"lo\": 250,\n      \"hi\": 446,\n      \"y\": 119,\n      \"vertical\": false\n    },\n    {\n      \"lo\": 273,\n      \"hi\": 446,\n      \"y\": 211,\n      \"vertical\": false\n    },\n    {\n      \"lo\": 64,\n      \"hi\": 127,\n      \"x\": 109,\n      \"vertical\": true\n    },\n    {\n      \"lo\": 144,\n      \"hi\": 222,\n      \"x\": 95,\n      \"vertical\": true\n    }\n  ],\n  \"events\": [\n    {\n      \"x\": 91,\n      \"y\": 164\n    },\n    {\n      \"x\": 435,\n      \"y\": 119\n    }\n  ],\n  \"cars\": [\n    [\n      [\n        139,\n        -22\n      ],\n      [\n        139,\n        175\n      ],\n      [\n        502,\n        175\n      ]\n    ],\n    [\n      [\n        502,\n        144\n      ],\n      [\n        165,\n        144\n      ],\n      [\n        165,\n        -22\n      ]\n    ]\n  ],\n  \"consequences\": {\n    \"witness\": {\n      \"x\": 255,\n      \"y\": 215\n    },\n    \"patrol\": {\n      \"x\": 322,\n      \"y\": 210\n    }\n  },\n  \"regional\": {\n    \"clue\": {\n      \"x\": 215,\n      \"y\": 123\n    },\n    \"witness\": {\n      \"x\": 194,\n      \"y\": 88\n    },\n    \"authority\": {\n      \"x\": 275,\n      \"y\": 119\n    },\n    \"person\": {\n      \"x\": 241,\n      \"y\": 119\n    }\n  }\n},hemeroteca:"
+    ],
+    [
+      "  if(id===\"bastilla\"){",
+      "  if(id===\"policia\"){rect(c,0,0,480,300,\"#62686c\");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,\"#303a45\");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,\"#59616a\");rect(c,148,194,30,106,\"#8b8b81\");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id===\"planter\"?\"#465a48\":o.id.includes(\"bench\")?\"#795b44\":o.id.includes(\"service\")&&o.y===176?\"#28394a\":o.id===\"delivery-van\"?\"#a2a5a5\":\"#353e49\");c.strokeStyle=\"#a3a39a\";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}for(const [x,y,X,Y]of [[120,0,120,126],[184,0,184,59],[184,107,184,126],[184,126,480,126],[120,126,120,153],[120,190,120,194],[120,194,480,194]]){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=\"#c4c0b4\";c.lineWidth=1;c.stroke();}rect(c,334,108,20,2,\"#d0c3a2\");for(const [x,y]of [[72,236],[390,222]]){rect(c,x-10,y-3,20,3,\"#b9a78d\");rect(c,x-10,y,20,16,\"#45474c\");rect(c,x-7,y+1,14,10,\"#8a775b\");}c.save();c.textAlign=\"center\";c.fillStyle=\"#e0d2ba\";c.font=\"bold 7px Georgia\";c.fillText(\"ARCHIVO POLICIAL\",344,80);c.fillText(\"CAFÉ\",72,270);c.fillText(\"COPIAS\",390,260);c.restore();return true;}\n  if(id===\"bastilla\"){"
+    ]
+  ],
+  "vtm-noir-backplate.js": [
+    [
+      "load(\"direct\",id===\"bastilla\"",
+      "load(\"direct\",id===\"policia\"&&window.VTM_URBAN_LAYOUT?.byId?.policia?\"policia-urban.webp\":id===\"bastilla\""
+    ]
+  ],
+  "vtm-urban-cars.js": [
+    [
+      "bastilla:\"bastilla-vehicles.webp\"",
+      "bastilla:\"bastilla-vehicles.webp\",policia:\"policia-vehicles.webp\""
+    ],
+    [
+      "const isPassy=district===\"passy\",",
+      "const isPolicia=district===\"policia\",isPassy=district===\"passy\","
+    ],
+    [
+      "L=isBastilla?",
+      "L=isPolicia?23.5/1.35:isBastilla?"
+    ],
+    [
+      "W=isBastilla?",
+      "W=isPolicia?(i?10:9.5)/1.35:isBastilla?"
+    ]
+  ],
+  "vtm-noir-atmosphere.js": [
+    [
+      "policia:{pools:[[87,139,28],[391,139,28],[240,119,34]]",
+      "policia:{pools:[[344,112,34],[403,112,25],[72,232,25],[390,218,26]]"
+    ]
+  ]
+}
