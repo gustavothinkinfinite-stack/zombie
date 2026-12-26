@@ -12,7 +12,7 @@ window.VTM_POLITICS=(()=>{
     failure:"El archivista retuvo tus datos antes de que pudieras confirmar el índice."}},
   lucien:{name:"Lucien",faction:"brujah",place:"bastilla",services:["protection","mediation"],reference:"brujahContact",rank:0,
    errand:{title:"Testigos sin intimidación",target:"saintdenis",attr:"Percepción",skill:"Empatía",difficulty:6,
-    mission:"Hablá con los vecinos de Saint-Denis sin provocar una pelea y averiguá quién está generando tensión.",
+    mission:"Hablá con los vecinos de Saint-Denis sin provocar una pelea. Reconstruí la secuencia de hechos sin adjudicar culpabilidades que no puedan corroborarse.",
     success:"Varios vecinos corroboran una secuencia de hechos sin verse amenazados.",
     failure:"Un testigo se niega a colaborar y el barrio se pone en guardia."}},
   isabelle:{name:"Isabelle Dubois",faction:"tremere",place:"stjuly",services:["intel","recommendation"],reference:"courtReferral",rank:0,
@@ -121,7 +121,7 @@ window.VTM_POLITICS=(()=>{
  function accept(g,id){
   const problem=canEarn(g,id);if(problem)return {error:problem};
   const p=init(g);
-  p.errands[id]={status:"active",attemptNight:0};
+  p.errands[id]={status:"active",attemptNight:0,...(id==="lucien"?{chapter:"testigos-v2"}:{})};
   history(g,{type:"task",npc:id,reason:"Aceptaste el encargo: "+PLAYERS[id].errand.title});
   return {ok:true,...PLAYERS[id].errand};
  }
@@ -133,17 +133,34 @@ window.VTM_POLITICS=(()=>{
     skill:PLAYERS[id].errand.skill,attr:PLAYERS[id].errand.attr,difficulty:PLAYERS[id].errand.difficulty,
     blocked:task.attemptNight===g.clock.night?"Ya intentaste resolverlo esta noche":null}));
  }
- function investigate(g,id,roll){
+ function investigationPaths(g,id){
+  const n=PLAYERS[id],task=init(g).errands[id];if(!n||task?.status!=="active"||task.attemptNight===g.clock.night||g.scene!=="venue"||g.venue!==n.errand.target||!g.embraced||g.combat?.active||g.mechanics?.health===0||window.VTM_STORY?.initialDisciplinesPending?.(g))return[];
+  const paths=[{id:"ordinary",label:"Escuchar relatos y contrastar discrepancias",attr:n.errand.attr,skill:n.errand.skill,difficulty:n.errand.difficulty,minutes:14,cost:0}];
+  if(id==="lucien"&&task.chapter==="testigos-v2"){
+   if((g.character.disciplines?.Presencia||0)>=1)paths.push({id:"presence",label:"Presencia · abrir un diálogo respetuoso",attr:"Carisma",skill:"Empatía",difficulty:6,minutes:20,cost:1});
+   if((g.character.disciplines?.Auspex||0)>=1)paths.push({id:"auspex",label:"Auspex · contrastar detalles percibidos con los testimonios",attr:"Percepción",skill:"Investigación",difficulty:6,minutes:20,cost:1});
+   if((g.character.disciplines?.Animalismo||0)>=1)paths.push({id:"animalism",label:"Animalismo · buscar indicios ambientales y contrastarlos con vecinos",attr:"Carisma",skill:"Trato con Animales",difficulty:7,minutes:20,cost:1});
+  }
+  return paths.filter(x=>(Number(g.mechanics?.blood)||0)>=x.cost);
+ }
+ function investigate(g,id,roll,pathId="ordinary"){
   const p=init(g),n=PLAYERS[id],task=p.errands[id];
   if(!n||!g.embraced||g.combat?.active||!task||task.status!=="active")return {error:"No tenés ese encargo"};
   if(g.scene!=="venue"||g.venue!==n.errand.target)return {error:"Debés investigar el lugar indicado"};
   if(task.attemptNight===g.clock.night)return {error:"Ya investigaste este asunto esta noche"};
   if(!roll||typeof roll.success!=="boolean"||!Array.isArray(roll.dice))return {error:"Tirada inválida"};
+  const path=investigationPaths(g,id).find(x=>x.id===pathId);if(!path)return {error:"La vía no está disponible."};
   task.attemptNight=g.clock.night;
-  if(roll.success)task.status="ready";
-  else g.exposure=clamp((g.exposure||0)+5,0,100);
+  if(path.cost)g.mechanics.blood-=path.cost;
+  if(roll.success){task.status="ready";task.route=pathId;}
+  else if(id==="lucien"&&task.chapter==="testigos-v2"){
+   window.VTM_CITY_CONSEQUENCES?.report?.(g,{kind:"ordinary",reason:"Los vecinos no corroboraron el relato del encargo de Lucien.",source:"lucien-testigos",heat:5,observed:false,district:"saintdenis"});
+   window.VTM_CITY_CONSEQUENCES?.recordPressure?.(g,"saintdenis","lucien-testigos",1);
+  }
+  if(!roll.success)g.exposure=clamp((g.exposure||0)+5,0,100);
+  const account={presence:"La conversación se abre sin amenazas; los vecinos aportan sus propias versiones.",auspex:"La atención sobrenatural ayuda a distinguir detalles de los relatos, sin convertirlos en pruebas de autoría.",animalism:"Los indicios de la fauna orientan la comprobación; el relato final procede de los vecinos."};
   history(g,{type:"investigation",npc:id,reason:roll.success?"Resolviste "+n.errand.title:"No se obtuvo una prueba suficiente"});
-  return {ok:true,success:!!roll.success,description:roll.success?n.errand.success:n.errand.failure,exposure:roll.success?0:5};
+  return {ok:true,success:!!roll.success,description:roll.success?n.errand.success+(account[pathId]?" "+account[pathId]:""):n.errand.failure,exposure:roll.success?0:5,minutes:path.minutes,cost:path.cost};
  }
  function report(g,id,choice){
   const p=init(g),n=PLAYERS[id],task=p.errands[id];
@@ -152,6 +169,7 @@ window.VTM_POLITICS=(()=>{
   if(!["credit","settle"].includes(choice))return {error:"Decisión inválida"};
   if(choice==="settle"&&!due)return {error:"No existe una deuda abierta con este personaje"};
   task.status="done";
+  if(id==="lucien"&&task.chapter==="testigos-v2")task.followup={status:"awaiting",night:g.clock.night+1,attemptNight:0,reportChoice:choice};
   let granted=0;
   if(choice==="settle"){
    due.status="paid";due.paidNight=g.clock.night;
@@ -164,6 +182,38 @@ window.VTM_POLITICS=(()=>{
   return {ok:true,credited:granted,settled:choice==="settle",faction:n.faction,
    description:choice==="settle"?"Tu servicio compensó una deuda pendiente. La obligación queda saldada.":
     "Recibiste "+granted+" favor(es) a cobrar. "+n.name+" recordará que cumpliste el encargo."};
+ }
+ // Epílogo jugable del encargo de Lucien, sin nueva información de trama.
+ function witnessAftermath(g){
+  const task=g?.politics?.errands?.lucien,f=task?.followup;
+  if(task?.chapter!=="testigos-v2"||task.status!=="done"||!f)return null;
+  const n=g.clock.night;
+  return {status:f.status,night:f.night,route:task.route||"ordinary",reportChoice:f.reportChoice,
+   available:f.status==="awaiting"&&n>=f.night&&f.attemptNight!==n&&g.embraced&&g.scene==="venue"&&g.venue==="saintdenis"&&!g.combat?.active&&g.mechanics?.health!==0&&!window.VTM_STORY?.initialDisciplinesPending?.(g),
+   message:f.status==="reconciled"?"Los vecinos recuerdan que volviste sin exigirles nuevas acusaciones.":f.status==="closed"?"El encargo concluyó sin nuevas obligaciones; los vecinos conservan sus propias versiones.":"La investigación se entregó. Podés volver a Saint-Denis otra noche para escuchar cómo quedó el barrio."};
+ }
+ function witnessAftermathChoices(g){
+  if(!witnessAftermath(g)?.available)return[];
+  return [{id:"listen",label:"Escuchar cómo quedó el barrio · 25 min",attr:"Carisma",skill:"Empatía",difficulty:6,minutes:25,will:0},
+   ...(g.mechanics?.will>=1?[{id:"responsibility",label:"Asumir la tarea comunitaria · 20 min · 1 Voluntad",attr:"Carisma",skill:"Liderazgo",difficulty:6,minutes:20,will:1}]:[]),
+   {id:"close",label:"Dar por concluido el encargo, sin más compromiso",minutes:0,will:0}];
+ }
+ function resolveWitnessAftermath(g,choice,roll){
+  const opt=witnessAftermathChoices(g).find(x=>x.id===choice);if(!opt)return null;
+  const task=init(g).errands.lucien,f=task.followup;
+  if(choice!=="close"&&typeof roll?.success!=="boolean")return null;
+  f.attemptNight=g.clock.night;
+  if(opt.will)g.mechanics.will-=opt.will;
+  if(choice==="close")f.status="closed";
+  else if(roll.success){
+   f.status="reconciled";f.resolvedNight=g.clock.night;f.choice=choice;
+   // Vinculo de Lucien por servicio adicional, nunca un favor/XP adicional.
+   g.npcRelations=g.npcRelations||{};g.npcRelations.lucien=clamp((Number(g.npcRelations.lucien)||0)+1,-3,3);
+   window.VTM_CITY_CONSEQUENCES?.communityResolution?.(g,"saintdenis","lucien-followup");
+  }
+  const message=f.status==="reconciled"?"El barrio acepta que el informe no fue una acusación. Lucien aprecia tu compromiso; no recibís otro favor y el expediente anterior no cambia.":f.status==="closed"?"Diste por concluido el compromiso. No habrá otra recompensa ni penalización.":"La conversación todavía no restableció la confianza. Podés regresar otra noche o cerrar el encargo sin penalización.";
+  history(g,{type:"witness-aftermath",npc:"lucien",choice,reason:message});
+  return {success:f.status==="reconciled",status:f.status,message,minutes:opt.minutes};
  }
  function availability(g,id,service,mode){
   const n=PLAYERS[id],s=SERVICES[service],p=init(g);
@@ -287,6 +337,7 @@ window.VTM_POLITICS=(()=>{
     status:ready?"listo para informar":q.attemptNight===n?"ya intentado esta noche":"en curso",canAct:!!g.embraced&&g.scene==="venue"&&g.venue===place&&(ready?present(g,id):q.attemptNight!==n),meeting:ready?meetingPlan(g,id):null,
     dueNight:rows.find(r=>r.kind==="debt"&&r.npc===id)?.dueNight??null});
   }
+  const follow=witnessAftermath(g);if(follow?.status==="awaiting")rows.push({kind:"followup",npc:"lucien",name:PLAYERS.lucien.name,place:"saintdenis",title:"Los testigos de Saint-Denis",status:n<follow.night?"regresá la próxima noche":"escuchar consecuencias",canAct:follow.available,dueNight:null});
   return rows.sort((a,b)=>(a.dueNight??Infinity)-(b.dueNight??Infinity)||(a.kind==="debt"?-1:1)-(b.kind==="debt"?-1:1)||a.name.localeCompare(b.name));
  }
  function summary(g){
@@ -295,6 +346,6 @@ window.VTM_POLITICS=(()=>{
   const active=Object.values(p.errands).filter(q=>q.status==="active"||q.status==="ready").length;
   return "Favores a cobrar "+credits+" · deudas abiertas "+pending.length+" · encargos políticos "+active+" · "+respect(g).rank;
  }
- return {PLAYERS,SERVICES,init,trust,respect,present,meetingPlan,activeDebt,canEarn,accept,tasksAt,investigate,report,
+ return {PLAYERS,SERVICES,init,trust,respect,present,meetingPlan,activeDebt,canEarn,accept,tasksAt,investigationPaths,investigate,report,witnessAftermath,witnessAftermathChoices,resolveWitnessAftermath,
   availability,request,settle,compensationReason,compensation,nextNight,summary,agenda,favor,personal};
 })();

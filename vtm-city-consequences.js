@@ -112,6 +112,14 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
    }
   }
  }
+ function communityResolution(g,d,source){
+  if(!PRESSURE_PLACES.includes(d)||!g?.embraced||!source)return false;
+  const s=state(g),p=s.repression,key="community:"+d+":"+source;
+  if(p.sources[key])return false;p.sources[key]=true;
+  const c=p.cells[d];c.points=Math.max(0,c.points-2);
+  if(c.points<4)c.stage=c.points<2?"quiet":"warning";
+  push(s,key,g.clock.night,"La escucha posterior al encargo redujo la inquietud en "+d+", sin cambiar las causas de Corte.");return true;
+ }
  function pressureChoices(g){
   const d=pressurePlace(g),s=state(g),n=g.clock.night,c=s.repression.cells[d];
   if(!g.embraced||!c||c.points<2||c.lastAction===n||g.combat?.active||!(g.mechanics?.health>0)||window.VTM_STORY?.initialDisciplinesPending?.(g))return[];
@@ -373,5 +381,5 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
    c.fillStyle=police?"#a1c1d7":"#cbb697";c.fillRect(x-7,y-28+Math.sin(time*2),14,5);
   }
  }
- return Object.freeze({DISTRICTS,bind,init,state,district,report,exposure,power,recordPressure,recordHunt,repressionStatus,pressureChoices,addressPressure,syncCases,tick,witnessSupport,heat,visible,near,interact,options,summary,bulletin,menu,draw,version:"18.0"});
+ return Object.freeze({DISTRICTS,bind,init,state,district,report,exposure,power,recordPressure,recordHunt,repressionStatus,communityResolution,pressureChoices,addressPressure,syncCases,tick,witnessSupport,heat,visible,near,interact,options,summary,bulletin,menu,draw,version:"18.0"});
 })();

@@ -1438,6 +1438,7 @@
    const actions=[];
    if(location.id==="elysee")actions.push({label:"Participar en la corte de Pierre Duvalier",action:COURTUI.page});
    if(game.embraced&&["policia","stjuly","passy","tuneles"].includes(location.id))actions.push({label:"Contrastar irregularidades documentales para la corte",action:()=>COURTUI.archive(location.id)});
+   if(location.id==="saintdenis"&&POL.witnessAftermath?.(game)?.available)actions.push({label:"Los testigos de Saint-Denis · escuchar consecuencias",action:POLUI.witnessFollowup});
    for(const task of POL.tasksAt(game,location.id))actions.push({label:"Servicio político: "+task.title+(task.blocked?" · "+task.blocked:""),disabled:!!task.blocked,action:()=>POLUI.investigate(task.id)});
    if(ELI&&ELI.atPlace(game,location.id))actions.push({label:"Investigar el asesinato de Elizabeth Parker",action:ELI.menu});
    if(HCASE?.atPlace(game,location.id))actions.push({label:"Caso 03 · Los cazadores de la noche · buscar indicios",action:HCASE.menu});

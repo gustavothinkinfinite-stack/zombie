@@ -306,6 +306,7 @@ window.VTM_CITY_LIFE=(()=>{
    else if(c.outcome==="lost"||c.outcome==="unresolved")
     note="El incidente quedó sin una explicación convincente. Se percibe inquietud entre los residentes.";
   }
+  if(district==="saintdenis"&&g.politics?.errands?.lucien?.followup?.status==="reconciled")note+=(note?" ":"")+"Alguien recuerda que regresaste a escuchar a los testigos cuando el informe ya estaba entregado.";
   const heat=Number(g.cityConsequences?.heat?.[district]);
   if(Number.isFinite(heat)&&heat>=40)
    note+=(note?" ":"")+"La atención policial en las calles hace que muchos midan sus palabras.";
