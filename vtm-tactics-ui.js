@@ -65,6 +65,7 @@ window.VTM_TACTICS_UI=(()=>{
    {label:"Recargar pistola (consume turno)",id:"recargar",blocked:!(G.init(game).equipped==="pistola"&&G.init(game).ammo>0&&G.init(game).magazine<6)},
    {label:"Defender y esquivar · Destreza + Esquivar",id:"esquiva"},
    {label:"Intentar huir · Destreza + Atletismo",id:"huida"},
+   ...(game.embraced&&(game.character?.disciplines?.Protean||0)>=5?[{label:"Retirarte en forma de niebla · Resistencia + Supervivencia (dif. 7) · 2 Vitae · turno completo"+(E.mistReason(game)?" · "+E.mistReason(game):""),id:"niebla",blocked:!!E.mistReason(game)}]:[]),
    ...(ADV?[
     {label:"Buscar cobertura · protegerte de ataques",id:"cubrirse"},
     {label:"Avanzar · cerrar distancias",id:"avanzar"},
@@ -73,7 +74,8 @@ window.VTM_TACTICS_UI=(()=>{
     {label:"Flanquear · Destreza + Atletismo",id:"flanquear"}
    ]:[])
   ];
-  const options=actions.map(a=>({label:a.label,disabled:!!a.blocked||!!ADV?.valid(game,a.id),action:()=>battleRound(a.id)}));
+  const mistRound=combat.round,mistEncounter=combat.encounterId;
+  const options=actions.map(a=>({label:a.label,disabled:!!a.blocked||!!ADV?.valid(game,a.id),action:()=>{if(a.id==="niebla"&&(g()!==game||game.combat?.active?.encounterId!==mistEncounter||game.combat?.active?.round!==mistRound))return;battleRound(a.id);}}));
   if(game.embraced)options.push({label:"Activar una Disciplina antes del siguiente intercambio",action:powersMenu});
   options.push({label:"Consultar inventario (equipar fuera del combate)",action:equipmentMenu});
   detail("Combate · turno "+combat.round,
@@ -178,7 +180,7 @@ window.VTM_TACTICS_UI=(()=>{
    const reason=p.passive?null:p.used?"Ya utilizado en su período":!p.available?(p.reason||"Reserva de Vitae insuficiente"):null;
    const baseRisk=name==="Taumaturgia"&&p.level>=4?8:p.effect==="terror"?6:0;
    const inv=p.invocation?.npc?p.invocation:null,forecast=inv?{dice:inv.dice,chance:Math.round(M.huntForecast(inv.dice,inv.difficulty,3).success*100)}:null;
-   return {label:S.decisionLabel?.({label:"Nivel "+p.level+" · "+p.label+(inv?" · "+inv.npc.name:""),blood:p.cost,passive:p.passive,resisted:opposed,blocked:reason,attr:inv?"Carisma":null,skill:inv?"Expresión":null,difficulty:inv?.difficulty,forecast,minutes:inv?.minutes||p.minutes,note:inv?"audiencia voluntaria; éxito habilita una solicitud; fallo gasta Vitae sin audiencia":opposed?"tirada enfrentada · exposición base +"+baseRisk+"/+4":p.passive?null:"activación directa"+(baseRisk?" · exposición base +"+baseRisk:"")})||p.label+" · "+p.cost+" Sangre"+(reason?" · "+reason:""),disabled:p.used||!p.available,action:()=>{const now=g();if(now===game&&now.clock.night===night&&now.scene===scene&&now.venue===venue&&(now.combat?.active?.encounterId||null)===encounter&&(now.combat?.active?.round||null)===round)cast(name,i);}};
+   return {label:S.decisionLabel?.({label:"Nivel "+p.level+" · "+p.label+(inv?" · "+inv.npc.name:""),blood:p.cost,passive:p.passive,resisted:opposed,blocked:reason,attr:p.turnAction?"Resistencia":inv?"Carisma":null,skill:p.turnAction?"Supervivencia":inv?"Expresión":null,difficulty:p.turnAction?7:inv?.difficulty,forecast,minutes:p.turnAction?7:inv?.minutes||p.minutes,note:p.turnAction?"acción completa del turno; fallo consume Vitae, no otorga victoria":inv?"audiencia voluntaria; éxito habilita una solicitud; fallo gasta Vitae sin audiencia":opposed?"tirada enfrentada · exposición base +"+baseRisk+"/+4":p.passive?null:"activación directa"+(baseRisk?" · exposición base +"+baseRisk:"")})||p.label+" · "+p.cost+" Sangre"+(reason?" · "+reason:""),disabled:p.used||!p.available,action:()=>{const now=g();if(now===game&&now.clock.night===night&&now.scene===scene&&now.venue===venue&&(now.combat?.active?.encounterId||null)===encounter&&(now.combat?.active?.round||null)===round)p.turnAction?battleRound(p.turnAction):cast(name,i);}};
   });
   options.push({label:"Regresar",action:powersMenu});
   detail("Disciplina: "+name,
