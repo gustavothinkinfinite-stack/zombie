@@ -726,6 +726,396 @@ window.VTM_URBAN_LAYOUT=(()=>{
       "y": 202
     }
   }
+},bastilla:{
+  "unitScale": 10,
+  "radius": 5,
+  "clearance": 8,
+  "actorScale": 0.43,
+  "civilianScale": 0.39,
+  "carScale": 1.35,
+  "roads": [
+    {
+      "x": 0,
+      "y": 142,
+      "w": 280,
+      "h": 64,
+      "id": "western-boulevard"
+    },
+    {
+      "x": 216,
+      "y": 96,
+      "w": 264,
+      "h": 64,
+      "id": "eastern-boulevard"
+    },
+    {
+      "x": 332,
+      "y": 0,
+      "w": 64,
+      "h": 96,
+      "id": "north"
+    },
+    {
+      "x": 160,
+      "y": 206,
+      "w": 64,
+      "h": 94,
+      "id": "south"
+    }
+  ],
+  "plaza": {
+    "x": 292,
+    "y": 180,
+    "w": 166,
+    "h": 66
+  },
+  "obstacles": [
+    {
+      "x": 22,
+      "y": 44,
+      "w": 176,
+      "h": 78,
+      "id": "meeting-house"
+    },
+    {
+      "x": 218,
+      "y": 44,
+      "w": 94,
+      "h": 32,
+      "id": "shuttered-row"
+    },
+    {
+      "x": 416,
+      "y": 44,
+      "w": 42,
+      "h": 32,
+      "id": "north-east-row"
+    },
+    {
+      "x": 22,
+      "y": 228,
+      "w": 116,
+      "h": 57,
+      "id": "south-west-block"
+    },
+    {
+      "x": 282,
+      "y": 254,
+      "w": 104,
+      "h": 31,
+      "id": "bar-building"
+    },
+    {
+      "x": 405,
+      "y": 254,
+      "w": 53,
+      "h": 31,
+      "id": "studio-building"
+    },
+    {
+      "x": 333,
+      "y": 190,
+      "w": 20,
+      "h": 18,
+      "id": "terrace-table-a"
+    },
+    {
+      "x": 354,
+      "y": 221,
+      "w": 18,
+      "h": 16,
+      "id": "terrace-table-b"
+    },
+    {
+      "x": 408,
+      "y": 190,
+      "w": 16,
+      "h": 6,
+      "id": "plaza-bench"
+    },
+    {
+      "x": 441,
+      "y": 181,
+      "w": 10,
+      "h": 10,
+      "id": "plaza-planter"
+    }
+  ],
+  "spawn": {
+    "x": 148,
+    "y": 216
+  },
+  "anchors": {
+    "venue": {
+      "x": 148,
+      "y": 132,
+      "range": 23
+    },
+    "graffiti": {
+      "x": 78,
+      "y": 132,
+      "range": 18
+    },
+    "bar": {
+      "x": 316,
+      "y": 209,
+      "range": 18
+    },
+    "bastilla-bar": {
+      "x": 324,
+      "y": 244,
+      "range": 18
+    },
+    "bastilla-estudio": {
+      "x": 432,
+      "y": 244,
+      "range": 18
+    },
+    "map": {
+      "x": 148,
+      "y": 267,
+      "range": 20
+    }
+  },
+  "exits": {
+    "west": {
+      "x": 39,
+      "y": 174,
+      "range": 20
+    },
+    "east": {
+      "x": 441,
+      "y": 128,
+      "range": 20
+    },
+    "north": {
+      "x": 364,
+      "y": 62,
+      "range": 20
+    },
+    "south": {
+      "x": 192,
+      "y": 267,
+      "range": 20
+    }
+  },
+  "walkers": [
+    {
+      "lo": 40,
+      "hi": 190,
+      "y": 132,
+      "vertical": false
+    },
+    {
+      "lo": 300,
+      "hi": 452,
+      "y": 170,
+      "vertical": false
+    },
+    {
+      "lo": 40,
+      "hi": 145,
+      "y": 216,
+      "vertical": false
+    },
+    {
+      "lo": 184,
+      "hi": 240,
+      "x": 382,
+      "vertical": true
+    }
+  ],
+  "events": [
+    {
+      "x": 365,
+      "y": 177
+    },
+    {
+      "x": 266,
+      "y": 86
+    }
+  ],
+  "cars": [
+    [
+      [
+        -22,
+        184
+      ],
+      [
+        224,
+        184
+      ],
+      [
+        237,
+        183
+      ],
+      [
+        249,
+        177
+      ],
+      [
+        257,
+        167
+      ],
+      [
+        261,
+        156
+      ],
+      [
+        270,
+        147
+      ],
+      [
+        283,
+        144
+      ],
+      [
+        502,
+        144
+      ]
+    ],
+    [
+      [
+        502,
+        114
+      ],
+      [
+        275,
+        114
+      ],
+      [
+        260,
+        116
+      ],
+      [
+        247,
+        123
+      ],
+      [
+        238,
+        134
+      ],
+      [
+        232,
+        145
+      ],
+      [
+        220,
+        156
+      ],
+      [
+        206,
+        158
+      ],
+      [
+        -22,
+        158
+      ]
+    ],
+    [
+      [
+        348,
+        -22
+      ],
+      [
+        348,
+        76
+      ],
+      [
+        348,
+        91
+      ],
+      [
+        343,
+        104
+      ],
+      [
+        332,
+        113
+      ],
+      [
+        318,
+        114
+      ],
+      [
+        275,
+        114
+      ],
+      [
+        260,
+        116
+      ],
+      [
+        247,
+        123
+      ],
+      [
+        238,
+        135
+      ],
+      [
+        232,
+        147
+      ],
+      [
+        220,
+        161
+      ],
+      [
+        206,
+        164
+      ],
+      [
+        201,
+        168
+      ],
+      [
+        188,
+        178
+      ],
+      [
+        180,
+        190
+      ],
+      [
+        176,
+        205
+      ],
+      [
+        176,
+        322
+      ]
+    ]
+  ],
+  "consequences": {
+    "witness": {
+      "x": 104,
+      "y": 216
+    },
+    "patrol": {
+      "x": 410,
+      "y": 170
+    }
+  },
+  "regional": {},
+  "reactive": {
+    "scene": {
+      "x": 287,
+      "y": 220
+    },
+    "witness": {
+      "x": 297,
+      "y": 183
+    },
+    "suspect": {
+      "x": 210,
+      "y": 132
+    },
+    "officer": {
+      "x": 397,
+      "y": 215
+    }
+  }
 }});
  const rooms=freeze({"Ventrue:study":{
   "unitScale": 36,
@@ -1261,6 +1651,7 @@ window.VTM_URBAN_LAYOUT=(()=>{
  function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
  function drawFallback(c,id){
   const l=byId[id];if(!l)return false;
+  if(id==="bastilla"){rect(c,0,0,480,300,"#343b46");rect(c,12,30,456,260,"#6e6258");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,"#303b46");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,"#79624d");for(const o of l.obstacles){const color=o.id.startsWith("terrace")?"#725b47":o.id==="plaza-planter"?"#4e6550":o.id==="plaza-bench"?"#5d493c":"#332d35";rect(c,o.x,o.y,o.w,o.h,color);c.strokeStyle="#ac9171";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}const curb=[[0,142,216,142],[216,96,216,142],[216,96,332,96],[396,96,480,96],[332,0,332,96],[396,0,396,96],[280,160,480,160],[280,160,280,206],[0,206,160,206],[224,206,280,206],[160,206,160,300],[224,206,224,300]];for(const [x,y,X,Y] of curb){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle="#bdab90";c.lineWidth=1.3;c.stroke();}rect(c,141,122,14,2,"#bba486");for(const x of [324,432]){rect(c,x-9,250,18,4,"#a08c70");rect(c,x-10,254,20,13,"#28242b");rect(c,x-8,254,16,12,x===324?"#65413e":"#415166");rect(c,x-6,254,12,7,"#202027");}c.save();c.font="bold 6px Georgia";c.textAlign="center";c.fillStyle="#ddcbb1";c.fillText("BASTILLE",148,85);c.fillText("LE VERRE FÊLÉ",324,280);c.fillText("STUDIO",432,280);c.restore();return true;}
   if(id==="tuneles"){rect(c,0,0,480,300,"#141e24");for(const p of l.passages)rect(c,p.x,p.y,p.w,p.h,"#53625d");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id==="drain-channel"?"#254f48":o.id==="pump-island"?"#625849":"#27332f");c.strokeStyle="#87907a";c.lineWidth=.65;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}for(let y=4;y<62;y+=6)rect(c,288,y,44,1.4,"#aca48a");for(let x=4;x<48;x+=6)rect(c,x,139,1.4,42,"#aca48a");for(let y=264;y<298;y+=5)rect(c,202,y,43,1.4,"#aca48a");for(const [x,y,w]of [[94,126,16],[214,126,16],[364,146,20]])rect(c,x,y,w,2,"#c2aa7f");c.save();c.textAlign="center";c.font="bold 7px Georgia";c.fillStyle="#dfcba7";c.fillText("ALMACÉN",102,118);c.fillText("TALLER",222,118);c.fillText("ACCESO",374,139);c.restore();return true;}
   if(id==="passy"){rect(c,0,0,480,300,"#333a43");rect(c,12,32,456,258,"#6b6a65");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,"#303844");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,"#55634a");rect(c,83,180,25,14,"#95856d");for(const o of l.obstacles){const color=o.id.startsWith("fence")?"#27332b":o.id.startsWith("hedge")?"#415541":o.id==="fountain"?"#536c6d":"#302b2e";rect(c,o.x,o.y,o.w,o.h,color);if(!o.id.startsWith("fence")){c.strokeStyle="#9f8f78";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}}for(const [x,y,w,h]of [[130,134,350,2],[202,204,278,2],[128,136,2,68],[130,204,8,2],[136,206,2,94],[202,206,2,94]])rect(c,x,y,w,h,"#b7a48b");c.save();c.textAlign="center";c.font="bold 8px Georgia";c.fillStyle="#e4d2af";c.fillText("RÉSIDENCE",145,91);c.fillText("ANTIQUITÉS",345,91);c.fillText("CONCIERGERIE",353,260);c.restore();rect(c,139,116,12,2,"#c6b28a");rect(c,86,116,12,2,"#c6b28a");rect(c,339,116,12,2,"#c6b28a");rect(c,340,222,26,24,"#574b3b");rect(c,343,220,20,2,"#bda98a");return true;}
   rect(c,0,0,480,300,"#333a43");rect(c,12,32,456,258,"#77716b");

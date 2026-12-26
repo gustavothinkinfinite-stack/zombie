@@ -1,0 +1,29 @@
+{
+  "watch": {
+    "x": 210,
+    "y": 132,
+    "mode": "watch"
+  },
+  "visible": [
+    {
+      "id": "scene",
+      "x": 287,
+      "y": 220
+    },
+    {
+      "id": "witness",
+      "x": 297,
+      "y": 183
+    },
+    {
+      "id": "officer",
+      "x": 397,
+      "y": 215
+    }
+  ],
+  "paintedAvatar": true,
+  "civilians": 3,
+  "carVariants": 3,
+  "backplateReady": true,
+  "exactFallback": true
+}

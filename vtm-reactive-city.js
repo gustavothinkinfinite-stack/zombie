@@ -110,7 +110,7 @@ window.VTM_REACTIVE_CITY=(()=>{
   if(now<POLICE&&!s.flags.intervened)actors.push({id:"suspect",x:216,y:168,title:"Sospechoso que huye",kind:"npc"});
   if(s.flags.intimidated){const i=actors.findIndex(p=>p.id==="witness");if(i>=0)actors.splice(i,1);}
   if(now>=POLICE)actors.push({id:"officer",x:295,y:214,title:"Agente de policía",kind:"npc"});
-  return actors;
+  const layout=window.VTM_URBAN_LAYOUT?.byId?.bastilla;return layout?.reactive?actors.map(p=>{const a=layout.reactive[p.id];return Number.isFinite(a?.x)&&Number.isFinite(a?.y)?{...p,x:a.x,y:a.y}:p;}):actors;
  }
  function near(g,range=29){
   return visible(g).map(p=>({...p,d:Math.hypot(g.x-p.x,g.y-p.y)}))
@@ -242,7 +242,13 @@ window.VTM_REACTIVE_CITY=(()=>{
   const sprites=visible(g);if(!sprites.length)return;
   const r=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
   for(const p of sprites){
-   const wobble=Math.sin(time*2+p.x)*1.5;
+   const wobble=Math.sin(time*2+p.x)*1.5,layout=window.VTM_URBAN_LAYOUT?.byId?.bastilla;
+   if(layout){
+    if(p.kind==="clue"){r(p.x-3,p.y-1,6,3,"#b7a07b");window.VTM_NOIR_GLYPHS?.marker(c,p.x,p.y-8+wobble*.3,"!");continue;}
+    const police=p.id==="officer",painted=!police&&window.VTM_NOIR_CIVILIANS?.draw(c,p.x,p.y,{variant:p.id==="witness"?1:0,scale:layout.actorScale,groundAnchor:true,walking:false,facing:"down",cycle:time})||window.VTM_NOIR_ACTORS?.draw(c,p.x,p.y,{npc:{skin:"#c3a08a",hair:"#34323a",color:police?"#4b627e":"#86707c"},scale:layout.actorScale,groundAnchor:true,facing:"down",walking:false,time});
+    if(!painted){r(p.x-3,p.y-10,6,9,police?"#4b627e":"#86707c");r(p.x-2,p.y-14,4,4,"#c5a08d");r(p.x-3,p.y-2,2,2,"#242934");r(p.x+1,p.y-2,2,2,"#242934");}
+    window.VTM_NOIR_GLYPHS?.marker(c,p.x,p.y-24+wobble*.3,"!");continue;
+   }
    if(p.kind==="clue"){
     r(p.x-14,p.y-3,27,7,"#4c3d48");r(p.x-8,p.y-5,16,8,"#b7a07b");
    }else{
