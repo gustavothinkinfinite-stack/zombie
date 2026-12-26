@@ -35,7 +35,7 @@
   return P.path(scene,start,target);
  }
  function residenceObjects(room=game?.scene){const objects=C.residenceObjects[room]||[];return window.VTM_URBAN_LAYOUT?.roomObjects?.(room,game?.character?.clan,objects)||objects;}
- function pilotStreet(){return game?.scene==="district"&&game.district==="hemeroteca"&&P?.sceneInfo?.(physicsScene())?.unitsPerMeter===10;}
+ function pilotStreet(){return game?.scene==="district"&&P?.sceneInfo?.(physicsScene())?.unitsPerMeter===10;}
  function sprinting(){return pilotStreet()?!!((keys.has("shift")||touchSprint)&&!game.stealthChase?.crouched):keys.has("shift");}
  function updateTouchSprint(){const b=$("touchSprint");if(!b)return;const available=pilotStreet();if(!available)touchSprint=false;b.classList.toggle("hidden",!available);b.setAttribute("aria-pressed",String(available&&touchSprint));}
  function overlayOpen(){

@@ -75,7 +75,7 @@ window.VTM_STEALTH_CHASE=(()=>{
   if(route.points.length===0)return;
   const point=route.points[0],distance=Math.hypot(point.x-p.x,point.y-p.y);
   if(distance<4){route.points.shift();return;}
-  const speed=(scene==="district:hemeroteca"?(p.mode==="pursuit"?32:16):(p.mode==="pursuit"?64:29))*Math.max(0,dt);
+  const speed=(physics.sceneInfo?.(scene)?.unitsPerMeter===10?(p.mode==="pursuit"?32:16):(p.mode==="pursuit"?64:29))*Math.max(0,dt);
   const fraction=Math.min(speed,distance)/distance;
   const next=physics.slide(scene,p.x,p.y,(point.x-p.x)*fraction,(point.y-p.y)*fraction);
   if(next.moved){p.x=next.x;p.y=next.y;}
