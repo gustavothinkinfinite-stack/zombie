@@ -954,6 +954,7 @@
   return {dice,success:net>0,net,botch,count,modifiers};
  }
  function questAction(q,hard){
+  if(game?.mechanics?.health===0){notice("Estás incapacitado. Regresá al refugio o buscá atención.");return;}
   if(!game||game.activeQuest!==q?.id||game.readyReport||game.scene!=="venue"||game.venue!==q.place)return;
   const prepared=!!ST.init(game).locations[q.place]?.success;
   const checks=hard?{skill:"Sigilo",attr:"Astucia",difficulty:q.difficulty+1}:{skill:q.skill,attr:q.attr,difficulty:q.difficulty};
@@ -1072,6 +1073,7 @@
       .concat([{label:"Decidir más adelante",action:()=>{}}]),"EXPEDIENTE · "+c.count+"/"+c.total);
  }
  function investigateLocalCase(shop,route=null){
+   if(game?.mechanics?.health===0){notice("Estás incapacitado. Podés consultar el diario y retomar la pesquisa después.");return;}
    if(!CASES)return;
    const status=CASES.atShop(game,shop);
    if(!status?.eligible||status.blockedUntil)return;
@@ -1431,13 +1433,14 @@
    return Object.values(game.sideQuests).filter(sq=>sq.status==="active"&&A.personal[sq.id]?.target===id);
  }
  function resolvePersonalAtTarget(arc){
+   if(game?.mechanics?.health===0){notice("Estás incapacitado. El encargo queda pendiente hasta que te recuperes.");return;}
    const quest=game.sideQuests[arc.id];
    if(!quest||quest.status!=="active"||game.scene!=="venue"||game.venue!==arc.target||game.combat?.active)return;
    const owner=game,prepared=!!quest.prepared;
    const choices=arc.options.map(option=>({
     label:option.label+" · "+option.attr+" + "+option.skill+" (dif. "+Math.max(4,option.difficulty-(prepared?1:0))+")",
     action:()=>{
-     if(game!==owner||game.sideQuests[arc.id]!==quest||quest.status!=="active"||game.scene!=="venue"||game.venue!==arc.target||game.combat?.active)return;
+     if(game!==owner||game.mechanics?.health===0||game.sideQuests[arc.id]!==quest||quest.status!=="active"||game.scene!=="venue"||game.venue!==arc.target||game.combat?.active)return;
      const dice=dicePool(option.attr,option.skill,Math.max(4,option.difficulty-(prepared?1:0)));
      const successful=dice.success;
      const result={
@@ -1698,6 +1701,7 @@
   askMenu("Las puertas del Elíseo","Una guardia discreta custodia la entrada. No basta con conocer el nombre del príncipe Pierre Duvalier para presentarse ante la corte. Una presentación denegada no bloquea para siempre: podés revisar documentos de tu residencia, pedir una referencia o volver otra noche.",opts,"ACCESO RESTRINGIDO");
  }
  function resolveStandardQuest(q){
+  if(game?.mechanics?.health===0){askMenu(q.title,"Estás incapacitado. El encargo queda pendiente; podés consultar tu informe, volver al refugio o buscar atención.",[{label:"Regresar",action:()=>{}}],"ENCARGO");return;}
   const choices=[
    {label:"Proceder con "+q.attr+" + "+q.skill+" (dificultad "+q.difficulty+")",action:()=>questAction(q,false)},
    {label:"Intentar una aproximación discreta · Astucia + Sigilo (dif. "+(q.difficulty+1)+")",action:()=>questAction(q,true)},
@@ -1751,6 +1755,7 @@
  }
  function confrontDupont(){
   if(!game||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome)return;
+  if(game.mechanics?.health===0){askMenu("Pierre Dupont","Estás incapacitado. Conservás las pistas: retomá la conversación cuando te recuperes.",[{label:"Regresar",action:()=>{}}],"HEMEROTECA");return;}
   if(game.arc.clues.length<2){
     askMenu("Pierre Dupont","El periodista te estudia con cautela. Sin al menos dos pistas, no tenés argumentos suficientes para forzar una conversación útil.",
       [{label:"Seguir reuniendo pistas",action:()=>{}}],"HEMEROTECA");return;
@@ -1762,7 +1767,7 @@
   const options=Object.entries(C.investigation.approaches).map(([key,a])=>({
    label:a.label+" · "+a.attr+" + "+a.skill+" (dif. "+difficulty(key,a)+") · "+Math.round(M.huntForecast(diceProfile(JSON.parse(JSON.stringify(game)),a.attr,a.skill).count,difficulty(key,a),3).success*100)+"% · 20 min"+(key==="threaten"?" · riesgo para Humanidad y Mascarada":""),
    action:()=>{
-    if(game!==owner||game.clock.night!==night||!npcIsPresent("dupont")||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome||game.scene!=="venue"||game.venue!=="hemeroteca")return;
+    if(game!==owner||game.clock.night!==night||game.mechanics?.health===0||!npcIsPresent("dupont")||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome||game.scene!=="venue"||game.venue!=="hemeroteca")return;
     const actualDifficulty=difficulty(key,a),roll=dicePool(a.attr,a.skill,actualDifficulty);
     const success=roll.success;
     let favor=0,rel=0,risk=0;

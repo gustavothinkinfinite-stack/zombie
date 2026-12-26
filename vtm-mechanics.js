@@ -86,6 +86,7 @@ window.VTM_MECHANICS=(()=>{
  function mark(game,key){init(game).used[game.clock.night+"|"+key]=true;}
  function used(game,key){return !!init(game).used[game.clock.night+"|"+key];}
  function allowed(game,action){
+  if(game?.mechanics?.health===0&&action.skill!=="Medicina")return false;
   const s=game.scene;
   if(action.scene==="urban")return s==="paris"||s==="venue";
   if(action.scene==="social")return s==="venue"||s==="house";
@@ -128,6 +129,7 @@ window.VTM_MECHANICS=(()=>{
   return {bonus:passive+extra,description:details.join("; ")||"sin modificadores"};
  }
  function actionResult(game,action,roll){
+  if(game?.mechanics?.health===0&&action.skill!=="Medicina")return null;
   const m=init(game),key="ability:"+(game.scene==="venue"?game.venue:game.scene)+":"+action.skill;
   if(used(game,key))return null;
   mark(game,key);
@@ -186,7 +188,7 @@ window.VTM_MECHANICS=(()=>{
   if(!Object.prototype.hasOwnProperty.call(HUNT_APPROACHES,approach)||typeof roll?.success!=="boolean")return null;
   const a=HUNT_APPROACHES[approach];
   const m=init(game),key="hunt:"+(game.venue||game.scene);
-  if(!game.embraced||!["paris","venue"].includes(game.scene)||game.combat?.active||used(game,key)||m.blood===10||window.VTM_VITAE?.feedingRestriction?.(game))return null;
+  if(!game.embraced||m.health===0||!["paris","venue"].includes(game.scene)||game.combat?.active||used(game,key)||m.blood===10||window.VTM_VITAE?.feedingRestriction?.(game))return null;
   mark(game,key);
   m.huntHistory=Array.isArray(m.huntHistory)?m.huntHistory.filter(x=>x&&typeof x==="object").slice(-23):[];
   m.huntHistory.push({night:game.clock.night,place:game.venue||game.scene,approach,success:roll.success});
