@@ -1524,16 +1524,17 @@
  function postVerdictMenu(id){
   const owner=game,summary=POST?.summary(owner,id),options=POST?.choices(owner,id)||[];
   if(summary?.status!=="active"||!options.length)return;
+  const menuVersion=postVerdictMenu.version=(postVerdictMenu.version||0)+1;
   const voices=[...new Set(options.map(o=>o.voice).filter(Boolean))];
   const choices=options.map(o=>({label:o.label+(o.attr?" · "+o.attr+" + "+o.skill+" (dif. "+o.difficulty+")":"")+" · "+o.minutes+" min"+(o.reason?" · "+o.reason:""),disabled:!!o.reason,action:()=>{
-   if(game!==owner)return;
+   if(game!==owner||postVerdictMenu.version!==menuVersion)return;
    const fresh=POST.plan(game,id,o.kind,o.key,o.method);
    if(!fresh||fresh.reason||fresh.night!==o.night||fresh.minute!==o.minute)return;
    const roll=fresh.attr?dicePool(fresh.attr,fresh.skill,fresh.difficulty):null;
    const r=POST.resolve(game,fresh,roll);if(!r)return;
    log(summary.title+": "+r.message);
    advanceClock(r.minutes);
-   const feedback=(roll?"\n\nDados: ["+roll.dice.join(", ")+"] · éxitos netos "+roll.net+".":"")+(r.xp?"\nExperiencia +"+r.xp+" PX.":"")+(r.relation?"\nRelación con Lucien +"+r.relation+".":"");
+   const feedback=(roll?"\n\nDados: ["+roll.dice.join(", ")+"] · éxitos netos "+roll.net+".":"")+(r.xp?"\nExperiencia +"+r.xp+" PX.":"")+(r.relation?"\nRelación con "+r.relationName+" +"+r.relation+".":"");
    askMenu(summary.title,r.message+feedback+(r.success?"":"\nPodés consultar otra fuente o volver otra noche."),[{label:"Continuar",action:()=>{}}],"CRÓNICA · "+(r.complete?"CIERRE":r.success?"REFERENCIA":"CONSULTA INCONCLUSA"));
   }}));
   choices.push({label:"Retirarte por ahora",action:()=>{}});

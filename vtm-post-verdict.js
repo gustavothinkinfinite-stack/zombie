@@ -31,6 +31,31 @@ window.VTM_POST_VERDICT=(()=>{
     consultation:{place:"stjuly",role:"npc",npc:"isabelle",label:"Solicitar consulta bajo reserva a Isabelle",attr:"Inteligencia",skill:"Política",difficulty:7,minutes:20,needs:{any:["communiqueScope","meetingRegister"]},effect:"limitedRequest",voice:"Isabelle: «Te ayudo a formular una pregunta. No confundas eso con una respuesta del Príncipe».",success:"Quedó registrada una consulta limitada sobre las referencias que verificaste. No obtuviste otro permiso, sentencia ni audiencia.",failure:"Isabelle pide una formulación más precisa. Conservás las referencias; podés volver otra noche o archivarlas."},
     archive:{place:"refuge",role:"refuge",label:"Conservar el comunicado en tu archivo privado",minutes:10,needs:{},effect:"privateArchive",voice:"Podés preservar tus conclusiones sin promover otra intervención.",success:"Conservaste las referencias verificadas y sus límites. No atribuiste responsabilidades ni reclamaste una nueva intervención.",failure:""}
    }
+  },
+  tunnels:{
+   id:"tunnels",title:"Los secretos bajo París",objective:"Contrastá dos referencias distintas: Túneles, Archivo policial, Hemeroteca. La tercera es opcional.",
+   intro:"Ingrid admite consultas sobre un fragmento incompleto. Falta determinar qué puede sostenerse de su procedencia, una constancia documental y una copia antigua, sin atribuir nombres.",
+   neutral:"Hay un registro incompleto susceptible de cotejo. Consultarlo no obliga a abrir ningún expediente anterior.",
+   contexts:{council:"Ingrid: «Una presentación ante la corte no vuelve públicos todos los archivos».",shadows:"Ingrid: «Si elegiste el acuerdo reservado, ya sabés la diferencia entre conservar y divulgar».",rupture:"Archivista: «Una diferencia política no modifica lo que consta aquí».",silence:"Dupont: «Miremos únicamente esta copia. Un archivo cerrado puede quedarse cerrado»."},
+   sources:{
+    fragmentScope:{place:"tuneles",label:"Alcance del fragmento · Túneles",voice:"Ingrid: «No estás comprando un nombre. Estás pidiendo permiso para mirar algo incompleto. Si distinguís esas dos cosas, podemos hablar».",methods:{
+     consent:{role:"npc",npc:"ingrid",label:"Solicitar consulta limitada del fragmento",attr:"Carisma",skill:"Empatía",difficulty:7,minutes:20,scope:"consented",success:"«Podés citar que revisaste el fragmento, no dónde lo guardamos ni quién lo trajo». Ingrid autoriza únicamente una referencia limitada; el documento y su custodia siguen donde estaban.",failure:"«Todavía no sé qué harías con una respuesta. Volvé otra noche». No obtuviste autorización ni tomaste ningún documento."},
+     public:{role:"workfield",label:"Contrastar una referencia no reservada",attr:"Inteligencia",skill:"Investigación",difficulty:6,minutes:25,scope:"public",voice:"En el área de consulta sólo hay una referencia de procedencia no reservada. No habilita acceso a la red privada.",success:"Contrastaste la referencia disponible a la vista, sin atribuirle consentimiento a Ingrid. No identifica una fuente ni traslada el fragmento.",failure:"El fragmento público no alcanza para establecer una referencia fiable."}
+    }},
+    custodyPayment:{place:"policia",label:"Constancia administrativa · Archivo policial",voice:"En el registro administrativo puede cotejarse una referencia de custodia o pago. No implica saber destinatario ni motivo.",methods:{
+     compare:{role:"workfield",label:"Cotejar procedencia administrativa y fecha relativa",attr:"Inteligencia",skill:"Investigación",difficulty:7,minutes:25,scope:"document",success:"Consta una referencia administrativa y su procedencia documental. No consta aquí su destinatario ni su motivo.",failure:"No lograste contrastar la procedencia. No es prueba de que el archivo haya sido alterado."},
+     request:{role:"npc",npc:"archivista",label:"Solicitar verificación formal limitada",attr:"Inteligencia",skill:"Leyes",difficulty:6,minutes:20,scope:"document",voice:"El archivista: «Puedo dejar constancia de que existe una referencia. No de que su interpretación sea correcta».",success:"La referencia administrativa quedó corroborada sin abrir material reservado ni atribuir responsabilidad.",failure:"El encargado no avala todavía la solicitud. Podés consultar otra vez otra noche."}
+    }},
+    archiveCopy:{place:"hemeroteca",label:"Copia incompleta · Hemeroteca",voice:"La copia conserva rasgos documentales, pero no permite completar sus partes faltantes.",methods:{
+     compare:{role:"workfield",label:"Cotejar los márgenes de procedencia de la copia",attr:"Inteligencia",skill:"Investigación",difficulty:6,minutes:20,scope:"document",success:"Coinciden ciertos rasgos de procedencia; la copia sigue incompleta y no establece identidad ni responsabilidad.",failure:"El cotejo no alcanza para interpretar las partes faltantes."},
+     consult:{role:"npc",npc:"dupont",label:"Pedir una lectura del contexto archivístico",attr:"Carisma",skill:"Empatía",difficulty:6,minutes:20,scope:"document",voice:"Dupont: «Una copia incompleta vale por lo que conserva. Marcá hasta dónde llega tu certeza; lo demás queda en blanco».",success:"«Hasta acá coincide. Después, el papel no alcanza». Dupont confirma únicamente el límite documental.",failure:"Dupont no puede sostener una comparación concluyente. La copia conserva sus límites."}
+    }}
+   },
+   closures:{
+    custody:{place:"tuneles",role:"npc",npc:"ingrid",label:"Acordar custodia limitada con Ingrid",attr:"Carisma",skill:"Empatía",difficulty:7,minutes:20,needs:{scope:{id:"fragmentScope",value:"consented",reason:"Hace falta consentimiento explícito de Ingrid; la consulta pública no autoriza custodia."}},effect:"ingridTrust",voice:"Ingrid: «Lo que podés sostener está ahí. Lo que no, no lo vendas como promesa».",success:"Registraste los límites de consulta y la custodia acordada. Las referencias permanecen bajo sus condiciones; no trasladás documentos ni otorgás otra protección.",failure:"«Todavía no tengo garantías de cómo vas a presentar eso». Conservás las referencias y podés volver otra noche."},
+    review:{place:"policia",role:"npc",npc:"archivista",label:"Solicitar revisión administrativa por escrito",attr:"Inteligencia",skill:"Leyes",difficulty:7,minutes:20,needs:{all:["custodyPayment"],reason:"Hace falta la constancia administrativa verificada y otra referencia."},effect:"limitedRequest",voice:"El archivista: «Puedo recibir las constancias, no certificar una historia que no se desprende de ellas».",success:"Quedó registrada una revisión administrativa limitada. No concede otro permiso, no identifica responsable ni cierra una causa anterior.",failure:"La documentación no permite aún esa formulación. Conservás las referencias; podés volver otra noche o archivarlas."},
+    archive:{place:"refuge",role:"refuge",label:"Conservar los fragmentos en tu archivo privado",minutes:10,needs:{},effect:"privateArchive",voice:"Conservás sólo las referencias contrastadas y sus limitaciones, sin reclamar una conclusión.",success:"Conservaste las referencias y sus restricciones de consulta. No asignaste nombres a una responsabilidad ni trasladás documentos privados.",failure:""}
+   }
   }
  });
  const getChapter=id=>own(chapters,id)?chapters[id]:null;
@@ -92,7 +117,8 @@ window.VTM_POST_VERDICT=(()=>{
    if(new Set(proof.map(x=>c.sources[x].place)).size<2)return "Necesitás dos referencias de lugares distintos; la tercera es opcional.";
    const need=desc.needs||{};
    if(need.scope&&(!proof.includes(need.scope.id)||s.sources[need.scope.id]?.scope!==need.scope.value))return need.scope.reason||"Hace falta una autorización específica de la fuente.";
-   if(need.any&&!need.any.some(x=>proof.includes(x)))return "Hace falta una referencia documental verificada.";
+   if(need.any&&!need.any.some(x=>proof.includes(x)))return need.reason||"Hace falta una referencia documental verificada.";
+   if(need.all&&!need.all.every(x=>proof.includes(x)))return need.reason||"Hace falta la referencia indicada."
   }
   return null;
  }
@@ -119,14 +145,15 @@ window.VTM_POST_VERDICT=(()=>{
   // XP always uses the existing story module; do not finalize if its state service is unavailable.
   if(fresh.kind==="closure"&&success&&!window.VTM_STORY?.init)return null;
   s.attempts[fresh.kind+":"+fresh.key]=fresh.night;
-  let xp=0,relation=0;
+  let xp=0,relation=0,relationName=null;
   if(success&&fresh.kind==="source")s.sources[fresh.key]={method:fresh.method,scope:d.scope,night:fresh.night,verified:true};
   if(success&&fresh.kind==="closure"){
    s.status="done";s.closure={id:fresh.key,night:fresh.night};
-   if(d.effect==="lucienTrust"){g.npcRelations=g.npcRelations||{};const before=clamp(Number(g.npcRelations.lucien)||0,-3,3);g.npcRelations.lucien=clamp(before+1,-3,3);relation=g.npcRelations.lucien-before;}
+   const recipient=d.effect==="lucienTrust"?{id:"lucien",name:"Lucien"}:d.effect==="ingridTrust"?{id:"ingrid",name:"Ingrid"}:null;
+   if(recipient){g.npcRelations=g.npcRelations||{};const before=clamp(Number(g.npcRelations[recipient.id])||0,-3,3);g.npcRelations[recipient.id]=clamp(before+1,-3,3);relation=g.npcRelations[recipient.id]-before;relationName=recipient.name;}
    if(!s.rewardGranted){const st=window.VTM_STORY.init(g);st.xp+=2;st.totalXp+=2;s.rewardGranted=true;xp=2;}
   }
-  return {success,minutes:d.minutes,message:success?d.success:d.failure,xp,relation,complete:s.status==="done"};
+  return {success,minutes:d.minutes,message:success?d.success:d.failure,xp,relation,relationName,complete:s.status==="done"};
  }
  return Object.freeze({summary,begin,choices,plan,resolve,ids:Object.freeze(Object.keys(chapters))});
 })();
