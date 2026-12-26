@@ -1,13 +1,13 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
-const window={};for(const f of ["vtm-data.js","vtm-content.js","vtm-npcs.js","vtm-urban-layout.js","vtm-shops.js","vtm-physics.js","vtm-save.js","vtm-story.js","vtm-conspiracy.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",f),"utf8"),{window});
+const window={};for(const f of ["vtm-data.js","vtm-content.js","vtm-npcs.js","vtm-urban-layout.js","vtm-shops.js","vtm-physics.js","vtm-save.js","vtm-story.js","vtm-conspiracy.js","vtm-post-verdict.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",f),"utf8"),{window});
 const D=window.VTM_DATA,C=window.VTM_CONTENT,N=window.VTM_NPCS,K=window.VTM_SHOPS,P=window.VTM_PHYSICS,ST=window.VTM_STORY,CONSP=window.VTM_CONSPIRACY,S=window.VTM_SAVE;
 const storage=new Map(),shim={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},key="cronicas-paris-ghoul-v1";
 const good={success:true,net:2,dice:[9,9]},bad={success:false,net:0,dice:[1]};
-let roll=good,checks=[],ctx={D,C,N,K,P,ST,CONSP,game:null,visualTime:0,CITY:null,VITAE:null,H:null,REACT:null,REGION:null,ELI:null,HCASE:null,EQUIP:{OFFERS:{}},TACT:{ENEMIES:{}},POL:{tasksAt:()=>[]},SU:{},COURTUI:{},personalAtLocation:()=>[],questObj:()=>null,shopCaseChoices:()=>[],shopStatus:s=>ctx.game.localPlaces[s.id],log:()=>{},hud:()=>{},save:()=>{},advanceClock:n=>ctx.game.clock.minutes+=n,askMenu:(title,body,options)=>ctx.dialog={title,body,options},notice:()=>{},npcIsPresent:()=>true,meetNPC:()=>{},exitShop:()=>{ctx.game.scene="district";}};
+let roll=good,checks=[],ctx={D,C,N,K,P,ST,CONSP,POST:window.VTM_POST_VERDICT,game:null,visualTime:0,CITY:null,VITAE:null,H:null,REACT:null,REGION:null,ELI:null,HCASE:null,EQUIP:{OFFERS:{}},TACT:{ENEMIES:{}},POL:{tasksAt:()=>[]},SU:{},COURTUI:{},personalAtLocation:()=>[],questObj:()=>null,shopCaseChoices:()=>[],shopStatus:s=>ctx.game.localPlaces[s.id],log:()=>{},hud:()=>{},save:()=>{},advanceClock:n=>ctx.game.clock.minutes+=n,askMenu:(title,body,options)=>ctx.dialog={title,body,options},notice:()=>{},npcIsPresent:()=>true,meetNPC:()=>{},exitShop:()=>{ctx.game.scene="district";}};
 CONSP.bind({getGame:()=>ctx.game,ask:ctx.askMenu,roll:(a,b,d)=>{checks.push([a,b,d]);return roll;},advance:ctx.advanceClock,save:()=>{},refresh:()=>{},log:()=>{}});
 const file=fs.readFileSync(path.join(__dirname,"..","vtm-game.js"),"utf8");
-const clips=[["function shopInteract(){"," function civilFollowerMenu"],["function inspectLocationActions(location){"," function npcState"],["function venueInteract(){"," function reportQuest"]];
+const clips=[["function shopInteract(){"," function civilFollowerMenu"],["function postVerdictAt(){"," function npcState"],["function venueInteract(){"," function reportQuest"]];
 vm.createContext(ctx);vm.runInContext(clips.map(([a,b])=>{const i=file.indexOf(a),j=file.indexOf(b,i+1);assert.ok(i>=0&&j>i);return file.slice(i,j);}).join("\n"),ctx);
 function save(){assert.ok(S.save(shim,key,ctx.game,D.clans));ctx.game=S.load(shim,key,D.clans).game;}
 function init(){
