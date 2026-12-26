@@ -1,0 +1,29 @@
+name: Notebook prototype QA (isolated)
+on:
+  push:
+    branches:
+      - develop/paris-rework-notebook-prototype
+    paths:
+      - '.github/workflows/notebook-prototype-qa.yml'
+      - 'art-prototype/cuaderno-nocturno*'
+      - 'tools/probe-notebook-prototype.cjs'
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/probe-notebook-prototype.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notebook-prototype-qa
+          path: notebook-qa/
+          if-no-files-found: ignore
