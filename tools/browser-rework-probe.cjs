@@ -40,6 +40,19 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
    const world=page.locator("#world");await world.scrollIntoViewIfNeeded();
    const box=await world.boundingBox();
    assert.ok(box&&box.width>100&&box.height>50,"Lienzo no visible: "+v.name);
+   let mobileFit=null;
+   if(v.name==="mobile-horizontal"&&await page.evaluate(()=>!!window.VTM_NOIR_ACTORS&&matchMedia("(pointer:coarse)").matches)){
+    // Check active gameplay at page top (without relying on auto scroll into view).
+    await page.evaluate(()=>scrollTo(0,0));
+    mobileFit=await page.evaluate(()=>{
+     const section=id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height,visible:getComputedStyle(e).display!=="none"};};
+     return {viewport:{width:innerWidth,height:innerHeight},canvas:section("world"),touch:section("touchPanel"),
+      targets:[...document.querySelectorAll("#touchPanel button")].map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}))};
+    });
+    for(const k of ["canvas","touch"]){const r=mobileFit[k];assert.ok(r.visible&&r.left>=-3&&r.top>=-3&&r.right<=v.width+3&&r.bottom<=v.height+3,"Zona crítica fuera del viewport móvil: "+k+" "+JSON.stringify(mobileFit));}
+    assert.ok(mobileFit.targets.every(t=>t.width>=44&&t.height>=44),"Controles táctiles menores de 44px");
+   }
+
    if(v.name==="mobile-horizontal"&&await page.evaluate(()=>!!window.VTM_NOIR_ACTORS&&matchMedia("(pointer:coarse)").matches))assert.ok(box.height<=v.height,"Cancha horizontal requiere desplazamiento vertical: "+JSON.stringify(box));
    await page.locator("#manualSaveBtn").click();const before=await read();
    await world.scrollIntoViewIfNeeded();
@@ -70,8 +83,16 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
    await world.scrollIntoViewIfNeeded();
    await page.screenshot({path:"rework-"+v.name+".png"});
    await world.screenshot({path:"rework-"+v.name+"-canvas.png"});
-   results.push({viewport:v,canvas:{width:box.width,height:box.height},target,end:{x:after.x,y:after.y},...perf});
+   results.push({viewport:v,canvas:{width:box.width,height:box.height},mobileFit,target,end:{x:after.x,y:after.y},...perf});
   }
+  // Keyboard focus must remain visible after responsive layout.
+  await page.locator("#appearanceBtn").focus();await page.keyboard.press("Tab");
+  const focus=await page.evaluate(()=>{
+   const e=document.activeElement,s=getComputedStyle(e);
+   return {id:e.id||e.tagName,outline:s.outlineStyle,outlineWidth:s.outlineWidth,visible:e.matches(":focus-visible"),color:s.color,background:s.backgroundColor};
+  });
+  assert.ok(focus.visible&&focus.outline!=="none"&&parseFloat(focus.outlineWidth)>0,"Foco teclado sin indicador visible");
+  console.log("REWORK FOCUS "+JSON.stringify(focus));
   // Instrument only this isolated browser; measure actual draw calls when
   // navigating to title and when resuming.
   await page.evaluate(()=>{
