@@ -37,6 +37,7 @@ jobs:
             sleep 1
           done
           node tests/browser-smoke.cjs
+          node tools/browser-rework-probe.cjs
       - name: Guardar diagnóstico de Chromium
         if: always()
         uses: actions/upload-artifact@v4
@@ -47,4 +48,5 @@ jobs:
             browser-smoke-trace.zip
             browser-smoke-failure.png
             paris-map-preview.png
+            browser-rework-probe.json
           if-no-files-found: warn
