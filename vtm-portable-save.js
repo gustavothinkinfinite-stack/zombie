@@ -12,6 +12,7 @@ window.VTM_PORTABLE_SAVE=(()=>{
    const [value,depth]=stack.pop();
    if(++count>100000||depth>40)throw Error("Partida demasiado compleja.");
    if(typeof value==="number"&&!Number.isFinite(value))throw Error("Valor numérico no válido.");
+   if(typeof value==="string"&&/<\s*[!/?a-z]/i.test(value))throw Error("Marcado HTML no permitido en partidas portátiles.");
    if(typeof value==="object"&&value!==null){
     for(const key of Object.keys(value)){
      if(forbidden.has(key))throw Error("Clave de datos no permitida.");
@@ -46,5 +47,38 @@ window.VTM_PORTABLE_SAVE=(()=>{
   if(!result)throw Error("No hay una partida válida para exportar.");
   return {text:serialize(result.game,clans),fromBackup:result.fromBackup};
  }
- return Object.freeze({format,maxBytes,inspect,serialize,exportStored});
+ function archiveKey(key){return key+"-import-previous";}
+ // Require an explicit, successful preflight supplied by the game integration.
+ // Archive both previous raw entries before altering the primary. The existing
+ // backup is deliberately untouched, even when it is corrupt.
+ function commit(storage,key,game,clans,preflight){
+  if(typeof preflight!=="function")throw Error("Falta verificar la partida con el motor.");
+  const checked=inspect(serialize(game,clans),clans).game;
+  const candidate=preflight(checked);
+  if(!candidate)throw Error("El motor no pudo validar la partida.");
+  const payload=JSON.stringify(inspect(serialize(candidate,clans),clans).game);
+  const previous=storage.getItem(key),backup=storage.getItem(window.VTM_SAVE.backupKey(key));
+  // Keep the newest archived previous pair; retain existing archive when
+  // importing into an otherwise empty profile.
+  if(previous!==null||backup!==null){
+   const archive=JSON.stringify({format:"cronicas-paris-previous",primary:previous,backup});
+   storage.setItem(archiveKey(key),archive);
+   if(storage.getItem(archiveKey(key))!==archive)throw Error("No se pudo conservar la partida anterior. No se importó nada.");
+  }
+  // Re-read after writing archive; concurrent writes must not be replaced.
+  if(storage.getItem(key)!==previous||storage.getItem(window.VTM_SAVE.backupKey(key))!==backup)throw Error("La partida cambió en otra pestaña. Cerrá las otras pestañas y volvé a intentar.");
+  storage.setItem(key,payload);
+  if(storage.getItem(key)!==payload)throw Error("No se pudo verificar la importación. La copia anterior sigue disponible.");
+  return true;
+ }
+ function exportPrevious(storage,key,clans){
+  let archive;
+  try{archive=JSON.parse(storage.getItem(archiveKey(key)));}catch{}
+  if(archive?.format!=="cronicas-paris-previous")throw Error("No hay partida anterior archivada.");
+  for(const raw of [archive.primary,archive.backup]){
+   try{return serialize(inspect(raw,clans).game,clans);}catch{}
+  }
+  throw Error("La partida anterior no es recuperable con este formato.");
+ }
+ return Object.freeze({format,maxBytes,inspect,serialize,exportStored,archiveKey,commit,exportPrevious});
 })();

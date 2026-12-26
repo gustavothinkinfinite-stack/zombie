@@ -21,7 +21,7 @@
  <h1>Antes de la eternidad,<br><em>la servidumbre.</em></h1>
  <p>Tu sangre pertenece a otro. Sos un ghoul al servicio de un antiguo vampiro de París. Conocé a tu Domitor, cumplí sus encargos y decidí si el precio de la inmortalidad merece ser pagado.</p>
  <div class="welcome-actions"><button id="startNew" class="primary">CREAR PERSONAJE</button><button id="continueGame" class="secondary">CONTINUAR PARTIDA</button></div>
- <div class="tags"><span>Creación según 3.ª edición</span><span>Misiones con tiradas</span><span>Aprecio del Domitor</span><span>Pixel art 2D</span></div>
+ <section id="portable-save-actions" class="welcome-actions" aria-label="Respaldos de partidas"><button id="portable-save-export" type="button" class="secondary">DESCARGAR PARTIDA</button><button id="portable-save-import" type="button" class="secondary">IMPORTAR PARTIDA</button><input id="portable-save-file" type="file" accept=".json,application/json" aria-label="Seleccionar partida JSON" hidden><button id="portable-save-previous" type="button" class="secondary">PARTIDA ANTERIOR</button><p id="portable-save-status" role="status" aria-live="polite"></p></section><div class="tags"><span>Creación según 3.ª edición</span><span>Misiones con tiradas</span><span>Aprecio del Domitor</span><span>Pixel art 2D</span></div>
  <div class="smallprint">Adaptación no oficial de reglas para un videojuego experimental. El sistema de aprecio y las misiones son originales de esta versión.</div>
 </div>
 <div id="creator" class="screen creator hidden">
@@ -163,6 +163,8 @@
 <script src="vtm-parker-dossier.js?v=sha256-e422208c8c51"></script>
 <script src="vtm-hunters.js?v=sha256-14a59a9e702d"></script>
 <script src="vtm-hunters-case.js?v=sha256-47c99f5f136b"></script>
-<script src="vtm-game.js?v=sha256-fb79de4d95a7"></script>
+<script src="vtm-portable-save.js?v=sha256-74f354f6559a"></script>
+<script src="vtm-portable-ui.js?v=sha256-fe6d19456f35"></script>
+<script src="vtm-game.js?v=sha256-e4f5d993f257"></script>
 </body>
 </html>

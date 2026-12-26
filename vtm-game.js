@@ -260,7 +260,9 @@
   clone.disciplines={};
   delete clone.free;return clone;
  }
+ let portablePreflight=false;
  function save(){
+  if(portablePreflight)return false;
   if(!game)return false;
   try{if(SAVER?.save(localStorage,SAVE_KEY,game,D.clans))return true;}catch(e){}
   notice("No se pudo guardar en este navegador.");
@@ -2641,6 +2643,16 @@
       walkTarget={x:clamp(x,12,469),y:clamp(y,25,285)};walkRoute=[];
    }
   });
+  // Import preflight runs full existing migration on a temporary state. No
+  // storage writes are allowed during preflight; restore active state in finally.
+  try{window.VTM_PORTABLE_UI?.bind({clans:D.clans,key:SAVE_KEY,storage:localStorage,
+   preflight:(candidate)=>{
+    const previous=game;portablePreflight=true;
+    try{game=candidate;expandSave();return game;}
+    finally{game=previous;portablePreflight=false;}
+   },
+   onImported:()=>{game=null;stopWalking();window.location.reload();}
+  });}catch(e){}
   $("continueGame").disabled=!load();window.requestAnimationFrame(frame);
  }
  setup();
