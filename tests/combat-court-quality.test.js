@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
-const window={};for(const f of ["vtm-data.js","vtm-mechanics.js","vtm-equipment.js","vtm-vitae.js","vtm-tactics.js","vtm-economy.js","vtm-court.js","vtm-story.js","vtm-world-powers.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",f),"utf8"),{window});
+const window={};for(const f of ["vtm-data.js","vtm-npcs.js","vtm-mechanics.js","vtm-equipment.js","vtm-vitae.js","vtm-tactics.js","vtm-economy.js","vtm-court.js","vtm-story.js","vtm-world-powers.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",f),"utf8"),{window});
 const T=window.VTM_TACTICS,M=window.VTM_MECHANICS,C=window.VTM_COURT,V=window.VTM_VITAE,EC=window.VTM_ECONOMY,W=window.VTM_WORLD_POWERS,ST=window.VTM_STORY;
 const make=()=>({character:{clan:"Toreador",attr:{Destreza:5,Astucia:5,Resistencia:3,Percepción:3},skills:{Atletismo:5,Investigación:3,Medicina:1},disciplines:{Celeridad:2,Auspex:1},virtues:{Autocontrol:3,Conciencia:3,Coraje:3},willpower:4,humanity:6,backgrounds:{Recursos:1}},clock:{night:1,minutes:1300},embraced:true,scene:"venue",venue:"saintdenis",access:{elysee:true},mechanics:{health:7,blood:7,will:4},factions:{camarilla:0},exposure:20});
 let g=make();M.init(g);V.init(g);assert.ok(T.start(g,"saintdenis").started);
