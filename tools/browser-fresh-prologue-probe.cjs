@@ -64,7 +64,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
   await page.locator("#dialogClose").click();await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();assert.equal((await read()).questIndex,1);assert.equal((await read()).story.xp,2);
   await page.screenshot({path:"rework-fresh-prologue-report.png"});
   await outside();await mapTo("passy");await role("workfield","Examinar archivos|Investigar el encargo");await opt("Investigar el asesinato de Elizabeth Parker").click();await opt("Aceptar el encargo del Sheriff").click();await opt("Comenzar la investigación").click();
-  g=await read();assert.equal(g.elizabeth.status,"active");assert(!g.embraced);assert.equal(g.questIndex,1);await checkpoint("case02-as-ghoul");
+  g=await read();assert.equal(g.elizabeth.status,"active");assert(!g.embraced);assert.equal(g.questIndex,1);await checkpoint("case02-as-ghoul");await page.locator("#dialogClose").click();
   // Continue standard assignments using actual navigation/interaction; no injected character, time or points.
   await exitVenue();await backHome();
   for(const [quest,place,xp] of [["club","stjuly",3],["audiencia","elysee",4],["pasadizos","tuneles",5]]){
