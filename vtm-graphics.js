@@ -734,6 +734,7 @@ function drawVenue(c,id,N,game,time,fx=true){
 
 
 function character(c,x,y,opts={}){
+ if(opts.districtScale&&window.VTM_NOIR_BACKPLATE?.active()&&window.VTM_NOIR_ACTORS?.draw(c,x,y,{...opts,appearance:opts.appearance||(!opts.npc&&!opts.master?window.VTM_APPEARANCE?.defaults:null),scale:.60}))return;
  // En el mapa general una persona ocupa menos de una manzana. Mantener los
  // sprites a escala normal en interiores y barrios visitables.
  if(opts.mapScale||opts.districtScale){

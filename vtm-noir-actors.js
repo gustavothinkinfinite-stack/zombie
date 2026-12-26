@@ -1,0 +1,85 @@
+"use strict";
+/* Antialiased, articulated urban figures. Presentation only; x/y and hitboxes unchanged.
+ * Uses already saved palette/appearance for protagonist, and public NPC palette for citizens.
+ */
+window.VTM_NOIR_ACTORS=(()=>{
+ const get=(a,k)=>window.VTM_APPEARANCE?.palettes?.[k]?.find(p=>p.id===a?.[k]);
+ const clanAcc={Toreador:"#be778f",Ventrue:"#b5b5a3",Tremere:"#a68abe",Nosferatu:"#729a80",Brujah:"#c57e77",Gangrel:"#94a786",Malkavian:"#baa1c8"};
+ const valid=(s,f)=>typeof s==="string"&&/^#[0-9a-f]{6}$/i.test(s)?s:f;
+ function shade(hex,k){return '#'+[1,3,5].map(i=>Math.min(255,Math.max(0,Math.round(parseInt(hex.slice(i,i+2),16)*k))).toString(16).padStart(2,'0')).join('')}
+ function grad(c,x,y,X,Y,a,b){const g=c.createLinearGradient(x,y,X,Y);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+ function oval(c,x,y,rx,ry,col){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=col;c.fill()}
+ function path(c,commands,col,edge=null,width=.45){c.beginPath();for(const a of commands){if(a[0]==='M')c.moveTo(...a.slice(1));if(a[0]==='L')c.lineTo(...a.slice(1));if(a[0]==='Q')c.quadraticCurveTo(...a.slice(1));if(a[0]==='C')c.bezierCurveTo(...a.slice(1));if(a[0]==='Z')c.closePath()}if(col){c.fillStyle=col;c.fill()}if(edge){c.strokeStyle=edge;c.lineWidth=width;c.stroke()}}
+ function line(c,x,y,X,Y,col,w){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+ function look(o){
+   const a=o.appearance?window.VTM_APPEARANCE?.normalize?.(o.appearance)||o.appearance:null;
+   let skin=valid(get(a,'skin')?.color||o.skin||o.npc?.skin,"#c5a08a");
+   if(o.embraced)skin=shade(skin,o.clan==="Nosferatu"?.78:.93);
+   return {skin,hair:valid(get(a,'hair')?.color||o.hair||o.npc?.hair,"#29262b"),coat:valid(get(a,'coat')?.color||o.coat||o.npc?.color,"#45434b"),trim:valid(get(a,'coat')?.trim,"#887f76"),hairStyle:a?.hairstyle||"corto",detail:a?.detail||"ninguno",clan:o.clan,embraced:!!o.embraced};
+ }
+ function draw(c,x,y,o={}){
+   if(!c?.ellipse||!c?.createLinearGradient||!c?.quadraticCurveTo)return false;
+   const l=look(o),facing=o.facing||"down",side=facing==="left"||facing==="right",back=facing==="up";
+   let k=Number(o.scale);if(!Number.isFinite(k))k=.68;k=Math.max(.3,Math.min(1,k));
+   const cycle=(Number(o.cycle)||Number(o.time)||0),stride=o.walking?Math.sin(cycle*11.5):0,step=3.2*stride,bob=o.walking?Math.abs(stride)*.85:0;
+   c.save();c.translate(x,y);c.scale(k*.81,k);c.lineCap="round";c.lineJoin="round";
+   // Ground contact and cast shadow exactly beneath the old foot anchor.
+   oval(c,1,21,11,3,"#05091080");oval(c,4,22,8,1.8,"#05091070");
+   if(o.appearance&&!o.npc&&!o.master){c.beginPath();c.ellipse(0,21,8,2.8,0,0,Math.PI*2);c.strokeStyle="#e2c28e";c.lineWidth=.75;c.stroke();}
+   if(side)c.scale(facing==="left"?-1:1,1);
+   c.translate(0,-bob);
+   const leg=(i,shift)=>{
+     const lx=i*4.2,foot=lx+shift*.85;
+     path(c,[['M',lx-3,7],['L',lx+2.8,7],['Q',foot+2.2,14,foot+2.5,19],['L',foot-2.5,19],['Q',lx-3.8,14,lx-3,7],['Z']],grad(c,lx-3,9,lx+3,17,shade(l.coat,.52),"#1a2029"),"#131722");
+     oval(c,foot+.8,20,3.6,1.9,"#14161c");line(c,foot-.8,19,foot+2.2,19,"#66615b",.55);
+   };leg(-1,step);leg(1,-step);
+   // Rear arm then structured long coat; front/bust details vary by direction.
+   const arm=(i,shift)=>{
+    path(c,[['M',i*7,-10],['Q',i*10,-9,i*11,-4],['L',i*11+shift,5],['Q',i*10+shift,7,i*8+shift,5],['L',i*8,-2],['L',i*6,-5],['Z']],grad(c,-11,-10,10,7,shade(l.coat,1.12),shade(l.coat,.57)),"#21252c");
+    oval(c,i*9.8+shift,6.2,1.7,2.1,shade(l.skin,.86));
+   };arm(-1,-step*.45);
+   path(c,[['M',-6.8,-11],['Q',0,-13,6.8,-11],['Q',9.5,-9,8.5,-2],['L',10+step*.3,12.8],['Q',4,16,0,13.1],['Q',-5,15,-10-step*.3,13],['L',-7,-1],['Q',-9,-8,-6.8,-11],['Z']],grad(c,-10,-11,10,13,shade(l.coat,1.48),shade(l.coat,.55)),"#141b22");
+   line(c,-7,-7,-8.5,10,shade(l.trim,.7),.6);
+   for(let z=0;z<6;z++){const xx=-6+z*2.2;line(c,xx,3,xx+(z-3)*.35,12,shade(l.coat,z%2?1.08:.9),.3);}
+   if(!back){
+     path(c,[['M',-3,-10],['L',0,-6],['L',3,-10],['L',2,1],['L',-1,1],['Z']],shade(l.trim,.8));
+     path(c,[['M',-5.5,-10],['L',-1,-2],['L',-5,2],['L',-4,-6],['Z']],shade(l.coat,1.34));
+     path(c,[['M',5.5,-10],['L',1,-3],['L',5,1],['L',4,-6],['Z']],shade(l.coat,.85));
+     line(c,0,0,0,12,shade(l.coat,.5),.65);
+     for(let j=0;j<3;j++)oval(c,1,1+j*4,.55,.55,shade(l.trim,.9));
+     if(l.detail==="broche")oval(c,4,-5,.9,.9,l.embraced?(clanAcc[l.clan]||"#bca48b"):"#ddc395");
+   }else{line(c,0,-10,0,12,shade(l.coat,.67),.7);line(c,-5,6,5,6,shade(l.trim,.65),.65);}
+   arm(1,step*.45);
+   if(l.detail==="bufanda"){path(c,[['M',-4,-12],['Q',0,-9,4,-12],['L',4,-8],['L',2,-7],['L',4,5],['L',.5,6],['L',-1,-7],['L',-4,-8],['Z']],l.embraced?(clanAcc[l.clan]||"#85505b"):"#85505b","#492d36");}
+   // Head and haircut; antialiased silhouettes with subtle facet shading.
+   oval(c,0,-11.4,2.2,1.8,shade(l.skin,.72));
+   c.save();c.translate(0,-11.8);c.scale(.87,.8);c.translate(0,11.8);
+   if(l.hairStyle==="largo")path(c,[['M',-5.5,-21],['Q',0,-25,5.5,-21],['L',6,-10],['Q',3,-8,0,-10],['Q',-4,-8,-6,-10],['Z']],shade(l.hair,.8));
+   if(l.hairStyle==="recogido")oval(c,-3.3,-21,3,2.7,shade(l.hair,.78));
+   if(back){oval(c,0,-17.1,4.9,6.3,grad(c,-5,-23,4,-12,shade(l.hair,1.55),shade(l.hair,.62)));line(c,-2,-21,2,-14,shade(l.hair,1.32),.65);}
+   else{
+    const fx=side?1.6:0;
+    oval(c,fx,-17,4.55,6.1,grad(c,-4,-21,4,-12,shade(l.skin,1.22),shade(l.skin,.73)));
+    oval(c,side?4.6:-4.2,-16.8,1.2,1.6,shade(l.skin,.85));if(!side)oval(c,4.2,-16.8,1.1,1.6,shade(l.skin,.75));
+    path(c,[['M',-4.8,-16],['Q',-6,-22,0,-23.5],['Q',6,-23,5,-17.2],['Q',2,-20,-.5,-19.8],['Q',-2.7,-18.3,-4.8,-16],['Z']],grad(c,-5,-23,5,-16,shade(l.hair,1.65),shade(l.hair,.68)));
+    if(l.hairStyle==="largo"){path(c,[['M',-5.2,-19],['Q',-6.4,-12,-4.4,-8.5],['L',-3,-10],['L',-3.5,-18],['Z']],l.hair);if(!side)path(c,[['M',5,-19],['Q',7,-12,5,-9],['L',3.8,-10],['L',3.4,-18],['Z']],shade(l.hair,.8));}
+    if(side){line(c,2.6,-17,4.2,-17,"#34303a",.7);path(c,[['M',4.7,-17],['L',6,-15.6],['L',4.4,-15.2]],shade(l.skin,.9));line(c,4,-13.8,4.8,-14,"#805e56",.45);}
+    else{line(c,-2.7,-17,-1.2,-17,"#342a2c",.75);line(c,1.1,-17,2.4,-17,"#342a2c",.75);line(c,-.3,-16,.1,-14.7,shade(l.skin,.76),.55);line(c,-1,-13.6,1.2,-13.6,"#835c56",.55);if(l.detail==="lentes"){c.strokeStyle="#30343c";c.lineWidth=.7;c.strokeRect(-3.7,-18.8,3,2.5);c.strokeRect(.7,-18.8,3,2.5);line(c,-.7,-17.8,.7,-17.8,"#494952",.45);}}
+   }
+   c.restore();
+   if(o.embraced&&l.clan==="Nosferatu")line(c,side?3:-2,-15,side?4:-1,-13,shade(l.skin,.6),.6);
+   if(o.embraced&&l.detail!=="broche")oval(c,side?1.8:3.7,-5,.55,.55,clanAcc[l.clan]||"#b3a4a4");
+   c.restore();return true;
+ }
+ function car(c,x,y,direction,color){
+  if(!c?.ellipse||!c?.createLinearGradient||!c?.quadraticCurveTo)return false;
+  color=valid(color,"#4c5865");c.save();c.translate(x,y);c.scale(direction<0?-1:1,1);
+  oval(c,0,6,16,4,"#080c17a0");
+  path(c,[['M',-14,-4],['Q',-12,-7,0,-7],['Q',11,-7,15,-4],['L',15,4],['Q',11,7,0,7],['Q',-12,7,-14,4],['Z']],grad(c,-8,-7,9,7,shade(color,1.55),shade(color,.58)),"#1d222b",.7);
+  path(c,[['M',-6,-5],['L',5,-5],['L',9,-3],['L',9,3],['L',5,5],['L',-6,5],['L',-8,3],['L',-8,-3],['Z']],grad(c,-6,-5,8,6,"#748391","#202e40"),"#181d28",.6);
+  path(c,[['M',-4,-4],['L',4,-4],['L',4,4],['L',-4,4],['Z']],shade(color,1.08),"#535d66",.4);
+  for(const z of [-3,3]){oval(c,14,z,1.1,1.3,"#efce8c");oval(c,-13,z,.8,1.1,"#a25052");}
+  c.restore();return true;
+ }
+ return Object.freeze({draw,car,version:"noir-actors-01"});
+})();
