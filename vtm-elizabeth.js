@@ -307,12 +307,25 @@ window.VTM_ELIZABETH=(()=>{
     }};
    });
  }
+ // El contraste convencional puede hacerse en la mesa del apartamento o con
+ // las referencias documentales de Hemeroteca, nunca desde cualquier punto.
+ function apartmentReason(g){
+  if(g.scene==="case-apartment"){
+   const spot=window.VTM_CASE_INTERIORS?.nearest?.(g);
+   return spot?.id==="desk"?null:"Acercate a la agenda y correspondencia del apartamento.";
+  }
+  if(g.scene==="venue"&&g.venue==="hemeroteca"){
+   return window.VTM_NPCS?.nearby?.(g)?.role==="workfield"?null:"Acercate al área de consulta documental de Hemeroteca.";
+  }
+  return "Entrá al apartamento o al área de consulta documental de Hemeroteca.";
+ }
+ function ordinaryReason(g,id){return canAttempt(g,id)||(id==="apartment"?apartmentReason(g):null);}
  function investigate(id){
   const g=get(),d=byId[id];if(!g||!d)return;
-  const reason=canAttempt(g,id);if(reason){api.ask(d.label,reason,[{label:"Volver al expediente",action:menu}],"ELIZABETH PARKER · CONSULTA");return;}
-  api.ask(d.label,d.intro+"\n\nEl contraste consume tiempo aun si falla. Exposición base: éxito 0, fallo +3. Podés aplazarlo o usar otra vía disponible.",[
+  const reason=ordinaryReason(g,id);if(reason){api.ask(d.label,reason,[{label:"Volver al expediente",action:menu}],"ELIZABETH PARKER · CONSULTA");return;}
+  api.ask(d.label,id==="apartment"&&g.scene==="venue"?"Contrastás las referencias documentales de Hemeroteca sobre la agenda y correspondencia del apartamento.\n\nEl contraste consume tiempo aun si falla. Exposición base: éxito 0, fallo +3. Podés aplazarlo o usar otra vía disponible.":d.intro+"\n\nEl contraste consume tiempo aun si falla. Exposición base: éxito 0, fallo +3. Podés aplazarlo o usar otra vía disponible.",[
    {label:window.VTM_STORY?.decisionLabel?.({label:"Contrastar la pista",attr:d.attr,skill:d.skill,difficulty:d.diff,forecast:api.forecastInfo?.(d.attr,d.skill,d.diff),minutes:20,successRisk:0,failureRisk:3})||"Contrastar la pista",action:()=>{
-    if(canAttempt(g,id)||localPlace(g)!==d.place||g.combat?.active)return;
+    if(get()!==g||ordinaryReason(g,id)||localPlace(g)!==d.place||g.combat?.active)return;
     const roll=api.roll(d.attr,d.skill,d.diff);
     const result=attempt(g,id,roll.success);
     if(!result)return;
@@ -453,7 +466,7 @@ window.VTM_ELIZABETH=(()=>{
     }
    }
    for(const d of (window.VTM_CASE_INTERIORS?.byId(g.scene)?[]:scenes.filter(item=>item.place===place))){
-    const reason=canAttempt(g,d.id);
+    const reason=ordinaryReason(g,d.id);
     options.push({label:d.label+(reason?" · "+reason:""),disabled:!!reason,action:()=>investigate(d.id)});
    }
    if(place==="stjuly"&&s.evidence.length>=2&&!s.interviewedEtienne)options.push({label:"Hablar con Etienne Moreau",action:meeting});
