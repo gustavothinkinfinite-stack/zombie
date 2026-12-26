@@ -149,7 +149,7 @@ window.VTM_CITY_LIFE=(()=>{
  }
  function districtDraw(c,g,time=0,fx=true){
   if(g?.scene!=="district"||!byId[g.district])return;
-  const h=current(g),vehicles=h>=27*60?1:h>=24*60?2:3,people=walkers(g,time);
+  const h=current(g),baseVehicles=h>=27*60?1:h>=24*60?2:3,vehicles=Math.min(baseVehicles,["tuneles","passy"].includes(g.district)?1:["elysee","hemeroteca","policia"].includes(g.district)?2:3),people=walkers(g,time);
   // Carriles visuales: el tráfico no impone colisiones nuevas a partidas viejas.
   for(let i=0;i<vehicles;i++){
    const direction=i%2===0?1:-1,progress=(time*(i===0?21:17)+i*179+g.clock.night*13)%550;
@@ -158,7 +158,8 @@ window.VTM_CITY_LIFE=(()=>{
    if(window.VTM_NOIR_BACKPLATE?.active()&&window.VTM_NOIR_ACTORS){
     // These cars are decorative, not collidable. Fade near a true actor rather than painting a person inside a car.
     let fade=1;for(const p of [g,...people])fade=Math.min(fade,Math.max(0,Math.min(1,(Math.hypot((p.x-x)/1.8,p.y-y)-8)/9)));
-    c.save();c.globalAlpha*=fade;const drawn=window.VTM_NOIR_ACTORS.car(c,x,y,direction,["#455b72","#6a4b5e","#595d54"][i%3]);c.restore();if(drawn)continue;
+    const fleet={passy:["sedan","limo"],stjuly:["taxi","compact","sedan"],elysee:["limo","sedan"],hemeroteca:["compact","van"],bastilla:["compact","taxi","sedan"],saintdenis:["service","van","compact"],policia:["sedan","van"],tuneles:["service"]}[g.district]||["sedan"];const variant=fleet[i%fleet.length],color=variant==="taxi"?"#8a7449":variant==="service"?"#536966":variant==="van"?"#68757e":["#455b72","#6a4b5e","#595d54"][i%3];
+    c.save();c.globalAlpha*=fade;const drawn=window.VTM_NOIR_ACTORS.car(c,x,y,direction,color,variant);c.restore();if(drawn)continue;
    }
    rect(c,x-15,y-5,30,11,["#455b72","#6a4b5e","#595d54"][i%3]);
    rect(c,x-9,y-6,16,3,"#a2a2ad");rect(c,x-7,y-4,14,5,"#2c3844");
@@ -168,12 +169,13 @@ window.VTM_CITY_LIFE=(()=>{
   for(let j=0;j<people.length;j++){
    const w=people[j],prior=pedestrian(g,j,time-.12),dx=w.x-prior.x,dy=w.y-prior.y;
    const facing=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
-   if(window.VTM_NOIR_BACKPLATE?.active()&&window.VTM_NOIR_ACTORS?.draw(c,w.x,w.y-3,{coat:w.coat,skin:w.face,scale:.52,walking:true,facing,cycle:time*.38+j, time}))continue;
+   if(window.VTM_NOIR_BACKPLATE?.active()&&window.VTM_NOIR_ACTORS?.draw(c,w.x,w.y-3,{coat:w.coat,skin:w.face,scale:.52,walking:true,facing,cycle:time*.38+j,time,hair:["#392d2c","#837b78","#1d2026","#604538"][j%4],hairstyle:["corto","recogido","largo","corto"][j%4],detail:["ninguno","bufanda","broche","lentes"][j%4]}))continue;
    human(c,w.x,w.y,w.coat,w.face,time);
   }
   for(const s of active(g)){
    const seen=!!init(g).seen[s.id];
    const pulse=Math.sin(time*3+s.x)*1.8;
+   if(window.VTM_NOIR_BACKPLATE?.active()&&window.VTM_NOIR_GLYPHS?.marker(c,s.x,s.y-18+pulse*.35,seen?"✓":"!",seen))continue;
    rect(c,s.x-8,s.y-23+pulse,16,14,seen?"#50645f":"#74505a");
    rect(c,s.x-5,s.y-20+pulse,10,8,seen?"#a7bfad":"#e4b883");
    rect(c,s.x-1,s.y-18+pulse,3,5,"#171723");
@@ -181,6 +183,7 @@ window.VTM_CITY_LIFE=(()=>{
   const shops=window.VTM_SHOPS?.byDistrict[g.district]||[];
   for(const shop of shops){
    const info=shopState(g,shop),x=shop.x,y=shop.y;
+   if(window.VTM_NOIR_BACKPLATE?.active()&&window.VTM_NOIR_GLYPHS?.marker(c,x,y-29,info.open?"↧":"lock",info.open,4.4))continue;
    rect(c,x-6,y-33,12,5,info.open?"#7d9a80":"#8d656e");
    rect(c,x-3,y-32,6,2,info.open?"#c0d1aa":"#d6a99f");
   }

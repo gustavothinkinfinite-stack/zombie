@@ -16,13 +16,15 @@ window.VTM_NOIR_BACKPLATE=(()=>{
   tuneles:{file:"tuneles-backplate.webp",sy:[0,117,431,443,535,552,874,992],dy:[0,51,121,127,193,198,248,300],upper:[0,34,617,631,658,925,950,975,1550,1586],upperD:basicX,lower:[0,34,643,660,910,936,1550,1586],lowerD:lowerX,lowerStart:4,center:{x:658,w:267,sy:[0,145,421,443],dy:[0,74,121,127]}},
   bastilla:{file:"bastille-backplate.webp",sy:[0,116,186,423,452,576,593,856,992],dy:basicY,upper:[0,55,576,650,685,897,935,1005,1536,1586],upperD:basicX,lower:[0,47,606,705,879,979,1535,1586],lowerD:lowerX}
  };
+ const directFiles=Object.freeze({"stjuly":"stjuly-nocturne.webp","passy":"passy-estates.webp","hemeroteca":"hemeroteca-literary.webp","policia":"policia-civic.webp","elysee":"elysee-square.webp","saintdenis":"saintdenis-railyard.webp","tuneles":"tuneles-waterworks.webp","bastilla":"bastilla-courtyards.webp"});
  const assets=new Map();let current=null;
  function ensure(id){
   if(!maps[id])return null;
   if(assets.has(id))return assets.get(id);
-  const a={image:null,state:"unavailable"};assets.set(id,a);
+  const a={image:null,state:"unavailable",mode:"direct"};assets.set(id,a);
   if(typeof Image==="function"){
-   const im=new Image();a.image=im;a.state="loading";im.onload=()=>{a.state=im.naturalWidth===1586&&im.naturalHeight===992?"ready":"invalid"};im.onerror=()=>{a.state="failed"};im.src="art-prototype/"+maps[id].file;
+   const load=(mode,file)=>{const im=new Image();a.image=im;a.mode=mode;a.state="loading";const fallback=()=>{if(mode==="direct")load("legacy",maps[id].file);else a.state="failed";};im.onload=()=>{const w=mode==="direct"?960:1586,h=mode==="direct"?600:992;if(im.naturalWidth===w&&im.naturalHeight===h)a.state="ready";else fallback();};im.onerror=fallback;im.src="art-prototype/"+file;};
+   load("direct",directFiles[id]);
   }
   return a;
  }
@@ -32,6 +34,7 @@ window.VTM_NOIR_BACKPLATE=(()=>{
  function draw(c,id){
   const a=ensure(id),m=maps[id];if(!a||a.state!=="ready"||!c.drawImage)return false;
   const old=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;
+  if(a.mode==="direct"){c.drawImage(a.image,0,0,960,600,0,0,480,300);c.imageSmoothingEnabled=old;return true;}
   for(let j=0;j<m.sy.length-1;j++){
    const useLower=!!m.lower&&j>=(m.lowerStart??5),sx=useLower?m.lower:m.upper,dx=useLower?m.lowerD:m.upperD;
    for(let i=0;i<sx.length-1;i++)c.drawImage(a.image,sx[i],m.sy[j],sx[i+1]-sx[i],m.sy[j+1]-m.sy[j],dx[i],m.dy[j],dx[i+1]-dx[i],m.dy[j+1]-m.dy[j]);
@@ -39,5 +42,5 @@ window.VTM_NOIR_BACKPLATE=(()=>{
   if(m.center){const f=m.center;for(let i=0;i<f.sy.length-1;i++)c.drawImage(a.image,f.x,f.sy[i],f.w,f.sy[i+1]-f.sy[i],206,f.dy[i],68,f.dy[i+1]-f.dy[i]);}
   c.imageSmoothingEnabled=old;return true;
  }
- return Object.freeze({draw,status,markDistrict,active,version:"noir-backplates-04"});
+ return Object.freeze({draw,status,markDistrict,active,version:"noir-backplates-06"});
 })();

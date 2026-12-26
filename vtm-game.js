@@ -369,7 +369,7 @@
   $("stageName").textContent=game.character.name;
   $("stageState").textContent=(game.embraced?"VÁSTAGO":"GHOUL")+" · "+game.character.clan.toUpperCase();
   $("stageClock").textContent="NOCHE "+game.clock.night+" · "+formatClock();
-  $("stageRiskBar").style.width=game.exposure+"%";
+  $("stageRiskBar").style.width=game.exposure+"%";if($("stageRiskValue"))$("stageRiskValue").textContent=String(game.exposure);
   $("history").innerHTML="";game.history.slice(0,5).forEach(x=>{const p=document.createElement("p");p.textContent="• "+x;$("history").appendChild(p);});
   hud();return save();
  }
@@ -537,7 +537,7 @@
   $("stageName").textContent=game.character.name;
   $("stageState").textContent=(game.embraced?"VÁSTAGO":"GHOUL")+" · "+game.character.clan.toUpperCase();
   $("stageClock").textContent="NOCHE "+game.clock.night+" · "+formatClock();
-  $("stageRiskBar").style.width=game.exposure+"%";
+  $("stageRiskBar").style.width=game.exposure+"%";if($("stageRiskValue"))$("stageRiskValue").textContent=String(game.exposure);
   $("questTitle").textContent=game.activeQuest?questObj(game.activeQuest).title:"Sin encargo activo";
   $("questDetail").textContent=game.readyReport?"Regresá a la casa para informar al Domitor.":game.activeQuest?questObj(game.activeQuest).summary:"Hablá con tu maestro para recibir una misión.";
   $("questPhase").textContent=game.readyReport?"LISTO PARA INFORMAR":game.activeQuest?"MISIÓN EN CURSO":"A LA ESPERA";
@@ -2291,6 +2291,7 @@
   }
   const near=nearInteractive();if(near)$("floatingHint").textContent=near;
   else $("floatingHint").textContent=["house","study","quarters"].includes(game.scene)?"WASD: mover · E: explorar la residencia":"WASD: mover · E: investigar / regresar";
+  const use=$("touchUse");if(use){const label=near?String(near).replace(/^E\s*[·:–-]\s*/i,""):"INTERACTUAR";if(use.textContent!==label){use.textContent=label;use.setAttribute("aria-label",label);}}
  }
  let caseSaveSeconds=0,cityRealSeconds=0,chaseSaveSeconds=0;
  function frame(time){

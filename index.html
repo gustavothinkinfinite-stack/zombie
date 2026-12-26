@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="style.css?v=sha256-e24f97612ac8">
 <link rel="stylesheet" href="visual-2.css?v=sha256-b9d0126f12df">
 <link rel="stylesheet" href="vtm-parker-dossier.css?v=sha256-2c3525a30ff0">
-<link rel="stylesheet" href="noir-rework.css?v=sha256-b606a57b834f">
+<link rel="stylesheet" href="noir-rework.css?v=sha256-c2cbb5a79321">
 </head>
 <body>
 <div class="page">
@@ -39,9 +39,7 @@
  </div>
  <div class="game-layout">
   <section class="gamepane">
-   <div class="canvas-wrap">
-     <canvas id="world" width="960" height="600" aria-label="Mapa ilustrado de Crónicas de París"></canvas>
-     <div class="stage-vignette" aria-hidden="true"></div>
+   <div class="stage-rail" aria-label="Estado y acciones de la escena">
      <div class="stage-status" aria-hidden="true">
        <div class="stage-identity"><span class="stage-character-mark">V</span><div><strong id="stageName">SUPERVIVIENTE</strong><small id="stageState">GHOUL · SIN CLAN</small></div></div>
        <div class="stage-clock"><span class="stage-moon" aria-hidden="true">☾</span><span id="stageClock">NOCHE 1 · 20:15</span></div>
@@ -52,8 +50,12 @@
      </button>
      <div class="stage-bottom">
        <div id="floatingHint">WASD para moverte · E para interactuar</div>
-       <div class="stage-threat" aria-label="Exposición de la Mascarada"><span>LA MASCARADA</span><div class="stage-threat-track"><i id="stageRiskBar"></i></div></div>
+       <div class="stage-threat" aria-label="Exposición de la Mascarada"><span>MASCARADA <b id="stageRiskValue">0</b></span><div class="stage-threat-track"><i id="stageRiskBar"></i></div></div>
      </div>
+   </div>
+   <div class="canvas-wrap">
+     <canvas id="world" width="960" height="600" aria-label="Mapa ilustrado de Crónicas de París"></canvas>
+     <div class="stage-vignette" aria-hidden="true"></div>
      <div id="notice" class="notice hidden" role="status"></div>
    </div>
    <div class="controls"><span><kbd>WASD</kbd> Mover</span><span><kbd>E</kbd> Hablar / entrar</span><span><kbd>ESPACIO</kbd> Interactuar</span><span><kbd>C</kbd> Sigilo</span><span><kbd>SHIFT</kbd> Correr</span><span>También podés tocar sobre el mapa para caminar</span></div>
@@ -125,7 +127,7 @@
 <script src="vtm-arcs.js?v=sha256-862a3d5eaa13"></script>
 <script src="vtm-appearance.js?v=sha256-7ab6d0b181cc"></script>
 <script src="vtm-art-polish.js?v=sha256-dd82479aa8db"></script>
-<script src="vtm-noir-actors.js?v=sha256-739185ab8cba"></script>
+<script src="vtm-noir-actors.js?v=sha256-f28447f5b9d2"></script>
 <script src="vtm-noir-glyphs.js?v=sha256-f45fec77e1c9"></script>
 <script src="vtm-noir-character-art.js?v=sha256-c372dfe5161f"></script>
 <script src="vtm-noir-interiors.js?v=sha256-c72351d511cf"></script>
@@ -136,7 +138,7 @@
 <script src="vtm-shops.js?v=sha256-66d02ca6575e"></script>
 <script src="vtm-contacts.js?v=sha256-0bb718bc4863"></script>
 <script src="vtm-local-cases.js?v=sha256-35dc326afc22"></script>
-<script src="vtm-noir-backplate.js?v=sha256-0a70d5c29dc5"></script>
+<script src="vtm-noir-backplate.js?v=sha256-b094fa08e798"></script>
 <script src="vtm-districts.js?v=sha256-95d71c3063ae"></script>
 <script src="vtm-story.js?v=sha256-0b01dced981c"></script>
 <script src="vtm-story-ui.js?v=sha256-336eef8a40bd"></script>
@@ -151,7 +153,7 @@
 <script src="vtm-case-interiors.js?v=sha256-951f7591876c"></script>
 <script src="vtm-case-visuals.js?v=sha256-d5992c683489"></script>
 <script src="vtm-case-actors.js?v=sha256-624adf2f4e8b"></script>
-<script src="vtm-city-life.js?v=sha256-80bac367e5fd"></script>
+<script src="vtm-city-life.js?v=sha256-788af7585f14"></script>
 <script src="vtm-reactive-city.js?v=sha256-03045f772bbb"></script>
 <script src="vtm-reactive-districts.js?v=sha256-753acf579cb5"></script>
 <script src="vtm-elizabeth.js?v=sha256-2e5bed5e5967"></script>
@@ -173,6 +175,6 @@
 <script src="vtm-noir-tension.js?v=sha256-c71307d4d604"></script>
 <script src="vtm-noir-scenes.js?v=sha256-39d270726b5d"></script>
 <script src="vtm-noir-atmosphere.js?v=sha256-0069a83aeeb3"></script>
-<script src="vtm-game.js?v=sha256-dc3e7e005c71"></script>
+<script src="vtm-game.js?v=sha256-f6ae5fdf36b6"></script>
 </body>
 </html>
