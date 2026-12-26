@@ -35,46 +35,47 @@ window.VTM_STEALTH_CHASE=(()=>{
  function hot(g,id){
   return Math.max(0,Number(g.cityConsequences?.heat?.[id])||0);
  }
+ function physicalScene(g,physics){return physics?.sceneFor?.(g)||"district";}
  function ensure(g,physics){
   if(g?.scene!=="district"||!valid.has(g.district)||hot(g,g.district)<20)return null;
-  const s=init(g),id=g.district;
+  const s=init(g),id=g.district,scene=physicalScene(g,physics);
   let p=s.patrols[id];
   if(!p){
-   const safe=physics.nearestFree("district",origin.x,origin.y);
+   const spawn=window.VTM_URBAN_LAYOUT?.byId?.[g.district]?.consequences?.patrol||origin,safe=physics.nearestFree(scene,spawn.x,spawn.y);
    p=s.patrols[id]={x:safe.x,y:safe.y,alert:0,cooldown:0,lost:0,night:g.clock.night,mode:"watch",capturePending:false};
   }
-  if(!physics.canStand("district",p.x,p.y)){
-   const safe=physics.nearestFree("district",p.x,p.y);p.x=safe.x;p.y=safe.y;
+  if(!physics.canStand(scene,p.x,p.y)){
+   const safe=physics.nearestFree(scene,p.x,p.y);p.x=safe.x;p.y=safe.y;
   }
   return p;
  }
  function position(g,physics){
   const p=init(g)?.patrols?.[g?.district];
-  return p&&(!physics||physics.canStand("district",p.x,p.y))?{x:p.x,y:p.y}:null;
+  return p&&(!physics||physics.canStand(physicalScene(g,physics),p.x,p.y))?{x:p.x,y:p.y}:null;
  }
- function sight(physics,x1,y1,x2,y2){
+ function sight(physics,scene,x1,y1,x2,y2){
   const distance=Math.hypot(x2-x1,y2-y1);
   if(distance<18)return true;
   for(let dist=9;dist<distance;dist+=7){
    const f=dist/distance;
-   if(!physics.canStand("district",x1+(x2-x1)*f,y1+(y2-y1)*f,3))return false;
+   if(!physics.canStand(scene,x1+(x2-x1)*f,y1+(y2-y1)*f,3))return false;
   }
   return true;
  }
  function navState(g){let rt=nav.get(g);if(!rt){rt={};nav.set(g,rt);}return rt;}
  function follow(g,p,physics,dt){
-  const rt=navState(g),id=g.district;
+  const rt=navState(g),id=g.district,scene=physicalScene(g,physics);
   let route=rt[id],d=Math.hypot(g.x-p.x,g.y-p.y);
   if(!route||route.delay<=0||Math.hypot(g.x-route.tx,g.y-route.ty)>30||route.points.length===0){
-   route={delay:.8,tx:g.x,ty:g.y,points:physics.path("district",{x:p.x,y:p.y},{x:g.x,y:g.y}).slice(0,100)};
+   route={delay:.8,tx:g.x,ty:g.y,points:physics.path(scene,{x:p.x,y:p.y},{x:g.x,y:g.y}).slice(0,100)};
    rt[id]=route;
   }else route.delay-=dt;
   if(route.points.length===0)return;
   const point=route.points[0],distance=Math.hypot(point.x-p.x,point.y-p.y);
   if(distance<4){route.points.shift();return;}
-  const speed=(p.mode==="pursuit"?64:29)*Math.max(0,dt);
+  const speed=(scene==="district:hemeroteca"?(p.mode==="pursuit"?32:16):(p.mode==="pursuit"?64:29))*Math.max(0,dt);
   const fraction=Math.min(speed,distance)/distance;
-  const next=physics.slide("district",p.x,p.y,(point.x-p.x)*fraction,(point.y-p.y)*fraction);
+  const next=physics.slide(scene,p.x,p.y,(point.x-p.x)*fraction,(point.y-p.y)*fraction);
   if(next.moved){p.x=next.x;p.y=next.y;}
   else route.delay=0;
   // El objetivo se recalcula al moverse más de 30 píxeles o expirar el plazo.
@@ -88,7 +89,7 @@ window.VTM_STEALTH_CHASE=(()=>{
   }
   if(p.cooldown>0){p.cooldown=Math.max(0,p.cooldown-time);p.mode="cooldown";return events;}
   const distance=Math.hypot(g.x-p.x,g.y-p.y);
-  const seen=sight(physics,p.x,p.y,g.x,g.y);
+  const seen=sight(physics,physicalScene(g,physics),p.x,p.y,g.x,g.y);
   const crouch=!!s.crouched,sprinting=!!options.sprinting&&!crouch;
   const speed=sprinting ? 1.7 : (crouch ? 0.65 : 1);
   const veil=window.VTM_WORLD_POWERS?.veilActive?.(g,{sprinting:!!options.sprinting});
