@@ -17,10 +17,10 @@ assert.ok(start>=0&&end>start,"La rutina de guardado debe existir");
 const saverSource=source.slice(start,end);
 const clans={Toreador:{}};
 const fixture={version:1,character:{name:"Investigadora",clan:"Toreador"},scene:"paris"};
-function runSave(game,storage){
+function runSave(game,storage,portablePreflight=false){
  const notices=[];
  const saved=vm.runInNewContext(saverSource+"\nsave()",{
-  game,SAVER,localStorage:storage,SAVE_KEY:"test-save",D:{clans},
+  game,SAVER,portablePreflight,localStorage:storage,SAVE_KEY:"test-save",D:{clans},
   notice:message=>notices.push(message)
  });
  return{saved,notices};
@@ -74,3 +74,7 @@ assert.deepEqual(feedback(false),[]);
 assert.deepEqual(feedback(true),["Partida guardada."]);
 assert.ok(source.includes('const saved=save();closeAppearance();if(saved)notice("Apariencia guardada.");'));
 console.log("OK: botones de Guardar y Apariencia respetan el resultado");
+
+const sandboxed=runSave(fixture,{getItem:()=>{throw Error("No read");},setItem:()=>{throw Error("No write");}},true);
+assert.equal(sandboxed.saved,false);assert.deepEqual(sandboxed.notices,[]);
+console.log("OK: preflight de importación bloquea el guardado");

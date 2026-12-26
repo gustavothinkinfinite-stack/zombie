@@ -12,7 +12,7 @@ permissions:
 jobs:
   chromium:
     name: Recorrer el juego en Chromium
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
       - name: Descargar el juego
