@@ -201,6 +201,44 @@ window.VTM_STORY=(()=>{
   g.character.disciplines={...Object.fromEntries(Object.entries(existing).filter(([name])=>!names.includes(name))),...state.draft};
   g.disciplineSpent=3;g.initialDisciplines={status:"complete"};return true;
  }
+ // Valida el total final de creación, incluso tras volver a un paso anterior.
+ // Sólo actúa sobre la ficha nueva, no modifica partidas antiguas.
+ function creationBounds(draft){
+  if(!draft?.free)return ["Faltan los puntos gratuitos."];
+  const errors=[];
+  for(const [base,purchases,label,min] of [["attr","attrs","Atributo",1],["skills","skills","Habilidad",0],["backgrounds","backgrounds","Trasfondo",0],["virtues","virtues","Virtud",1]]){
+   const ranks=draft[base]||{},extra=draft.free[purchases]||{};
+   for(const [name,value] of Object.entries(ranks)){
+    const n=Number(value),add=Number(extra[name]||0);
+    if(!Number.isInteger(n)||!Number.isInteger(add)||n<min||add<0||n+add>5)errors.push(label+" "+name+" (máximo 5)");
+   }
+   for(const name of Object.keys(extra))if(!(name in ranks)&&Number(extra[name])!==0)errors.push("Compra no válida: "+name);
+  }
+  const virtue=name=>(Number(draft.virtues?.[name])||0)+(Number(draft.free.virtues?.[name])||0);
+  const humanity=virtue("Conciencia")+virtue("Autocontrol")+(Number(draft.free.humanity)||0);
+  const will=virtue("Coraje")+(Number(draft.free.will)||0);
+  if(!Number.isInteger(draft.free.humanity)||draft.free.humanity<0||humanity>10)errors.push("Humanidad (máximo 10)");
+  if(!Number.isInteger(draft.free.will)||draft.free.will<0||will>10)errors.push("Voluntad (máximo 10)");
+  return errors;
+ }
+ function noviceGuidance(g){
+  if(!g?.character)return "";
+  if(initialDisciplinesPending(g))return "Completá los tres círculos de tu clan antes de usar poderes. Podés editar el borrador antes de confirmarlo.";
+  if(g.combat?.active)return "Leé la iniciativa y las heridas. Retirarse es una opción; no todas las escenas requieren combatir.";
+  if(g.embraced&&Number(g.mechanics?.blood)<=2){
+   const taste=g.character.clan==="Ventrue"?" Respetá tu presa selectiva.":"";
+   return "La reserva es escasa: consultá las opciones de caza y su probabilidad antes de usar Vitae."+taste+" Concentrarte con Voluntad puede ayudarte, pero cuesta un punto.";
+  }
+  if((g.mechanics?.health??7)<=3)return g.embraced?"Las heridas penalizan tus tiradas. En el refugio podés regenerar una herida ordinaria con Vitae; también existen botiquines.":"Las heridas penalizan tus tiradas. Volvé al refugio para descansar o consultá Medicina y suministros.";
+  const debts=Array.isArray(g.politics?.debts)?g.politics.debts:[];
+  if(g.embraced&&debts.some(d=>d.status==="open"&&(d.overdue||d.dueNight<=g.clock?.night)))return "Hay obligaciones vencidas o por vencer. El libro de favores indica el acreedor y las vías para saldar la deuda antes de descansar.";
+  if(g.readyReport)return "Ya tenés algo que informar. Regresá a tu Domitor para presentar el encargo; no hace falta repetir las pruebas.";
+  if(!g.hasSpoken&&!g.embraced&&g.scene==="house")return "Acercate al Domitor y usá E, el botón de interactuar o los controles táctiles. Hablar no equivale a aceptar todas sus propuestas.";
+  if(!g.embraced&&g.appreciation>=100)return "El Abrazo es una decisión, no una obligación. Tu ficha seguirá siendo útil si preferís continuar como ghoul.";
+  if(g.activeQuest)return "Podés consultar el diario, examinar pistas y hablar con otros personajes. Una tirada fallida no equivale a prueba; algunas fuentes se pueden retomar en otra noche.";
+  if(g.embraced)return "El reloj, la Mascarada y tus favores cambian al actuar. Consultá los costes antes de usar una Disciplina; ganar una ventaja no prueba una acusación.";
+  return "Tu Domitor ofrece encargos, pero explorar y ayudar a otros personajes también tiene consecuencias. Atributo + Habilidad determina tus tiradas.";
+ }
  function xpPrice(character,category,name,embraced){
   const obj=category==="Atributo"?character.attr:category==="Habilidad"?character.skills:
    category==="Disciplina"?character.disciplines:category==="Virtud"?character.virtues:null;
@@ -265,5 +303,5 @@ window.VTM_STORY=(()=>{
   if(!roll.success)g.mechanics.will=Math.max(0,g.mechanics.will-1);
   return {roll,afraid:!roll.success};
  }
- return {scenes,init,qualifications,canAttempt,resolve,powerCost,xpPrice,improve,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
+ return {scenes,init,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
 })();

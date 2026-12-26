@@ -67,7 +67,12 @@
   if(i===2)return !attributeAndSkillValid("skills")?"Distribuí exactamente 13/9/5 puntos entre las Habilidades (máximo 3 durante esta fase).":"";
   if(i===3)return sum(creator.backgrounds)!==5?"Debés repartir exactamente 5 puntos de Trasfondos adecuados a un ghoul humano.":"";
   if(i===4)return sum(creator.virtues)!==10?"Repartí 7 puntos adicionales entre las tres Virtudes (cada una empieza con 1).":"";
-  if(i===5)return freeSpent()!==15?"Gastá los 15 puntos gratuitos antes de finalizar.":"";
+  if(i===5){
+   for(let previous=0;previous<5;previous++){const error=validation(previous);if(error)return "Revisá el paso "+(previous+1)+": "+error;}
+   const errors=ST.creationBounds?.(creator)||[];
+   if(errors.length)return "Reembolsá círculos gratuitos o corregí la distribución: "+errors.join("; ")+". No se perderán puntos automáticamente.";
+   return freeSpent()!==15?"Gastá los 15 puntos gratuitos antes de finalizar.":"";
+  }
   return "";
  }
  function show(id){
@@ -155,6 +160,7 @@
    b.innerHTML="<strong>"+esc(clan)+"</strong><small>"+esc(m.master)+" · "+esc(m.title)+"</small><p>"+esc(m.opening)+"</p>";
    b.addEventListener("click",()=>{creator.clan=clan;renderCreator();});grid.appendChild(b);
   }root.appendChild(grid);
+  const clanInfo=document.createElement("p");clanInfo.className="section-lead";clanInfo.textContent="Si elegís el Abrazo más adelante: "+(D.clans[creator.clan]?.disciplines||[]).join(", ")+". "+(VITAE?.CANON?.[creator.clan]||"")+" Como ghoul todavía no podés activarlas.";root.appendChild(clanInfo);
   const appearanceTitle=document.createElement("h2");appearanceTitle.className="section-title";appearanceTitle.textContent="Apariencia del ghoul";appearanceTitle.style.marginTop="28px";
   root.appendChild(appearanceTitle);
   const hint=document.createElement("p");hint.className="section-lead";hint.textContent="Elegí el rostro y la vestimenta. Son opciones estéticas; no gastan puntos de creación.";
@@ -164,6 +170,7 @@
  function drawRanked(root,type){
   const attr=type==="attr";
   item(attr?"Atributos":"Habilidades",attr?"Cada Atributo empieza con 1 círculo. Elegí prioridades y repartí los puntos extra 7/5/3.":"Elegí prioridades para Talentos, Técnicas y Conocimientos. Repartí 13/9/5 puntos; no más de 3 círculos por Habilidad en esta fase.").forEach(x=>root.appendChild(x));
+  const example=document.createElement("p");example.className="section-lead";example.textContent=attr?"Tu Atributo se suma a una Habilidad en cada tirada: Percepción + Investigación para examinar indicios, Carisma + Empatía para conversar.":"No hay una única configuración correcta: Investigación sirve para indicios, Empatía para entrevistas, Callejeo para contextos urbanos y la caza tras el Abrazo. Otras escenas abren vías según Leyes, Etiqueta, Política y demás Habilidades.";root.appendChild(example);
   const ranks=creator[attr?"attrRanks":"skillRanks"],data=attr?D.attributes:D.abilities,vals=creator[attr?"attr":"skills"];
   const cards=document.createElement("div");cards.className="group-grid";
   for(const group of Object.keys(data)){
@@ -184,6 +191,7 @@
   item(isBg?"Trasfondos mortales":"Virtudes",isBg?
   "Invertí 5 puntos. Están disponibles Aliados, Contactos, Criados, Fama, Influencia y Recursos. No se permiten Generación, Rebaño ni Posición vampírica en esta etapa.":
   "Las Virtudes Conciencia, Autocontrol y Coraje comienzan con 1 punto cada una. Repartí 7 puntos adicionales. Humanidad = Conciencia + Autocontrol; Voluntad = Coraje.").forEach(x=>root.appendChild(x));
+  const usage=document.createElement("p");usage.className="section-lead";usage.textContent=isBg?"Contactos puede reforzar Investigación; Recursos da ingresos nocturnos; Influencia puede ayudar en gestiones. No garantizan el éxito ni reemplazan una tirada.":"Conciencia ayuda a resistir la pérdida de Humanidad; Autocontrol, a la Bestia tras el Abrazo; Coraje, al miedo. La Voluntad es un recurso gastable que recuperás gradualmente.";root.appendChild(usage);
   const remaining=document.createElement("div");remaining.className="remaining";remaining.innerHTML="Puntos restantes: <strong>"+(target-total)+"</strong>";root.appendChild(remaining);
   const grid=document.createElement("div");grid.className="group-grid";const card=document.createElement("div");card.className="group-card";card.style.gridColumn="1 / -1";
   for(const key of keys)card.appendChild(dotRow(key,vals[key],5,base,next=>{if(next>vals[key]&&sum(vals)+next-vals[key]>target)return;vals[key]=next;renderCreator();}));
@@ -198,7 +206,7 @@
  }
  function freeField(){return {"Atributo":"attrs","Habilidad":"skills","Trasfondo":"backgrounds","Virtud":"virtues"}[creator.freeCategory];}
  function renderFree(root){
-  item("Quince puntos gratuitos","Personalizá la ficha con los costes del manual. Los círculos adquiridos aquí pueden elevar una Habilidad por encima del límite de 3 de la distribución inicial. No se compran Disciplinas antes del Abrazo.").forEach(x=>root.appendChild(x));
+  item("Quince puntos gratuitos","Personalizá la ficha con los costes de esta adaptación. Los círculos adquiridos aquí pueden elevar una Habilidad por encima del límite de 3 de la distribución inicial. No se compran Disciplinas antes del Abrazo.").forEach(x=>root.appendChild(x));
   const box=document.createElement("div");box.className="remaining";box.innerHTML="Gastados: <strong>"+freeSpent()+" / 15</strong> · Disponibles: <strong>"+(15-freeSpent())+"</strong>";root.appendChild(box);
   const fees=document.createElement("p");fees.className="section-lead";fees.textContent="Costes: Atributo 5 · Habilidad 2 · Trasfondo 1 · Virtud 2 · Humanidad 1 · Voluntad 1 (por círculo).";root.appendChild(fees);
   const opts=document.createElement("div");opts.className="free-actions";opts.style.margin="25px 0";
@@ -217,7 +225,9 @@
   const plus=document.createElement("button");plus.textContent="+ ("+freeCost(kind)+" puntos)";
   const finalVal=map?adjusted(trait,kind):(kind==="Humanidad"?humanity():will());
   const maxVal=kind==="Habilidad"?5:kind==="Humanidad"||kind==="Voluntad"?10:5;
-  plus.disabled=(15-freeSpent())<freeCost(kind)||finalVal>=maxVal;
+  const derivedLimit=kind==="Virtud"&&((["Conciencia","Autocontrol"].includes(trait)&&humanity()>=10)||(trait==="Coraje"&&will()>=10));
+  plus.disabled=(15-freeSpent())<freeCost(kind)||finalVal>=maxVal||derivedLimit;
+  if(derivedLimit)plus.title="Esta compra superaría el límite de Humanidad o Voluntad."
   plus.addEventListener("click",()=>{if(map)creator.free[map][trait]=(creator.free[map][trait]||0)+1;else if(kind==="Humanidad")creator.free.humanity++;else creator.free.will++;renderCreator();});opts.appendChild(plus);
   root.appendChild(opts);
   const hr=document.createElement("div");hr.className="remaining";hr.innerHTML="Humanidad final: <strong>"+humanity()+"</strong> · Fuerza de Voluntad final: <strong>"+will()+"</strong> · Disciplinas iniciales: <strong>0</strong>";root.appendChild(hr);
@@ -858,7 +868,7 @@
    }
    choices.push({label:"Gastar Voluntad para mejorar futuras pruebas",disabled:m.will<=0||M.used(game,"will"),action:traitsWill});
    choices.push({label:"Cerrar",action:()=>{}});
-   askMenu("Lo que sabés hacer","Las decisiones se resuelven mediante Atributos + Habilidades. Los Trasfondos influyen de forma directa y las Disciplinas pueden gastar Sangre tras el Abrazo. Las ventajas obtenidas no se acumulan indefinidamente.\n\n"+M.summary(game),choices,"ACCIONES DEL PERSONAJE");
+   askMenu("Lo que sabés hacer","Las decisiones se resuelven mediante Atributos + Habilidades. Los Trasfondos influyen de forma directa y las Disciplinas pueden gastar Sangre tras el Abrazo. Las ventajas obtenidas no se acumulan indefinidamente.\n\n"+(ST.noviceGuidance?.(game)||"")+"\n\n"+M.summary(game),choices,"ACCIONES DEL PERSONAJE");
  }
 
  function diceProfile(subject,attribute,skill,extraDice=0){
@@ -2447,7 +2457,7 @@
  function journalModal(){
   const root=$("journalDetail");root.innerHTML="";
   const p=document.createElement("p");p.textContent="Domitor: "+D.clans[game.character.clan].master+" · Aprecio: "+game.appreciation+"/100 · Encargos completados: "+game.questIndex+" · Estado: "+(game.embraced?"Vástago":"Ghoul");root.appendChild(p);
-  const priorities=document.createElement("p");priorities.textContent="Prioridad de esta noche: "+domitorObjective()+" "+(!game.embraced?(game.appreciation>=100?"El Abrazo está disponible y podés aplazarlo.":"Conservá tu Humanidad y ganá el aprecio del Domitor; no necesitás poderes para investigar."):(ST.initialDisciplinesPending(game)?"No podrás emplear los poderes del borrador hasta confirmarlos.":(game.mechanics?.blood<=2?"Vitae escasa: hambre y Bestia deben pesar en tu siguiente decisión.":"Cada noche transcurrida consume Vitae; revisá las obligaciones antes de descansar.")));root.appendChild(priorities);
+  const priorities=document.createElement("p");priorities.textContent="Prioridad de esta noche: "+domitorObjective()+" "+(ST.noviceGuidance?.(game)||"");root.appendChild(priorities);
   if(game.activeQuest){const q=questObj(game.activeQuest),r=document.createElement("p");r.textContent="Misión actual: "+q.title+" — "+q.summary+(game.readyReport?" / Regresá a informar.":"");root.appendChild(r);}
   if(game.activeQuest==="archivos"||game.arc.outcome){
    const p=document.createElement("p");p.textContent="Caso Dupont: "+game.arc.clues.length+" fuentes investigadas · "+game.arc.clues.map(k=>C.investigation.sources[k]?.name||k).join(", ")+". "+(game.arc.outcome?"Resolución: "+game.arc.outcome.approach+".":"Visitá dos fuentes y hablá con Dupont en la hemeroteca.");

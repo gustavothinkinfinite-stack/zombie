@@ -15,7 +15,7 @@ const clans=["Brujah","Gangrel","Malkavian","Nosferatu","Toreador","Tremere","Ve
 function fixture(clan,n=3){return {embraced:true,clock:{night:2,minutes:1215},scene:"venue",venue:"stjuly",character:{clan,attr:{Percepción:2,Inteligencia:2},skills:{Callejeo:n-2,Investigación:2},virtues:{Autocontrol:3,Conciencia:3,Coraje:3},willpower:4,humanity:6,backgrounds:{Recursos:1},disciplines:{}},factions:{},access:{},mechanics:{blood:0,health:7,will:3},vitae:{taste:"stjuly"}};}
 let g=fixture("Ventrue");M.init(g);VITAE.init(g);
 let choices=[],output="",minutes=0,roll=null,exposure=0;
-const ctx={game:g,M,VITAE,ST,COURT:{hunting:()=>null},Math:Object.create(Math),askMenu:(_t,b,o)=>{output=b;choices=o;},notice:()=>{},traitsMenu:()=>{},log:()=>{},exposure:n=>exposure+=n,advanceClock:n=>minutes+=n,hud:()=>{},save:()=>{},traitsResult:(_t,_r,d)=>roll=d};
+const ctx={window:{},game:g,M,VITAE,ST,COURT:{hunting:()=>null},Math:Object.create(Math),askMenu:(_t,b,o)=>{output=b;choices=o;},notice:()=>{},traitsMenu:()=>{},log:()=>{},exposure:n=>exposure+=n,advanceClock:n=>minutes+=n,hud:()=>{},save:()=>{},traitsResult:(_t,_r,d)=>roll=d};
 ctx.Math.random=()=>.91;
 vm.runInNewContext(code+"\ntraitsHunt()",ctx);assert.match(output,/1 dados · probabilidad de éxito 40%/);const snapshot=JSON.stringify(g);
 choices.find(x=>x.label.startsWith("Concentrarte")).action();assert.equal(JSON.stringify(g),snapshot);assert.match(output,/2 dados · probabilidad de éxito 56%/);

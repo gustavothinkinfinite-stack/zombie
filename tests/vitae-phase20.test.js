@@ -117,7 +117,7 @@ run("Los módulos están integrados y el formato de partida existente se conserv
  const ui=fs.readFileSync(path.join(root,"vtm-story-ui.js"),"utf8");
  assert.match(html, /<span class="brand-version">INVESTIGACIÓN · FASE [IVXLCDM]+<\/span>/);
  assert.ok(html.indexOf("vtm-vitae.js?")<html.indexOf("vtm-game.js?"));
- for(const term of ["VITAE.init(game)","VITAE?.feedingRestriction(game)","VITAE?.weakness(game","VITAE.menu",
+ for(const term of ["VITAE.init(game)","VITAE?.feedingRestriction(game)","VITAE?.weakness(subject,attribute,skill)","VITAE.menu",
  "VITAE?.observeBeauty(game)","VITAE?.afterHunt(game","VITAE?.frenzy(game","SAVE_KEY=\"cronicas-paris-ghoul-v1\""])
   assert.ok(main.includes(term),term);
  assert.ok(ui.includes("const fear=S.fearTest(g)"));
