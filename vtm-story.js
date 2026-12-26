@@ -145,6 +145,62 @@ window.VTM_STORY=(()=>{
   g.story.history=g.story.history.slice(0,24);
   return out;
  }
+ // Initial allocation is separate from learned powers until confirmed.
+ // Keep the clan catalog tied to the actual game data.
+ const clanDisciplines=Object.freeze({
+  Brujah:["Celeridad","Potencia","Presencia"],Gangrel:["Animalismo","Fortaleza","Protean"],
+  Malkavian:["Auspex","Dementación","Ofuscación"],Nosferatu:["Animalismo","Ofuscación","Potencia"],
+  Toreador:["Auspex","Celeridad","Presencia"],Tremere:["Auspex","Dominación","Taumaturgia"],
+  Ventrue:["Dominación","Fortaleza","Presencia"]
+ });
+ const clanPowers=g=>window.VTM_DATA?.clans?.[g?.character?.clan]?.disciplines||clanDisciplines[g?.character?.clan]||[];
+ function disciplineDraft(g){
+  if(!g?.embraced)return null;
+  const names=clanPowers(g),existing=g.character?.disciplines||{};
+  if(!names.length)return null;
+  const progress=g.initialDisciplines;
+  if(progress?.status==="complete")return null;
+  if(progress?.status!=="pending"&&Object.values(existing).reduce((n,v)=>n+(Number.isInteger(v)&&v>=0?v:0),0)>=3)return null;
+  if(!progress||progress.status!=="pending"){
+   const draft={};let remaining=3;
+   for(const name of names){const rank=Math.min(remaining,3,Math.max(0,Math.floor(Number(existing[name])||0)));if(rank)draft[name]=rank;remaining-=rank;}
+   g.initialDisciplines={status:"pending",draft};
+  }
+  const draft=g.initialDisciplines.draft&&typeof g.initialDisciplines.draft==="object"?g.initialDisciplines.draft:{};
+  const clean={};let remaining=3;
+  for(const name of names){const rank=Math.min(remaining,3,Math.max(0,Math.floor(Number(draft[name])||0)));if(rank)clean[name]=rank;remaining-=rank;}
+  g.initialDisciplines.draft=clean;
+  return g.initialDisciplines;
+ }
+ function initialDisciplinesPending(g){
+  if(!g?.embraced)return false;
+  if(g.initialDisciplines?.status==="complete")return false;
+  return g.initialDisciplines?.status==="pending"||Object.values(g.character?.disciplines||{}).reduce((n,v)=>n+(Number.isInteger(v)&&v>=0?v:0),0)<3;
+ }
+ function beginInitialDisciplines(g){
+  if(!g?.embraced||g.initialDisciplines?.status==="complete")return false;
+  if(g.initialDisciplines?.status==="pending")return true;
+  g.initialDisciplines={status:"pending",draft:{}};
+  return !!disciplineDraft(g);
+ }
+ function editInitialDiscipline(g,name,delta=1){
+  const state=disciplineDraft(g),names=clanPowers(g);
+  if(!state||!names.includes(name)||![-1,1].includes(delta))return false;
+  const draft=state.draft,next=(draft[name]||0)+delta,total=Object.values(draft).reduce((a,b)=>a+b,0);
+  if(next<0||next>3||total+delta>3)return false;
+  if(next)draft[name]=next;else delete draft[name];return true;
+ }
+ function resetInitialDisciplines(g){
+  const state=disciplineDraft(g);if(!state)return false;state.draft={};return true;
+ }
+ function commitInitialDisciplines(g){
+  const state=disciplineDraft(g);if(!state||Object.values(state.draft).reduce((a,b)=>a+b,0)!==3)return false;
+  const names=clanPowers(g),existing=g.character.disciplines||{};
+  // Preserve unrelated learned powers present in a legacy save; never
+  // manufacture a new out-of-clan acquisition from an initial draft.
+  g.character.disciplines={...Object.fromEntries(Object.entries(existing).filter(([name])=>!names.includes(name))),...state.draft};
+  g.disciplineSpent=3;g.initialDisciplines={status:"complete"};return true;
+ }
  function xpPrice(character,category,name,embraced){
   const obj=category==="Atributo"?character.attr:category==="Habilidad"?character.skills:
    category==="Disciplina"?character.disciplines:category==="Virtud"?character.virtues:null;
@@ -152,6 +208,9 @@ window.VTM_STORY=(()=>{
   if(cur>= (category==="Humanidad"||category==="Voluntad"?10:5))return null;
   if(category==="Disciplina"){
    if(!embraced)return null;
+   const knownNames=new Set(Object.values(clanDisciplines).flat());
+   const allowed=(window.VTM_DATA?.clans?.[character.clan]?.disciplines||clanDisciplines[character.clan]||[]).includes(name);
+   if(!knownNames.has(name)||(!allowed&&!(Number(character.disciplines?.[name])>0)))return null;
    return cur===0?10:cur*5;
   }
   if(category==="Atributo")return cur*4;
@@ -164,8 +223,7 @@ window.VTM_STORY=(()=>{
  function improve(g,category,name){
   const s=init(g),c=g.character,price=xpPrice(c,category,name,g.embraced);
   const target={Atributo:c.attr,Habilidad:c.skills,Virtud:c.virtues,Disciplina:c.disciplines}[category];
-  if(category==="Disciplina"&&!Object.keys(c.disciplines||{}).includes(name) &&
-     !["Brujah","Toreador","Ventrue","Malkavian","Gangrel","Nosferatu","Tremere"].includes(c.clan))return null;
+  if(g.initialDisciplines?.status==="pending")return null;
   if(price===null||!price||s.xp<price)return null;
   if(target){
    if(!(name in target) && category!=="Disciplina")return null;
@@ -207,5 +265,5 @@ window.VTM_STORY=(()=>{
   if(!roll.success)g.mechanics.will=Math.max(0,g.mechanics.will-1);
   return {roll,afraid:!roll.success};
  }
- return {scenes,init,qualifications,canAttempt,resolve,powerCost,xpPrice,improve,virtueRoll,moralTest,frenzyTest,fearTest};
+ return {scenes,init,qualifications,canAttempt,resolve,powerCost,xpPrice,improve,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
 })();

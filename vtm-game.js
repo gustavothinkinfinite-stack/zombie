@@ -431,9 +431,12 @@
    hud();save();
  }
  function restUntilTomorrow(){
+   if(game&&ST.initialDisciplinesPending(game)){disciplineCeremony();return;}
    if(!game||!["house","study","quarters"].includes(game.scene)){notice("Regresá a tu refugio para descansar.");return;}
+   const due=POL.agenda?.(game).filter(x=>x.kind==="debt"&&x.remaining<=0&&!x.overdue)||[];
+   const cautions=(game.embraced?" Al despertar consumirás un punto de Vitae si disponés de él.":"")+(due.length?" Si descansás ahora quedarán vencidas obligaciones con "+due.map(x=>x.name).join(", ")+".":"");
    askMenu("Descansar hasta la próxima noche",
-     "Podés retirarte al refugio y dejar pasar las horas de luz. Los personajes de París continuarán sus actividades. Algunas relaciones podrán cambiar durante tu ausencia.",
+     "Podés retirarte al refugio y dejar pasar las horas de luz. Los personajes de París continuarán sus actividades. Algunas relaciones podrán cambiar durante tu ausencia."+cautions,
      [{label:"Descansar y avanzar una noche",action:()=>{
        if(CITY)CITY.tick(game,true);
        processReactiveNight(true);
@@ -523,6 +526,7 @@
    }
  }
  function domitorObjective(){
+  if(ST.initialDisciplinesPending(game))return "Terminá de elegir tus tres círculos iniciales del clan.";
   if(game.readyReport)return "Regresá a la residencia y presentá el informe.";
   if(!game.activeQuest)return "Hablá con tu Domitor para recibir un encargo.";
   if(game.activeQuest==="archivos"){
@@ -545,7 +549,7 @@
   const mechanical=$("mechanicsSummary");if(mechanical)mechanical.textContent=M.summary(game)+" · "+SU.summary()+" · "+TACT.status(game)+" · "+ECON.summary(game)+" · "+POL.summary(game)+" · "+COURT.summary(game);
   $("playHumanity").textContent=game.character.humanity;
   $("appreciationBar").style.width=game.appreciation+"%";
-  $("embraceHint").textContent=game.embraced?"El Abrazo ha sido consumado.":game.appreciation>=100?"Podés solicitar el Abrazo a tu Domitor.":"Ganá su confianza mediante actos y decisiones.";
+  $("embraceHint").textContent=ST.initialDisciplinesPending(game)?"El Abrazo: completá los tres círculos iniciales.":game.embraced?"El Abrazo ha sido consumado.":game.appreciation>=100?"Podés solicitar el Abrazo a tu Domitor.":"Ganá su confianza mediante actos y decisiones.";
   $("playState").textContent=game.embraced?"Vástago":"Ghoul";
   $("stageName").textContent=game.character.name;
   $("stageState").textContent=(game.embraced?"VÁSTAGO":"GHOUL")+" · "+game.character.clan.toUpperCase();
@@ -808,6 +812,7 @@
  }
  function traitsMenu(){
    if(!game)return;
+   if(ST.initialDisciplinesPending(game)){disciplineCeremony();return;}
    if(game.combat?.active){TACTUI.battleMenu();return;}
    const m=M.init(game),choices=[
      ...(ELI?[{label:"Expediente Elizabeth Parker · investigación principal",action:ELI.menu}]:[]),
@@ -1634,7 +1639,7 @@
   const verified=game.arc.clues.filter(id=>game.arc.findings?.[id]?.quality==="verified").length;
   const difficulty=(key,a)=>Math.max(4,a.difficulty-(key==="persuade"&&verified>=2?1:0));
   const options=Object.entries(C.investigation.approaches).map(([key,a])=>({
-   label:a.label+" · "+a.attr+" + "+a.skill+" (dif. "+difficulty(key,a)+")",
+   label:a.label+" · "+a.attr+" + "+a.skill+" (dif. "+difficulty(key,a)+")"+(key==="threaten"?" · riesgo para Humanidad y Mascarada":""),
    action:()=>{
     if(game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome||game.scene!=="venue"||game.venue!=="hemeroteca")return;
     const actualDifficulty=difficulty(key,a),roll=dicePool(a.attr,a.skill,actualDifficulty);
@@ -1647,7 +1652,8 @@
     game.npcRelations.dupont=clamp(game.relations.dupont,-3,3);
     if(risk)exposure(risk,key==="threaten"?"Amenazaste a un testigo humano.":"Se dejaron rastros durante el encuentro.");
     game.arc.outcome={approach:key,success,dice:roll.dice,detail:success?a.success:a.failure,relationDelta:rel,exposureDelta:risk};
-    const detail=(success?a.success:a.failure)+" Dados: ["+roll.dice.join(", ")+"] · éxitos netos: "+roll.net+".";
+    let moralText="";if(key==="threaten"&&ST?.moralTest){const morality=ST.moralTest(game,1);moralText=morality.degeneration?" La Conciencia no resistió: perdés un punto de Humanidad.":" Tu Conciencia resistió; conservás la Humanidad.";log(moralText.trim());}
+    const detail=(success?a.success:a.failure)+" Dados: ["+roll.dice.join(", ")+"] · éxitos netos: "+roll.net+"."+moralText;
     game.readyReport={id:"archivos",success,praise:favor,detail,dice:roll.dice,net:roll.net,skill:a.skill,attribute:a.attr,difficulty:actualDifficulty};
     log("Confrontación con Pierre Dupont: "+(success?"éxito":"complicaciones")+".");
     hud();save();
@@ -1822,31 +1828,45 @@
  function offerEmbrace(){
   if(game.appreciation<100||game.embraced)return;
   const m=D.clans[game.character.clan].master;
-  askMenu("El precio de la eternidad",m+" ha preparado una ceremonia privada. Aceptar significará dejar atrás tu vida mortal y entrar en el clan "+game.character.clan+". La decisión será irreversible para este personaje.",
+  askMenu("El precio de la eternidad",m+" ha preparado una ceremonia privada. Aceptar significará dejar atrás tu vida mortal y entrar en el clan "+game.character.clan+". La decisión será irreversible para este personaje. Cada despertar consumirá Vitae; la Bestia, la debilidad de tu clan y la Mascarada condicionarán tus decisiones. Podrás elegir tres círculos entre "+ST.clanPowers(game).join(", ")+". Si todavía no querés aceptar, podés seguir sirviendo como ghoul.",
   [{label:"Acepto el Abrazo y sus consecuencias",action:()=>{
     if(game.appreciation<100||game.embraced)return;
     game.embraced=true;embraceFxUntil=visualTime+4;game.character.disciplines={};game.character.status="Vástago";
     M.init(game).blood=10;
-    VITAE?.init(game);
+    ST.beginInitialDisciplines(game);
+    const vitae=VITAE?.init(game);if(vitae)vitae.lastNight=game.clock.night;
     log("Recibiste el Abrazo. Ya pertenecés al clan "+game.character.clan+".");
     save();hud();disciplineCeremony();
    }},
    {label:"Rechazo por ahora. Conservaré mi condición de ghoul",action:()=>{log("Pospusiste el Abrazo. Tu Domitor sigue aguardando tu decisión.");save();}}],"CEREMONIA DEL ABRAZO");
  }
  function disciplineCeremony(){
-  const available=D.clans[game.character.clan].disciplines,disc=()=>game.character.disciplines;
-  const spent=()=>Object.values(disc()).reduce((a,b)=>a+b,0);
+  if(!game||!ST.initialDisciplinesPending(game))return;
+  const owner=game,available=ST.clanPowers(game);
   const make=()=>{
-   askMenu("Primeros dones de la sangre","Asigná los 3 círculos iniciales entre las Disciplinas de tu clan. Se encuentran disponibles: "+available.join(", ")+". Puntos asignados: "+spent()+"/3.",
-    available.map(name=>({label:name+": "+(disc()[name]||0)+" círculos · añadir uno",disabled:spent()>=3||(disc()[name]||0)>=3,action:()=>{disc()[name]=(disc()[name]||0)+1;save();make();}})).concat([
-      {label:"Reiniciar distribución",action:()=>{game.character.disciplines={};save();make();}},
-      {label:"Confirmar Disciplinas y continuar",disabled:spent()!==3,action:()=>{log("Completaste la asignación inicial de Disciplinas.");save();hud();notice("Sos un Vástago del clan "+game.character.clan+".");}}
-    ]),"EL ABRAZO · CLAN "+game.character.clan.toUpperCase());
+   if(game!==owner)return;
+   const state=ST.disciplineDraft(game);if(!state)return;
+   const spent=Object.values(state.draft).reduce((a,b)=>a+b,0),options=[];
+   for(const name of available){
+    const rank=state.draft[name]||0,next=TACT.POWERS[name]?.[rank];
+    options.push({label:"Añadir 1 · "+name+" "+rank+" → "+(rank+1)+(next?" · "+next[0]+" · "+next[2]+" Sangre":""),disabled:spent>=3||rank>=3,
+     action:()=>{if(game===owner&&ST.editInitialDiscipline(game,name,1)){save();make();}}});
+    if(rank>0)options.push({label:"Quitar 1 · "+name+" "+rank+" → "+(rank-1),action:()=>{if(game===owner&&ST.editInitialDiscipline(game,name,-1)){save();make();}}});
+   }
+   options.push({label:"Reiniciar distribución",action:()=>{if(game===owner&&ST.resetInitialDisciplines(game)){save();make();}}});
+   options.push({label:"Confirmar Disciplinas y continuar",disabled:spent!==3,action:()=>{
+    if(game!==owner||!ST.commitInitialDisciplines(game))return;
+    log("Completaste la asignación inicial de Disciplinas.");save();hud();notice("Sos un Vástago del clan "+game.character.clan+".");
+   }});
+   const weakness=VITAE?.CANON?.[game.character.clan]||"Cada clan tiene obligaciones y limitaciones propias.";
+   askMenu("Primeros dones de la sangre","Distribuí tres círculos entre "+available.join(", ")+". Hasta confirmar, el borrador guarda tu elección sin adquirir poderes. Después podrás progresar con PX.\n\nDebilidad del clan: "+weakness+
+    "\n\nCírculos asignados: "+spent+"/3. Los costes indicados corresponden a las acciones del juego; Potencia y Fortaleza son pasivas en combate.",options,"EL ABRAZO · CLAN "+game.character.clan.toUpperCase());
   };make();
  }
 
  function interact(){
   if(!game||overlayOpen())return;
+  if(ST.initialDisciplinesPending(game)){disciplineCeremony();return;}
   if(game.combat?.active){TACTUI.battleMenu();return;}
   const room=game.scene;
   if(CI?.byId(room)){caseInteriorInteract();return;}
@@ -2306,7 +2326,7 @@
  }
  function moveStep(dt){
   if(!game)return;
-  if(overlayOpen()||game.combat?.active){game.walking=false;return;}
+  if(overlayOpen()||game.combat?.active||ST.initialDisciplinesPending(game)){game.walking=false;return;}
   let dx=0,dy=0;
   if(keys.has("w")||keys.has("arrowup")||touchMove==="up")dy--;
   if(keys.has("s")||keys.has("arrowdown")||touchMove==="down")dy++;
@@ -2352,7 +2372,7 @@
   visualTime+=dt;moveStep(dt);
   // El tiempo transcurre aunque el personaje permanezca quieto (1 minuto cada 30 s reales).
   // Los diálogos y los combates pausan el avance automático para permitir leer y decidir.
-  if(game&&CITY&&!$("play").classList.contains("hidden")&&!overlayOpen()&&!game.combat?.active){
+  if(game&&CITY&&!$("play").classList.contains("hidden")&&!overlayOpen()&&!game.combat?.active&&!ST.initialDisciplinesPending(game)){
     cityRealSeconds+=dt;
     if(cityRealSeconds>=30){cityRealSeconds-=30;advanceClock(1);}
   }
@@ -2404,6 +2424,7 @@
  function journalModal(){
   const root=$("journalDetail");root.innerHTML="";
   const p=document.createElement("p");p.textContent="Domitor: "+D.clans[game.character.clan].master+" · Aprecio: "+game.appreciation+"/100 · Encargos completados: "+game.questIndex+" · Estado: "+(game.embraced?"Vástago":"Ghoul");root.appendChild(p);
+  const priorities=document.createElement("p");priorities.textContent="Prioridad de esta noche: "+domitorObjective()+" "+(!game.embraced?(game.appreciation>=100?"El Abrazo está disponible y podés aplazarlo.":"Conservá tu Humanidad y ganá el aprecio del Domitor; no necesitás poderes para investigar."):(ST.initialDisciplinesPending(game)?"No podrás emplear los poderes del borrador hasta confirmarlos.":(game.mechanics?.blood<=2?"Vitae escasa: hambre y Bestia deben pesar en tu siguiente decisión.":"Cada noche transcurrida consume Vitae; revisá las obligaciones antes de descansar.")));root.appendChild(priorities);
   if(game.activeQuest){const q=questObj(game.activeQuest),r=document.createElement("p");r.textContent="Misión actual: "+q.title+" — "+q.summary+(game.readyReport?" / Regresá a informar.":"");root.appendChild(r);}
   if(game.activeQuest==="archivos"||game.arc.outcome){
    const p=document.createElement("p");p.textContent="Caso Dupont: "+game.arc.clues.length+" fuentes investigadas · "+game.arc.clues.map(k=>C.investigation.sources[k]?.name||k).join(", ")+". "+(game.arc.outcome?"Resolución: "+game.arc.outcome.approach+".":"Visitá dos fuentes y hablá con Dupont en la hemeroteca.");
@@ -2630,11 +2651,11 @@
    game=persisted;
    const saved=enterGame();
    if(recovered&&saved)notice("Se recuperó la última copia válida de tu partida.");
-   if(game.embraced&&Object.values(game.character.disciplines||{}).reduce((a,b)=>a+b,0)<3)disciplineCeremony();
+   if(ST.initialDisciplinesPending(game))disciplineCeremony();
   });
   $("previousStep").addEventListener("click",()=>{if(step>0){step--;renderCreator();}});
   $("nextStep").addEventListener("click",()=>{if(validation(step))return;if(step===5)startStory();else{step++;renderCreator();}});
-  $("dialogClose").addEventListener("click",closeDialog);
+  $("dialogClose").addEventListener("click",()=>{closeDialog();if(game&&ST.initialDisciplinesPending(game))disciplineCeremony();});
   $("characterBtn").addEventListener("click",sheetModal);
   $("districtMapBtn").addEventListener("click",()=>{if(game?.scene==="district")leaveDistrict();});
   $("stageMapExit").addEventListener("click",()=>{
@@ -2679,7 +2700,7 @@
    if(k==="escape"&&game&&!$("play").classList.contains("hidden")&&overlayOpen()){
     if(!$("dialog").classList.contains("hidden"))closeDialog();
     $("sheetModal").classList.add("hidden");$("journalModal").classList.add("hidden");closeAppearance();
-    stopWalking();return;
+    stopWalking();if(ST.initialDisciplinesPending(game))disciplineCeremony();return;
    }
    if(["INPUT","SELECT","TEXTAREA","BUTTON","A"].includes(e.target?.tagName)||e.target?.isContentEditable)return;
    if(!game||$("play").classList.contains("hidden")||overlayOpen())return;
