@@ -57,6 +57,6 @@ for(const [name,target,radius] of [
  console.log("OK: ruta sin atravesar muebles hacia "+name);
 }
 const game=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8");
-assert.match(game,/game\.sidevenue=shop\.id;game\.scene="sidevenue";\s*game\.x=240;game\.y=250;/,
+assert.match(game,/game\.sidevenue=shop\.id;game\.scene="sidevenue";\s*const room=pilotRoom\(\);game\.x=room\?\.spawn\?\.x\?\?240;game\.y=room\?\.spawn\?\.y\?\?250;/,
  "La entrada debe situarse delante del mostrador");
 console.log("OK: punto de entrada del motor sincronizado con la geometría");

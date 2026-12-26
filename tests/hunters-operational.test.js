@@ -30,7 +30,7 @@ for(const choice of ["secure","alert"]){
 const ui=clone(g);let last,saves=0,minutes=0,heat=0;
 C.bind({getGame:()=>ui,ask:(title,body,options)=>{last={title,body,options}},save:()=>saves++,refresh:()=>{},log:()=>{},advance:n=>minutes+=n,exposure:n=>heat+=n});
 C.menu();assert.match(last.body,/Investigación operacional: 3\/3/);
-const decision=last.options.find(o=>o.label==="Compartir un aviso de seguridad restringido");assert.ok(decision);decision.action();decision.action();
+const decision=last.options.find(o=>o.label.startsWith("Compartir un aviso de seguridad restringido"));assert.ok(decision);decision.action();decision.action();
 assert.equal(saves,1);assert.equal(minutes,10);assert.equal(heat,4);assert.equal(C.progress(ui).operationalDecision,"alert");
 const corrupted=clone(g);corrupted.hunters.case03.operationalEvidence=["invalid","toString"];corrupted.hunters.case03.operationalDecision="secure";
 assert.equal(C.progress(corrupted).operationalFound,0);assert.equal(C.progress(corrupted).operationalDecision,null);
