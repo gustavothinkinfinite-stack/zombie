@@ -146,19 +146,7 @@ window.VTM_CASE_ACTORS=(()=>{
    if(a.mode==="wary"||a.mode==="retreat"){c.fillStyle="#dc9873";c.fillRect(Math.round(a.x)-2,Math.round(a.y)-40,5,5);}
   }
  }
- function talk(id){
-  const g=api?.getGame?.(),def=byId[id];if(!g||!def)return;
-  const a=g.caseActors?.[id];if(!a||!available(g,def))return;
-  if(id==="bapthiste"){api?.bapthiste?.();return;}
-  const options=[],night=g.clock?.night||1;
-  const texts={
-   madeleine:"La vecina de Elizabeth se muestra nerviosa. No comprende el mundo vampírico y no quiere involucrarse en una disputa.",
-   claire:"Claire Renaud revisa objetos, horarios y testimonios. No confía en los poderosos interesados en cerrar el caso.",
-   vasseur:"Adrien Vasseur comprueba sus llaves, observa la salida de servicio y calcula cómo abandonar el lugar.",
-   watchman:"Un vigilante mortal patrulla el refugio. Desconoce parte de los asuntos de su empleador, pero sabe que no debe dejar pasar a cualquiera."
-  };
-  if(!a.interviewed&&a.attemptNight!==night){
-   const checks={
+ const CHECKS={
     madeleine:{label:"Pedir su testimonio · Carisma + Empatía (dif. 6)",attr:"Carisma",skill:"Empatía",diff:6,
       yes:"Madeleine confirma que Elizabeth había rechazado varias visitas insistentes. No puede identificar al asesino.",
       no:"Madeleine tiene miedo de hablar y pide que regreses otro día."},
@@ -172,25 +160,60 @@ window.VTM_CASE_ACTORS=(()=>{
       yes:"El vigilante decide no impedirte el paso. No proporciona una confesión ni abandona automáticamente su puesto.",
       no:"El vigilante no se fía de tu explicación y permanece alerta."}
    };
-   const check=checks[id];
-   options.push({label:check.label,action:()=>{
-    a.attemptNight=night;
-    const roll=api.roll(check.attr,check.skill,check.diff);
-    if(roll.success){
-     a.interviewed=true;if(id==="watchman")a.protected=true;
-    }else if(["vasseur","watchman"].includes(id)){
-     const s=g.elizabeth;if(s)s.alert=clamp((s.alert||0)+1,0,6);
-     api.exposure?.(2,"Una conversación incómoda alertó a los colaboradores de Bapthiste.");
-    }
-    api.advance?.(12);api.log?.(roll.success?"Testimonio o favor obtenido de "+def.name+".":"Conversación inconclusa con "+def.name+".");
-    api.refresh?.();api.save?.();
-    api.ask("Conversación con "+def.name,(roll.success?check.yes:check.no)+"\n\nDados: "+roll.dice.join(", ")+".",
-     [{label:"Continuar explorando",action:()=>{}}],"VIDA DE PARÍS · TESTIGOS");
-   }});
+ function interviewReason(g,id,method="ordinary"){
+  const def=byId[id],a=g.caseActors?.[id],night=g.clock?.night||1;
+  if(!def||!CHECKS[id]||!a||!(definitions[g.scene]||[]).some(x=>x.id===id)||!available(g,def)||g.combat?.active)return "El interlocutor no está disponible aquí.";
+  if(a.interviewed||a.attemptNight===night)return "Ya quedó registrada esta conversación o el intento de esta noche.";
+  if(method==="ordinary")return null;
+  if(method!=="presence"||!["madeleine","vasseur","watchman"].includes(id)||!g.embraced||(g.character?.disciplines?.Presencia||0)<1)return "No conocés esta posibilidad.";
+  if((g.mechanics?.blood||0)<1)return "No queda Vitae suficiente.";
+  return null;
+ }
+ function interview(g,id,method,roll){
+  if(interviewReason(g,id,method)||typeof roll?.success!=="boolean")return null;
+  const a=g.caseActors[id],check=CHECKS[id],night=g.clock?.night||1;
+  a.attemptNight=night;a.lastMethod=method;
+  if(method==="presence")g.mechanics.blood--;
+  if(roll.success){a.interviewed=true;if(id==="watchman")a.protected=true;}
+  else if(["vasseur","watchman"].includes(id)){
+   const s=g.elizabeth;if(s)s.alert=clamp((s.alert||0)+1,0,6);
+   api?.exposure?.(2,"Una conversación incómoda alertó a los colaboradores de Bapthiste.");
+  }
+  return {success:!!roll.success,text:roll.success?check.yes:check.no,cost:method==="presence"?1:0};
+ }
+
+ function talk(id){
+  const g=api?.getGame?.(),def=byId[id];if(!g||!def)return;
+  const a=g.caseActors?.[id];if(!a||!(definitions[g.scene]||[]).some(x=>x.id===id)||!available(g,def))return;
+  if(id==="bapthiste"){api?.bapthiste?.();return;}
+  const options=[],night=g.clock?.night||1;
+  const texts={
+   madeleine:"La vecina de Elizabeth se muestra nerviosa. No comprende el mundo vampírico y no quiere involucrarse en una disputa.",
+   claire:"Claire Renaud revisa objetos, horarios y testimonios. No confía en los poderosos interesados en cerrar el caso.",
+   vasseur:"Adrien Vasseur comprueba sus llaves, observa la salida de servicio y calcula cómo abandonar el lugar.",
+   watchman:"Un vigilante mortal patrulla el refugio. Desconoce parte de los asuntos de su empleador, pero sabe que no debe dejar pasar a cualquiera."
+  };
+  if(!a.interviewed&&a.attemptNight!==night){
+   const check=CHECKS[id];
+   const methods=[{id:"ordinary",label:check.label,attr:check.attr,skill:check.skill,diff:check.diff}];
+   if(["madeleine","vasseur","watchman"].includes(id)&&g.embraced&&(g.character?.disciplines?.Presencia||0)>=1)
+    methods.push({id:"presence",label:"Conversar con magnetismo sobrenatural · Carisma + Etiqueta (dif. "+check.diff+") · 1 Vitae",attr:"Carisma",skill:"Etiqueta",diff:check.diff});
+   for(const route of methods){
+    const reason=interviewReason(g,id,route.id);
+    options.push({label:route.label+(reason?" · "+reason:""),disabled:!!reason,action:()=>{
+     if(interviewReason(g,id,route.id))return;
+     const roll=api.roll(route.attr,route.skill,route.diff),r=interview(g,id,route.id,roll);if(!r)return;
+     api.advance?.(12);api.log?.(r.success?"Testimonio o favor obtenido de "+def.name+".":"Conversación inconclusa con "+def.name+".");
+     api.refresh?.();api.save?.();
+     api.ask("Conversación con "+def.name,r.text+"\n\nDados: "+roll.dice.join(", ")+". "+(r.cost?"Consumiste "+r.cost+" Vitae; no leíste pensamientos ni alteraste recuerdos. ":"")+
+      (r.success&&id==="madeleine"?"Podés contrastar su relato con las notas del apartamento.":r.success&&id==="vasseur"?"Podés contrastar su declaración con los registros del garaje.":r.success&&id==="claire"?"Podés solicitar una comprobación formal en el archivo policial.":""),
+      [{label:"Continuar explorando",action:()=>{}}],"VIDA DE PARÍS · TESTIGOS");
+    }});
+   }
   }
   options.push({label:"Dejarlo continuar con su rutina",action:()=>{}});
   api.ask(def.name,texts[id]+"\n\nConducta actual: "+({patrol:"recorre el lugar",inspect:"examina el entorno",watch:"te observa",wary:"se muestra receloso",retreat:"busca una salida"})[a.mode]+".",
    options,"ENCUENTRO · "+def.role.toUpperCase());
  }
- return Object.freeze({definitions,byId,bind,init,ensure,list,nearby,step,draw,talk,version:"14.0"});
+ return Object.freeze({definitions,byId,bind,init,ensure,list,nearby,step,draw,talk,interviewReason,interview,version:"14.0"});
 })();

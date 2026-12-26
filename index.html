@@ -9,7 +9,8 @@
 <link rel="stylesheet" href="style.css?v=sha256-e24f97612ac8">
 <link rel="stylesheet" href="visual-2.css?v=sha256-b9d0126f12df">
 <link rel="stylesheet" href="vtm-parker-dossier.css?v=sha256-2c3525a30ff0">
-<link rel="stylesheet" href="noir-rework.css?v=sha256-419b16e37841">
+<link rel="stylesheet" href="noir-rework.css?v=sha256-b606a57b834f">
+<link rel="stylesheet" href="vtm-mobile-controls.css?v=sha256-de1eb635176e">
 </head>
 <body>
 <div class="page">
@@ -35,12 +36,12 @@
 <div id="play" class="screen play hidden">
  <div class="game-top">
   <div class="scene-heading"><div class="eyebrow" id="sceneLabel">RESIDENCIA DEL DOMITOR</div><h2 id="sceneTitle">La primera noche</h2><p class="scene-subtitle">Un juramento puede durar más que una vida.</p></div>
-  <div class="game-buttons" aria-label="Opciones del juego"><button id="appearanceBtn"><span class="btn-symbol" aria-hidden="true">◈</span> Apariencia</button><button id="characterBtn"><span class="btn-symbol" aria-hidden="true">◇</span> Ficha</button><button id="journalBtn"><span class="btn-symbol" aria-hidden="true">▤</span> Diario</button><button id="visualEffectsBtn" title="Activar o desactivar lluvia y partículas" aria-pressed="true"><span class="btn-symbol" aria-hidden="true">✦</span> FX activados</button><button id="manualSaveBtn"><span class="btn-symbol" aria-hidden="true">↓</span> Guardar</button><button id="titleBtn"><span class="btn-symbol" aria-hidden="true">⌂</span> Menú</button></div>
+  <div class="game-buttons" aria-label="Opciones del juego"><button id="appearanceBtn" data-mobile-symbol="◈" data-mobile-label="Aspecto" aria-label="Apariencia"><span class="btn-symbol" aria-hidden="true">◈</span> Apariencia</button><button id="characterBtn" data-mobile-symbol="◇" data-mobile-label="Ficha" aria-label="Ficha"><span class="btn-symbol" aria-hidden="true">◇</span> Ficha</button><button id="journalBtn" data-mobile-symbol="▤" data-mobile-label="Diario" aria-label="Diario"><span class="btn-symbol" aria-hidden="true">▤</span> Diario</button><button id="visualEffectsBtn" data-mobile-symbol="✦" data-mobile-label="FX" aria-label="Efectos visuales" title="Activar o desactivar lluvia y partículas" aria-pressed="true"><span class="btn-symbol" aria-hidden="true">✦</span> FX activados</button><button id="manualSaveBtn" data-mobile-symbol="↓" data-mobile-label="Guardar" aria-label="Guardar"><span class="btn-symbol" aria-hidden="true">↓</span> Guardar</button><button id="titleBtn" data-mobile-symbol="⌂" data-mobile-label="Menú" aria-label="Menú principal"><span class="btn-symbol" aria-hidden="true">⌂</span> Menú</button></div>
  </div>
  <div class="game-layout">
   <section class="gamepane">
    <div class="canvas-wrap">
-     <canvas id="world" width="960" height="600" aria-label="Mapa ilustrado de Crónicas de París"></canvas>
+     <canvas id="world" tabindex="0" width="960" height="600" aria-label="Mapa ilustrado de Crónicas de París"></canvas>
      <div class="stage-vignette" aria-hidden="true"></div>
      <div class="stage-status" aria-hidden="true">
        <div class="stage-identity"><span class="stage-character-mark">V</span><div><strong id="stageName">SUPERVIVIENTE</strong><small id="stageState">GHOUL · SIN CLAN</small></div></div>
@@ -92,7 +93,7 @@
      <div class="dialog-chrome"><span class="eyebrow" id="dialogEyebrow">CONVERSACIÓN</span><span class="dialog-chrome-mark">CHRONIQUES · PARIS</span></div>
      <div class="dialog-main">
        <div class="dialog-portrait hidden" id="portraitPanel">
-         <div class="portrait-art"><canvas id="npcPortrait" width="144" height="176" aria-label="Retrato pixel art del interlocutor"></canvas></div>
+         <div class="portrait-art"><canvas id="npcPortrait" width="144" height="176" aria-label="Retrato del interlocutor"></canvas></div>
          <span id="portraitClan">PERSONAJE</span>
        </div>
        <div class="dialog-story"><h2 id="dialogTitle">—</h2><p id="dialogText">—</p></div>
@@ -123,11 +124,13 @@
 <script src="vtm-content.js?v=sha256-a8d7f7895711"></script>
 <script src="vtm-npcs.js?v=sha256-09e65a578d35"></script>
 <script src="vtm-arcs.js?v=sha256-862a3d5eaa13"></script>
-<script src="vtm-appearance.js?v=sha256-3f48aa52ddf9"></script>
+<script src="vtm-appearance.js?v=sha256-7ab6d0b181cc"></script>
 <script src="vtm-art-polish.js?v=sha256-dd82479aa8db"></script>
-<script src="vtm-noir-actors.js?v=sha256-5fc25cf9842e"></script>
-<script src="vtm-noir-interiors.js?v=sha256-ade101d3d896"></script>
-<script src="vtm-graphics.js?v=sha256-e815dc473a08"></script>
+<script src="vtm-noir-actors.js?v=sha256-739185ab8cba"></script>
+<script src="vtm-noir-glyphs.js?v=sha256-f45fec77e1c9"></script>
+<script src="vtm-noir-character-art.js?v=sha256-c372dfe5161f"></script>
+<script src="vtm-noir-interiors.js?v=sha256-c72351d511cf"></script>
+<script src="vtm-graphics.js?v=sha256-8863d5e9a898"></script>
 <script src="vtm-physics.js?v=sha256-4b6f9d5b8034"></script>
 <script src="vtm-mechanics.js?v=sha256-6b6e754a8b25"></script>
 <script src="vtm-ambience.js?v=sha256-faf1df7b0cb2"></script>
@@ -135,8 +138,8 @@
 <script src="vtm-contacts.js?v=sha256-b37d31f7db2b"></script>
 <script src="vtm-local-cases.js?v=sha256-24e9bb5ccefa"></script>
 <script src="vtm-noir-backplate.js?v=sha256-0a70d5c29dc5"></script>
-<script src="vtm-districts.js?v=sha256-93757e6bc1d5"></script>
-<script src="vtm-story.js?v=sha256-223277d33f20"></script>
+<script src="vtm-districts.js?v=sha256-95d71c3063ae"></script>
+<script src="vtm-story.js?v=sha256-38109dbe89bc"></script>
 <script src="vtm-story-ui.js?v=sha256-dd01abbd02ed"></script>
 <script src="vtm-equipment.js?v=sha256-a19762ae0e78"></script>
 <script src="vtm-advanced-tactics.js?v=sha256-9c181bfa2cd3"></script>
@@ -148,11 +151,11 @@
 <script src="vtm-world-powers-ui.js?v=sha256-5e6f2f697717"></script>
 <script src="vtm-case-interiors.js?v=sha256-951f7591876c"></script>
 <script src="vtm-case-visuals.js?v=sha256-d5992c683489"></script>
-<script src="vtm-case-actors.js?v=sha256-624adf2f4e8b"></script>
+<script src="vtm-case-actors.js?v=sha256-cbd260e688d5"></script>
 <script src="vtm-city-life.js?v=sha256-29b3f2d9dccf"></script>
 <script src="vtm-reactive-city.js?v=sha256-263a2bbb0cdb"></script>
 <script src="vtm-reactive-districts.js?v=sha256-cdd77cef9f64"></script>
-<script src="vtm-elizabeth.js?v=sha256-f45ef27401c2"></script>
+<script src="vtm-elizabeth.js?v=sha256-e444b690c993"></script>
 <script src="vtm-save.js?v=sha256-973c652eb0ed"></script>
 <script src="vtm-politics.js?v=sha256-c6286602b958"></script>
 <script src="vtm-politics-ui.js?v=sha256-6c7d46bc02d3"></script>
@@ -169,9 +172,11 @@
 <script src="vtm-hunters-case.js?v=sha256-83c372f9d5ef"></script>
 <script src="vtm-portable-save.js?v=sha256-74f354f6559a"></script>
 <script src="vtm-portable-ui.js?v=sha256-fe6d19456f35"></script>
-<script src="vtm-noir-portraits.js?v=sha256-4ebdd1c37d52"></script>
+<script src="vtm-noir-portraits.js?v=sha256-134cc70220b4"></script>
 <script src="vtm-noir-tension.js?v=sha256-c71307d4d604"></script>
 <script src="vtm-noir-scenes.js?v=sha256-39d270726b5d"></script>
-<script src="vtm-game.js?v=sha256-7b9017a07b7a"></script>
+<script src="vtm-noir-atmosphere.js?v=sha256-0069a83aeeb3"></script>
+<script src="vtm-game.js?v=sha256-d165387a9abf"></script>
+<script src="vtm-dialog-access.js?v=sha256-ce6d8f96af89"></script>
 </body>
 </html>

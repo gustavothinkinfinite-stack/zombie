@@ -53,3 +53,50 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 #noirSceneIllustration{display:block;width:100%;max-height:clamp(128px,30dvh,280px);aspect-ratio:3/2;object-fit:cover;object-position:center 54%;border:1px solid #8c684b;border-radius:2px;margin:0 0 12px;box-shadow:0 5px 22px #08080bcc}
 @media(max-height:520px) and (orientation:landscape){#noirSceneIllustration{max-height:122px;object-position:center 52%}}
+
+/* Cinematic dialogue: preserve view of the location above the conversation.
+ * Generic menus keep the centred layout and any length of choices scrolls. */
+#dialog.dialog{background:rgba(6,9,15,.46);backdrop-filter:blur(1.4px) saturate(.88)}
+#dialog .dialogue-shell{border-radius:3px;border:1px solid #b3956a88;border-top:2px solid #d3b98e;padding:0;background:linear-gradient(145deg,#1e212bcf,#10141ddb 70%);box-shadow:0 14px 54px #000c,inset 0 0 0 3px #1b1c24}
+#dialog .dialogue-shell .dialog-chrome{background:linear-gradient(90deg,#322625,#151a24);padding:12px 20px;border-bottom-color:#84674455}
+#dialog .dialogue-shell .portrait-art{background:linear-gradient(145deg,#695341,#1a1e27);padding:4px;border-color:#ae926d;box-shadow:0 0 0 3px #0c1018,0 12px 28px #0007}
+#dialog .dialogue-shell .portrait-art:after{border-color:#e6d3b434}
+#dialog .dialogue-shell .dialog-story p{line-height:1.65;color:#e2d9cc;font-size:14px;max-width:72ch}
+#dialog .dialogue-shell .dialog-options button{min-height:44px;border-radius:2px;background:#18202bc9;border-color:#8a745145}
+#dialog .dialogue-shell .dialog-options button:hover:not(:disabled),#dialog .dialogue-shell .dialog-options button:focus-visible{background:#35303a;border-color:#c6a879;color:#ffe9c3}
+#dialog .dialogue-shell .dialog-options button:disabled{opacity:.57}
+#dialog .dialogue-shell .dialog-close{min-height:44px}
+#dialog:has(.dialogue-shell.has-portrait){align-items:flex-end;padding:12px 20px}
+@media(min-width:880px) and (min-height:560px){
+ #dialog .dialogue-shell.has-portrait{display:grid;width:min(1130px,100%);max-height:min(59dvh,560px);grid-template-columns:minmax(0,1.22fr) minmax(280px,.88fr);grid-template-rows:auto auto minmax(0,1fr) auto;overflow:auto}
+ #dialog .dialogue-shell.has-portrait .dialog-chrome{grid-column:1/-1}
+ #dialog .dialogue-shell.has-portrait .dialog-main{grid-column:1;grid-row:2/5;grid-template-columns:clamp(104px,15vw,190px) minmax(0,1fr);gap:18px;min-height:0;padding:22px;align-items:start;border-right:1px solid #8b755345}
+ #dialog .dialogue-shell.has-portrait .dialog-response-title{grid-column:2;grid-row:2;border-top:0;padding:12px 16px}
+ #dialog .dialogue-shell.has-portrait .dialog-options{grid-column:2;grid-row:3;padding:8px 15px;max-height:min(35dvh,330px);overflow:auto}
+ #dialog .dialogue-shell.has-portrait .dialog-close{grid-column:2;grid-row:4;width:calc(100% - 30px);margin:7px 15px 12px}
+ #dialog .dialogue-shell.has-portrait h2{font-size:clamp(24px,2.6vw,34px)}
+ #dialog .dialogue-shell.has-portrait .dialog-story{padding:0}
+ #dialog .dialogue-shell.has-portrait .dialog-story p{max-height:32dvh;overflow:auto;scrollbar-width:thin}
+ #dialog .dialogue-shell:not(.has-portrait) .dialog-story:has(#noirSceneIllustration){display:grid;grid-template-columns:minmax(155px,.9fr) minmax(0,1.1fr);gap:12px 18px}
+ #dialog .dialogue-shell:not(.has-portrait) .dialog-story:has(#noirSceneIllustration) h2{grid-column:1/-1}
+ #dialog .dialogue-shell:not(.has-portrait) #noirSceneIllustration{max-height:260px;height:100%;margin:0;align-self:start}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #dialog:has(.dialogue-shell.has-portrait){padding:5px;align-items:flex-end}
+ #dialog .dialogue-shell.has-portrait{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(245px,.85fr);grid-template-rows:auto auto minmax(0,1fr) auto;max-height:88dvh;width:min(960px,100%);overflow:auto}
+ #dialog .dialogue-shell.has-portrait .dialog-chrome{grid-column:1/-1;padding:7px 12px}
+ #dialog .dialogue-shell.has-portrait .dialog-main{grid-column:1;grid-row:2/5;min-height:0;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:12px;border-right:1px solid #8b755345}
+ #dialog .dialogue-shell.has-portrait .dialog-response-title{grid-column:2;grid-row:2;padding:7px 12px;border-top:0}
+ #dialog .dialogue-shell.has-portrait .dialog-options{grid-column:2;grid-row:3;padding:6px 9px;max-height:47dvh;overflow:auto;gap:4px}
+ #dialog .dialogue-shell.has-portrait .dialog-close{grid-column:2;grid-row:4;width:calc(100% - 18px);margin:4px 9px 7px;font-size:10px}
+ #dialog .dialogue-shell .dialog-story p{font-size:12px;line-height:1.48}
+ #dialog .dialogue-shell.has-portrait .dialog-story p{max-height:44dvh;overflow:auto}
+ #dialog .dialogue-shell.has-portrait h2{font-size:21px;margin-bottom:8px}
+}
+@media(max-width:650px) and (orientation:portrait){
+ #dialog:has(.dialogue-shell.has-portrait){align-items:flex-end;padding:5px}
+ #dialog .dialogue-shell.has-portrait{max-height:85dvh}
+ #dialog .dialogue-shell.has-portrait .dialog-main{grid-template-columns:minmax(84px,25vw) minmax(0,1fr);gap:12px;padding:14px}
+ #dialog .dialogue-shell.has-portrait .dialog-story p{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#dialog.dialog{animation:none;backdrop-filter:none}}

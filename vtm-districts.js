@@ -292,6 +292,7 @@ window.VTM_DISTRICTS=(()=>{
   }
  }
  function noirMarker(c,x,y,label,active=false){
+  if(window.VTM_NOIR_GLYPHS?.marker(c,x,y-10,label,active))return;
   c.save();c.beginPath();c.arc(x,y-10,6.25,0,Math.PI*2);c.fillStyle="#121722e6";c.fill();c.lineWidth=.8;c.strokeStyle=active?"#8fc6b3":"#d8bd8d";c.stroke();
   c.fillStyle=active?"#bde6d1":"#ead4ab";c.font="bold 7px Georgia";c.textAlign="center";c.fillText(label,x,y-7.6);c.restore();
  }
@@ -481,7 +482,7 @@ window.VTM_DISTRICTS=(()=>{
    rect(c,shop.x-5,y-12,10,10,"#d3ad78");
    text(c,"!",shop.x,y-3,10,"#261d2b");
   }
-  if(fx){
+  if(fx&&!pictorial){
    nightIllumination(c,d,time);
    for(let i=0;i<25;i++){
     const x=(i*71+Math.floor(time*28))%W,y=(i*53+Math.floor(time*64))%H;

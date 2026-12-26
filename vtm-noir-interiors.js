@@ -29,6 +29,7 @@ window.VTM_NOIR_INTERIORS=(()=>{
   c.imageSmoothingEnabled=old;ready=true;return true;
  }
  function marker(c,x,y,label,seen=false){
+  if(window.VTM_NOIR_GLYPHS?.marker(c,x,y,label,seen))return;
   if(!c?.arc)return;
   c.save();c.beginPath();c.arc(x,y,6.2,0,Math.PI*2);c.fillStyle="#151923ef";c.fill();c.strokeStyle=seen?"#9dc7b6":"#d8bb88";c.lineWidth=.8;c.stroke();
   c.font="bold 8px Georgia";c.textAlign="center";c.fillStyle=seen?"#b5e2ce":"#f0d9b4";c.fillText(label,x,y+2.8);c.restore();

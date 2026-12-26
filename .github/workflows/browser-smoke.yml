@@ -41,6 +41,9 @@ jobs:
           node tools/browser-rpg-probe.cjs
           node tools/browser-noir-interiors.cjs
           node tools/browser-surveillance-probe.cjs
+          node tools/browser-dialog-access-probe.cjs
+          node tools/browser-creation-access-probe.cjs
+          node tools/browser-case-route-probe.cjs
       - name: Empaquetar y probar demo privada extraída
         shell: bash
         env:
@@ -84,5 +87,8 @@ jobs:
             browser-rpg-probe.json
             browser-noir-interiors.json
             browser-surveillance-probe.json
+            browser-dialog-access-probe.json
+            browser-creation-access-probe.json
+            browser-case-route-probe.json
             rework-*.png
           if-no-files-found: warn

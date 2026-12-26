@@ -57,7 +57,8 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
   }
   await position({scene:"venue",venue:"policia",district:null,x:240,y:145,clock:{night:1,minutes:1380}});await interact();
   await page.locator("#dialogTitle").filter({hasText:"Encargado del archivo policial"}).waitFor();
-  const fallback=page.locator("#npcPortrait");assert.equal(await fallback.getAttribute("width"),"144");assert.equal(await fallback.getAttribute("data-noir-portrait"),null);
+  if(await page.evaluate(()=>window.VTM_NOIR_PORTRAITS.known("archivista")))await portrait("archivista","Encargado del archivo policial");
+  else{const fallback=page.locator("#npcPortrait");assert.equal(await fallback.getAttribute("width"),"144");assert.equal(await fallback.getAttribute("data-noir-portrait"),null);}
   // New case interiors are unlocked only via the actual Elizabeth dossier
   // actions; use synthetic already-discovered evidence, not a fabricated reveal.
   if(await page.evaluate(()=>window.VTM_NOIR_INTERIORS.status("case-apartment")!=="unavailable")){
@@ -90,7 +91,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
   }
   assert.equal(errors.length,0,errors.join("\n"));
   fs.writeFileSync("browser-noir-interiors.json",JSON.stringify({result:"passed",checks,errors},null,2)+"\n");
-  console.log("OK: cuatro interiores por transición real, retratos por identidad, fallback sin rostro stale");
+  console.log("OK: cuatro interiores por transición real, retratos por identidad, sin rostro stale al cambiar de diálogo");
  }catch(e){fs.writeFileSync("browser-noir-interiors.json",JSON.stringify({result:"failed",checks,errors,error:String(e)},null,2)+"\n");throw e;}
  finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -602,12 +602,10 @@ function mapDestination(c,loc,active,color,locked,time){
  }
  mapLabel(c,label,x,ly,active,locked);
  if(locked){
-  cartoCircle(c,x+11,y-11,3.5,"#51303e","#b7968f",.65);
+  if(!window.VTM_NOIR_GLYPHS?.marker(c,x+11,y-11,"lock",false,4.8))cartoCircle(c,x+11,y-11,3.5,"#51303e","#b7968f",.65);
  }
  if(active){
-  cartoCircle(c,x+9,y-13,3.5,"#edc38a","#f9ddae",.8);
-  c.save();c.font="bold 7px Georgia,serif";c.textAlign="center";c.fillStyle="#30252e";
-  c.fillText("!",x+9,y-10.4);c.restore();
+  if(!window.VTM_NOIR_GLYPHS?.marker(c,x+9,y-13,"!",true,4.8)){cartoCircle(c,x+9,y-13,3.5,"#edc38a","#f9ddae",.8);c.save();c.font="bold 7px Georgia,serif";c.textAlign="center";c.fillStyle="#30252e";c.fillText("!",x+9,y-10.4);c.restore();}
  }
 }
 function mapResidence(c){
@@ -737,8 +735,13 @@ function drawVenue(c,id,N,game,time,fx=true){
 
 
 function character(c,x,y,opts={}){
- if(opts.interiorScale&&window.VTM_NOIR_INTERIORS?.active()&&window.VTM_NOIR_ACTORS?.draw(c,x,y,{...opts,appearance:opts.appearance||(!opts.npc&&!opts.master?window.VTM_APPEARANCE?.defaults:null),scale:opts.seated?.98:.83})){if((opts.npc||opts.master)&&!opts.hideNoirName){c.save();c.fillStyle="#e8d2ae";c.font="7px Georgia";c.textAlign="center";c.fillText(opts.npc?.name||"DOMITOR",x,y-24);c.restore();}return;}
- if(opts.districtScale&&window.VTM_NOIR_BACKPLATE?.active()&&window.VTM_NOIR_ACTORS?.draw(c,x,y,{...opts,appearance:opts.appearance||(!opts.npc&&!opts.master?window.VTM_APPEARANCE?.defaults:null),scale:.60}))return;
+ // Use the same character family in every scene. Original atlas stays as compatibility fallback.
+ const scale=opts.mapScale?.40:opts.districtScale?.60:opts.seated?.98:.83;
+ const art=window.VTM_NOIR_CHARACTER_ART?.draw(c,x,y,{...opts,scale});
+ if(art||window.VTM_NOIR_ACTORS?.draw(c,x,y,{...opts,appearance:opts.appearance||(!opts.npc&&!opts.master?window.VTM_APPEARANCE?.defaults:null),scale})){
+  if((opts.npc||opts.master)&&!opts.hideNoirName&&!opts.mapScale){c.save();c.fillStyle="#e8d2ae";c.font="7px Georgia";c.textAlign="center";c.fillText(opts.npc?.name||"DOMITOR",x,y-(opts.seated?26:24));c.restore();}
+  return;
+ }
  // En el mapa general una persona ocupa menos de una manzana. Mantener los
  // sprites a escala normal en interiores y barrios visitables.
  if(opts.mapScale||opts.districtScale){

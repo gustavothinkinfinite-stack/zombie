@@ -62,6 +62,7 @@ window.VTM_ELIZABETH=(()=>{
   if(!["dormant","active","reported"].includes(s.status))s.status="dormant";
   s.evidence=Array.isArray(s.evidence)?[...new Set(s.evidence.filter(id=>valid.has(id)))]:[];
   s.attempts=s.attempts&&typeof s.attempts==="object"&&!Array.isArray(s.attempts)?s.attempts:{};
+  s.methods=s.methods&&typeof s.methods==="object"&&!Array.isArray(s.methods)?s.methods:{};
   s.alert=clamp(Number.isFinite(s.alert)?s.alert:0,0,6);
   s.history=Array.isArray(s.history)?s.history.slice(-20):[];
   s.outcome=endings[s.outcome]?s.outcome:null;
@@ -91,11 +92,11 @@ window.VTM_ELIZABETH=(()=>{
   s.history.push("Noche "+g.clock.night+": Wyndham solicita investigar sin prejuzgar a John Winthrop.");
   return true;
  }
- function attempt(g,id,success){
+ function attempt(g,id,success,method="ordinary"){
   const reason=canAttempt(g,id);if(reason)return null;
   const s=init(g),d=byId[id],ok=!!success;
   s.attempts[id]=g.clock.night;
-  if(ok){s.evidence.push(id);s.history.push("Noche "+g.clock.night+": prueba contrastada — "+d.label+".");}
+  if(ok){s.evidence.push(id);s.methods[id]=method;s.history.push("Noche "+g.clock.night+": prueba contrastada — "+d.label+".");}
   else {s.alert=clamp(s.alert+1,0,6);s.history.push("Noche "+g.clock.night+": pista incompleta — "+d.label+".");}
   s.history=s.history.slice(-20);
   return {success:ok,text:ok?d.success:d.failure,alert:s.alert,clue:d.label};
@@ -176,10 +177,47 @@ window.VTM_ELIZABETH=(()=>{
    (s.mediationChoice?"\nMediación: "+(s.mediationChoice==="summary"?"compartiste un resumen limitado.":"conservaste las pruebas bajo tu control."):"")+
    (s.court?"\nPetición ante la corte: "+({custody:"custodia",inquiry:"investigación independiente",witness:"protección de testigos"})[s.court]+". No equivale a una sentencia.":"");
  }
+ const interiorRoutes=Object.freeze([
+  Object.freeze({id:"police",place:"policia",spots:["police-file"],method:"claire",actor:"claire",attr:"Inteligencia",skill:"Leyes",diff:7,label:"Solicitar contraste formal según lo conversado con Claire"}),
+  Object.freeze({id:"apartment",room:"case-apartment",spots:["desk","phone"],method:"madeleine",actor:"madeleine",attr:"Percepción",skill:"Empatía",diff:6,label:"Cruzar el relato de Madeleine con las notas"}),
+  Object.freeze({id:"apartment",room:"case-apartment",spots:["desk","phone"],method:"auspex-apartment",discipline:"Auspex",rank:3,cost:1,attr:"Percepción",skill:"Ocultismo",diff:6,label:"El Toque del Espíritu · contrastar un objeto y las notas"}),
+  Object.freeze({id:"garage",room:"case-garage",spots:["ledger","car"],method:"vasseur",actor:"vasseur",attr:"Manipulación",skill:"Subterfugio",diff:7,label:"Contrastar la declaración de Vasseur con los registros"}),
+  Object.freeze({id:"garage",room:"case-garage",spots:["ledger","car"],method:"auspex-garage",discipline:"Auspex",rank:3,cost:1,attr:"Percepción",skill:"Ocultismo",diff:7,label:"El Toque del Espíritu · contrastar rastros con los registros"})
+ ]);
+ function interiorRouteReason(g,route,spot){
+  if(!interiorRoutes.includes(route)||(route.place?localPlace(g)!==route.place:g.scene!==route.room)||!route.spots.includes(spot)||g.combat?.active)return "La fuente no está aquí.";
+  const reason=canAttempt(g,route.id);if(reason)return reason;
+  if(route.actor&&!g.caseActors?.[route.actor]?.interviewed)return "Primero necesitás hablar con ese testigo.";
+  if(route.discipline&&(!g.embraced||(g.character?.disciplines?.[route.discipline]||0)<route.rank))return "No conocés el poder.";
+  if(route.cost&&(g.mechanics?.blood||0)<route.cost)return "No queda Vitae suficiente.";
+  return null;
+ }
+ function interiorAttempt(g,route,spot,roll){
+  if(interiorRouteReason(g,route,spot)||typeof roll?.success!=="boolean")return null;
+  const r=attempt(g,route.id,roll.success,route.method);if(!r)return null;
+  if(route.cost)g.mechanics.blood-=route.cost;
+  return {...r,cost:route.cost||0,method:route.method};
+ }
+ function interiorChoices(g,spot){
+  return interiorRoutes.filter(r=>(r.place?localPlace(g)===r.place:r.room===g.scene)&&r.spots.includes(spot)&&
+   (r.actor?!!g.caseActors?.[r.actor]?.interviewed:g.embraced&&(g.character?.disciplines?.[r.discipline]||0)>=r.rank)).map(r=>{
+    const error=interiorRouteReason(g,r,spot);
+    return {label:r.label+" · "+r.attr+" + "+r.skill+" (dif. "+r.diff+")"+(r.cost?" · "+r.cost+" Vitae":"")+(error?" · "+error:""),disabled:!!error,action:()=>{
+     if(interiorRouteReason(g,r,spot))return;
+     const roll=api.roll(r.attr,r.skill,r.diff),result=interiorAttempt(g,r,spot,roll);
+     if(!result)return;
+     if(!result.success)api.exposure(3,"El contraste incompleto llamó la atención.");
+     if(result.success){const story=window.VTM_STORY?.init(g);if(story){story.xp+=1;story.totalXp+=1;}}
+     api.advance(20);refresh((result.success?"Prueba incorporada: ":"Investigación inconclusa: ")+byId[r.id].label);
+     api.ask(result.success?"Una fuente contrastada":"La fuente aún no basta",result.text+"\n\n"+(r.cost?"Gastaste "+r.cost+" Vitae. La percepción sobrenatural no identifica al asesino por sí sola.":"El testimonio se compara con los datos disponibles; no es una prueba independiente.")+"\nDados: "+roll.dice.join(", ")+".",[{label:"Seguir investigando",action:()=>{}}],"ELIZABETH PARKER · CONTRASTE");
+    }};
+   });
+ }
  function investigate(id){
   const g=get(),d=byId[id];if(!g||!d||canAttempt(g,id))return;
   api.ask(d.label,d.intro+" \n\nTirada: "+d.attr+" + "+d.skill+" · dificultad "+d.diff+".",[
    {label:"Contrastar la pista",action:()=>{
+    if(canAttempt(g,id)||localPlace(g)!==d.place||g.combat?.active)return;
     const roll=api.roll(d.attr,d.skill,d.diff);
     const result=attempt(g,id,roll.success);
     if(!result)return;
@@ -189,7 +227,7 @@ window.VTM_ELIZABETH=(()=>{
     api.ask(result.success?"Un hallazgo verificable":"La pista sigue abierta",
       result.text+"\n\nDados: "+roll.dice.join(", ")+".\nPodés continuar por otra vía o reintentar en una noche posterior.",
       [{label:"Volver al expediente",action:menu}],"ELIZABETH PARKER · INVESTIGACIÓN");
-   }},{label:"No intervenir todavía",action:menu}
+   }},...(id==="police"?interiorChoices(g,"police-file"):[]),{label:"No intervenir todavía",action:menu}
   ],"ELIZABETH PARKER · ESCENA");
  }
  function meeting(){
@@ -325,5 +363,5 @@ window.VTM_ELIZABETH=(()=>{
    (id==="tuneles"&&s.status==="reported"&&!s.hunters)||
    (s.status==="reported"&&!!window.VTM_PARKER_POLITICS?.next?.(g)?.some(path=>path.place===id&&!path.done));
  }
- return Object.freeze({bind,init,summary,start,canAttempt,attempt,canConfront,confront,canReport,report,court,hunters,mediation,followupParker,atPlace,menu,scenes,endings,investigate,confrontation});
+ return Object.freeze({bind,init,summary,start,canAttempt,attempt,interiorRoutes,interiorRouteReason,interiorAttempt,interiorChoices,canConfront,confront,canReport,report,court,hunters,mediation,followupParker,atPlace,menu,scenes,endings,investigate,confrontation});
 })();

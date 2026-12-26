@@ -5,7 +5,7 @@
  */
 const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("node:assert/strict");
 const origin="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
-const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal",width:844,height:390},{name:"mobile-vertical",width:390,height:844}];
+const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal",width:844,height:390},{name:"mobile-horizontal-small",width:568,height:320},{name:"mobile-vertical",width:390,height:844}];
 (async()=>{
  const browser=await chromium.launch({headless:true}),results=[],errors=[];
  try{
@@ -41,19 +41,21 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
    const box=await world.boundingBox();
    assert.ok(box&&box.width>100&&box.height>50,"Lienzo no visible: "+v.name);
    let mobileFit=null;
-   if(v.name==="mobile-horizontal"&&await page.evaluate(()=>!!window.VTM_NOIR_ACTORS&&matchMedia("(pointer:coarse)").matches)){
+   if(v.name.startsWith("mobile-horizontal")&&await page.evaluate(()=>!!window.VTM_NOIR_ACTORS&&matchMedia("(pointer:coarse)").matches)){
     // Check active gameplay at page top (without relying on auto scroll into view).
     await page.evaluate(()=>scrollTo(0,0));
     mobileFit=await page.evaluate(()=>{
      const section=id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height,visible:getComputedStyle(e).display!=="none"};};
      return {viewport:{width:innerWidth,height:innerHeight},canvas:section("world"),touch:section("touchPanel"),
-      targets:[...document.querySelectorAll("#touchPanel button")].map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}))};
+      targets:[...document.querySelectorAll("#touchPanel button")].map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height})),toolbar:[...document.querySelectorAll(".game-buttons button")].map(e=>{const r=e.getBoundingClientRect();return {id:e.id,label:e.getAttribute("aria-label"),left:r.left,top:r.top,right:r.right,bottom:r.bottom,w:r.width,h:r.height};}),sceneHeading:(()=>{const e=document.getElementById("sceneTitle"),r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth};})()};
     });
     for(const k of ["canvas","touch"]){const r=mobileFit[k];assert.ok(r.visible&&r.left>=-3&&r.top>=-3&&r.right<=v.width+3&&r.bottom<=v.height+3,"Zona crítica fuera del viewport móvil: "+k+" "+JSON.stringify(mobileFit));}
     assert.ok(mobileFit.targets.every(t=>t.width>=44&&t.height>=44),"Controles táctiles menores de 44px");
+    assert.equal(mobileFit.toolbar.length,6);for(const t of mobileFit.toolbar)assert.ok(t.label&&t.w>=44&&t.h>=44&&t.left>=-3&&t.right<=v.width+3&&t.top>=-3&&t.bottom<=v.height+3,"Toolbar recortada: "+JSON.stringify(t));
+    assert.ok(mobileFit.sceneHeading.left>=-3&&mobileFit.sceneHeading.right<=v.width+3&&mobileFit.sceneHeading.scrollWidth<=mobileFit.sceneHeading.clientWidth+1,"Título de escena recortado");
    }
 
-   if(v.name==="mobile-horizontal"&&await page.evaluate(()=>!!window.VTM_NOIR_ACTORS&&matchMedia("(pointer:coarse)").matches))assert.ok(box.height<=v.height,"Cancha horizontal requiere desplazamiento vertical: "+JSON.stringify(box));
+   if(v.name.startsWith("mobile-horizontal")&&await page.evaluate(()=>!!window.VTM_NOIR_ACTORS&&matchMedia("(pointer:coarse)").matches))assert.ok(box.height<=v.height,"Cancha horizontal requiere desplazamiento vertical: "+JSON.stringify(box));
    await page.locator("#manualSaveBtn").click();const before=await read();
    await world.scrollIntoViewIfNeeded();
    const rect=await world.boundingBox();

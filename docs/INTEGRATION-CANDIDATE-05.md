@@ -1,0 +1,3 @@
+# Candidato 05 — sin publicación
+
+Base 7a3a7cf1d21660ff3777b66fe448a04d3e7ad12e; arte 8d9039c8d83cc0a18510a6b4b0032736189505f1; RPG 155e62747d5247f5fbb1059672ef32d3fcbf090d; técnica 2a7570662411b80a0cd94c03d3936ffa300d125b. Conserva lógica caza/voluntad, gestión de partidas, reglas y geometría; mezcla por funciones de vtm-game y conserva draw art de case actors con lógica RPG. 18 retratos, sprites fijos pictóricos, atmósfera y conversación cinematográfica. UI accesible foco y toolbar móvil sin scroll. Probes nuevos creación real, interacción testigo/objeto y contraste único tras reload, diálogo y trampa Tab en 3 viewports, toolbar 844×390 y 568×320. Demo privada ZIP runtime-only. CI requerido antes de promover.
