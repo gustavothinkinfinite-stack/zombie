@@ -57,6 +57,7 @@ jobs:
           node tools/browser-c25a-tactical-probe.cjs
           node tools/browser-c25b-mist-probe.cjs
           node tools/browser-c25c-enchantment-probe.cjs
+          node tools/browser-c25d-telepathy-probe.cjs
           node tools/browser-atlas-continuity-probe.cjs
           node tests/browser-smoke.cjs
           node tools/browser-rework-probe.cjs
@@ -175,6 +176,7 @@ jobs:
             browser-c25a-tactical-probe.json
             browser-c25b-mist-probe.json
             browser-c25c-enchantment-probe.json
+            browser-c25d-telepathy-probe.json
             browser-atlas-continuity-probe.json
             browser-budget-probe.json
             rework-*.png

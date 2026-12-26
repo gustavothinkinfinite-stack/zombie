@@ -392,7 +392,7 @@ window.VTM_TACTICS=(()=>{
  function powerDescription(g,name,index,description){
   if(name==="Presencia"&&index===2)return "Pedí una audiencia para la próxima noche a un contacto reconocido neutral (Lucien o Isabelle) ante tensión local. 1 Vitae, Carisma + Empatía, dif. 7, 10 min. La respuesta puede ser negativa; no concede confianza ni reduce la tensión. Usá Mascarada y vigilancia.";
   if(name==="Auspex"&&index===1)return "Una lectura enfrentada te prepara para el próximo ataque de este encuentro (+1 dado); no revela identidad ni prueba.";
-  if(name==="Auspex"&&index===3)return "Una lectura enfrentada permite anticipar el próximo ataque del adversario (−1 dado en ese ataque); no extrae secretos.";
+  if(name==="Auspex"&&index===3)return "En combate anticipa un ataque enfrentado (−1 dado). Ante un testigo real, podés solicitar permiso para revisar juntos su recuerdo y aclarar su relato. Ambas vías comparten el uso nocturno; no extraen secretos."
   if(name==="Ofuscación"&&(index===1||index===3))return "Preparás una retirada sobrenatural de este encuentro: +"+(index===1?1:2)+" dado(s) en el próximo intento de retirada. No borra exposición ni garantiza el resultado.";
   if(name==="Dominación"&&index===4)return "En esta adaptación de combate sólo interrumpe la próxima acción de un adversario que no resista. No representa posesión de su cuerpo.";
   if(name==="Dominación"&&index===3)return "En combate se limita a una interrupción resistida. No crea obediencia permanente ni modifica relaciones.";
@@ -424,6 +424,7 @@ window.VTM_TACTICS=(()=>{
   if(name==="Dominación"&&index===2)return "Necesitás un testigo concreto y una escena de memoria; no se genera cobertura sin ese contexto.";
   if(name==="Protean"&&index===4)return mistReason(g)||"Elegí Retirarte en forma de niebla como acción del turno; no es una activación previa.";
   if(name==="Protean"&&index===2)return "Requiere un terreno y reposo apropiados; todavía no hay transición de Fusión en esta escena.";
+  if(name==="Auspex"&&index===3&&!activeEnemy(g))return "Acercate a un testigo real y pedí permiso para revisar juntos su recuerdo. La Telepatía no se activa sin su consentimiento.";
   if(!activeEnemy(g))return "Necesitás un adversario activo en combate. Para conversaciones y escenarios, usá las acciones contextuales disponibles.";
   if(name==="Animalismo"&&index===2&&!specialKey(g,name,index))return "El adversario de esta escena no presenta la agresión especial de Bestia requerida.";
   if(name==="Dementación"&&index===1&&!specialKey(g,name,index))return "No hay una evasión especial activa de un adversario elegible."

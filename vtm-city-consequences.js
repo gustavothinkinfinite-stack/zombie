@@ -387,6 +387,68 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
     [{label:"Continuar",action:()=>{}}],"PARÍS REACTIVO · CONSECUENCIAS");
   return {success:!!roll.success,kind,message};
  }
+ // Auspex IV conserva su uso táctico. Aquí sólo se aplica con autorización
+ // explícita a un recuerdo ya disponible para el diálogo ordinario.
+ const telepathyKey=g=>g.clock.night+"|Auspex|4";
+ function witnessContext(g,d,minutes){
+  if(!g?.embraced||g.scene!=="district"||district(g)!==d||g.combat?.active||!(g.mechanics?.health>0)||window.VTM_STORY?.initialDisciplinesPending?.(g)||(g.character?.disciplines?.Auspex||0)<4)return null;
+  const n=g.clock?.night,m=g.clock?.minutes;
+  if(!Number.isInteger(n)||!Number.isFinite(m)||m<0||m>=1440)return null;
+  const left=m<360?360-m:m>=1080?1800-m:0;
+  if(left<minutes||near(g)?.id!=="witness")return null;
+  const s=state(g),w=localWitness(g,d);
+  if(!w||w.speaks||!Number.isFinite(w.trust)||w.trust<0||!Number.isInteger(w.firstNight)||s.witnesses[d+":"+w.firstNight]!==w||!Array.isArray(w.seenSources)||!w.seenSources.length||s.attempts[n+":"+d+":witness"])return null;
+  return {id:d+":"+w.firstNight,d,night:n,w,s};
+ }
+ function telepathyOptions(g,d){
+  const owner=g,night=g.clock?.night,ctx=witnessContext(g,d,0);
+  if(!ctx)return [];
+  const st=g.mechanics?.telepathyWitness,matching=st?.night===night&&st.id===ctx.id,authorized=matching&&ctx.s.attempts[night+":"+ctx.id+":telepathy-consent"]===true;
+  if(st?.night===night&&!matching&&["consented","clarify"].includes(st.status))return [];
+  const current=()=>!bridge?.getGame||bridge.getGame()===owner;
+  const option=(label,fn)=>({label,action:()=>{if(current()&&g.clock.night===night)return fn(g,d,ctx.id,night);}});
+  if(authorized&&st.status==="clarify"&&g.mechanics?.powerHistory?.[telepathyKey(g)]===true&&witnessContext(g,d,10))
+   return [option("Aclarar juntos el recuerdo · Percepción + Empatía (dif. 6) · 10 min",clarifyWitness)];
+  if(authorized&&st.status==="consented"&&!g.mechanics?.powerHistory?.[telepathyKey(g)]&&(g.mechanics?.blood||0)>=2&&witnessContext(g,d,15))
+   return [option("Telepatía · explorar el recuerdo autorizado · Percepción + Empatía (dif. 7) · 2 Vitae · 5 min",useWitnessTelepathy)];
+  if(!ctx.s.attempts[night+":"+ctx.id+":telepathy-consent"]&&!g.mechanics?.powerHistory?.[telepathyKey(g)]&&(g.mechanics?.blood||0)>=2&&witnessContext(g,d,20))
+   return [option("Pedir permiso para explorar juntos un recuerdo · Carisma + Empatía (dif. 6) · 5 min · sin Vitae",consentWitness)];
+  return [];
+ }
+ function currentWitness(g,d,id,night,minutes){
+  if(bridge?.getGame&&bridge.getGame()!==g)return null;
+  const ctx=witnessContext(g,d,minutes);
+  return ctx&&ctx.id===id&&ctx.night===night?ctx:null;
+ }
+ function consentWitness(g,d,id,night){
+  const ctx=currentWitness(g,d,id,night,20);
+  const pending=g.mechanics?.telepathyWitness;
+  if(!ctx||pending?.night===night&&pending.id!==id&&["consented","clarify"].includes(pending.status)||ctx.s.attempts[night+":"+id+":telepathy-consent"]||g.mechanics?.powerHistory?.[telepathyKey(g)]||(g.mechanics?.blood||0)<2)return null;
+  ctx.s.attempts[night+":"+id+":telepathy-consent"]=true;
+  const roll=bridge?.roll?.("Carisma","Empatía",6)||{success:false,dice:[]};
+  g.mechanics.telepathyWitness={id,night,status:roll.success?"consented":"declined"};
+  const msg=roll.success?"«Sí, podemos explorar ese recuerdo juntos, sólo lo que ya estaba dispuesto a relatar. Si no me siento cómodo, paramos». El testigo acepta una exploración mental limitada, todavía sin revelar ningún detalle.":"«Prefiero no hacer eso». El testigo declina explorar mentalmente el recuerdo. Respetás su decisión; podés hablar de manera ordinaria si aún quiere conversar.";
+  bridge?.log?.(msg);bridge?.advance?.(5);bridge?.refresh?.();bridge?.save?.();
+  bridge?.ask?.("Permiso del testigo",msg+"\nDados: "+roll.dice.join(", "),[...telepathyOptions(g,d),{label:"Volver a la conversación",action:()=>{if((!bridge?.getGame||bridge.getGame()===g)&&near(g)?.id==="witness")interact(g);}},{label:"Despedirte",action:()=>{}}],"MEMORIA DE PARÍS");
+  return {accepted:!!roll.success,minutes:5,blood:0};
+ }
+ function useWitnessTelepathy(g,d,id,night){
+  const ctx=currentWitness(g,d,id,night,15),m=g.mechanics,st=m?.telepathyWitness;
+  if(!ctx||st?.id!==id||st.night!==night||st.status!=="consented"||!ctx.s.attempts[night+":"+id+":telepathy-consent"]||m.powerHistory?.[telepathyKey(g)]||(m.blood||0)<2)return null;
+  m.powerHistory=m.powerHistory||{};m.powerHistory[telepathyKey(g)]=true;m.blood-=2;
+  const roll=bridge?.roll?.("Percepción","Empatía",7)||{success:false,dice:[]};
+  st.status=roll.success?"clarify":"failed";
+  const msg=roll.success?"La percepción sobrenatural acompaña un recuerdo impreciso que el testigo aceptó revisar. No obtuviste una prueba. Podés aclarar juntos ese mismo relato, o dejarlo aquí.":"La impresión es demasiado fragmentaria para orientar una aclaración. La Vitae se gastó; no hay un relato corroborado ni una acusación. Podés conversar de manera ordinaria.";
+  bridge?.log?.(msg);bridge?.advance?.(5);bridge?.refresh?.();bridge?.save?.();
+  bridge?.ask?.("Telepatía · recuerdo autorizado",msg+"\nDados: "+roll.dice.join(", "),[...telepathyOptions(g,d),{label:"Volver a la conversación",action:()=>{if((!bridge?.getGame||bridge.getGame()===g)&&near(g)?.id==="witness")interact(g);}},{label:"Despedirte",action:()=>{}}],"MEMORIA DE PARÍS");
+  return {success:!!roll.success,minutes:5,blood:2};
+ }
+ function clarifyWitness(g,d,id,night){
+  const ctx=currentWitness(g,d,id,night,10),m=g.mechanics,st=m?.telepathyWitness;
+  if(!ctx||st?.id!==id||st.night!==night||st.status!=="clarify"||!ctx.s.attempts[night+":"+id+":telepathy-consent"]||m.powerHistory?.[telepathyKey(g)]!==true)return null;
+  st.status="consumed";
+  return attempt(g,"witness","Percepción","Empatía",6,d);
+ }
  function reactTo(g,p){
   const d=district(g),s=state(g),base=g.clock.night+":"+d+":";
   const opts=[];
@@ -397,6 +459,7 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
      opts,"POLICÍA · "+d.toUpperCase());return;
   }
   if(p.id==="witness"){
+   opts.push(...telepathyOptions(g,d));
    if(!s.attempts[base+"witness"])opts.push({label:"Escuchar al testigo · Carisma + Empatía (dif. 6)",action:()=>attempt(g,"witness","Carisma","Empatía",6,d)});
    opts.push({label:"Dejarlo continuar su camino",action:()=>{}});
    bridge?.ask?.("Testigo de "+d,"Una persona recuerda algo ocurrido en el barrio. Puede corroborar circunstancias sin conocer la existencia de Vástagos.",opts,"MEMORIA DE PARÍS");
