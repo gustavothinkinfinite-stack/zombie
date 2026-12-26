@@ -1,0 +1,3 @@
+# C23A · decisión de Frenesí antes de comprometer caza
+
+Base C21B 9935b4d68daeb58d9c02c3ffd58a0c8067641dc4, snapshot RPG 11ca2eeb33c94526889b91945fbc52727c0fa81b. Mantiene todas las tiradas/reglas previas, atlas, audio, contextos y guardado. Dos nuevas pruebas reales en browser-rpg-probe: Gangrel hambre2, pérdida inicial de Autocontrol y postergación con recarga, resistencia 1 Voluntad antes de caza prudente exitosa; fallo con foco sólo al comprometer urgencia, una marca y costes confirmados. Caza éxito/fallo habitual, Ofuscación y Abrazo permanecen. Los tests unitarios C23A originales se incluyen íntegros. Sin C23B todavía. No producción.

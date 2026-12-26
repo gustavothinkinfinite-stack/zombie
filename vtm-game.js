@@ -843,27 +843,32 @@
  function traitsPowers(){TACTUI.powersMenu();}
  function traitsPowerUse(name){TACTUI.powersMenu();}
  function traitsHunt(focus=false){
-   // A la vista del jugador, las tres alternativas son decisiones RPG; el
-   // motor mantiene el límite compartido por lugar y noche.
-   const owner=game,night=game.clock.night,scene=game.scene,venue=game.venue;
+   // Una decisión de Frenesí sucede antes de comprometer los recursos de la caza.
+   const owner=game,night=game.clock.night,minute=game.clock.minutes,scene=game.scene,venue=game.venue;
+   const version=traitsHunt.version=(traitsHunt.version||0)+1;
+   let phase="choice",episode=null;
+   const current=()=>game===owner&&traitsHunt.version===version&&game.clock.night===night&&game.clock.minutes===minute&&game.scene===scene&&game.venue===venue&&!VITAE?.huntAccess?.(game);
    const access=VITAE?.huntAccess?.(game);
    if(access){askMenu("La sed de sangre",access,[{label:"Seguir explorando",action:()=>{}},{label:"Consultar la Sangre y la Bestia",action:VITAE.menu}],"LA SANGRE · CONTEXTO");return;}
    const preview=VITAE?.huntPreview(game);
-   function execute(approach){
-    if(game!==owner||game.clock.night!==night||game.scene!==scene||game.venue!==venue||VITAE?.huntAccess?.(game))return;
-    if(!game.embraced||!["paris","venue"].includes(game.scene)||M.used(game,"hunt:"+(game.venue||game.scene))||M.init(game).blood>=10||game.combat?.active)return;
+   const approachLabel=a=>ST.decisionLabel?.({label:a.label,minutes:a.minutes+(CIV?.repressionStatus?.(game)?.extraMinutes||0),will:focus?1:0,gainMax:a.maxBlood,successRisk:a.successHeat,failureRisk:a.failureHeat,moral:a.moral})||a.label+" · "+a.minutes+" min · sangre 1–"+a.maxBlood;
+   function postpone(){if(!current()||phase==="closed")return;phase="closed";traitsMenu();}
+   function reopen(nextFocus=false){if(!current()||phase==="closed")return;phase="closed";traitsHunt(nextFocus);}
+   function commit(approach,fromFrenzy=false){
+    if(!current()||phase!==(fromFrenzy?"frenzy":"choice"))return;
+    if(!Object.prototype.hasOwnProperty.call(M.HUNT_APPROACHES,approach)||!game.embraced||!["paris","venue"].includes(game.scene)||M.used(game,"hunt:"+(game.venue||game.scene))||M.init(game).blood>=10||game.combat?.active)return;
+    if(game.vitae?.frenzy?.active&&approach==="prudent")return;
     const restriction=VITAE?.feedingRestriction(game);
-    if(restriction){askMenu("Restricción de la sangre",restriction,[{label:"Regresar",action:traitsMenu}],"LA SANGRE");return;}
+    if(restriction){phase="closed";askMenu("Restricción de la sangre",restriction,[{label:"Regresar",action:traitsMenu}],"LA SANGRE");return;}
     const cost=focus?1:0;
     if(cost&&M.init(game).will<cost){notice("No queda Voluntad para concentrarte.");return;}
+    phase="closed";
     if(cost)M.init(game).will-=cost;
-    if(VITAE&&M.init(game).blood<=2)VITAE.frenzy(game,"hambre antes de cazar");
-    else if(!VITAE)SU.checkHunger();
     const roll=dicePool("Percepción","Callejeo",7,cost);
     const result=M.huntResult(game,roll,approach);
-    if(!result)return;
+    if(!result){if(cost)M.init(game).will=Math.min(game.character.willpower,M.init(game).will+cost);return;}
     const tensionMinutes=CIV?.repressionStatus?.(game)?.extraMinutes||0;
-    VITAE?.afterHunt(game,result,roll);
+    VITAE?.afterHunt(game,result,roll,Math.random,episode);
     const huntingCase=COURT.hunting(game,game.scene==="venue"?game.venue:null,{success:roll.success});
     if(huntingCase)log("La caza en otro dominio quedó anotada para su eventual revisión por la corte.");
     CIV?.recordHunt?.(game,result,roll,huntingCase);
@@ -877,21 +882,44 @@
     if(tensionMinutes)result.description+=" La tensión del lugar añadió "+tensionMinutes+" minutos.";
     advanceClock((result.minutes||25)+tensionMinutes);hud();save();traitsResult("La sed de sangre",result,roll);window.VTM_NOIR_SCENES?.present(roll.success?"hunt_success":"hunt_failed");
    }
+   function bestiaChoice(){
+    if(!current()||phase==="closed"||!game.vitae?.frenzy?.active)return;
+    phase="frenzy";
+    const blocked=VITAE?.huntCalmReason?.(game),options=[];
+    options.push({label:"Recuperar el control · 1 Voluntad"+(blocked?" · "+blocked:""),disabled:!!blocked,action:()=>{
+     if(!current()||phase!=="frenzy"||VITAE.huntCalmReason(game))return;
+     const calm=VITAE.calm(game);if(calm?.error)return;
+     phase="closed";traitsHunt(false);
+    }});
+    const focusBlocked=focus&&(Number(game.mechanics?.will)||0)<1;
+    for(const a of preview.approaches.filter(a=>a.id!=="prudent"))options.push({label:"Continuar con la Bestia · "+approachLabel(a)+(focusBlocked?" · No queda Voluntad de enfoque.":""),disabled:focusBlocked,action:()=>commit(a.id,true)});
+    if(focus)options.push({label:"Continuar sin gastar Voluntad de enfoque",action:()=>reopen(false)});
+    options.push({label:"Postergar la caza",action:postpone});
+    const result=(episode?.roll?"Autocontrol: ["+episode.roll.dice.join(", ")+"] · dificultad "+episode.roll.difficulty+". La Bestia se impuso. ":"La Bestia sigue alterando tus impulsos. ")+(episode?.marksAdded?"Quedó una nueva marca bestial. ":"")+(episode?.strainAdded?"La tensión de la Bestia aumentó. ":"");
+    const forecast=diceProfile(JSON.parse(JSON.stringify(game)),"Percepción","Callejeo",focus&&!focusBlocked?1:0),chance=Math.round(M.huntForecast(forecast.count,7,3).success*100);
+    askMenu("La Bestia reclama su lugar",result+"Vitae "+game.mechanics.blood+"/10 · Voluntad "+game.mechanics.will+" · "+forecast.count+" dados · probabilidad de éxito "+chance+"%.\n\nTodavía no comprometiste la caza. La pérdida de control ya quedó registrada; podés resistirla o postergar. La caza prudente requiere recuperar el control. Continuar con otro enfoque mantiene sus riesgos y costes indicados.",options,"LA SANGRE · FRENESÍ");
+   }
+   function execute(approach){
+    if(!current()||phase!=="choice")return;
+    if(VITAE){
+     episode=VITAE.huntControl(game,Math.random);
+     if(episode.active){bestiaChoice();return;}
+    }else SU.checkHunger();
+    commit(approach);
+   }
    if(!preview||!preview.approaches.length){execute("normal");return;}
    if(!preview.allowed){askMenu("La sed de sangre",preview.blocked,[{label:"Regresar",action:traitsMenu}],"LA SANGRE");return;}
+   if(game.vitae?.frenzy?.active){episode={checked:true,active:true,reused:true};bestiaChoice();return;}
    const profile=diceProfile(JSON.parse(JSON.stringify(game)),"Percepción","Callejeo",focus?1:0);
    const chances=M.huntForecast(profile.count,7,3);
-   const choices=preview.approaches.map(a=>({
-    label:ST.decisionLabel?.({label:a.label,minutes:a.minutes+(CIV?.repressionStatus?.(game)?.extraMinutes||0),will:focus?1:0,gainMax:a.maxBlood,successRisk:a.successHeat,failureRisk:a.failureHeat,moral:a.moral})||a.label+" · "+a.minutes+" min · sangre 1–"+a.maxBlood,
-    action:()=>execute(a.id)
-   }));
-   if(!focus&&preview.will>0)choices.push({label:"Concentrarte con Voluntad · +1 dado (1 punto sólo al cazar)",action:()=>traitsHunt(true)});
-   if(focus)choices.push({label:"Cazar sin gastar Voluntad",action:()=>traitsHunt(false)});
-   choices.push({label:"Postergar la caza",action:traitsMenu});
+   const choices=preview.approaches.map(a=>({label:approachLabel(a),action:()=>execute(a.id)}));
+   if(!focus&&preview.will>0)choices.push({label:"Concentrarte con Voluntad · +1 dado (1 punto sólo al cazar)",action:()=>reopen(true)});
+   if(focus)choices.push({label:"Cazar sin gastar Voluntad",action:()=>reopen(false)});
+   choices.push({label:"Postergar la caza",action:postpone});
    askMenu("La sed de sangre","El hambre insiste, incluso cuando intentás pensar en otra cosa. La Bestia reclama lo suyo; todavía podés decidir cómo responder.\n\nVitae "+preview.blood+"/10 · Voluntad "+preview.will+" · "+profile.count+" dados · probabilidad de éxito "+Math.round(chances.success*100)+"%"+(focus?" (incluye 1 Voluntad al confirmar)":"")+"\n\n"+
-    [...preview.warnings,...preview.costs].join("\n")+"\n\nÉxito / fallo: riesgo base antes de cobertura; el fallo cuesta 1 Voluntad. Ceder a la Bestia requiere una prueba de Conciencia.",
-    choices,"LA SANGRE · ELECCIÓN");
+    [...preview.warnings,...preview.costs].join("\n")+"\n\nÉxito / fallo: riesgo base antes de cobertura; el fallo cuesta 1 Voluntad. Ceder a la Bestia requiere una prueba de Conciencia.",choices,"LA SANGRE · ELECCIÓN");
  }
+
  function traitsWill(){
    const m=M.init(game);
    if(m.will<=0||M.used(game,"will"))return;
