@@ -60,7 +60,11 @@ def collect(revision):
         for f in (ROOT/folder).rglob("*"):
             if f.is_file() and f.suffix.lower() in EXTS:
                 name=f.relative_to(ROOT).as_posix()
-                if folder=="art-prototype" and f.suffix.lower()==".png" and f.with_suffix(".webp").is_file() and f.name not in runtime_text:
+                if name.startswith("art-prototype/characters/avatar-prototype/"):
+                    if f.name in runtime_text: raise ValueError("Prototype unexpectedly referenced at runtime: "+name)
+                    excluded.append(name)
+                    continue
+                if folder=="art-prototype" and f.suffix.lower()==".png" and (f.with_suffix(".webp").is_file() or f.name=="four-direction-concept.png") and f.name not in runtime_text:
                     excluded.append(name)
                     continue
                 names.add(name)
