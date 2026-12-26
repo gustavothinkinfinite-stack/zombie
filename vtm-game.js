@@ -432,10 +432,11 @@
    if(game&&ST.initialDisciplinesPending(game)){disciplineCeremony();return;}
    if(!game||!["house","study","quarters"].includes(game.scene)){notice("Regresá a tu refugio para descansar.");return;}
    const due=POL.agenda?.(game).filter(x=>x.kind==="debt"&&x.remaining<=0&&!x.overdue)||[];
-   const cautions=(game.embraced?" Al despertar consumirás un punto de Vitae si disponés de él.":"")+(due.length?" Si descansás ahora quedarán vencidas obligaciones con "+due.map(x=>x.name).join(", ")+".":"");
+   const cautions=(game.embraced?" Al despertar consumirás un punto de Vitae si disponés de él.":" El reposo en el refugio puede aliviar una herida contundente.")+(due.length?" Si descansás ahora quedarán vencidas obligaciones con "+due.map(x=>x.name).join(", ")+".":"");
    askMenu("Descansar hasta la próxima noche",
      "Podés retirarte al refugio y dejar pasar las horas de luz. Los personajes de París continuarán sus actividades. Algunas relaciones podrán cambiar durante tu ausencia."+cautions,
      [{label:"Descansar y avanzar una noche",action:()=>{
+       if(M.ghoulRest(game))log("El reposo del ghoul alivió una herida contundente.");
        if(CITY)CITY.tick(game,true);
        processReactiveNight(true);
        game.clock.night++;game.clock.minutes=1215;
@@ -846,6 +847,14 @@
      choices.push({label:"Disciplinas · poderes del clan",action:traitsPowers});
      choices.push({label:"Disciplinas aplicadas a personas y lugares",disabled:!WORLD.context(game),action:WORLDUI.menu});
      choices.push({label:"Cazar · reponer Reserva de Sangre",disabled:!["paris","venue"].includes(game.scene)||m.blood>=10||M.used(game,"hunt:"+(game.venue||game.scene))||!!VITAE?.feedingRestriction(game),action:traitsHunt});
+   }
+   if(game.embraced&&["house","study","quarters"].includes(game.scene)){
+    const blocked=M.refugeRecoveryReason(game);
+    choices.push({label:"Regenerar una herida ordinaria · 1 Vitae · 18 min"+(blocked?" · "+blocked:""),disabled:!!blocked,action:()=>{
+     askMenu("Regeneración en el refugio","Regenerás un nivel de daño ordinario (letal o contundente) a cambio de un punto de Vitae y 18 minutos. El daño agravado permanece.",[
+      {label:"Consumir 1 Vitae y descansar",action:()=>{const r=M.refugeRecovery(game);if(r.error){notice(r.error);return;}log("Regeneraste una herida "+r.kind+"; consumiste un punto de Vitae.");advanceClock(r.minutes);hud();save();traitsMenu();}},
+      {label:"Conservar la sangre",action:traitsMenu}],"VITAE · CONVALECENCIA");
+    }});
    }
    choices.push({label:"Gastar Voluntad para mejorar futuras pruebas",disabled:m.will<=0||M.used(game,"will"),action:traitsWill});
    choices.push({label:"Cerrar",action:()=>{}});

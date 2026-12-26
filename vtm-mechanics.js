@@ -194,6 +194,35 @@ window.VTM_MECHANICS=(()=>{
   m.will=clamp(m.will-1,0,game.character.willpower);
   return {exposure:a.failureHeat,minutes:a.minutes,approach,moral:a.moral,description:"La presa escapa y los testigos advierten movimientos extraños. Perdés 1 Voluntad."};
  }
+ // La convalecencia sólo trata heridas ordinarias; no crea Vitae, PX ni ventajas.
+ function refugeRecoveryReason(game){
+  const m=game?.mechanics||{};
+  if(!game?.embraced)return "Sólo los Vástagos pueden usar Vitae para regenerarse.";
+  if(game.initialDisciplines?.status==="pending")return "Primero completá el Abrazo.";
+  if(!["house","study","quarters"].includes(game.scene)||game.combat?.active)return "Necesitás estar en el refugio, fuera de combate.";
+  if((m.blood||0)<1)return "Necesitás al menos un punto de Vitae.";
+  if((Number.isFinite(m.health)?m.health:7)>=7)return "No hay heridas.";
+  if(m.damage&&!(Number(m.damage.contundente)>0||Number(m.damage.letal)>0))return "No hay daño ordinario que regenerar.";
+  if(m.used?.[game.clock.night+"|refuge-recovery"])return "Ya te regeneraste en el refugio esta noche.";
+  return null;
+ }
+ function refugeRecovery(game){
+  const error=refugeRecoveryReason(game);if(error)return {error};
+  const m=init(game);
+  if(!m.damage)m.damage={contundente:7-m.health,letal:0,agravado:0};
+  const kind=(m.damage.letal||0)>0?"letal":"contundente";
+  if(!(m.damage[kind]>0))return {error:"Las heridas registradas requieren atención especializada."};
+  mark(game,"refuge-recovery");m.blood--;m.health=Math.min(7,m.health+1);m.damage[kind]--;
+  return {ok:true,healed:1,kind,cost:1,minutes:18};
+ }
+ function ghoulRest(game){
+  if(!game||game.embraced||!["house","study","quarters"].includes(game.scene)||game.combat?.active||used(game,"ghoul-rest"))return 0;
+  const m=init(game);
+  if(m.health>=7)return 0;
+  if(!m.damage)m.damage={contundente:7-m.health,letal:0,agravado:0};
+  if(!(m.damage.contundente>0))return 0;
+  mark(game,"ghoul-rest");m.damage.contundente--;m.health++;return 1;
+ }
  function nextNight(game){
   const m=init(game);
   if(m.lastNight!==game.clock.night){m.lastNight=game.clock.night;m.will=Math.min(game.character.willpower,m.will+1);m.power=null;}
@@ -207,5 +236,5 @@ window.VTM_MECHANICS=(()=>{
    " · Ventajas: pistas "+t.pista+", cobertura "+t.cobertura+", influencia "+t.influencia+", preparación "+t.preparacion+
    (m.power?" · "+m.power.name+" ("+m.power.charges+" tiradas)":"");
  }
- return {actions:A,backgrounds:B,powers:POWERS,init,used,allowed,modifiers,actionResult,backgroundResult,powerResult,huntResult,huntForecast,HUNT_APPROACHES,nextNight,summary,reward,mark};
+ return {actions:A,backgrounds:B,powers:POWERS,init,used,allowed,modifiers,actionResult,backgroundResult,powerResult,huntResult,huntForecast,HUNT_APPROACHES,refugeRecoveryReason,refugeRecovery,ghoulRest,nextNight,summary,reward,mark};
 })();

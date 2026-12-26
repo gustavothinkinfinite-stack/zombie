@@ -205,6 +205,32 @@ window.VTM_HUNTERS_CASE=(()=>{
    "Al regresar, el automóvil observado ya no ocupa el mismo lugar. No sabés si la vigilancia se trasladó o si eran movimientos ajenos al caso.";
  }
 
+ // Una revisión de seguridad personal separa un incidente propio de evidencia sobre terceros.
+ function huntReviewStatus(g){
+  const s=read(g),n=night(g),events=g.mechanics?.huntHistory;
+  if(!unlocked(g)||!s?.evidence?.length||!Array.isArray(events))return null;
+  const last=events.slice().reverse().find(e=>Number.isInteger(e?.night)&&e.night<n&&e.night>=s.startedNight&&(e.success===false||e.approach==="reckless"));
+  if(!last)return null;
+  const here=["house","study","quarters"].includes(g.scene)&&!g.combat?.active;
+  return {night:last.night,complete:!!s.huntReview?.complete,ready:here&&!s.huntReview?.complete&&s.huntReview?.attemptNight!==n,here,
+   text:"Una caza de la noche "+last.night+" elevó el riesgo. Todavía no existe prueba de conexión con la vigilancia investigada."};
+ }
+ function reviewHunt(g,choice,roll){
+  const status=huntReviewStatus(g);
+  if(!status?.ready||!["review","defer"].includes(choice)||choice==="review"&&typeof roll?.success!=="boolean")return null;
+  const s=init(g),n=night(g);
+  if(choice==="defer"){
+   s.huntReview={attemptNight:n,incidentNight:status.night,complete:false,choice};
+   return {choice,success:true,minutes:0,message:"Decidiste dedicar la noche a otros asuntos. El expediente no cambia."};
+  }
+  s.huntReview={attemptNight:n,incidentNight:status.night,complete:!!roll.success,choice};
+  const message=roll.success?"Separaste el relato de tu caza de los indicios independientes del expediente. Preparaste una nota de investigación para otra prueba: la conexión sigue sin demostrarse.":
+    "Las notas personales no bastan para una comparación fiable. Conservás el expediente y podés revisar otra noche.";
+  if(roll.success)window.VTM_MECHANICS?.reward?.(g,"pista",1);
+  s.history.push("Noche "+n+": revisión de incidente propio — "+(roll.success?"notas separadas":"inconclusa")+".");
+  s.history=s.history.slice(-16);
+  return {choice,success:!!roll.success,minutes:15,message};
+ }
  function canOperational(g,id){
   const d=leads.find(x=>x.id===id),p=progress(g),s=read(g);
   if(!d)return "Fuente operacional inexistente.";
@@ -365,6 +391,8 @@ window.VTM_HUNTERS_CASE=(()=>{
      [{label:"Volver al expediente",action:menu}],"CASO 03 · CONTRASTE SOBRENATURAL");
    }});
   }
+  const review=huntReviewStatus(g);
+  if(review?.ready){for(const [choice,label] of [["review","Revisar el incidente de caza en privado · Investigación (15 min)"],["defer","Dejar pendiente la revisión hasta mañana"]])options.push({label,action:()=>{if(!huntReviewStatus(g)?.ready)return;const result=reviewHunt(g,choice,choice==="review"?api.roll("Inteligencia","Investigación",7):null);if(!result)return;if(result.minutes)api.advance?.(result.minutes);api.log?.(result.message);api.refresh?.();api.save?.();api.ask("Precaución ante la vigilancia",result.message,[{label:"Volver al expediente",action:menu}],"CASO 03 · INCIDENTE PROPIO SIN CORRELACIÓN");}});}
   options.push({label:"Cerrar expediente",action:()=>{}});
   api.ask("Caso 03 · Los cazadores de la noche",
    "Se investiga un refugio aparentemente abandonado, un vehículo de vigilancia y registros sin firma. La desaparición de su ocupante, la identidad de los observadores y la procedencia de los avisos no están demostradas."+
@@ -379,8 +407,8 @@ window.VTM_HUNTERS_CASE=(()=>{
      "\nPor contrastar: "+p.nextChecks.map(x=>x.title+" ("+x.place+")").join("; ")):"")+
    (p.operationalOpen?"\n\nInvestigación operacional: "+p.operationalFound+"/"+p.operationalTotal+
     (p.operationalDecision?" · Expediente operativo cerrado; identidades e informante no establecidos.":" · Fuentes pendientes: "+p.nextLeads.map(x=>x.title+" ("+x.place+")").join("; ")):"")+
-   (aftermath(g)?"\n\n"+aftermath(g):""),
+   (aftermath(g)?"\n\n"+aftermath(g):"")+(review&&!review.complete?"\n\n"+review.text+" La revisión queda disponible en tu refugio.":""),
    options,"CRÓNICAS DE PARÍS · CASO 03");
  }
- return Object.freeze({scenes,byId,people,checks,bind,unlocked,localPlace,atPlace,read,init,progress,canAttempt,attempt,compare,canCorrelate,correlate,concludeCorrelations,aftermath,leads,canOperational,operationalAttempt,concludeOperational,disciplineAlternatives,alternativeReason,useAlternative,menu,version:"27D.4"});
+ return Object.freeze({scenes,byId,people,checks,bind,unlocked,localPlace,atPlace,read,init,progress,canAttempt,attempt,compare,canCorrelate,correlate,concludeCorrelations,aftermath,leads,canOperational,operationalAttempt,concludeOperational,huntReviewStatus,reviewHunt,disciplineAlternatives,alternativeReason,useAlternative,menu,version:"27D.4"});
 })();

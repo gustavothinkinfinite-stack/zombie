@@ -218,6 +218,30 @@ window.VTM_POLITICS=(()=>{
   history(g,{type:"settle",npc:id,reason:"Favor cobrado para saldar una obligación"});
   return {ok:true,description:"La deuda con "+PLAYERS[id].name+" quedó saldada."};
  }
+ // Deudas con créditos agotados: servicio de compensación limitado, sin PX ni favor nuevo.
+ function compensationReason(g,id){
+  const n=PLAYERS[id],p=init(g),debt=activeDebt(g,id);
+  if(!n||!debt||!g.embraced)return "No hay una obligación abierta con este acreedor.";
+  if(g.scene!=="venue"||g.venue!==n.place||g.combat?.active)return "Debés hablar con el acreedor fuera de combate.";
+  if(n.place==="elysee"&&!g.access?.elysee)return "Necesitás permiso de acceso al Elíseo.";
+  if(p.credits[id]>0)return "Todavía podés compensar la deuda con un favor ganado.";
+  if(p.errands[id]?.status==="ready")return "El encargo está listo para ser entregado.";
+  if(debt.compensationNight===g.clock.night)return "Ya propusiste una compensación esta noche.";
+  return null;
+ }
+ function compensation(g,id,choice,roll){
+  const reason=compensationReason(g,id);if(reason)return {error:reason};
+  if(!["account","service"].includes(choice)||typeof roll?.success!=="boolean"||!Array.isArray(roll.dice))return {error:"Propuesta inválida."};
+  const due=activeDebt(g,id),n=PLAYERS[id];
+  due.compensationNight=g.clock.night;
+  due.compensationChoice=choice;
+  if(roll.success){due.status="paid";due.paidNight=g.clock.night;due.paymentMethod="compensation";}
+  const description=roll.success?
+   "El acreedor acepta el servicio compensatorio. La obligación se salda; la reputación perdida por incumplir no se recupera automáticamente.":
+   "El acreedor considera insuficiente la propuesta. La deuda conserva su fecha original. Podés intentarlo otra noche o cumplir el encargo.";
+  history(g,{type:"compensation",npc:id,choice,success:!!roll.success,reason:description});
+  return {ok:true,success:!!roll.success,description,minutes:30,npc:n.name};
+ }
  function nextNight(g){
   const p=init(g),night=g.clock.night;
   if(night<=p.lastTick)return [];
@@ -244,7 +268,8 @@ window.VTM_POLITICS=(()=>{
    const overdue=!!d.overdue||n>d.dueNight;
    rows.push({kind:"debt",npc:d.npc,name:npc.name,place:npc.place,dueNight:d.dueNight,remaining:d.dueNight-n,overdue,
     status:overdue?"vencida":d.dueNight===n?"vence esta noche":"pendiente",canSettle:!!g.embraced&&g.scene==="venue"&&g.venue===npc.place&&credit>0,
-    task:task?.status==="ready"?"El encargo está listo para entregar":task?.status==="active"?"Completá el servicio que aceptaste":"Podés cobrar un favor ganado y compensar la obligación."});
+    canCompensate:!!g.embraced&&g.scene==="venue"&&g.venue===npc.place&&!g.combat?.active&&(npc.place!=="elysee"||!!g.access?.elysee)&&credit===0&&task?.status!=="ready"&&d.compensationNight!==n,
+    task:task?.status==="ready"?"El encargo está listo para entregar":credit>0?"Compensá con un favor ganado":task?.status==="active"?"Completá el encargo o proponé compensación":"Sin crédito: proponé un servicio compensatorio al acreedor."});
   }
   for(const [id,q] of Object.entries(p.errands||{})){
    if(!Object.prototype.hasOwnProperty.call(PLAYERS,id)||!["active","ready"].includes(q?.status))continue;
@@ -262,5 +287,5 @@ window.VTM_POLITICS=(()=>{
   return "Favores a cobrar "+credits+" · deudas abiertas "+pending.length+" · encargos políticos "+active+" · "+respect(g).rank;
  }
  return {PLAYERS,SERVICES,init,trust,respect,activeDebt,canEarn,accept,tasksAt,investigate,report,
-  availability,request,settle,nextNight,summary,agenda,favor,personal};
+  availability,request,settle,compensationReason,compensation,nextNight,summary,agenda,favor,personal};
 })();

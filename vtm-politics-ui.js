@@ -22,6 +22,7 @@ window.VTM_POLITICS_UI=(()=>{
   const options=[];
   for(const row of agenda){
    if(row.kind==="debt"&&row.canSettle)options.push({label:"Saldar ahora la deuda con "+row.name,action:()=>settle(row.npc)});
+   if(row.kind==="debt"&&row.canCompensate)options.push({label:"Proponer compensación a "+row.name,action:()=>compensationMenu(row.npc)});
    if(row.kind==="errand"&&row.canAct){
     if(row.ready)options.push({label:"Informar del encargo a "+row.name,action:()=>npcMenu(row.npc)});
     else options.push({label:"Investigar ahora: "+row.title,action:()=>investigate(row.npc)});
@@ -54,6 +55,7 @@ window.VTM_POLITICS_UI=(()=>{
   }
   options.push({label:"Pedir protección, información o mediación",action:()=>requestMenu(id)});
   if(debt&&data.credits[id]>0)options.push({label:"Saldar una deuda con un favor ganado",action:()=>settle(id)});
+  if(debt&&data.credits[id]===0&&task?.status!=="ready"){const blocked=P.compensationReason(game,id);options.push({label:"Proponer un servicio compensatorio"+(blocked?" · "+blocked:""),disabled:!!blocked,action:()=>compensationMenu(id)});}
   options.push({label:"Consultar tus obligaciones con "+n.name,action:ledger});
   options.push({label:"Despedirte",action:()=>{}});
   dialog("Negociar con "+n.name,
@@ -104,6 +106,23 @@ window.VTM_POLITICS_UI=(()=>{
   dialog("Deuda saldada",result.description,
    [{label:"Regresar",action:()=>npcMenu(id)}],"OBLIGACIONES CUMPLIDAS");
  }
+ function compensationMenu(id){
+  const game=g(),n=P.PLAYERS[id],error=P.compensationReason(game,id);
+  if(error)return dialog("Compensación pendiente",error,[{label:"Regresar",action:()=>npcMenu(id)}]);
+  const actions=[
+   {id:"account",label:"Exponer cuentas y asumir tu obligación",attr:"Carisma",skill:"Etiqueta",diff:7},
+   {id:"service",label:"Organizar un servicio acotado",attr:n.errand.attr,skill:n.errand.skill,diff:n.errand.difficulty}
+  ];
+  dialog("El precio de una promesa","No te quedan favores con "+n.name+". Podés dedicar tiempo de la noche a compensar tu obligación sin reclamar nuevos créditos. No se modifica la fecha original ni se borra el incumplimiento. Una propuesta por noche, 30 minutos.",
+   [...actions.map(a=>({label:a.label+" · "+a.attr+" + "+a.skill+" (dif. "+a.diff+")",action:()=>{
+    if(P.compensationReason(game,id))return;
+    const roll=bridge.roll(a.attr,a.skill,a.diff),r=P.compensation(game,id,a.id,roll);
+    if(r.error)return;
+    bridge.log(r.description);bridge.advance(r.minutes);persist();
+    dialog(r.success?"Obligación compensada":"Propuesta insuficiente",r.description+"\n\nTirada: ["+roll.dice.join(", ")+"]",
+     [{label:"Regresar",action:()=>npcMenu(id)}],"OBLIGACIÓN PERSONAL");
+   }})),{label:"Volver a negociar",action:()=>npcMenu(id)}],"CONSECUENCIAS · FAVORES");
+ }
  function requestMenu(id){
   const game=g(),n=P.PLAYERS[id],credits=P.init(game).credits[id];
   const options=[];
@@ -135,5 +154,5 @@ window.VTM_POLITICS_UI=(()=>{
    (out.access?"\nConseguiste una referencia reconocible: "+out.access+".":""),
    [{label:"Continuar la conversación",action:()=>npcMenu(id)}],"COMPROMISO POLÍTICO");
  }
- return {bind,ledger,npcMenu,investigate,accept,report,settle,requestMenu};
+ return {bind,ledger,npcMenu,investigate,accept,report,settle,compensationMenu,requestMenu};
 })();
