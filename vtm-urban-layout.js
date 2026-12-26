@@ -3,7 +3,244 @@
  * Existing logical canvas 480x300; only these two pilot layouts are changed. */
 window.VTM_URBAN_LAYOUT=(()=>{
  const freeze=o=>{for(const v of Object.values(o))if(v&&typeof v==="object")freeze(v);return Object.freeze(o)};
- const byId=freeze({hemeroteca:{
+ const byId=freeze({policia:{
+  "unitScale": 10,
+  "radius": 5,
+  "clearance": 8,
+  "actorScale": 0.43,
+  "civilianScale": 0.39,
+  "carScale": 1.35,
+  "roads": [
+    {
+      "x": 120,
+      "y": 0,
+      "w": 64,
+      "h": 126,
+      "id": "north"
+    },
+    {
+      "x": 120,
+      "y": 126,
+      "w": 360,
+      "h": 68,
+      "id": "east"
+    }
+  ],
+  "plaza": {
+    "x": 106,
+    "y": 194,
+    "w": 158,
+    "h": 91
+  },
+  "obstacles": [
+    {
+      "x": 230,
+      "y": 35,
+      "w": 228,
+      "h": 73,
+      "id": "archive"
+    },
+    {
+      "x": 22,
+      "y": 44,
+      "w": 76,
+      "h": 66,
+      "id": "service-office"
+    },
+    {
+      "x": 22,
+      "y": 236,
+      "w": 96,
+      "h": 49,
+      "id": "cafeteria"
+    },
+    {
+      "x": 270,
+      "y": 222,
+      "w": 188,
+      "h": 63,
+      "id": "copisteria"
+    },
+    {
+      "x": 31,
+      "y": 176,
+      "w": 47,
+      "h": 19,
+      "id": "parked-service"
+    },
+    {
+      "x": 203,
+      "y": 67,
+      "w": 19,
+      "h": 47,
+      "id": "delivery-van"
+    },
+    {
+      "x": 202,
+      "y": 245,
+      "w": 26,
+      "h": 6,
+      "id": "plaza-bench"
+    },
+    {
+      "x": 232,
+      "y": 258,
+      "w": 20,
+      "h": 12,
+      "id": "planter"
+    }
+  ],
+  "spawn": {
+    "x": 188,
+    "y": 216
+  },
+  "anchors": {
+    "venue": {
+      "x": 344,
+      "y": 119,
+      "range": 23
+    },
+    "patrulla": {
+      "x": 55,
+      "y": 163,
+      "range": 18,
+      "marker": {
+        "x": 55,
+        "y": 170
+      }
+    },
+    "expedientes": {
+      "x": 403,
+      "y": 119,
+      "range": 18,
+      "marker": {
+        "x": 402,
+        "y": 94
+      }
+    },
+    "policia-cafeteria": {
+      "x": 72,
+      "y": 225,
+      "range": 18
+    },
+    "policia-copisteria": {
+      "x": 390,
+      "y": 211,
+      "range": 18
+    },
+    "map": {
+      "x": 163,
+      "y": 267,
+      "range": 20
+    }
+  },
+  "exits": {
+    "north": {
+      "x": 152,
+      "y": 62,
+      "range": 20
+    },
+    "east": {
+      "x": 441,
+      "y": 160,
+      "range": 20
+    }
+  },
+  "walkers": [
+    {
+      "lo": 250,
+      "hi": 446,
+      "y": 119,
+      "vertical": false
+    },
+    {
+      "lo": 273,
+      "hi": 446,
+      "y": 211,
+      "vertical": false
+    },
+    {
+      "lo": 64,
+      "hi": 127,
+      "x": 109,
+      "vertical": true
+    },
+    {
+      "lo": 144,
+      "hi": 222,
+      "x": 95,
+      "vertical": true
+    }
+  ],
+  "events": [
+    {
+      "x": 91,
+      "y": 164
+    },
+    {
+      "x": 435,
+      "y": 119
+    }
+  ],
+  "cars": [
+    [
+      [
+        139,
+        -22
+      ],
+      [
+        139,
+        175
+      ],
+      [
+        502,
+        175
+      ]
+    ],
+    [
+      [
+        502,
+        144
+      ],
+      [
+        165,
+        144
+      ],
+      [
+        165,
+        -22
+      ]
+    ]
+  ],
+  "consequences": {
+    "witness": {
+      "x": 255,
+      "y": 215
+    },
+    "patrol": {
+      "x": 322,
+      "y": 210
+    }
+  },
+  "regional": {
+    "clue": {
+      "x": 215,
+      "y": 123
+    },
+    "witness": {
+      "x": 194,
+      "y": 88
+    },
+    "authority": {
+      "x": 275,
+      "y": 119
+    },
+    "person": {
+      "x": 241,
+      "y": 119
+    }
+  }
+},hemeroteca:{
   "unitScale": 10,
   "radius": 5,
   "clearance": 8,
@@ -1893,6 +2130,7 @@ window.VTM_URBAN_LAYOUT=(()=>{
  function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
  function drawFallback(c,id){
   const l=byId[id];if(!l)return false;
+  if(id==="policia"){rect(c,0,0,480,300,"#62686c");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,"#303a45");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,"#59616a");rect(c,148,194,30,106,"#8b8b81");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id==="planter"?"#465a48":o.id.includes("bench")?"#795b44":o.id.includes("service")&&o.y===176?"#28394a":o.id==="delivery-van"?"#a2a5a5":"#353e49");c.strokeStyle="#a3a39a";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}for(const [x,y,X,Y]of [[120,0,120,126],[184,0,184,59],[184,107,184,126],[184,126,480,126],[120,126,120,153],[120,190,120,194],[120,194,480,194]]){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle="#c4c0b4";c.lineWidth=1;c.stroke();}rect(c,334,108,20,2,"#d0c3a2");for(const [x,y]of [[72,236],[390,222]]){rect(c,x-10,y-3,20,3,"#b9a78d");rect(c,x-10,y,20,16,"#45474c");rect(c,x-7,y+1,14,10,"#8a775b");}c.save();c.textAlign="center";c.fillStyle="#e0d2ba";c.font="bold 7px Georgia";c.fillText("ARCHIVO POLICIAL",344,80);c.fillText("CAFÉ",72,270);c.fillText("COPIAS",390,260);c.restore();return true;}
   if(id==="bastilla"){rect(c,0,0,480,300,"#343b46");rect(c,12,30,456,260,"#6e6258");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,"#303b46");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,"#79624d");for(const o of l.obstacles){const color=o.id.startsWith("terrace")?"#725b47":o.id==="plaza-planter"?"#4e6550":o.id==="plaza-bench"?"#5d493c":"#332d35";rect(c,o.x,o.y,o.w,o.h,color);c.strokeStyle="#ac9171";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}const curb=[[0,142,216,142],[216,96,216,142],[216,96,332,96],[396,96,480,96],[332,0,332,96],[396,0,396,96],[280,160,480,160],[280,160,280,206],[0,206,160,206],[224,206,280,206],[160,206,160,300],[224,206,224,300]];for(const [x,y,X,Y] of curb){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle="#bdab90";c.lineWidth=1.3;c.stroke();}rect(c,141,122,14,2,"#bba486");for(const x of [324,432]){rect(c,x-9,250,18,4,"#a08c70");rect(c,x-10,254,20,13,"#28242b");rect(c,x-8,254,16,12,x===324?"#65413e":"#415166");rect(c,x-6,254,12,7,"#202027");}c.save();c.font="bold 6px Georgia";c.textAlign="center";c.fillStyle="#ddcbb1";c.fillText("BASTILLE",148,85);c.fillText("LE VERRE FÊLÉ",324,280);c.fillText("STUDIO",432,280);c.restore();return true;}
   if(id==="tuneles"){rect(c,0,0,480,300,"#141e24");for(const p of l.passages)rect(c,p.x,p.y,p.w,p.h,"#53625d");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id==="drain-channel"?"#254f48":o.id==="pump-island"?"#625849":"#27332f");c.strokeStyle="#87907a";c.lineWidth=.65;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}for(let y=4;y<62;y+=6)rect(c,288,y,44,1.4,"#aca48a");for(let x=4;x<48;x+=6)rect(c,x,139,1.4,42,"#aca48a");for(let y=264;y<298;y+=5)rect(c,202,y,43,1.4,"#aca48a");for(const [x,y,w]of [[94,126,16],[214,126,16],[364,146,20]])rect(c,x,y,w,2,"#c2aa7f");c.save();c.textAlign="center";c.font="bold 7px Georgia";c.fillStyle="#dfcba7";c.fillText("ALMACÉN",102,118);c.fillText("TALLER",222,118);c.fillText("ACCESO",374,139);c.restore();return true;}
   if(id==="passy"){rect(c,0,0,480,300,"#333a43");rect(c,12,32,456,258,"#6b6a65");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,"#303844");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,"#55634a");rect(c,83,180,25,14,"#95856d");for(const o of l.obstacles){const color=o.id.startsWith("fence")?"#27332b":o.id.startsWith("hedge")?"#415541":o.id==="fountain"?"#536c6d":"#302b2e";rect(c,o.x,o.y,o.w,o.h,color);if(!o.id.startsWith("fence")){c.strokeStyle="#9f8f78";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}}for(const [x,y,w,h]of [[130,134,350,2],[202,204,278,2],[128,136,2,68],[130,204,8,2],[136,206,2,94],[202,206,2,94]])rect(c,x,y,w,h,"#b7a48b");c.save();c.textAlign="center";c.font="bold 8px Georgia";c.fillStyle="#e4d2af";c.fillText("RÉSIDENCE",145,91);c.fillText("ANTIQUITÉS",345,91);c.fillText("CONCIERGERIE",353,260);c.restore();rect(c,139,116,12,2,"#c6b28a");rect(c,86,116,12,2,"#c6b28a");rect(c,339,116,12,2,"#c6b28a");rect(c,340,222,26,24,"#574b3b");rect(c,343,220,20,2,"#bda98a");return true;}
