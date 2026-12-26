@@ -9,9 +9,11 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
 (async()=>{
  const browser=await chromium.launch({headless:true}),results=[],errors=[];
  try{
-  const context=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:"reduce",hasTouch:true});
+  const context=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:"reduce",hasTouch:true,isMobile:true});
   const page=await context.newPage();
   page.on("pageerror",e=>errors.push(String(e)));
+  const cdp=await context.newCDPSession(page);
+  await cdp.send("Network.enable");await cdp.send("Network.setCacheDisabled",{cacheDisabled:true});
   await page.goto(origin,{waitUntil:"load"});
   await page.evaluate(saveKey=>{
    const d=window.VTM_DATA;
@@ -29,6 +31,7 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
    localStorage.setItem(saveKey,JSON.stringify(game));
   },key);
   await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();
+  if(await page.evaluate(()=>!!window.VTM_NOIR_BACKPLATE))await page.waitForFunction(()=>window.VTM_NOIR_BACKPLATE.status()==="ready",null,{timeout:12000});
   const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
   // Toggle FX to compare the expensive scene with ambient effects enabled.
   if(await page.locator("#visualEffectsBtn").getAttribute("aria-pressed")==="false")await page.locator("#visualEffectsBtn").click();
@@ -63,8 +66,27 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
    const dist=p=>Math.hypot(p.x-target.x,p.y-target.y);
    assert.equal(after.scene,"district");assert.equal(after.district,"stjuly");
    assert.ok(dist(after)<Math.max(14,dist(before)-5),"El pointer no se acercó al destino tras resize: "+v.name+" "+JSON.stringify({before:[before.x,before.y],after:[after.x,after.y],target}));
+   await world.scrollIntoViewIfNeeded();
+   await page.screenshot({path:"rework-"+v.name+".png"});
+   await world.screenshot({path:"rework-"+v.name+"-canvas.png"});
    results.push({viewport:v,canvas:{width:box.width,height:box.height},target,end:{x:after.x,y:after.y},...perf});
   }
+  // Instrument only this isolated browser; measure actual draw calls when
+  // navigating to title and when resuming.
+  await page.evaluate(()=>{
+   const proto=CanvasRenderingContext2D.prototype,original=proto.drawImage;
+   window.__qaCanvasDraws=0;
+   proto.drawImage=function(...args){if(this.canvas.id==="world")window.__qaCanvasDraws++;return original.apply(this,args);};
+  });
+  await page.waitForTimeout(400);
+  assert.ok(await page.evaluate(()=>window.__qaCanvasDraws)>0,"El mundo activo debe dibujarse.");
+  await page.locator("#titleBtn").click();await page.locator("#welcome").waitFor({state:"visible"});
+  const stopped=await page.evaluate(()=>window.__qaCanvasDraws);
+  await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(()=>window.__qaCanvasDraws),stopped,"El menú no debe mantener render activo");
+  await page.locator("#continueGame").click();await page.waitForTimeout(400);
+  assert.ok(await page.evaluate(()=>window.__qaCanvasDraws)>stopped,"Reanudar debe dibujar el mundo");
+  console.log("OK: el menú detiene el renderer y continuar lo reactiva");
   assert.equal(errors.length,0,errors.join("\n"));
   fs.writeFileSync("browser-rework-probe.json",JSON.stringify({scope:"CI Chromium local, isolated profile; 10s per viewport, observed frame intervals",result:"passed",results,errors},null,2)+"\n");
   console.log("REWORK PROBE "+JSON.stringify(results));

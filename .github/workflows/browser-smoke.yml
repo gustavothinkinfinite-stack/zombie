@@ -49,4 +49,5 @@ jobs:
             browser-smoke-failure.png
             paris-map-preview.png
             browser-rework-probe.json
+            rework-*.png
           if-no-files-found: warn
