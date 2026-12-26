@@ -3,7 +3,7 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
-for(const file of ["vtm-case-interiors.js","vtm-physics.js","vtm-elizabeth.js","vtm-tactics.js"]){
+for(const file of ["vtm-case-interiors.js","vtm-physics.js","vtm-npcs.js","vtm-arcs.js","vtm-elizabeth.js","vtm-tactics.js"]){
  vm.runInNewContext(fs.readFileSync(path.join(root,file),"utf8"),{window},{filename:file});
 }
 const CI=window.VTM_CASE_INTERIORS,P=window.VTM_PHYSICS,E=window.VTM_ELIZABETH,T=window.VTM_TACTICS;
@@ -33,7 +33,7 @@ test("interiores dibujables y alcanzables con colisiones",()=>{
   assert.equal(CI.nearest({scene:id,x:p.start.x,y:p.start.y}).id,"exit");
  }
 });
-const fresh=()=>({clock:{night:1},scene:"venue",venue:"passy",elizabeth:null,story:{xp:0,totalXp:0},factions:{},history:[]});
+const fresh=()=>({clock:{night:1,minutes:1320},scene:"venue",venue:"passy",x:130,y:143,mechanics:{health:7},elizabeth:null,story:{xp:0,totalXp:0},factions:{},history:[]});
 test("el expediente ofrece entrada al apartamento sin abrir el garaje antes de tiempo",()=>{
  const g=fresh(),menus=[];
  E.bind({getGame:()=>g,ask:(title,text,options)=>{menus.push(options)},enterInterior:id=>{g.scene=id}});
@@ -52,7 +52,7 @@ test("refugio requiere pruebas, y Bapthiste tiene combate individual",()=>{
  E.bind({getGame:()=>g,ask:(title,text,options)=>menus.push(options)});
  E.start(g);g.venue="bastilla";E.menu();
  assert.ok(menus.at(-1).find(c=>c.label.includes("refugio")).disabled);
- for(const id of ["mathieu","garage","john","police"])assert.equal(E.attempt(g,id,true).success,true);
+ for(const [id,venue] of [["mathieu","saintdenis"],["garage","saintdenis"],["john","passy"],["police","policia"]]){g.venue=venue;assert.equal(E.attempt(g,id,true).success,true,id);}g.venue="bastilla";
  E.menu();assert.equal(menus.at(-1).find(c=>c.label.includes("refugio")).disabled,false);
  assert.equal(T.ENEMIES.bapthiste.name,"Bapthiste, Brujah rebelde");
  assert.ok(T.ENEMIES.bapthiste.health>=8);
