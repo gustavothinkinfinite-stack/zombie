@@ -324,6 +324,65 @@ window.VTM_STORY=(()=>{
   if(category==="Voluntad")return cur;
   return null;
  }
+ // Agenda nocturna opcional: comprometer tiempo y Voluntad para una acción
+ // concreta, nunca experiencia ni una ventaja transferible. Caduca al alba.
+ function nightMinutesRemaining(g){
+  const m=Number(g?.clock?.minutes);if(!Number.isFinite(m))return 0;
+  return Math.max(0,(m>=1080?1800:360)-m);
+ }
+ function nightIntent(g){
+  const p=g?.story?.nightIntent;
+  return p&&p.night===g?.clock?.night&&typeof p.key==="string"?p:null;
+ }
+ function nightChoices(g){
+  if(!g?.character||!g.clock||!["house","study","quarters"].includes(g.scene)||g.combat?.active||!(g.mechanics?.health>0)||initialDisciplinesPending(g)||!(g.mechanics?.will>=1)||nightIntent(g)||nightMinutesRemaining(g)<30)return[];
+  const out=[];
+  if(g.activeQuest==="archivos"&&!g.readyReport&&!g.arc?.outcome){
+   const src=window.VTM_CONTENT?.investigation?.sources||{};
+   for(const id of Array.isArray(g.arc?.clues)?g.arc.clues:[]){const f=g.arc.findings?.[id];if(f?.quality!=="verified"&&f?.night!==g.clock.night&&src[id])
+    out.push({key:"source:"+id,label:"Preparar el contraste de "+src[id].name,minutes:25,will:1,description:"Un dado adicional en el próximo intento de esta fuente, sólo esta noche."});}
+  }
+  if(g.parkerPolitics?.processed){
+   const c=window.VTM_PARKER_POLITICS?.closureStatus?.(g);
+   if(c&&["john","court"].includes(c.stage)&&g.clock.night>=g.parkerPolitics.closure.dueNight&&!c.attempted)
+    out.push({key:"parker:"+c.stage,label:c.stage==="john"?"Preparar la explicación a John":"Preparar la presentación ante la Guardiana",minutes:20,will:1,description:"Un dado adicional en la conversación o presentación prevista. No modifica el dictamen."});
+  }
+  if(g.conspiracy?.started&&!g.conspiracy.ending){
+   const C=window.VTM_CONSPIRACY;
+   for(const lead of C?.LEADS||[]){
+    if(!g.conspiracy.clues?.[lead.id]?.confirmed||g.conspiracy.credits?.["witness:"+lead.id]||["protected","pressured"].includes(g.conspiracy.witnessDecisions?.[lead.id]?.status)||g.conspiracy.witnessDecisions?.[lead.id]?.night===g.clock.night)continue;
+    if(!lead.faction)continue;
+    out.push({key:"witness:"+lead.id,label:"Preparar garantías para "+lead.title,minutes:25,will:1,description:"Un dado adicional en la protección ordinaria de esa fuente. No compra su consentimiento."});
+   }
+  }
+  return out;
+ }
+ function selectNightIntent(g,key){
+  const p=nightChoices(g).find(x=>x.key===key);if(!p)return null;
+  const s=init(g);g.mechanics.will-=p.will;
+  s.nightIntent={night:g.clock.night,key,label:p.label,used:false,minutes:p.minutes,will:p.will};
+  s.history.unshift({night:g.clock.night,planning:p.label});
+  return p;
+ }
+ function nightBonus(g,key){const p=nightIntent(g);return p?.key===key&&!p.used?1:0;}
+ function consumeNightBonus(g,key){
+  const p=nightIntent(g);if(p?.key!==key||p.used)return 0;
+  p.used=true;return 1;
+ }
+ function nightSnapshot(g){
+  return {night:g.clock.night,blood:Number(g.mechanics?.blood)||0,will:Number(g.mechanics?.will)||0,health:Number(g.mechanics?.health)||0,exposure:Number(g.exposure)||0,xp:Number(g.story?.xp)||0,
+   overdue:(Array.isArray(g.politics?.debts)?g.politics.debts:[]).filter(d=>d.status==="open"&&d.overdue).length,
+   unused:nightIntent(g)&&!nightIntent(g).used?nightIntent(g).label:null};
+ }
+ function nightTransition(g,before){
+  if(!before||g.clock.night<=before.night)return null;
+  const after=nightSnapshot(g),fields=[["blood","Vitae"],["will","Voluntad"],["health","Salud"],["exposure","Exposición"],["xp","PX"]],changes=[];
+  for(const [k,label] of fields)if((k!=="blood"||g.embraced)&&before[k]!==after[k])changes.push(label+" "+before[k]+"→"+after[k]);
+  if(after.overdue>before.overdue)changes.push("Nuevas obligaciones vencidas: "+(after.overdue-before.overdue));
+  if(before.unused)changes.push("Tu preparación caducó sin utilizarse: "+before.unused);
+  const message="Noche "+g.clock.night+" · "+(changes.length?changes.join(" · "):"sin cambios nuevos en las reservas registradas.");
+  const s=init(g);s.nightReport={night:g.clock.night,message};return message;
+ }
  // El primer expediente distingue reunir de contrastar. No crea nuevas
  // fuentes ni recompensa reintentos. Los horarios se consultan, no se alteran.
  function earlySourceReason(g,id){
@@ -554,5 +613,5 @@ window.VTM_STORY=(()=>{
   if(!roll.success)g.mechanics.will=Math.max(0,g.mechanics.will-1);
   return {roll,afraid:!roll.success};
  }
- return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,earlySourceReason,earlySourcePaths,recordEarlySource,earlyObjectives,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
+ return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,nightMinutesRemaining,nightIntent,nightChoices,selectNightIntent,nightBonus,consumeNightBonus,nightSnapshot,nightTransition,earlySourceReason,earlySourcePaths,recordEarlySource,earlyObjectives,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
 })();

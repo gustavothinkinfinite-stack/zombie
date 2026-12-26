@@ -397,10 +397,11 @@ window.VTM_ELIZABETH=(()=>{
    john:"John Winthrop escucha que el expediente ha avanzado. Las contradicciones no borran su sanción del Elíseo ni prueban automáticamente su inocencia. Podés explicarle los límites del dossier o escuchar su posición.",
    court:"El informe conserva su dictamen original. La Guardiana puede recibir el cierre administrativo y sus garantías, o podés conservar tu registro en el refugio. No se solicita otra sentencia ni se modifica la investigación del homicidio."};
   for(const o of P.closureOptions(g)){
-   const forecast=o.attr?api.forecast?.(o.attr,o.skill,o.difficulty,0):null;
+   const target="parker:"+status.stage,bonus=o.attr?(window.VTM_STORY?.nightBonus?.(g,target)||0):0;
+   const forecast=o.attr?api.forecast?.(o.attr,o.skill,o.difficulty,bonus):null;
    opts.push({label:o.label+(o.attr?" · "+o.attr+" + "+o.skill+" (dif. "+o.difficulty+")":"")+" · "+o.minutes+" min"+(forecast?" · "+forecast:""),action:()=>{
     if(get()!==g||g.clock.night!==night||g.parkerPolitics!==s||!P.closureOptions(g).some(x=>x.id===o.id))return;
-    const r=P.resolveClosure(g,o.id,o.attr?api.roll(o.attr,o.skill,o.difficulty):null);if(!r)return;
+    const r=P.resolveClosure(g,o.id,o.attr?api.roll(o.attr,o.skill,o.difficulty,window.VTM_STORY?.consumeNightBonus?.(g,target)||0):null);if(!r)return;
     api.advance(r.minutes);refresh(r.message);
     api.ask("EP/47 · Consecuencias",r.message,[{label:"Volver al expediente",action:menu}],"CIERRE DE LA INVESTIGACIÓN");
    }});

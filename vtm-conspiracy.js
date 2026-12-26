@@ -342,7 +342,7 @@ window.VTM_CONSPIRACY=(()=>{
   const key="witness:"+id,reason=witnessDecisionReason(g,id);if(reason)return {error:reason};
   const trust=Number(s.witnesses[lead.witness]?.trust)||0;
   const roll=bridge?.roll?.(choice==="protect"?"Carisma":"Manipulación",
-   choice==="protect"?"Empatía":"Intimidación",choice==="protect"?clamp(6+(trust<0?1:trust>=2?-1:0),5,7):7)||{success:false,dice:[]};
+   choice==="protect"?"Empatía":"Intimidación",choice==="protect"?clamp(6+(trust<0?1:trust>=2?-1:0),5,7):7,choice==="protect"?(window.VTM_STORY?.consumeNightBonus?.(g,"witness:"+id)||0):0)||{success:false,dice:[]};
   const terminal=choice==="pressure"||roll.success;
   if(terminal)s.credits[key]=true;
   s.witnessDecisions[id]={status:choice==="pressure"?"pressured":roll.success?"protected":"retry",night:g.clock.night};
@@ -523,7 +523,7 @@ window.VTM_CONSPIRACY=(()=>{
       action:()=>investigate(g,lead.id,"witness")});
     }
     if(proved&&at(g,lead.place)&&!witnessDecisionReason(g,lead.id)){
-     opts.push({label:"Proteger una fuente · "+lead.title,action:()=>protect(g,lead.id,"protect")});
+     opts.push({label:"Proteger una fuente · "+lead.title+(window.VTM_STORY?.nightBonus?.(g,"witness:"+lead.id)?" · preparación +1 dado":""),action:()=>protect(g,lead.id,"protect")});
      opts.push({label:"Presionar a la fuente · "+lead.title,action:()=>protect(g,lead.id,"pressure")});
     }
    }
@@ -558,7 +558,7 @@ window.VTM_CONSPIRACY=(()=>{
       body+="✓ "+lead.title+" · "+lead.place+" · "+(decision?.status==="retry"?"protección pendiente de nuevo intento":"testigo disponible para proteger")+"\n";
      }
      if(proved&&here&&!witnessDecisionReason(g,lead.id)){
-      opts.push({label:"Proteger una fuente anterior · "+lead.title,action:()=>protect(g,lead.id,"protect")});
+      opts.push({label:"Proteger una fuente anterior · "+lead.title+(window.VTM_STORY?.nightBonus?.(g,"witness:"+lead.id)?" · preparación +1 dado":""),action:()=>protect(g,lead.id,"protect")});
       opts.push({label:"Presionar a una fuente anterior · "+lead.title,action:()=>protect(g,lead.id,"pressure")});
      }
     }

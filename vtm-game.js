@@ -426,6 +426,7 @@
   if(CONSP)CONSP.tick(game);
  }
  function advanceClock(amount){
+   const before=ST.nightSnapshot?.(game);
    game.clock.minutes+=Math.max(0,Math.round(amount));
    if(game.clock.minutes>=1440)game.clock.minutes-=1440;
    // El prototipo sólo representa actividad nocturna; se omiten las horas de sol.
@@ -440,16 +441,18 @@
    }
    if(CITY)CITY.tick(game);
    processReactiveNight();
+   const transition=ST.nightTransition?.(game,before);if(transition)log(transition);
    hud();save();
  }
  function restUntilTomorrow(){
    if(game&&ST.initialDisciplinesPending(game)){disciplineCeremony();return;}
    if(!game||!["house","study","quarters"].includes(game.scene)){notice("Regresá a tu refugio para descansar.");return;}
    const due=POL.agenda?.(game).filter(x=>x.kind==="debt"&&x.remaining<=0&&!x.overdue)||[];
-   const cautions=(game.embraced?" Al despertar consumirás un punto de Vitae si disponés de él.":" El reposo en el refugio puede aliviar una herida contundente.")+(due.length?" Si descansás ahora quedarán vencidas obligaciones con "+due.map(x=>x.name).join(", ")+".":"");
+   const unused=ST.nightIntent?.(game);const cautions=(game.embraced?" Al despertar consumirás un punto de Vitae si disponés de él.":" El reposo en el refugio puede aliviar una herida contundente.")+(due.length?" Si descansás ahora quedarán vencidas obligaciones con "+due.map(x=>x.name).join(", ")+".":"")+(unused&&!unused.used?" Tu preparación de esta noche caducará sin utilizarse.":"");
    askMenu("Descansar hasta la próxima noche",
      "Podés retirarte al refugio y dejar pasar las horas de luz. Los personajes de París continuarán sus actividades. Algunas relaciones podrán cambiar durante tu ausencia."+cautions,
      [{label:"Descansar y avanzar una noche",action:()=>{
+       const before=ST.nightSnapshot?.(game);
        if(M.ghoulRest(game))log("El reposo del ghoul alivió una herida contundente.");
        if(CITY)CITY.tick(game,true);
        processReactiveNight(true);
@@ -458,8 +461,9 @@
        processReactiveNight();
        M.nextNight(game);const stipend=ECON.nextNight(game);if(stipend)log("Recursos: ingresos nocturnos +"+stipend+" €.");processContactNight();processPoliticalNight();
        log("Descansaste hasta el inicio de la noche "+game.clock.night+".");
+       const transition=ST.nightTransition?.(game,before);if(transition)log(transition);
        hud();save();
-       notice("Comienza una nueva noche en París.");
+       notice(transition||"Comienza una nueva noche en París.");
      }},
       {label:"Todavía no",action:()=>{}}],"PASO DEL TIEMPO");
  }
@@ -471,6 +475,7 @@
    const plan=A.waitPlan?.(npc.id,game.clock);
    if(!plan||plan.present){meetNPC(npc);return;}
    // Esperar por una cita del día siguiente completa la noche una sola vez.
+   const before=ST.nightSnapshot?.(game);
    if(plan.nextNight){
      if(CITY)CITY.tick(game,true);
      processReactiveNight(true);
@@ -485,6 +490,7 @@
      if(stipend)log("Recursos: ingresos nocturnos +"+stipend+" €.");
      processContactNight();processPoliticalNight();
    }
+   const transition=ST.nightTransition?.(game,before);if(transition)log(transition);
    log("Esperaste hasta que "+npc.name+" regresara al lugar.");
    hud();save();meetNPC(npc);
  }
@@ -854,11 +860,30 @@
    hud();save();
    traitsResult("Fuerza de Voluntad",{description:"Concentrás tu determinación: ganaste dos ventajas de preparación aplicables a próximas tiradas."},null);
  }
+ function nightPlanMenu(){
+  const owner=game,night=game.clock.night,m=M.init(game),current=ST.nightIntent?.(game),choices=[];
+  const pending=ST.nightChoices?.(game)||[];
+  for(const p of pending)choices.push({label:p.label+" · "+p.minutes+" min · "+p.will+" Voluntad",action:()=>{
+   if(game!==owner||game.clock.night!==night)return;
+   const result=ST.selectNightIntent(game,p.key);if(!result)return;
+   log(result.label+". "+result.description);advanceClock(result.minutes);hud();save();nightPlanMenu();
+  }});
+  if(game.embraced&&["paris","venue"].includes(game.scene)&&m.blood<10&&!M.used(game,"hunt:"+(game.venue||game.scene))&&!VITAE?.feedingRestriction(game))choices.push({label:"Priorizar alimentación · consultar la caza",action:traitsHunt});
+  if(game.embraced&&(POL.agenda?.(game)||[]).some(r=>r.kind==="debt"))choices.push({label:"Revisar las obligaciones políticas",action:POLUI.ledger});
+  if(ST.trainingPlan?.(game))choices.push({label:"Revisar el aprendizaje pendiente",action:SU.disciplineProgress});
+  if(["house","study","quarters"].includes(game.scene))choices.push({label:"Terminar la noche en el refugio",action:restUntilTomorrow});
+  choices.push({label:"Seguir explorando",action:()=>{}});
+  const remaining=ST.nightMinutesRemaining?.(game)||0;
+  const debts=(POL.agenda?.(game)||[]).filter(r=>r.kind==="debt"&&r.remaining<=0).map(r=>r.name);
+  const notes=[game.embraced?"Vitae "+m.blood+"/10: el despertar consume 1 si está disponible.":"Ghoul: descansar puede aliviar daño contundente.","Voluntad "+m.will+" · Salud "+m.health+"/7 · "+remaining+" min hasta el alba.",debts.length?"Obligaciones urgentes: "+debts.join(", ")+".":"",current?(current.used?"Preparación utilizada: ":"Preparación elegida: ")+current.label+".":"Desde el refugio podés preparar una acción específica pendiente si disponés de tiempo y Voluntad. No es obligatorio."];
+  askMenu("Prioridades de esta noche",notes.filter(Boolean).join("\\n\\n")+(game.story?.nightReport?"\\n\\nÚltimo despertar: "+game.story.nightReport.message:""),choices,"AGENDA NOCTURNA");
+ }
  function traitsMenu(){
    if(!game)return;
    if(ST.initialDisciplinesPending(game)){disciplineCeremony();return;}
    if(game.combat?.active){TACTUI.battleMenu();return;}
    const m=M.init(game),choices=[
+     {label:"Prioridades de esta noche",action:nightPlanMenu},
      ...(ELI?[{label:"Expediente Elizabeth Parker · investigación principal",action:ELI.menu}]:[]),
      ...(HCASE?.unlocked(game)?[{label:"Caso 03 · Los cazadores de la noche · investigación",action:HCASE.menu}]:[]),
      ...(CITY?[{label:"París nocturno · sucesos, tránsito y horarios comerciales",action:()=>askMenu("Pulso de la ciudad",CITY.bulletin(game),[{label:"Continuar",action:()=>{}}],"ACTIVIDAD NOCTURNA")}]:[]),
@@ -1690,11 +1715,12 @@
   if(reason){askMenu(source.name,reason,[{label:"Regresar",action:()=>{}}],"EXPEDIENTE");return;}
   const owner=game,night=game.clock.night,paths=ST.earlySourcePaths(game,location.id),choices=[];
   for(const p of paths){
-   const profile=diceProfile(JSON.parse(JSON.stringify(game)),p.attr,p.skill);
+   const intentBonus=ST.nightBonus?.(game,"source:"+location.id)||0;
+   const profile=diceProfile(JSON.parse(JSON.stringify(game)),p.attr,p.skill,intentBonus);
    const probability=Math.round(M.huntForecast(profile.count,p.difficulty,3).success*100);
    choices.push({label:p.label+" · "+p.attr+" + "+p.skill+" (dif. "+p.difficulty+") · "+profile.count+" dados · "+probability+"% · "+p.minutes+" min",action:()=>{
     if(game!==owner||game.clock.night!==night||!ST.earlySourcePaths(game,location.id).some(x=>x.id===p.id))return;
-    const roll=dicePool(p.attr,p.skill,p.difficulty);
+    const roll=dicePool(p.attr,p.skill,p.difficulty,ST.consumeNightBonus?.(game,"source:"+location.id)||0);
     rememberClue(location.id,roll.success,roll.success?source.success:source.failure,roll,p.id);
    }});
   }
@@ -2505,6 +2531,7 @@
   const root=$("journalDetail");root.innerHTML="";
   const p=document.createElement("p");p.textContent="Domitor: "+D.clans[game.character.clan].master+" · Aprecio: "+game.appreciation+"/100 · Encargos completados: "+game.questIndex+" · Estado: "+(game.embraced?"Vástago":"Ghoul");root.appendChild(p);
   const priorities=document.createElement("p");priorities.textContent="Prioridad de esta noche: "+domitorObjective()+" "+(ST.noviceGuidance?.(game)||"");root.appendChild(priorities);
+  const nightEntry=document.createElement("p");nightEntry.textContent="Agenda nocturna: "+(ST.nightIntent?.(game)?.label||"sin preparación elegida")+(game.story?.nightReport?" · "+game.story.nightReport.message:"");root.appendChild(nightEntry);const agendaButton=document.createElement("button");agendaButton.textContent="Consultar prioridades nocturnas";agendaButton.addEventListener("click",()=>{$("journalModal").classList.add("hidden");nightPlanMenu();});root.appendChild(agendaButton);
   const early=ST.earlyObjectives?.(game);if(early){const optional=document.createElement("p");optional.textContent="Opcional · "+early.optional;root.appendChild(optional);if(game.scene==="venue"&&game.activeQuest==="archivos"&&!ST.earlySourceReason(game,game.venue)){const field=document.createElement("button");field.textContent="Consultar la fuente de este lugar";field.addEventListener("click",()=>{$("journalModal").classList.add("hidden");researchLead(D.locations.find(x=>x.id===game.venue));});root.appendChild(field);}if(game.scene==="venue"&&game.venue==="hemeroteca"&&early.total>=2){const talk=document.createElement("button");talk.textContent="Hablar con Dupont o consultar su horario";talk.addEventListener("click",()=>{$("journalModal").classList.add("hidden");confrontDupont();});root.appendChild(talk);}}
   if(ST.mentorGuidance?.(game)){const mentor=document.createElement("p");mentor.textContent=ST.mentorGuidance(game);root.appendChild(mentor);}
   if(ST.developmentGuidance?.(game)){const development=document.createElement("p");development.textContent=ST.developmentGuidance(game);root.appendChild(development);const learn=document.createElement("button");learn.textContent="Consultar aprendizaje pendiente";learn.addEventListener("click",()=>{$("journalModal").classList.add("hidden");SU.disciplineProgress?.();});root.appendChild(learn);}
