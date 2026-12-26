@@ -1,0 +1,256 @@
+{
+  "sourceCommit": "99c9009ab980175bdfa1e56b9dc379aa281b381a",
+  "artCheckpoint": "6264eb6157d17c1500bc566e5cadd2b86d283da6",
+  "purpose": "Planning only; not narrative order, runtime or integrated QA. Source IDs from existing code.",
+  "districts": [
+    {
+      "id": "passy",
+      "neighbors": {
+        "east": "stjuly",
+        "south": "hemeroteca"
+      },
+      "geometry": "prepared-inactive-P1A-P2",
+      "venue": "venue:passy",
+      "npc": "marcus",
+      "roles": [
+        "workfield",
+        "display",
+        "npc",
+        "exit"
+      ],
+      "shops": [
+        "passy-anticuario",
+        "passy-conserjeria"
+      ]
+    },
+    {
+      "id": "stjuly",
+      "neighbors": {
+        "west": "passy",
+        "east": "elysee",
+        "south": "bastilla"
+      },
+      "geometry": "pictorial-legacy",
+      "venue": "venue:stjuly",
+      "npc": "isabelle",
+      "shops": [
+        "stjuly-floristeria",
+        "stjuly-cafe"
+      ]
+    },
+    {
+      "id": "elysee",
+      "neighbors": {
+        "west": "stjuly",
+        "south": "saintdenis"
+      },
+      "geometry": "pictorial-legacy",
+      "venue": "venue:elysee",
+      "npc": "guardiana",
+      "shops": [
+        "elysee-galeria",
+        "elysee-notaria"
+      ]
+    },
+    {
+      "id": "hemeroteca",
+      "neighbors": {
+        "north": "passy",
+        "east": "bastilla",
+        "south": "policia"
+      },
+      "geometry": "measured-C11-C14",
+      "venue": "venue:hemeroteca",
+      "npc": "dupont",
+      "shops": [
+        "hemeroteca-libreria",
+        "hemeroteca-encuadernacion"
+      ],
+      "caseInteriors": [
+        "case-apartment"
+      ]
+    },
+    {
+      "id": "bastilla",
+      "neighbors": {
+        "north": "stjuly",
+        "east": "saintdenis",
+        "south": "tuneles",
+        "west": "hemeroteca"
+      },
+      "geometry": "pictorial-legacy",
+      "venue": "venue:bastilla",
+      "npc": "lucien",
+      "shops": [
+        "bastilla-bar",
+        "bastilla-estudio"
+      ],
+      "caseInteriors": [
+        "case-hideout"
+      ]
+    },
+    {
+      "id": "saintdenis",
+      "neighbors": {
+        "north": "elysee",
+        "west": "bastilla"
+      },
+      "geometry": "pictorial-legacy",
+      "venue": "venue:saintdenis",
+      "npc": "john",
+      "shops": [
+        "saintdenis-lavanderia",
+        "saintdenis-reparaciones"
+      ],
+      "caseInteriors": [
+        "case-garage"
+      ]
+    },
+    {
+      "id": "policia",
+      "neighbors": {
+        "north": "hemeroteca",
+        "east": "tuneles"
+      },
+      "geometry": "pictorial-legacy",
+      "venue": "venue:policia",
+      "npc": "archivista",
+      "shops": [
+        "policia-cafeteria",
+        "policia-copisteria"
+      ]
+    },
+    {
+      "id": "tuneles",
+      "neighbors": {
+        "north": "bastilla",
+        "west": "policia"
+      },
+      "geometry": "pictorial-legacy",
+      "venue": "venue:tuneles",
+      "npc": "ingrid",
+      "shops": [
+        "tuneles-almacen",
+        "tuneles-electronica"
+      ]
+    }
+  ],
+  "routeGroups": [
+    {
+      "id": "central-investigation",
+      "districts": [
+        "policia",
+        "stjuly",
+        "hemeroteca"
+      ],
+      "source": "vtm-content.js:investigation.sources"
+    },
+    {
+      "id": "public-pressure",
+      "districts": [
+        "tuneles",
+        "saintdenis",
+        "policia"
+      ],
+      "source": "vtm-hunters-case.js:scenes"
+    },
+    {
+      "id": "personal-arcs",
+      "pairs": [
+        [
+          "tuneles",
+          "policia"
+        ],
+        [
+          "bastilla",
+          "saintdenis"
+        ],
+        [
+          "stjuly",
+          "passy"
+        ]
+      ],
+      "source": "vtm-arcs.js:personal"
+    },
+    {
+      "id": "conspiracy",
+      "acts": [
+        [
+          "policia",
+          "hemeroteca",
+          "stjuly",
+          "tuneles"
+        ],
+        [
+          "tuneles",
+          "bastilla",
+          "stjuly",
+          "saintdenis"
+        ],
+        [
+          "passy",
+          "hemeroteca",
+          "policia",
+          "stjuly"
+        ]
+      ],
+      "source": "vtm-conspiracy.js:LEADS"
+    },
+    {
+      "id": "elizabeth",
+      "districts": [
+        "passy",
+        "hemeroteca",
+        "policia",
+        "elysee",
+        "saintdenis",
+        "bastilla",
+        "tuneles"
+      ],
+      "caseInteriors": [
+        "case-apartment",
+        "case-garage",
+        "case-hideout"
+      ],
+      "source": "vtm-elizabeth.js, vtm-case-interiors.js"
+    }
+  ],
+  "localCases": [
+    {
+      "id": "entregas",
+      "shops": [
+        "passy-conserjeria",
+        "stjuly-floristeria",
+        "saintdenis-lavanderia",
+        "tuneles-almacen"
+      ]
+    },
+    {
+      "id": "papeles",
+      "shops": [
+        "hemeroteca-libreria",
+        "hemeroteca-encuadernacion",
+        "policia-copisteria",
+        "elysee-notaria"
+      ]
+    },
+    {
+      "id": "vehiculos",
+      "shops": [
+        "stjuly-cafe",
+        "saintdenis-reparaciones",
+        "policia-cafeteria",
+        "bastilla-bar"
+      ]
+    },
+    {
+      "id": "objetos",
+      "shops": [
+        "passy-anticuario",
+        "elysee-galeria",
+        "bastilla-estudio",
+        "tuneles-electronica"
+      ]
+    }
+  ]
+}

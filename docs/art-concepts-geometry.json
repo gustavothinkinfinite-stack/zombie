@@ -1,0 +1,323 @@
+{
+  "status": "proposed-only",
+  "layouts": {
+    "tuneles": {
+      "unitScale": 36,
+      "radius": 8,
+      "clearance": 11,
+      "bounds": {
+        "x": 17,
+        "y": 42,
+        "w": 446,
+        "h": 243
+      },
+      "spawn": {
+        "x": 240,
+        "y": 247
+      },
+      "door": {
+        "x": 240,
+        "y": 278,
+        "width": 34,
+        "range": 24
+      },
+      "exitApproach": {
+        "x": 240,
+        "y": 267
+      },
+      "title": "Túneles Nosferatu",
+      "palette": [
+        "#243036",
+        "#40554f",
+        "#667673",
+        "#baa16e",
+        "#805b43"
+      ],
+      "obstacles": [
+        {
+          "id": "wet-channel",
+          "x": 17,
+          "y": 42,
+          "w": 48,
+          "h": 243
+        },
+        {
+          "id": "pipe-gallery",
+          "x": 425,
+          "y": 42,
+          "w": 38,
+          "h": 243
+        },
+        {
+          "id": "maintenance-register",
+          "x": 93,
+          "y": 82,
+          "w": 93,
+          "h": 34
+        },
+        {
+          "id": "maintenance-chair",
+          "x": 122,
+          "y": 58,
+          "w": 25,
+          "h": 24
+        },
+        {
+          "id": "pump-bank",
+          "x": 322,
+          "y": 56,
+          "w": 81,
+          "h": 56
+        },
+        {
+          "id": "terminal-bench",
+          "x": 330,
+          "y": 140,
+          "w": 70,
+          "h": 30
+        },
+        {
+          "id": "storage-crates",
+          "x": 95,
+          "y": 206,
+          "w": 68,
+          "h": 43
+        },
+        {
+          "id": "sealed-service-cabinet",
+          "x": 350,
+          "y": 224,
+          "w": 65,
+          "h": 32
+        }
+      ],
+      "anchors": {
+        "workfield": {
+          "x": 139,
+          "y": 128,
+          "range": 30,
+          "marker": {
+            "x": 176,
+            "y": 100
+          }
+        },
+        "display": {
+          "x": 365,
+          "y": 182,
+          "range": 30,
+          "marker": {
+            "x": 392,
+            "y": 151
+          }
+        },
+        "npc": {
+          "x": 240,
+          "y": 104,
+          "range": 32
+        }
+      },
+      "npc": {
+        "x": 240,
+        "y": 104
+      },
+      "purpose": "Industrial service bay: maintenance records at left; terminal at right; Ingrid independently visible; wet-channel and pipe gallery are blocked, not fake passages."
+    },
+    "elysee": {
+      "unitScale": 36,
+      "radius": 8,
+      "clearance": 11,
+      "bounds": {
+        "x": 17,
+        "y": 42,
+        "w": 446,
+        "h": 243
+      },
+      "spawn": {
+        "x": 240,
+        "y": 247
+      },
+      "door": {
+        "x": 240,
+        "y": 278,
+        "width": 54,
+        "range": 24
+      },
+      "exitApproach": {
+        "x": 240,
+        "y": 267
+      },
+      "title": "Elíseo",
+      "palette": [
+        "#454b55",
+        "#c0b89e",
+        "#d2c3a4",
+        "#8f7376",
+        "#9d855d"
+      ],
+      "obstacles": [
+        {
+          "id": "statue-plinth",
+          "x": 218,
+          "y": 52,
+          "w": 44,
+          "h": 36
+        },
+        {
+          "id": "column-NW",
+          "x": 67,
+          "y": 64,
+          "w": 20,
+          "h": 20
+        },
+        {
+          "id": "column-NE",
+          "x": 393,
+          "y": 64,
+          "w": 20,
+          "h": 20
+        },
+        {
+          "id": "bench-W",
+          "x": 35,
+          "y": 98,
+          "w": 69,
+          "h": 25
+        },
+        {
+          "id": "bench-E",
+          "x": 375,
+          "y": 98,
+          "w": 69,
+          "h": 25
+        },
+        {
+          "id": "column-W",
+          "x": 67,
+          "y": 137,
+          "w": 20,
+          "h": 20
+        },
+        {
+          "id": "column-E",
+          "x": 393,
+          "y": 137,
+          "w": 20,
+          "h": 20
+        },
+        {
+          "id": "protocol-desk",
+          "x": 110,
+          "y": 170,
+          "w": 85,
+          "h": 34
+        },
+        {
+          "id": "protocol-chair",
+          "x": 138,
+          "y": 146,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "id": "console-E",
+          "x": 384,
+          "y": 211,
+          "w": 57,
+          "h": 24
+        }
+      ],
+      "anchors": {
+        "workfield": {
+          "x": 152,
+          "y": 216,
+          "range": 30,
+          "marker": {
+            "x": 184,
+            "y": 183
+          }
+        },
+        "display": {
+          "x": 240,
+          "y": 100,
+          "range": 30,
+          "marker": {
+            "x": 260,
+            "y": 72
+          }
+        },
+        "npc": {
+          "x": 315,
+          "y": 107,
+          "range": 32
+        }
+      },
+      "npc": {
+        "x": 315,
+        "y": 107
+      },
+      "purpose": "Ceremonial axial hall: flat marble processional path and statue, protocol desk to left, Guardiana separate. No throne, raised platform or new hidden fact."
+    }
+  },
+  "localGridQA": {
+    "tuneles": {
+      "grid": 11732,
+      "anchors": [
+        [
+          "workfield",
+          true,
+          true
+        ],
+        [
+          "display",
+          true,
+          true
+        ],
+        [
+          "npc",
+          true,
+          true
+        ],
+        [
+          "spawn",
+          true,
+          true
+        ],
+        [
+          "exitApproach",
+          true,
+          true
+        ]
+      ]
+    },
+    "elysee": {
+      "grid": 16469,
+      "anchors": [
+        [
+          "workfield",
+          true,
+          true
+        ],
+        [
+          "display",
+          true,
+          true
+        ],
+        [
+          "npc",
+          true,
+          true
+        ],
+        [
+          "spawn",
+          true,
+          true
+        ],
+        [
+          "exitApproach",
+          true,
+          true
+        ]
+      ]
+    }
+  }
+}
