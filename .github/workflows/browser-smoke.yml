@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '22'
       - name: Instalar Playwright para el navegador de pruebas
-        run: npm install --no-save --no-package-lock playwright@1.55.0
+        run: npm install --no-save --no-package-lock playwright@1.55.0 jsdom@26.1.0
       - name: Instalar Chromium y sus bibliotecas
         run: npx playwright install chromium --with-deps
       - name: Ejecutar prueba interactiva del juego
@@ -36,6 +36,8 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
             sleep 1
           done
+          node tools/notebook-runtime-node.cjs
+          node tools/browser-notebook-runtime-probe.cjs
           node tools/browser-fresh-prologue-probe.cjs
           node tools/browser-title-probe.cjs
           node tools/browser-painted-civilians-probe.cjs
@@ -112,6 +114,7 @@ jobs:
           path: |
             browser-smoke-report.json
             fresh-prologue-trace.json
+            notebook-runtime-qa/
             browser-smoke-trace.zip
             browser-smoke-failure.png
             paris-map-preview.png

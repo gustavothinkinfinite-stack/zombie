@@ -104,7 +104,7 @@ if(verifyBrowserAssets){
    await page.locator("#continueGame").click();
    assert.equal(await page.locator("#play").isVisible(),true);
    assert.equal(await page.locator("#world").isVisible(),true);
-   await page.locator("#journalBtn").click();
+   await page.locator("#journalBtn").click();await page.locator("#nbTab-archive").click();
    assert.equal(await page.locator("#journalModal").isVisible(),true);
    const body=await page.locator("#journalDetail").innerText();
    assert.match(body,/Passy/);

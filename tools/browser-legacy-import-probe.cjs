@@ -42,7 +42,7 @@ const key="cronicas-paris-ghoul-v1",url="http://127.0.0.1:4173/";
    }
    if(mode==="conspiracy"){
     assert.equal(after.conspiracy.started,true);assert.equal(after.conspiracy.ending,"silence");assert.equal(await page.evaluate(g=>window.VTM_CONSPIRACY.summary(g).revealed,after),false,"Legacy reveal flag must not reveal identity without proof");
-    await page.locator("#journalBtn").click();const body=await page.locator("#journalDetail").innerText();assert.ok(!body.includes("Senescal"),"No premature identity reveal");
+    await page.locator("#journalBtn").click();await page.locator("#nbTab-archive").click();const body=await page.locator("#journalDetail").innerText();assert.ok(!body.includes("Senescal"),"No premature identity reveal");
     assert.match(body,/desenlace anterior|referencias insuficientes/i);
    }
    await page.screenshot({path:"rework-legacy-"+mode+".png"});results.push({mode,imported:true,previousArchived:true,legacyPreserved:true});console.log("LEGACY IMPORT OK "+mode);

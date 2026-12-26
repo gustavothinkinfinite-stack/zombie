@@ -1,0 +1,3 @@
+# Cuaderno nocturno · integración global
+
+C20 aislado arte f3362ed04e808806c7adf1ff3a846025e458b75d, su QA verde en rama. Selección de hunks sobre C24B (ef5c08851a76ffacdf9dd4f2a5d520f52d10f361): preservar guardas de ejecución física del prólogo en Diario, XP C24A, movilidad/C23. No copiar workflow de rama aislada; browser gate ejecuta Node DOM con jsdom pin y el probe real original, más los flujos existentes (seleccionan Registro completo explícito para revisar nodos/callbacks originales sin relajar pruebas). Ficha/EP47 anteriores, reglas y saves intactos. Artifacts 4 viewports/restore parity. No publicar hasta doble gate.
