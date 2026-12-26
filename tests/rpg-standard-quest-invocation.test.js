@@ -1,7 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),read=f=>fs.readFileSync(path.join(__dirname,"..",f),"utf8");
 const window={},random=Object.create(Math);let rng=.99;random.random=()=>rng;
-for(const f of ["vtm-data.js","vtm-content.js","vtm-npcs.js","vtm-arcs.js","vtm-save.js","vtm-mechanics.js","vtm-story.js","vtm-tactics.js","vtm-tactics-ui.js"])vm.runInNewContext(read(f),{window,Math:random});
+for(const f of ["vtm-data.js","vtm-content.js","vtm-npcs.js","vtm-arcs.js","vtm-save.js","vtm-mechanics.js","vtm-story.js","vtm-tactics.js","vtm-tactics-ui.js","vtm-post-verdict.js"])vm.runInNewContext(read(f),{window,Math:random});
 const D=window.VTM_DATA,A=window.VTM_ARCS,N=window.VTM_NPCS,S=window.VTM_STORY,M=window.VTM_MECHANICS,T=window.VTM_TACTICS,U=window.VTM_TACTICS_UI,SV=window.VTM_SAVE;
 const fresh=clan=>({version:1,embraced:true,character:{name:"Prueba",clan,willpower:4,humanity:7,disciplines:{Presencia:4},attr:{Carisma:3,Destreza:3,Astucia:3},skills:{Expresión:2,Pelea:2,Sigilo:2},backgrounds:{},virtues:{Conciencia:3,Autocontrol:3,Coraje:3}},scene:"venue",venue:"saintdenis",district:"saintdenis",clock:{night:2,minutes:1320},mechanics:{blood:6,health:7,will:3},factions:{},npcRelations:{},npcFlags:{},knownNpcs:[],relations:{dupont:0},sideQuests:{},access:{},history:[],story:{xp:5,totalXp:5,locations:{}},exposure:0,activeQuest:"encuentro"});
 let g,dialog,minutes=0,rolls=0,good=true;
@@ -10,9 +10,9 @@ function reload(){assert.ok(SV.save(shim,key,g,D.clans));g=SV.load(shim,key,D.cl
 const code=read("vtm-game.js"),extract=(a,b)=>{const i=code.indexOf(" function "+a+"("),j=code.indexOf(" function "+b+"(",i);assert.ok(i>=0&&j>i,a);return code.slice(i,j);};
 const option=p=>dialog.choices.find(x=>x.label.startsWith(p)),click=p=>{const o=option(p);assert.ok(o,p);assert.ok(!o.disabled,p);o.action();};
 const ask=(title,body,choices)=>dialog={title,body,choices},advance=n=>{minutes+=n;g.clock.minutes+=n;};
-const gameCtx={game:null,S,ST:S,M,TACT:T,D,A,N,window,CIV:null,CONSP:null,ELI:null,POL:{PLAYERS:{}},VITAE:null,notice:()=>{},log:()=>{},hud:()=>{},save:()=>{},askMenu:ask,exposure:n=>g.exposure+=n,advanceClock:advance,dicePool:(a,s,d)=>{rolls++;return{success:good,dice:[good?9:1],net:good?1:0};},clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),npcAtVenue:npc=>g.scene==="venue"&&N.byLocation[g.venue]?.id===npc.id&&A.presence(npc.id,g.clock)};
+const gameCtx={game:null,S,ST:S,M,TACT:T,D,A,N,window,POST:window.VTM_POST_VERDICT,CIV:null,CONSP:null,ELI:null,POL:{PLAYERS:{}},VITAE:null,notice:()=>{},log:()=>{},hud:()=>{},save:()=>{},askMenu:ask,exposure:n=>g.exposure+=n,advanceClock:advance,dicePool:(a,s,d)=>{rolls++;return{success:good,dice:[good?9:1],net:good?1:0};},clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),npcAtVenue:npc=>g.scene==="venue"&&N.byLocation[g.venue]?.id===npc.id&&A.presence(npc.id,g.clock)};
 vm.createContext(gameCtx);
-vm.runInContext(extract("diceProfile","dicePool")+extract("standardQuestPlan","enterDistrict")+extract("resolveStandardQuest","exposure")+extract("npcState","elyseeGate"),gameCtx);
+vm.runInContext(extract("diceProfile","dicePool")+extract("standardQuestPlan","enterDistrict")+extract("resolveStandardQuest","exposure")+extract("postVerdictAt","inspectLocationActions")+extract("npcState","elyseeGate"),gameCtx);
 const set=owner=>{g=owner;gameCtx.game=g;};const q=D.quests.find(x=>x.id==="encuentro");
 gameCtx.q=q;const openQuest=()=>vm.runInContext("resolveStandardQuest(q)",gameCtx);
 for(const clan of ["Toreador","Ventrue"])for(const hard of [false,true])for(const success of [true,false]){
