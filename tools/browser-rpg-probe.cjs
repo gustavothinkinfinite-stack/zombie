@@ -44,7 +44,7 @@ const origin="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
   }
   await fixture("hunt",async({page,read,before,action,menu,successfulChoice})=>{
    await action();await menu("Cazar · reponer Reserva de Sangre").click();
-   assert.match(await page.locator("#dialogText").innerText(),/Sangre 4\/10/);
+   assert.match(await page.locator("#dialogText").innerText(),/Vitae 4\/10/);
    assert.ok(await menu("Contener la Bestia").isEnabled());
    assert.ok(await menu("Caza habitual").isEnabled());
    assert.ok(await menu("Ceder a la urgencia de la Bestia").isEnabled());
