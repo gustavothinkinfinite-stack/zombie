@@ -40,6 +40,7 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
    const world=page.locator("#world");await world.scrollIntoViewIfNeeded();
    const box=await world.boundingBox();
    assert.ok(box&&box.width>100&&box.height>50,"Lienzo no visible: "+v.name);
+   if(v.name==="mobile-horizontal"&&await page.evaluate(()=>!!window.VTM_NOIR_ACTORS&&matchMedia("(pointer:coarse)").matches))assert.ok(box.height<=v.height,"Cancha horizontal requiere desplazamiento vertical: "+JSON.stringify(box));
    await page.locator("#manualSaveBtn").click();const before=await read();
    await world.scrollIntoViewIfNeeded();
    const rect=await world.boundingBox();
@@ -87,6 +88,33 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
   await page.locator("#continueGame").click();await page.waitForTimeout(400);
   assert.ok(await page.evaluate(()=>window.__qaCanvasDraws)>stopped,"Reanudar debe dibujar el mundo");
   console.log("OK: el menú detiene el renderer y continuar lo reactiva");
+  if(await page.evaluate(()=>!!window.VTM_NOIR_ACTORS)){
+   await page.addInitScript(saveKey=>{
+    const pending=sessionStorage.getItem("__noir_probe_pending");
+    if(pending){localStorage.setItem(saveKey,pending);sessionStorage.removeItem("__noir_probe_pending");}
+   },key);
+   const art=[];
+   for(const id of ["stjuly","passy","bastilla"]){
+    await page.evaluate(({key,id})=>{
+     const g=JSON.parse(localStorage.getItem(key));const loc=window.VTM_DATA.locations.find(x=>x.id===id);
+     g.scene="paris";g.district=null;g.x=(loc.x+loc.w/2)/2.1;g.y=(loc.y+loc.h/2)/2;g.cityPos={x:g.x,y:g.y};
+     sessionStorage.setItem("__noir_probe_pending",JSON.stringify(g));
+    },{key,id});
+    await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();
+    await page.evaluate(()=>document.activeElement?.blur());await page.keyboard.press("e");
+    await page.locator("#dialogOptions button").filter({hasText:"Explorar las calles de"}).click();
+    await page.waitForFunction(id=>window.VTM_NOIR_BACKPLATE?.status(id)==="ready",id,{timeout:12000});
+    const entered=await read();assert.equal(entered.scene,"district");assert.equal(entered.district,id);
+    assert.equal(await page.evaluate(()=>window.VTM_NOIR_BACKPLATE.active()),true);
+    await page.locator("#manualSaveBtn").click();await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();
+    await page.waitForFunction(id=>window.VTM_NOIR_BACKPLATE?.status(id)==="ready",id,{timeout:12000});
+    const restored=await read();assert.equal(restored.district,id);assert.deepEqual(restored.character.appearance,entered.character.appearance);
+    await page.locator("#world").screenshot({path:"rework-district-"+id+".png"});
+    await page.locator("#stageMapExit").click();assert.equal((await read()).scene,"paris");
+    art.push({id,actualEntry:true,backplateReady:true,appearancePersisted:true,exit:true});
+   }
+   console.log("REWORK ART PROBE "+JSON.stringify(art));
+  }
   assert.equal(errors.length,0,errors.join("\n"));
   fs.writeFileSync("browser-rework-probe.json",JSON.stringify({scope:"CI Chromium local, isolated profile; 10s per viewport, observed frame intervals",result:"passed",results,errors},null,2)+"\n");
   console.log("REWORK PROBE "+JSON.stringify(results));
