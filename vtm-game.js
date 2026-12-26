@@ -508,6 +508,7 @@
 
  function waitForNPC(npc){
    if(!game||game.scene!=="venue"||N.byLocation[game.venue]?.id!==npc.id||game.combat?.active)return;
+   if(npc.id==="dupont"&&ST.earlyAnchorReason(game,"hemeroteca","npc"))return;
    const plan=A.waitPlan?.(npc.id,game.clock);
    if(!plan||plan.present){meetNPC(npc);return;}
    // Esperar por una cita del día siguiente completa la noche una sola vez.
@@ -1662,7 +1663,7 @@
    if(EQUIP.OFFERS[location.id])actions.push({label:"Conseguir suministros o preparar equipamiento",action:TACTUI.equipmentMenu});
    if(TACT.ENEMIES[location.id])actions.push({label:"Enfrentar físicamente una amenaza del lugar",action:()=>TACTUI.battleEntry(location.id)});
    if(ST.scenes[location.id])actions.push({label:"Resolver una situación del lugar según mi ficha",action:()=>SU.openScene(location)});
-   if(dupontHere)actions.push({label:"Investigar el caso Pierre Dupont",action:()=>researchLead(location)});
+   if(dupontHere){const owner=game,night=game.clock.night,minute=game.clock.minutes;actions.push({label:"Investigar el caso Pierre Dupont",action:()=>{if(game===owner&&game.clock.night===night&&game.clock.minutes===minute&&!ST.earlyAnchorReason(game,location.id,"workfield"))researchLead(location);}});}
    else if(mainHere)actions.push({label:"Investigar el encargo de tu Domitor",action:()=>resolveStandardQuest(q)});
    for(const quest of tasks){
       const arc=A.personal[quest.id];
@@ -1755,7 +1756,8 @@
    }});
   }
   if(npc.id==="dupont"&&game.activeQuest==="archivos"&&!game.readyReport&&game.arc.clues.length>=2){
-    opts.unshift({label:"Confrontar a Dupont sobre sus documentos",action:confrontDupont});
+    const caseNight=game.clock.night,caseMinute=game.clock.minutes;
+    opts.unshift({label:"Confrontar a Dupont sobre sus documentos",action:()=>{if(game===owner&&game.clock.night===caseNight&&game.clock.minutes===caseMinute&&!ST.dupontConversationReason(game))confrontDupont();}});
   }
   const personal=A.personal[npc.id];
   if(personal){
@@ -1866,6 +1868,7 @@
   hud();save();
  }
  function rememberClue(locationId,success,description,roll,method="direct"){
+  if(ST.earlySourceActionReason(game,locationId))return;
   const result=ST.recordEarlySource(game,locationId,method,roll);if(!result)return;
   const arc=game.arc;
   if(result.risk)exposure(result.risk,"Tu investigación dejó un rastro.");
@@ -1878,15 +1881,15 @@
   if(result.first&&result.verified)window.VTM_AMBIENT_AUDIO?.event("evidence",{intentional:true});hud();save();
  }
  function researchLead(location){
-  const reason=ST.earlySourceReason(game,location.id),source=C.investigation.sources[location.id];if(!source)return;
+  const reason=ST.earlySourceActionReason(game,location.id),source=C.investigation.sources[location.id];if(!source)return;
   if(reason){askMenu(source.name,reason,[{label:"Regresar",action:()=>{}}],"EXPEDIENTE");return;}
-  const owner=game,night=game.clock.night,paths=ST.earlySourcePaths(game,location.id),choices=[];
+  const owner=game,night=game.clock.night,minute=game.clock.minutes,paths=ST.earlySourcePaths(game,location.id),choices=[];
   for(const p of paths){
    const intentBonus=ST.nightBonus?.(game,"source:"+location.id)||0;
    const profile=diceProfile(JSON.parse(JSON.stringify(game)),p.attr,p.skill,intentBonus);
    const probability=Math.round(M.huntForecast(profile.count,p.difficulty,3).success*100);
    choices.push({label:ST.decisionLabel?.({label:p.label,attr:p.attr,skill:p.skill,difficulty:p.difficulty,forecast:{dice:profile.count,chance:probability},minutes:p.minutes,successRisk:0,failureRisk:9})||p.label+" · "+p.attr+" + "+p.skill+" (dif. "+p.difficulty+") · "+profile.count+" dados · "+probability+"% · "+p.minutes+" min",action:()=>{
-    if(game!==owner||game.clock.night!==night||!ST.earlySourcePaths(game,location.id).some(x=>x.id===p.id))return;
+    if(game!==owner||game.clock.night!==night||game.clock.minutes!==minute||ST.earlySourceActionReason(game,location.id)||!ST.earlySourcePaths(game,location.id).some(x=>x.id===p.id))return;
     const roll=dicePool(p.attr,p.skill,p.difficulty,ST.consumeNightBonus?.(game,"source:"+location.id)||0);
     rememberClue(location.id,roll.success,roll.success?source.success:source.failure,roll,p.id);
    }});
@@ -1901,14 +1904,17 @@
     askMenu("Pierre Dupont","El periodista te estudia con cautela. Sin al menos dos pistas, no tenés argumentos suficientes para forzar una conversación útil.",
       [{label:"Seguir reuniendo pistas",action:()=>{}}],"HEMEROTECA");return;
   }
-  if(!npcIsPresent("dupont")){const plan=A.waitPlan("dupont",game.clock);askMenu("Pierre Dupont no está presente","Volvé durante su horario de atención (noche "+plan.night+", "+String(Math.floor(plan.target/60)).padStart(2,"0")+":00) o seguí investigando.",[{label:"Esperar al periodista",action:()=>waitForNPC(N.byLocation.hemeroteca)},{label:"Explorar otros lugares",action:()=>{}}],"HORARIOS DE PARÍS");return;}
-  const owner=game,night=game.clock.night;
+  const reason=ST.dupontConversationReason(game);
+  if(reason){askMenu("Pierre Dupont",reason,[{label:"Regresar",action:()=>{}}],"HEMEROTECA · UBICACIÓN");return;}
+  const owner=game,night=game.clock.night,minute=game.clock.minutes;
+  const current=()=>game===owner&&game.clock.night===night&&game.clock.minutes===minute&&!ST.dupontConversationReason(game);
+  if(!npcIsPresent("dupont")){const plan=A.waitPlan("dupont",game.clock);askMenu("Pierre Dupont no está presente","Volvé durante su horario de atención (noche "+plan.night+", "+String(Math.floor(plan.target/60)).padStart(2,"0")+":00) o seguí investigando.",[{label:"Esperar al periodista",action:()=>{if(current())waitForNPC(N.byLocation.hemeroteca);}},{label:"Explorar otros lugares",action:()=>{}}],"HORARIOS DE PARÍS");return;}
   const verified=game.arc.clues.filter(id=>game.arc.findings?.[id]?.quality==="verified").length;
   const difficulty=(key,a)=>Math.max(4,a.difficulty-(key==="persuade"&&verified>=2?1:0));
   const options=Object.entries(C.investigation.approaches).map(([key,a])=>({
    label:a.label+" · "+a.attr+" + "+a.skill+" (dif. "+difficulty(key,a)+") · "+Math.round(M.huntForecast(diceProfile(JSON.parse(JSON.stringify(game)),a.attr,a.skill).count,difficulty(key,a),3).success*100)+"% · 20 min"+(key==="threaten"?" · riesgo para Humanidad y Mascarada":""),
    action:()=>{
-    if(game!==owner||game.clock.night!==night||game.mechanics?.health===0||!npcIsPresent("dupont")||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome||game.scene!=="venue"||game.venue!=="hemeroteca")return;
+    if(!current()||!npcIsPresent("dupont"))return;
     const actualDifficulty=difficulty(key,a),roll=dicePool(a.attr,a.skill,actualDifficulty);
     const success=roll.success;
     let favor=0,rel=0,risk=0;
@@ -2066,10 +2072,10 @@
   }
   if(interaction?.role==="npc"){
    if(npcIsPresent(npc.id)){meetNPC(npc);}
-   else {const plan=A.waitPlan?.(npc.id,game.clock);
+   else {const plan=A.waitPlan?.(npc.id,game.clock),owner=game,night=game.clock.night,minute=game.clock.minutes;
      askMenu("Ahora no está "+npc.name,
      "Son las "+formatClock()+". "+npc.name+" vuelve a las "+String(A.schedules[npc.id].start).padStart(2,"0")+":00 de la noche "+plan?.night+". "+(plan?.nextNight?"Esperar implica dejar transcurrir otra noche"+(game.embraced?" y consumir Vitae":"")+". Los encargos y obligaciones siguen su curso.":"Podés esperar "+plan?.minutes+" minutos sin cambiar de noche.")+" También podés explorar por tu cuenta.",
-     [{label:"Esperar hasta su llegada",action:()=>waitForNPC(npc)},
+     [{label:"Esperar hasta su llegada",action:()=>{if(npc.id!=="dupont"||game===owner&&game.clock.night===night&&game.clock.minutes===minute&&!ST.earlyAnchorReason(game,"hemeroteca","npc"))waitForNPC(npc);}},
       {label:"Explorar por tu cuenta",action:()=>{}}],"HORARIOS DE PARÍS");}
    return;
   }
@@ -2742,7 +2748,25 @@
   const priorities=document.createElement("p");priorities.textContent="Prioridad de esta noche: "+domitorObjective()+" "+(ST.noviceGuidance?.(game)||"");root.appendChild(priorities);
   const archival=ST.archiveGuidance?.(game);if(archival){const note=document.createElement("p");note.textContent=archival;root.appendChild(note);}
   const nightEntry=document.createElement("p");nightEntry.textContent="Agenda nocturna: "+(ST.nightIntent?.(game)?.label||"sin preparación elegida")+(game.story?.nightReport?" · "+game.story.nightReport.message:"");root.appendChild(nightEntry);const agendaButton=document.createElement("button");agendaButton.textContent="Consultar prioridades nocturnas";agendaButton.addEventListener("click",()=>{$("journalModal").classList.add("hidden");nightPlanMenu();});root.appendChild(agendaButton);
-  const early=ST.earlyObjectives?.(game);if(early){const optional=document.createElement("p");optional.textContent="Opcional · "+early.optional;root.appendChild(optional);const spatial=ST.spatialGuidance?.(game);if(spatial){const clue=document.createElement("p");clue.textContent=spatial;root.appendChild(clue);}if(game.scene==="venue"&&game.activeQuest==="archivos"&&!ST.earlySourceReason(game,game.venue)){const field=document.createElement("button");field.textContent="Consultar la fuente de este lugar";field.addEventListener("click",()=>{$("journalModal").classList.add("hidden");researchLead(D.locations.find(x=>x.id===game.venue));});root.appendChild(field);}if(game.scene==="venue"&&game.venue==="hemeroteca"&&early.total>=2){const talk=document.createElement("button");talk.textContent="Hablar con Dupont o consultar su horario";talk.addEventListener("click",()=>{$("journalModal").classList.add("hidden");confrontDupont();});root.appendChild(talk);}}
+  const early=ST.earlyObjectives?.(game);if(early){
+   const optional=document.createElement("p");optional.textContent="Opcional · "+early.optional;root.appendChild(optional);
+   const spatial=ST.spatialGuidance?.(game);if(spatial){const clue=document.createElement("p");clue.textContent=spatial;root.appendChild(clue);}
+   const info=text=>{const line=document.createElement("p");line.textContent=text;root.appendChild(line);};
+   const owner=game,night=game.clock.night,minute=game.clock.minutes,place=game.venue;
+   const current=()=>game===owner&&game.clock.night===night&&game.clock.minutes===minute&&game.scene==="venue"&&game.venue===place;
+   if(game.activeQuest==="archivos"&&!game.readyReport){
+    if(early.available?.length)info("Fuentes por consultar: "+early.available.map(x=>D.locations.find(l=>l.id===x.id)?.name||x.label).join(", ")+".");
+    if(early.total>=2){const schedule=A.schedules.dupont;if(schedule)info("Pierre Dupont · Hemeroteca · horario "+String(schedule.start).padStart(2,"0")+":00–"+String(schedule.end).padStart(2,"0")+":00.");}
+   }
+   if(game.scene==="venue"&&game.activeQuest==="archivos"&&!ST.earlySourceReason(game,place)){
+    const reason=ST.earlySourceActionReason(game,place);
+    if(reason)info(reason);else{const field=document.createElement("button");field.textContent="Consultar la fuente de este lugar";field.addEventListener("click",()=>{if(!current()||ST.earlySourceActionReason(game,place))return;$("journalModal").classList.add("hidden");researchLead(D.locations.find(x=>x.id===place));});root.appendChild(field);}
+   }
+   if(game.scene==="venue"&&place==="hemeroteca"&&early.total>=2){
+    const reason=ST.dupontConversationReason(game);
+    if(reason)info(reason);else{const talk=document.createElement("button");talk.textContent="Hablar con Dupont o consultar su horario";talk.addEventListener("click",()=>{if(!current()||ST.dupontConversationReason(game))return;$("journalModal").classList.add("hidden");confrontDupont();});root.appendChild(talk);}
+   }
+  }
   if(ST.mentorGuidance?.(game)){const mentor=document.createElement("p");mentor.textContent=ST.mentorGuidance(game);root.appendChild(mentor);}
   if(ST.developmentGuidance?.(game)){const development=document.createElement("p");development.textContent=ST.developmentGuidance(game);root.appendChild(development);const learn=document.createElement("button");learn.textContent="Consultar aprendizaje pendiente";learn.addEventListener("click",()=>{$("journalModal").classList.add("hidden");SU.disciplineProgress?.();});root.appendChild(learn);}
   if(game.activeQuest){const q=questObj(game.activeQuest),r=document.createElement("p");r.textContent="Misión actual: "+q.title+" — "+q.summary+(game.readyReport?" / Regresá a informar.":"");root.appendChild(r);}
