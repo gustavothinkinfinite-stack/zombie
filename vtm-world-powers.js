@@ -16,6 +16,8 @@ window.VTM_WORLD_POWERS=(()=>{
    cost:1,mode:"mental",resist:true,kind:"terror",text:"La inquietud distrae al mortal de una conversación discreta."},
   Dominación:{rank:1,label:"Imponer una orden breve al encargado",attr:"Manipulación",skill:"Intimidación",difficulty:7,
    cost:1,mode:"command",resist:true,kind:"command",moral:1,text:"El encargado acepta una instrucción simple, pero puede recordar una mirada inquietante."},
+  "Dominación III":{discipline:"Dominación",rank:3,label:"La Mente Olvidadiza · intervenir sobre una impresión sobrenatural anterior",attr:"Manipulación",skill:"Subterfugio",difficulty:7,
+   cost:1,minutes:12,mode:"memory",resist:true,kind:"command",moral:1,text:"Alterás una impresión sobrenatural anterior de este encargado; no borrás lo ocurrido ni sus testimonios."},
   Fortaleza:{rank:1,label:"Resistencia física siempre activa",attr:null,skill:null,cost:0,mode:"passive",
    text:"Fortaleza mejora la absorción del daño sin necesitar una activación social."},
   Ofuscación:{rank:1,label:"Ocultar tu paso entre las sombras",attr:"Destreza",skill:"Sigilo",difficulty:7,
@@ -50,12 +52,45 @@ window.VTM_WORLD_POWERS=(()=>{
    state.district===g.district&&mins!==null&&Number.isFinite(state.until)&&mins<state.until&&
    (g.character.disciplines?.["Ofuscación"]||0)>=1);
  }
- function socialPressure(g,id){
+ // Adaptación limitada: sólo el eco de una intervención sobrenatural previa,
+ // nunca una denuncia, un hecho registrado o una referencia acreditada.
+ const impressionDiscipline={command:"Dominación",mental:"Dementación"};
+ const memoryKey=g=>g.clock.night+"|Dominación|3";
+ function memoryContact(g,id){
+  const ctx=context(g),shop=ctx?.shop,st=g.localPlaces?.[id],n=g.clock?.night;
+  if(!g?.embraced||g.initialDisciplines?.status==="pending"||g.mechanics?.health===0||g.combat?.active||(g.character?.disciplines?.Dominación||0)<3||!Number.isInteger(n)||n<2||ctx?.kind!=="shop"||ctx.id!==id||!shop?.keeper||K?.nearest?.(g)?.type!=="clerk"||!st?.met||st.decision||g.contactMemory?.[id]?.choice||g.localClues?.includes(id))return null;
+  return shop;
+ }
+ function priorImpression(g,id,kind=null){
+  const n=g.clock?.night,w=g.worldPowers,m=w?.impressions?.[id];
+  for(const k of kind?[kind]:["command","mental"]){
+   if(impressionDiscipline[k]&&m?.[k]===n-1&&w?.used?.[(n-1)+"|"+id+"|"+impressionDiscipline[k]]===true)return k;
+  }
+  return null;
+ }
+ function memoryReady(g,id){
+  const m=g.worldPowers?.memory,n=g.clock?.night;
+  return !!(memoryContact(g,id)&&m?.status==="ready"&&m.shop===id&&m.night===n&&m.priorNight===n-1&&m.keeper===K.byId[id].keeper&&typeof impressionDiscipline[m.kind]==="string"&&priorImpression(g,id,m.kind)&&g.mechanics?.powerHistory?.[memoryKey(g)]===true);
+ }
+ function consumeMemory(g,id){
+  if(!memoryReady(g,id))return false;
+  g.worldPowers.memory.status="consumed";return true;
+ }
+ function memoryReason(g,ctx){
+  if(!memoryContact(g,ctx?.id))return "Acercate a un encargado conocido con una consulta ordinaria aún pendiente, sin pista previa.";
+  if(!priorImpression(g,ctx.id))return "No hay una impresión sobrenatural acreditada de la noche anterior sobre este encargado.";
+  if(!Number.isFinite(g.clock?.minutes)||g.clock.minutes<0||g.clock.minutes>=1440||!(g.clock.minutes<360?360-g.clock.minutes>=12:g.clock.minutes>=1080&&1800-g.clock.minutes>=12))return "No queda tiempo suficiente esta noche.";
+  if(g.mechanics?.powerHistory?.[memoryKey(g)])return "Ya utilizaste este círculo esta noche.";
+  if(["Dominación","Dementación"].some(name=>g.worldPowers?.used?.[g.clock.night+"|"+ctx.id+"|"+name]))return "Ya hubo otra intervención mental en este encargado esta noche.";
+  return null;
+ }
+ function socialPressure(g,id,options={}){
   const memory=g?.worldPowers?.impressions?.[id],n=g?.clock?.night;
   if(!memory||!Number.isInteger(n))return 0;
   const fascination=memory.presence===n?-1:0;
-  const coercion=memory.command===n-1?1:0;
-  const unease=memory.mental===n-1?1:0;
+  const mitigation=options.memory===true&&memoryReady(g,id)?g.worldPowers.memory.kind:null;
+  const coercion=memory.command===n-1&&mitigation!=="command"?1:0;
+  const unease=memory.mental===n-1&&mitigation!=="mental"?1:0;
   return clamp(fascination+coercion+unease,-1,2);
  }
  function key(g,ctx,name){return g.clock.night+"|"+ctx.id+"|"+name;}
@@ -64,9 +99,10 @@ window.VTM_WORLD_POWERS=(()=>{
   if(!ctx||!rule)return "Sólo disponible al explorar lugares reales";
   if(!g.embraced||g.initialDisciplines?.status==="pending")return "Requiere el Abrazo y los círculos confirmados";
   if(g.mechanics?.health===0)return "Estás incapacitado; necesitás recuperarte.";
-  if((g.character.disciplines?.[name]||0)<rule.rank)return "Disciplina no adquirida";
+  if((g.character.disciplines?.[rule.discipline||name]||0)<rule.rank)return "Disciplina no adquirida";
   if(g.combat?.active)return "No disponible durante el combate";
   if(rule.mode==="passive")return "Ya está activa de forma permanente";
+  if(rule.mode==="memory"){const reason=memoryReason(g,ctx);if(reason)return reason;}
   const role=ctx.kind==="shop"?K?.nearest?.(g)?.type:ctx.kind==="venue"?window.VTM_NPCS?.nearby?.(g)?.role:null;
   if(rule.resist&&ctx.kind!=="shop")return "Requiere un interlocutor mortal";
   if(rule.resist&&role!=="clerk")return "Acercate primero al encargado";
@@ -84,13 +120,13 @@ window.VTM_WORLD_POWERS=(()=>{
  // Riesgos base de la misma acción; la cobertura posterior puede reducirlos.
  function riskPreview(g,name){
   const r=RULES[name];if(!r)return null;
-  const success=r.mode==="cover"?0:({strength:7,mental:5,command:8,charm:2,ritual:4}[r.mode]||0);
+  const success=r.mode==="cover"?0:({strength:7,mental:5,command:8,memory:8,charm:2,ritual:4}[r.mode]||0);
   return {successRisk:success,failureRisk:r.resist?9:6,moral:!!r.moral};
  }
  function catalog(g){
   const ctx=context(g);
   if(!ctx||!g.embraced)return [];
-  return Object.entries(RULES).filter(([name])=>(g.character.disciplines?.[name]||0)>0)
+  return Object.entries(RULES).filter(([name,rule])=>(g.character.disciplines?.[rule.discipline||name]||0)>0&&(!rule.discipline||(g.character.disciplines?.[rule.discipline]||0)>=rule.rank))
    .map(([name,rule])=>({name,...rule,...riskPreview(g,name),reason:available(g,name)}));
  }
  function use(g,name,roll,rng=Math.random){
@@ -100,6 +136,7 @@ window.VTM_WORLD_POWERS=(()=>{
   const w=init(g),m=M.init(g);
   w.used[key(g,ctx,name)]=true;
   m.blood-=rule.cost;
+  if(rule.mode==="memory"){m.powerHistory=m.powerHistory||{};m.powerHistory[memoryKey(g)]=true;}
   let opponent=null,success=roll.net>0;
   if(rule.resist){
    // Prueba simplificada de resistencia de un mortal; no revela atributos de PNJ Vástagos.
@@ -136,6 +173,10 @@ window.VTM_WORLD_POWERS=(()=>{
    if(rule.mode==="strength"){M.reward(g,"preparacion",1);exposure=7;}
    if(rule.mode==="speed"){w.sprintNight=g.clock.night;M.reward(g,"preparacion",1);}
    if(rule.mode==="mental"){M.reward(g,"influencia",1);exposure=5;}
+   if(rule.mode==="memory"){
+    w.memory={shop:ctx.id,keeper:ctx.shop.keeper,kind:priorImpression(g,ctx.id),priorNight:g.clock.night-1,night:g.clock.night,status:"ready"};
+    exposure=8;
+   }
    if(rule.mode==="command"||rule.mode==="charm"){
      discount=rule.mode==="command"?0.12:0.15;
      w.discounts[ctx.id]={night:g.clock.night,value:discount,source:name};
@@ -148,14 +189,14 @@ window.VTM_WORLD_POWERS=(()=>{
    }
    if(rule.mode==="ritual")exposure=4;
   } else exposure=rule.resist?9:6;
-  if(rule.moral&&success){
+  if(rule.moral&&(success||rule.mode==="memory")){
    const moral=window.VTM_STORY.moralTest(g,rule.moral,rng);
    humanity={degeneration:moral.degeneration,roll:moral.roll.dice,value:g.character.humanity};
   }
-  return {name,label:rule.label,success,cost:rule.cost,roll,defense:opponent,
+  return {name:rule.discipline||name,label:rule.label,success,cost:rule.cost,roll,defense:opponent,
    exposure,humanity,discount,clue,
-   description:success?rule.text+(rule.mode==="cover"&&ctx.kind==="district"?" El velo reduce temporalmente la capacidad de los observadores de detectarte; no borra informes.":rule.mode==="charm"?" La fascinación facilita una consulta a este comerciante durante esta noche.":rule.mode==="command"||rule.mode==="mental"?" La próxima noche puede quedar desconfianza en el comercio.":""):"El intento no alcanza su objetivo; la Sangre se gastó igualmente.",
+   description:rule.mode==="memory"?(success?rule.text+" Una inquietud previa podrá pesar menos en una única consulta ordinaria de esta noche. No obtuviste una pista; tu intervención aún entraña riesgo.":"La intervención es resistida. Gastaste la Vitae; no cambió ninguna impresión ni referencia. Podés conversar normalmente."):success?rule.text+(rule.mode==="cover"&&ctx.kind==="district"?" El velo reduce temporalmente la capacidad de los observadores de detectarte; no borra informes.":rule.mode==="charm"?" La fascinación facilita una consulta a este comerciante durante esta noche.":rule.mode==="command"||rule.mode==="mental"?" La próxima noche puede quedar desconfianza en el comercio.":""):"El intento no alcanza su objetivo; la Sangre se gastó igualmente.",
    mode:rule.mode,place:ctx.id};
  }
- return {RULES,init,context,available,catalog,riskPreview,use,veilActive,socialPressure};
+ return {RULES,init,context,available,catalog,riskPreview,use,veilActive,socialPressure,memoryReady,consumeMemory};
 })();
