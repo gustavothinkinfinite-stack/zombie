@@ -1,0 +1,43 @@
+{
+  "notice": "PREACTIVATION: no runtime; apply hunks to current candidate only if root approves; no gameplay/narrative alterations.",
+  "layoutSource": "docs/bastilla-layout-precontract.json",
+  "fallbackConditional": "  if(id===\"bastilla\"){rect(c,0,0,480,300,\"#343b46\");rect(c,12,30,456,260,\"#6e6258\");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,\"#303b46\");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,\"#79624d\");for(const o of l.obstacles){const color=o.id.startsWith(\"terrace\")?\"#725b47\":o.id===\"plaza-planter\"?\"#4e6550\":o.id===\"plaza-bench\"?\"#5d493c\":\"#332d35\";rect(c,o.x,o.y,o.w,o.h,color);c.strokeStyle=\"#ac9171\";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}const curb=[[0,142,216,142],[216,96,216,142],[216,96,332,96],[396,96,480,96],[332,0,332,96],[396,0,396,96],[280,160,480,160],[280,160,280,206],[0,206,160,206],[224,206,280,206],[160,206,160,300],[224,206,224,300]];for(const [x,y,X,Y] of curb){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=\"#bdab90\";c.lineWidth=1.3;c.stroke();}rect(c,141,122,14,2,\"#bba486\");for(const x of [324,432]){rect(c,x-9,250,18,4,\"#a08c70\");rect(c,x-10,254,20,13,\"#28242b\");rect(c,x-8,254,16,12,x===324?\"#65413e\":\"#415166\");rect(c,x-6,254,12,7,\"#202027\");}c.save();c.font=\"bold 6px Georgia\";c.textAlign=\"center\";c.fillStyle=\"#ddcbb1\";c.fillText(\"BASTILLE\",148,85);c.fillText(\"LE VERRE FÊLÉ\",324,280);c.fillText(\"STUDIO\",432,280);c.restore();return true;}",
+  "backplateReplace": {
+    "old": "load(\"direct\",id===\"passy\"&&window.VTM_URBAN_LAYOUT?.byId?.passy?\"passy-urban.webp\":directFiles[id]);",
+    "new": "load(\"direct\",id===\"bastilla\"&&window.VTM_URBAN_LAYOUT?.byId?.bastilla?\"bastilla-urban.webp\":id===\"passy\"&&window.VTM_URBAN_LAYOUT?.byId?.passy?\"passy-urban.webp\":directFiles[id]);"
+  },
+  "carsReplacements": [
+    {
+      "old": "files={hemeroteca:\"hemeroteca-vehicles.webp\",passy:\"passy-vehicles.webp\"};",
+      "new": "files={hemeroteca:\"hemeroteca-vehicles.webp\",passy:\"passy-vehicles.webp\",bastilla:\"bastilla-vehicles.webp\"};"
+    },
+    {
+      "old": "a.img.naturalWidth===384&&a.img.naturalHeight===96",
+      "new": "a.img.naturalWidth===(district===\"bastilla\"?576:384)&&a.img.naturalHeight===96"
+    },
+    {
+      "old": "const isPassy=district===\"passy\",i=isPassy?(variant===\"limo\"?1:0):(variant===\"van\"?1:0),L=isPassy?(i?26:23.5)/1.35:(i?17:12),W=isPassy?(i?9.5:9)/1.35:(i?8:6.4);",
+      "new": "const isPassy=district===\"passy\",isBastilla=district===\"bastilla\",i=isBastilla?(variant===\"taxi\"?1:variant===\"sedan\"?2:0):isPassy?(variant===\"limo\"?1:0):(variant===\"van\"?1:0),L=isBastilla?[20,22.5,23.5][i]/1.35:isPassy?(i?26:23.5)/1.35:(i?17:12),W=isBastilla?[8.5,9,9.5][i]/1.35:isPassy?(i?9.5:9)/1.35:(i?8:6.4);"
+    }
+  ],
+  "reactiveReplacements": [
+    {
+      "old": "  return actors;\n }\n function near(g,range=29){",
+      "new": "  const layout=window.VTM_URBAN_LAYOUT?.byId?.bastilla;return layout?.reactive?actors.map(p=>{const a=layout.reactive[p.id];return Number.isFinite(a?.x)&&Number.isFinite(a?.y)?{...p,x:a.x,y:a.y}:p;}):actors;\n }\n function near(g,range=29){"
+    },
+    {
+      "old": "   const wobble=Math.sin(time*2+p.x)*1.5;\n   if(p.kind===\"clue\"){",
+      "new": "   const wobble=Math.sin(time*2+p.x)*1.5,layout=window.VTM_URBAN_LAYOUT?.byId?.bastilla;\n   if(layout){\n    if(p.kind===\"clue\"){r(p.x-3,p.y-1,6,3,\"#b7a07b\");window.VTM_NOIR_GLYPHS?.marker(c,p.x,p.y-8+wobble*.3,\"!\");continue;}\n    const police=p.id===\"officer\",painted=!police&&window.VTM_NOIR_CIVILIANS?.draw(c,p.x,p.y,{variant:p.id===\"witness\"?1:0,scale:layout.actorScale,groundAnchor:true,walking:false,facing:\"down\",cycle:time})||window.VTM_NOIR_ACTORS?.draw(c,p.x,p.y,{npc:{skin:\"#c3a08a\",hair:\"#34323a\",color:police?\"#4b627e\":\"#86707c\"},scale:layout.actorScale,groundAnchor:true,facing:\"down\",walking:false,time});\n    if(!painted){r(p.x-3,p.y-10,6,9,police?\"#4b627e\":\"#86707c\");r(p.x-2,p.y-14,4,4,\"#c5a08d\");r(p.x-3,p.y-2,2,2,\"#242934\");r(p.x+1,p.y-2,2,2,\"#242934\");}\n    window.VTM_NOIR_GLYPHS?.marker(c,p.x,p.y-24+wobble*.3,\"!\");continue;\n   }\n   if(p.kind===\"clue\"){"
+    }
+  ],
+  "runtimeAssets": [
+    "art-prototype/bastilla-urban.webp",
+    "art-prototype/bastilla-vehicles.webp"
+  ],
+  "notes": [
+    "CITY generic layout walkers/events/cars and T/K remap already exist; do not replace whole modules.",
+    "P/CHASE/HUNTERS generic physical scene, migration & ground roles current candidate. Test actual cross/return and atlas shortcut.",
+    "REACT visible keeps same actors and IDs. Drawing public witness/suspect/agent uses existing painted atlas/glyphs; no new identity or branch.",
+    "If missing direct WebP, exact fallback from layout; never draw legacy cross behind measured layout."
+  ]
+}
