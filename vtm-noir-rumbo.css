@@ -1,0 +1,17 @@
+/* O1: un objetivo, dentro del rail existente, no sobre el mundo. */
+#play #noirRumbo{display:flex;flex:0 1 auto;min-width:0;flex-direction:column;justify-content:center;border-left:1px solid #b89b69;padding:2px 7px;color:#f1dbb8;background:transparent}
+#play #noirRumboNext{font:650 11px/1.15 system-ui;color:#f1dbb8;white-space:normal;overflow-wrap:anywhere}
+#play #noirRumboProgress{font:600 10px/1.15 system-ui;color:#d4cabb;margin-top:1px}
+#play #noirRumboProgress[hidden]{display:none}
+#play #noirRumboAccessible{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#play .stage-rail:has(#noirRumbo) .stage-status{flex-shrink:1}
+#play .stage-rail:has(#noirRumbo) .stage-identity strong{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:650px){#play #noirRumbo{max-width:100%;min-width:0;flex:1 1 auto}#play #noirRumboNext{font-size:11px}}
+@media(orientation:landscape) and (max-height:550px) and (pointer:coarse){
+ #play #noirRumbo{width:100%;flex:0 0 auto;min-height:22px;padding:1px 3px;text-align:center;border-left:0;border-top:1px solid #8b735149}
+ #play #noirRumboNext{font-size:10px;line-height:1.15}
+ #play #noirRumboProgress{font-size:9px;line-height:1.1}
+ #play .stage-rail:has(#noirRumbo) .stage-identity{display:none}
+ #play .stage-rail:has(#noirRumbo) .stage-status{flex:0 0 auto}
+}
+@media(orientation:landscape) and (max-height:350px) and (pointer:coarse){#play #noirRumbo{padding:0 2px;min-height:20px}#play #noirRumboNext{font-size:9.5px}#play #noirRumboProgress{font-size:9px}}

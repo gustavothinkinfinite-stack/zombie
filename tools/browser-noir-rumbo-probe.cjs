@@ -1,0 +1,23 @@
+"use strict";
+const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("node:assert/strict");
+const key="cronicas-paris-ghoul-v1",base="http://127.0.0.1:4173/";
+(async()=>{const b=await chromium.launch({headless:true}),report=[],errors=[];
+try{for(const [width,height] of [[1280,900],[844,390],[568,320],[390,844]]){
+const touch=width<1000,c=await b.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:"reduce"}),p=await c.newPage();
+p.on("pageerror",e=>errors.push(String(e)));await p.goto(base,{waitUntil:"load"});
+await p.evaluate(k=>{const d=VTM_DATA,attr=Object.fromEntries(Object.values(d.attributes).flat().map(n=>[n,2])),skills=Object.fromEntries(Object.values(d.abilities).flat().map(n=>[n,1])),backgrounds=Object.fromEntries(d.backgrounds.map(n=>[n,0]));
+const character={name:"QA orientación",concept:"Investigador",nature:"Superviviente",demeanor:"Protector",clan:"Toreador",attr,skills,backgrounds,virtues:{Conciencia:3,Autocontrol:3,Coraje:3},humanity:6,willpower:3,disciplines:{},appearance:VTM_APPEARANCE.normalize()};
+const g={version:1,character,scene:"district",district:"hemeroteca",x:240,y:188,appreciation:2,activeQuest:"archivos",readyReport:null,questIndex:0,history:[],embraced:false,hasSpoken:true,disciplineSpent:0,observed:{},arc:{clues:["policia"],findings:{policia:{quality:"partial",night:1,method:"direct"}},outcome:null,visited:[]},relations:{dupont:0},exposure:9,cityPos:{x:150,y:85},venue:null,districtVisited:[],districtNotes:{},venueReturn:null,sidevenue:null,sideReturn:null,localPlaces:{},localClues:[],localCases:{},contactMemory:{},contactIntroductions:{},contactLeads:[],flags:{},npcRelations:{},npcFlags:{},knownNpcs:[],access:{},sideQuests:{},factions:{camarilla:0,brujah:0,nosferatu:0,tremere:0},clock:{night:1,minutes:1239}};localStorage.setItem(k,JSON.stringify(g));},key);
+await p.reload({waitUntil:"load"});await p.locator("#continueGame").click();
+await p.waitForFunction(()=>document.getElementById("noirRumboProgress").textContent==="1/2 ref. · 0 contr.");
+await p.evaluate(()=>scrollTo(0,0));const boxes=await p.evaluate(()=>{const box=e=>{const r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};return{rumbo:box(document.getElementById("noirRumbo")),canvas:box(document.getElementById("world")),rail:box(document.querySelector(".stage-rail")),touch:box(document.getElementById("touchPanel")),toolbar:[...document.querySelectorAll(".game-buttons button")].map(box),targets:[...document.querySelectorAll("#touchPanel button")].filter(e=>getComputedStyle(e).display!=="none").map(box),overflow:document.documentElement.scrollWidth>innerWidth+1,access:document.getElementById("noirRumboAccessible").textContent,scrollY};});
+assert.equal(boxes.overflow,false);assert.match(boxes.access,/parciales 1/);assert.match(boxes.access,/otra noche/);
+assert.ok(boxes.rumbo.width>50&&boxes.rumbo.height>10);assert.ok(boxes.rumbo.top>=0&&boxes.rumbo.right<=width+1);
+if(touch&&width>height){for(const k of ["rumbo","canvas","rail","touch"])assert.ok(boxes[k].bottom<=height+1&&boxes[k].left>=0&&boxes[k].right<=width+1,k+" outside "+JSON.stringify(boxes));assert.equal(boxes.scrollY,0);assert.ok([...boxes.toolbar,...boxes.targets].every(x=>x.width>=44&&x.height>=44));}
+const overlap=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;assert.ok(!overlap(boxes.rumbo,boxes.canvas));
+await p.screenshot({path:"rumbo-"+width+"x"+height+".png"});
+const before=await p.evaluate(k=>localStorage.getItem(k),key);await p.locator("#journalBtn").click();await p.locator("#journalClose").click();const after=await p.evaluate(k=>localStorage.getItem(k),key);assert.equal(after,before,"reading journal must not save");
+await p.locator("#appearanceBtn").focus();await p.keyboard.press("Tab");const focus=await p.evaluate(()=>{const e=document.activeElement,s=getComputedStyle(e);return{visible:e.matches(":focus-visible"),width:parseFloat(s.outlineWidth),style:s.outlineStyle}});assert.ok(focus.visible&&focus.width>=2&&focus.style!=="none");
+report.push({width,height,boxes,focus,readOnly:true});await c.close();}
+assert.deepEqual(errors,[]);fs.writeFileSync("rumbo-browser-report.json",JSON.stringify({report,errors},null,2));console.log("OK orientation 4 viewports, partial, accessible, read-only, no overlap");}
+catch(e){fs.writeFileSync("rumbo-browser-report.json",JSON.stringify({report,errors,error:String(e)},null,2));throw e;}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

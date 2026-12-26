@@ -1,0 +1,40 @@
+name: O1 Rumbo nocturno isolated
+on:
+  push:
+    branches: [develop/paris-rework-orientation-preview]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          set -euo pipefail
+          node tools/refresh-cache.cjs --check
+          node tests/noir-rumbo.test.cjs
+          for f in tests/*.test.js tests/*.test.cjs; do test ! -f "$f" || node "$f"; done
+      - run: npm install --no-save --no-package-lock playwright@1.55.0
+      - run: npx playwright install chromium --with-deps
+      - run: |
+          set -euo pipefail
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/rumbo-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tools/browser-noir-rumbo-probe.cjs
+          node tools/browser-fresh-rumbo-probe.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rumbo-nocturno-qa
+          path: |
+            rumbo-*.png
+            rumbo-browser-report.json
+            fresh-prologue-trace.json
+            rework-fresh-*.png
+          if-no-files-found: warn
