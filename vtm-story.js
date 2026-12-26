@@ -383,6 +383,34 @@ window.VTM_STORY=(()=>{
   const message="Noche "+g.clock.night+" · "+(changes.length?changes.join(" · "):"sin cambios nuevos en las reservas registradas.");
   const s=init(g);s.nightReport={night:g.clock.night,message};return message;
  }
+ // Recorrido de lectura: los objetos sólo orientan, jamás sustituyen la prueba.
+ function archiveWalk(g){
+  const p=g?.story?.archiveWalk;
+  return p&&typeof p==="object"&&!Array.isArray(p)?p:null;
+ }
+ function archiveObservation(g,role){
+  if(!g?.character||g.combat?.active)return null;
+  const atShop=g.scene==="sidevenue"&&g.sidevenue==="hemeroteca-libreria"&&role==="shelf"&&window.VTM_SHOPS?.nearest?.(g)?.type==="shelf";
+  const atVenue=g.scene==="venue"&&g.venue==="hemeroteca"&&role==="display"&&window.VTM_NPCS?.nearby?.(g)?.role==="display";
+  if(!atShop&&!atVenue)return null;
+  const s=init(g),p=archiveWalk(g)|| (s.archiveWalk={shelf:false,display:false,used:false});
+  const key=atShop?"shelf":"display";if(p[key])return null;p[key]=true;p[key+"Night"]=g.clock.night;
+  if(p.shelf&&p.display)return {minutes:4,text:"Las referencias de los estantes y el mueble de consulta sugieren que vale la pena comparar las ediciones. Cuando investigues ese asunto, acercate a la mesa de trabajo de la Hemeroteca. Todavía no hay una prueba."};
+  return {minutes:4,text:atShop?"La librería conserva ejemplares de distintas ediciones. Podés comparar su contexto con el mueble de consulta de la Hemeroteca, sin retirar nada.":"El material de consulta reúne ediciones de fechas distintas. Una visita a la librería del barrio puede ayudarte a orientar el cotejo. No hay una contradicción demostrada aún."};
+ }
+ function archiveWalkReady(g){
+  const p=archiveWalk(g);
+  return !!(p?.shelf&&p.display&&!p.used&&g.conspiracy?.started&&!g.conspiracy.ending&&g.conspiracy.chapter>=1&&!g.conspiracy.clues?.prensa?.confirmed&&g.scene==="venue"&&g.venue==="hemeroteca"&&window.VTM_NPCS?.nearby?.(g)?.role==="workfield"&&!g.combat?.active&&g.mechanics?.health!==0&&!initialDisciplinesPending(g));
+ }
+ function markArchiveWalk(g){
+  if(!archiveWalkReady(g))return false;
+  const p=archiveWalk(g);p.used=true;p.usedNight=g.clock.night;return true;
+ }
+ function archiveGuidance(g){
+  const p=archiveWalk(g);if(!p||p.used||g.conspiracy?.ending||g.conspiracy?.clues?.prensa?.confirmed)return "";
+  if(p.shelf&&p.display)return "Observaciones de las ediciones reunidas. Buscá la mesa de trabajo de la Hemeroteca cuando el asunto de la prensa esté abierto.";
+  return p.shelf?"Observación de la librería registrada; falta el mueble de consulta de la Hemeroteca.":"Observación de la Hemeroteca registrada; falta la estantería de la librería.";
+ }
  // Orientación física opcional del primer caso. Sólo los puntos públicos
  // existentes del barrio y un cruce por su salida real pueden abrir la vía.
  function spatialDiscovery(g){
@@ -647,5 +675,5 @@ window.VTM_STORY=(()=>{
   if(!roll.success)g.mechanics.will=Math.max(0,g.mechanics.will-1);
   return {roll,afraid:!roll.success};
  }
- return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,nightMinutesRemaining,nightIntent,nightChoices,selectNightIntent,nightBonus,consumeNightBonus,nightSnapshot,nightTransition,spatialDiscovery,spatialNote,spatialCrossing,spatialGuidance,earlySourceReason,earlySourcePaths,recordEarlySource,earlyObjectives,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
+ return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,nightMinutesRemaining,nightIntent,nightChoices,selectNightIntent,nightBonus,consumeNightBonus,nightSnapshot,nightTransition,archiveWalk,archiveObservation,archiveWalkReady,markArchiveWalk,archiveGuidance,spatialDiscovery,spatialNote,spatialCrossing,spatialGuidance,earlySourceReason,earlySourcePaths,recordEarlySource,earlyObjectives,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
 })();

@@ -254,6 +254,7 @@ window.VTM_CONSPIRACY=(()=>{
  function clueText(g,lead){
   const method=init(g).clues[lead.id]?.method;
   if(method==="witness")return lead.social;
+  if(method==="archive-walk"&&lead.id==="prensa")return "Las observaciones de ambos lugares orientaron el cotejo de las ediciones. La fotografía y la fecha discrepantes quedaron corroboradas por los ejemplares, no por rumores.";
   return supernaturalPaths.find(p=>method==="discipline:"+p.id&&p.lead===lead.id)?.text||lead.proof;
  }
  function investigate(g,id,method="document"){
@@ -261,17 +262,20 @@ window.VTM_CONSPIRACY=(()=>{
   if(!s.started||s.ending||!lead||lead.act>Math.min(s.chapter,3)||g.combat?.active)return {error:"La fuente no está disponible en este capítulo."};
   if(!at(g,lead.place))return {error:"Tenés que visitar "+lead.place+" para contrastar esta pista."};
   if(has(g,id))return {error:"Esta prueba ya está incorporada al dossier."};
-  if(!["document","witness"].includes(method))return {error:"Método desconocido."};
+  if(!["document","witness","archive-walk"].includes(method))return {error:"Método desconocido."};
+  const physical=method==="archive-walk";
+  if(physical&&(id!=="prensa"||!window.VTM_STORY?.archiveWalkReady?.(g)))return {error:"Necesitás acercarte a la mesa de trabajo después de observar ambos lugares."};
   if(method==="witness"&&!witnessPresent(g,lead))return {error:"El testigo no está atendiendo en este horario. Podés examinar documentos si están disponibles."};
   const key=g.clock.night+":"+id;if(s.attempts[key])return {error:"Ya trabajaste esta pista esta noche."};
+  if(physical&&!window.VTM_STORY.markArchiveWalk(g))return {error:"La orientación física no está disponible."};
   s.attempts[key]=true;
   const alt=method==="witness",difficulty=clamp(lead.dif+(alt?0:0)+(s.pressure>=75?1:0),4,10);
-  const roll=bridge?.roll?.(alt?lead.altAttr:lead.attr,alt?lead.altSkill:lead.skill,difficulty)||{success:false,dice:[]};
+  const roll=bridge?.roll?.(physical?"Inteligencia":alt?lead.altAttr:lead.attr,physical?"Academicismo":alt?lead.altSkill:lead.skill,difficulty)||{success:false,dice:[]};
   if(!roll.success){
    const delta=alt?7:4;s.pressure=clamp(s.pressure+delta,0,100);
    record(g,lead.title+": la fuente todavía no puede sostener la afirmación.");
    bridge?.exposure?.(alt?4:2,"Una consulta delicada produjo nuevas sospechas.");
-   bridge?.advance?.(14);bridge?.save?.();bridge?.refresh?.();
+   bridge?.advance?.(physical?18:14);bridge?.save?.();bridge?.refresh?.();
    bridge?.ask?.("Fuente inconclusa",
     "No hay una declaración verificable. Podés regresar otra noche y cambiar de método. Tirada: ["+(roll.dice||[]).join(", ")+"].",
     [{label:"Revisar el expediente",action:menu}],"FASE XXI · INVESTIGACIÓN");
@@ -286,9 +290,9 @@ window.VTM_CONSPIRACY=(()=>{
    s.witnesses[lead.witness]=w;
   }
   const px=award(g,"clue:"+id,2);
-  const text=alt?lead.social:lead.proof;
-  record(g,lead.title+": "+(alt?"declaración confirmada.":"documento contrastado."));
-  bridge?.advance?.(14);bridge?.save?.();bridge?.refresh?.();
+  const text=physical?clueText(g,lead):alt?lead.social:lead.proof;
+  record(g,lead.title+": "+(alt?"declaración confirmada.":physical?"ediciones cotejadas tras recorrido físico.":"documento contrastado."));
+  bridge?.advance?.(physical?18:14);bridge?.save?.();bridge?.refresh?.();
   bridge?.ask?.("Prueba incorporada",
    text+"\n\nReferencia "+(alt?"testimonial":"documental")+" registrada. "+
    (px?"Experiencia +"+px+" PX. ":"")+

@@ -1189,8 +1189,10 @@
    if(!state.inspected){
      state.inspected=true;log("Revisaste el interior de "+shop.name+".");advanceClock(3);save();
    }
+   const archive=target.type==="shelf"?ST.archiveObservation?.(game,"shelf"):null;
+   if(archive){log(archive.text);advanceClock(archive.minutes);save();}
    askMenu(target.type==="clue"?"Objetos del mostrador":"Detalles del establecimiento",
-     target.type==="clue"?shop.description+"\n\n"+shop.rumor:shop.description+"\n\nEl mobiliario guarda huellas de actividad nocturna, pero no permite sacar conclusiones sobre quién las dejó.",
+     (target.type==="clue"?shop.description+"\n\n"+shop.rumor:shop.description+"\n\nEl mobiliario guarda huellas de actividad nocturna, pero no permite sacar conclusiones sobre quién las dejó.")+(archive?"\n\n"+archive.text:""),
      [...((REACT&&REACT.shopChoices(game,shop))||[]),
         ...((REGION&&REGION.shopChoices(game,shop))||[]),
         ...shopCaseChoices(shop),{label:"Continuar la visita",action:()=>{}}],"EXPLORACIÓN INTERIOR");
@@ -1489,6 +1491,7 @@
    const mainHere=!!q&&q.place===location.id&&!game.readyReport;
    const dupontHere=game.activeQuest==="archivos"&&!game.readyReport&&["policia","stjuly","hemeroteca"].includes(location.id);
    const actions=[];
+   if(location.id==="hemeroteca"&&ST.archiveWalkReady?.(game)&&!game.conspiracy.attempts?.[game.clock.night+":prensa"]){const owner=game,night=game.clock.night;actions.push({label:"Cotejar las ediciones observadas · Inteligencia + Academicismo · 18 min",action:()=>{if(game===owner&&game.clock.night===night&&ST.archiveWalkReady(game))CONSP.investigate(game,"prensa","archive-walk");}});}
    if(location.id==="elysee")actions.push({label:"Participar en la corte de Pierre Duvalier",action:COURTUI.page});
    if(game.embraced&&["policia","stjuly","passy","tuneles"].includes(location.id))actions.push({label:"Contrastar irregularidades documentales para la corte",action:()=>COURTUI.archive(location.id)});
    if(location.id==="saintdenis"&&POL.witnessAftermath?.(game)?.available)actions.push({label:"Los testigos de Saint-Denis · escuchar consecuencias",action:POLUI.witnessFollowup});
@@ -1883,8 +1886,8 @@
  function venueInteract(){
   const npc=N.byLocation[game.venue],env=N.environments[game.venue];
   const location=D.locations.find(l=>l.id===game.venue);
-  const exit=Math.hypot(game.x-240,game.y-270);
-  if(exit<42){
+  const interaction=N.nearby(game);
+  if(interaction?.role==="exit"){
    const ret=game.venueReturn;
    if(ret?.scene==="district"&&T?.byId[ret.district]){
      game.scene="district";game.district=ret.district;
@@ -1896,10 +1899,10 @@
    game.venue=null;game.venueReturn=null;walkTarget=null;walkRoute=[];keys.clear();
    advanceClock(5);hud();save();return;
   }
-  if(Math.hypot(game.x-130,game.y-143)<55){
+  if(interaction?.role==="workfield"){
    inspectLocationActions(location);return;
   }
-  if(Math.hypot(game.x-240,game.y-104)<60){
+  if(interaction?.role==="npc"){
    if(npcIsPresent(npc.id)){meetNPC(npc);}
    else {const plan=A.waitPlan?.(npc.id,game.clock);
      askMenu("Ahora no está "+npc.name,
@@ -1908,10 +1911,11 @@
       {label:"Explorar por tu cuenta",action:()=>{}}],"HORARIOS DE PARÍS");}
    return;
   }
-  if(Math.hypot(game.x-350,game.y-146)<55){
+  if(interaction?.role==="display"){
    const key="inspect_"+game.venue;
    if(!game.flags[key]){game.flags[key]=true;log("Examinaste "+location.name+".");save();}
-   askMenu("Detalles del lugar",env.description+"\n\n"+location.detail,
+   const archive=ST.archiveObservation?.(game,"display");if(archive){log(archive.text);advanceClock(archive.minutes);save();}
+   askMenu("Detalles del lugar",env.description+"\n\n"+location.detail+(archive?"\n\n"+archive.text:""),
     [{label:"Continuar",action:()=>{}}],"OBSERVACIÓN");return;
   }
   notice("Acercate al personaje, examiná los objetos o regresá por la salida.");
@@ -2377,6 +2381,7 @@
     if(spot?.type==="exit"&&spot.d<27)return "E · "+spot.name;
     const visitor=CITY?.nearShopVisitor(game,visualTime);
     if(visitor)return "E · Hablar con cliente nocturno";
+    if(spot?.type==="shelf"&&game.sidevenue==="hemeroteca-libreria"&&!ST.archiveWalk?.(game)?.shelf)return "E · Examinar las ediciones de prensa";
     return spot?"E · "+spot.name:"";
   }
   if(room==="district"){
@@ -2421,10 +2426,11 @@
    return "";
   }
   if(room==="venue"){
-   if(Math.hypot(game.x-240,game.y-270)<42)return "E · Regresar a las calles";
-   if(Math.hypot(game.x-130,game.y-143)<55)return "E · "+(game.activeQuest&&questObj(game.activeQuest).place===game.venue?"Investigar el encargo":"Examinar archivos");
-   if(Math.hypot(game.x-240,game.y-104)<60)return npcIsPresent(N.byLocation[game.venue].id)?"E · Hablar con "+N.byLocation[game.venue].name:"E · Consultar cuándo regresa "+N.byLocation[game.venue].name;
-   if(Math.hypot(game.x-350,game.y-146)<55)return "E · Observar el entorno";
+   const role=N.nearby(game)?.role;
+   if(role==="exit")return "E · Regresar a las calles";
+   if(role==="workfield")return ST.archiveWalkReady?.(game)?"E · Cotejar las ediciones":"E · "+(game.activeQuest&&questObj(game.activeQuest)?.place===game.venue?"Investigar el encargo":"Examinar archivos");
+   if(role==="npc")return npcIsPresent(N.byLocation[game.venue].id)?"E · Hablar con "+N.byLocation[game.venue].name:"E · Consultar cuándo regresa "+N.byLocation[game.venue].name;
+   if(role==="display")return game.venue==="hemeroteca"&&!ST.archiveWalk?.(game)?.display?"E · Examinar el material de consulta":"E · Observar el entorno";
    return "";
   }
   if(Math.hypot(game.x-46,game.y-269)<42)return "E · Regresar a la residencia";
@@ -2534,6 +2540,7 @@
   const root=$("journalDetail");root.innerHTML="";
   const p=document.createElement("p");p.textContent="Domitor: "+D.clans[game.character.clan].master+" · Aprecio: "+game.appreciation+"/100 · Encargos completados: "+game.questIndex+" · Estado: "+(game.embraced?"Vástago":"Ghoul");root.appendChild(p);
   const priorities=document.createElement("p");priorities.textContent="Prioridad de esta noche: "+domitorObjective()+" "+(ST.noviceGuidance?.(game)||"");root.appendChild(priorities);
+  const archival=ST.archiveGuidance?.(game);if(archival){const note=document.createElement("p");note.textContent=archival;root.appendChild(note);}
   const nightEntry=document.createElement("p");nightEntry.textContent="Agenda nocturna: "+(ST.nightIntent?.(game)?.label||"sin preparación elegida")+(game.story?.nightReport?" · "+game.story.nightReport.message:"");root.appendChild(nightEntry);const agendaButton=document.createElement("button");agendaButton.textContent="Consultar prioridades nocturnas";agendaButton.addEventListener("click",()=>{$("journalModal").classList.add("hidden");nightPlanMenu();});root.appendChild(agendaButton);
   const early=ST.earlyObjectives?.(game);if(early){const optional=document.createElement("p");optional.textContent="Opcional · "+early.optional;root.appendChild(optional);const spatial=ST.spatialGuidance?.(game);if(spatial){const clue=document.createElement("p");clue.textContent=spatial;root.appendChild(clue);}if(game.scene==="venue"&&game.activeQuest==="archivos"&&!ST.earlySourceReason(game,game.venue)){const field=document.createElement("button");field.textContent="Consultar la fuente de este lugar";field.addEventListener("click",()=>{$("journalModal").classList.add("hidden");researchLead(D.locations.find(x=>x.id===game.venue));});root.appendChild(field);}if(game.scene==="venue"&&game.venue==="hemeroteca"&&early.total>=2){const talk=document.createElement("button");talk.textContent="Hablar con Dupont o consultar su horario";talk.addEventListener("click",()=>{$("journalModal").classList.add("hidden");confrontDupont();});root.appendChild(talk);}}
   if(ST.mentorGuidance?.(game)){const mentor=document.createElement("p");mentor.textContent=ST.mentorGuidance(game);root.appendChild(mentor);}
