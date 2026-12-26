@@ -1,0 +1,107 @@
+{
+  "parity": {
+    "originalNodes": 52,
+    "groups": 17,
+    "identityRestored": true,
+    "saveUnchanged": true,
+    "agendaCallback": true
+  },
+  "revolution": {
+    "sources": 2,
+    "closure": "mediation",
+    "xp": 2,
+    "relation": 1
+  },
+  "tunnels": {
+    "sources": 2,
+    "closure": "archive",
+    "xp": 2,
+    "relation": 0
+  },
+  "final": {
+    "xpTotalDelta": 4,
+    "oldEndingUnchanged": true,
+    "oldEvidenceUnchanged": true,
+    "independentSources": true,
+    "reloadNoDuplicate": true,
+    "actualNpcWait": true
+  },
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 900,
+      "minTarget": 44,
+      "overflow": [
+        1158,
+        1158,
+        822,
+        822,
+        311,
+        311
+      ],
+      "focus": {
+        "width": 2,
+        "visible": true
+      },
+      "innerScroll": 0,
+      "selectedVisible": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "minTarget": 44,
+      "overflow": [
+        830,
+        830,
+        589,
+        589,
+        226,
+        226
+      ],
+      "focus": {
+        "width": 2,
+        "visible": true
+      },
+      "innerScroll": 307,
+      "selectedVisible": true
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "minTarget": 44,
+      "overflow": [
+        554,
+        554,
+        386,
+        386,
+        153,
+        153
+      ],
+      "focus": {
+        "width": 2,
+        "visible": true
+      },
+      "innerScroll": 480,
+      "selectedVisible": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "minTarget": 44,
+      "overflow": [
+        376,
+        376,
+        376,
+        376,
+        358,
+        358
+      ],
+      "focus": {
+        "width": 2,
+        "visible": true
+      },
+      "innerScroll": 245,
+      "selectedVisible": true
+    }
+  ]
+}
