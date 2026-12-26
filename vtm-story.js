@@ -46,6 +46,8 @@ window.VTM_STORY=(()=>{
     {id:"defend",label:"Interponerte y contener al agresor",attr:"Destreza",skill:"Pelea",min:2,diff:7,grant:"brujahContact",faction:"brujah",success:"Desarmás al agresor sin dañar al muchacho.",failure:"Recibís un golpe antes de contener la pelea.",risk:11,injury:1},
     {id:"street",label:"Convocar gente de confianza del barrio",attr:"Manipulación",skill:"Callejeo",background:"Contactos",minBackground:2,diff:6,success:"Conseguís testigos que acompañan al joven hasta una calle segura.",failure:"Los agresores identifican a tus conocidos.",risk:7},
     {id:"threat",label:"Amenazar con violencia para despejar la calle",attr:"Manipulación",skill:"Intimidación",diff:7,moral:1,success:"Los hostigadores huyen, pero los testigos recordarán tus amenazas.",failure:"La provocación deriva en una persecución.",risk:16,successRisk:9},
+    {id:"fortitude",label:"Proteger al joven resistiendo el impacto",attr:"Resistencia",skill:"Pelea",power:"Fortaleza",minPower:1,powerCost:0,diff:7,grant:"brujahContact",faction:"brujah",success:"Tu resistencia permite separar al joven del altercado. El muchacho queda a salvo sin necesidad de intimidar al grupo.",failure:"La discusión estalla y recibís el impacto mientras intentás protegerlo.",risk:8,injury:2,injurySoak:true},
+    {id:"celerity",label:"Llegar antes de que la discusión estalle",attr:"Destreza",skill:"Atletismo",power:"Celeridad",minPower:2,powerCost:1,diff:6,grant:"brujahContact",faction:"brujah",success:"La rapidez sobrenatural cambia el desenlace: el joven sale de la situación, pero tu velocidad llama la atención.",failure:"El instante se pierde y los presentes recuerdan tu movimiento inexplicablemente rápido.",risk:17,successRisk:8},
     {id:"potence",label:"Mostrar fuerza sobrenatural con Potencia",attr:"Fuerza",skill:"Pelea",power:"Potencia",minPower:1,diff:6,moral:1,success:"El grupo retrocede al ver tu fuerza inhumana.",failure:"Perdés control de la escena y ponés en riesgo la Mascarada.",risk:20,successRisk:12}
    ]
   },
@@ -57,6 +59,7 @@ window.VTM_STORY=(()=>{
     {id:"terminal",label:"Comparar las grabaciones de un terminal",attr:"Inteligencia",skill:"Informática",min:2,diff:7,grant:"tunnelContact",faction:"nosferatu",success:"Las horas de ingreso confirman la presencia de un desconocido.",failure:"El terminal deja constancia de un acceso no autorizado.",risk:5},
     {id:"contacts",label:"Preguntar a tus Contactos subterraneos",attr:"Percepción",skill:"Investigación",background:"Contactos",minBackground:2,diff:6,grant:"tunnelContact",success:"La red comparte un nombre comprometido con el incidente.",failure:"Tu contacto no confía en el propósito de la consulta.",risk:4},
     {id:"track",label:"Examinar huellas junto al conducto",attr:"Percepción",skill:"Alerta",diff:8,success:"Encontrás marcas recientes cerca de un acceso oculto.",failure:"La humedad borró las huellas y perdés tiempo.",risk:2},
+    {id:"potenceAccess",label:"Despejar el acceso deteriorado del conducto",attr:"Fuerza",skill:"Atletismo",power:"Potencia",minPower:2,powerCost:0,diff:7,grant:"tunnelContact",faction:"nosferatu",success:"La fuerza sobrenatural deja a la vista rastros físicos junto al conducto. Podés avisar a la red Nosferatu sin identificar al desconocido.",failure:"El acceso sigue cerrado y tu esfuerzo deja señales llamativas.",risk:12,successRisk:5},
     {id:"beasts",label:"Consultar a las ratas mediante Animalismo",attr:"Carisma",skill:"Trato con Animales",power:"Animalismo",minPower:1,diff:6,grant:"tunnelContact",success:"Una inquietud en las ratas indica por dónde pasó el intruso.",failure:"Los animales se dispersan antes de ofrecer una pista clara.",risk:5}
    ]
   },
@@ -68,6 +71,7 @@ window.VTM_STORY=(()=>{
     {id:"tools",label:"Examinar las herramientas del custodio",attr:"Inteligencia",skill:"Pericias",min:2,diff:7,success:"Deducís cómo conservar el objeto sin dañar el lacre.",failure:"Una marca accidental obliga al custodio a revisar el depósito.",risk:8},
     {id:"formal",label:"Solicitar autorización por Etiqueta",attr:"Carisma",skill:"Etiqueta",min:2,diff:6,grant:"tremereReference",success:"La documentación llega por vía correcta y sin violar el sello.",failure:"Tu petición queda a consideración de un superior ausente.",risk:3},
     {id:"watch",label:"Observar las señales del archivo",attr:"Percepción",skill:"Alerta",diff:8,success:"Advertís que alguien ha colocado un libro donde no corresponde.",failure:"Confundís una sombra con movimiento en la biblioteca.",risk:2},
+    {id:"thaumFocus",label:"Concentrar la Vitae en el cotejo del sello",attr:"Inteligencia",skill:"Ocultismo",power:"Taumaturgia",minPower:3,powerCost:2,diff:7,grant:"tremereReference",faction:"tremere",success:"Al concentrar la Vitae distinguís una anomalía coherente con la referencia ritual. El Regente acepta el cotejo; no establece la autoría del sello.",failure:"La concentración no aclara la anomalía y deja una manifestación que exige explicaciones.",risk:13,successRisk:5,terror:true},
     {id:"thaum",label:"Percibir la resonancia de sangre",attr:"Inteligencia",skill:"Ocultismo",power:"Taumaturgia",minPower:1,diff:7,grant:"tremereReference",success:"Detectás una anomalía que cambia la interpretación del sello.",failure:"El intento deja un signo sobrenatural ante otros Vástagos.",risk:12,successRisk:4,terror:true}
    ]
   },
@@ -104,11 +108,12 @@ window.VTM_STORY=(()=>{
   g.character.humanity=clamp(Number.isFinite(g.character.humanity)?g.character.humanity:7,0,10);
   return g.story;
  }
+ const powerCost=path=>path.power?(Number.isInteger(path.powerCost)&&path.powerCost>=0?path.powerCost:path.power==="Taumaturgia"?2:1):0;
  function qualifications(g,path){
   if(path.min&&((g.character.skills?.[path.skill]||0)<path.min))return "Requiere "+path.skill+" "+path.min;
   if(path.background&&(g.character.backgrounds?.[path.background]||0)<path.minBackground)return "Requiere "+path.background+" "+path.minBackground;
   if(path.power&&(!g.embraced||(g.character.disciplines?.[path.power]||0)<(path.minPower||1)))return "Requiere "+path.power+" y el Abrazo";
-  if(path.power&&(g.mechanics?.blood||0)<(path.power==="Taumaturgia"?2:1))return "Sangre insuficiente";
+  if(powerCost(path)>0&&(g.mechanics?.blood||0)<powerCost(path))return "Sangre insuficiente";
   return null;
  }
  function canAttempt(g,place,path){
@@ -123,7 +128,8 @@ window.VTM_STORY=(()=>{
   init(g);
   const scene=scenes[place],path=scene?.paths.find(p=>p.id===id);
   if(!path||canAttempt(g,place,path))return null;
-  if(path.power)g.mechanics.blood-=path.power==="Taumaturgia"?2:1;
+  const cost=powerCost(path);
+  if(cost>0)g.mechanics.blood-=cost;
   const good=!!roll.success;
   g.story.locations[place]={night:g.clock.night,success:good,method:id};
   const xp=good?2:0;
@@ -132,7 +138,7 @@ window.VTM_STORY=(()=>{
   const out={success:good,text:good?path.success:path.failure,
    exposure:good?(path.successRisk||0):(path.risk||4),
    faction:good?path.faction:null,trust:good?1:-1,
-   injury:!good?(path.injury||0):0,experience:xp,
+   injury:!good?(path.injury||0):0,injurySoak:!!path.injurySoak,powerCost:cost,experience:xp,
    moral:good?(path.moral||0):0,terror:!!path.terror,
    path,place};
   g.story.history.unshift({night:g.clock.night,place,method:id,success:good});
@@ -201,5 +207,5 @@ window.VTM_STORY=(()=>{
   if(!roll.success)g.mechanics.will=Math.max(0,g.mechanics.will-1);
   return {roll,afraid:!roll.success};
  }
- return {scenes,init,qualifications,canAttempt,resolve,xpPrice,improve,virtueRoll,moralTest,frenzyTest,fearTest};
+ return {scenes,init,qualifications,canAttempt,resolve,powerCost,xpPrice,improve,virtueRoll,moralTest,frenzyTest,fearTest};
 })();
