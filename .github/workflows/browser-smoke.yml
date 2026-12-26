@@ -42,6 +42,7 @@ jobs:
           node tools/browser-noir-interiors.cjs
           node tools/browser-surveillance-probe.cjs
           node tools/browser-dialog-access-probe.cjs
+          node tools/browser-creation-access-probe.cjs
       - name: Empaquetar y probar demo privada extraída
         shell: bash
         env:
@@ -86,5 +87,6 @@ jobs:
             browser-noir-interiors.json
             browser-surveillance-probe.json
             browser-dialog-access-probe.json
+            browser-creation-access-probe.json
             rework-*.png
           if-no-files-found: warn
