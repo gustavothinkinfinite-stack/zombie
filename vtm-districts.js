@@ -291,6 +291,10 @@ window.VTM_DISTRICTS=(()=>{
    light(c,239,111,35,"109,187,152",.065+.03*Math.sin(time*1.1));
   }
  }
+ function noirMarker(c,x,y,label,active=false){
+  c.save();c.beginPath();c.arc(x,y-10,6.25,0,Math.PI*2);c.fillStyle="#121722e6";c.fill();c.lineWidth=.8;c.strokeStyle=active?"#8fc6b3":"#d8bd8d";c.stroke();
+  c.fillStyle=active?"#bde6d1":"#ead4ab";c.font="bold 7px Georgia";c.textAlign="center";c.fillText(label,x,y-7.6);c.restore();
+ }
  function base(c,d){
   const pictorial=window.VTM_NOIR_BACKPLATE?.draw(c,d.id)===true;
   if(!pictorial){
@@ -357,6 +361,7 @@ window.VTM_DISTRICTS=(()=>{
   if(!pictorial)missionFacade(c,d);
   // Puntos de observación al oeste y al este del cruce.
   for(const spot of d.details){
+   if(pictorial)continue;
    rect(c,spot.x-10,spot.y-22,20,10,"#171e2b");
    rect(c,spot.x-6,spot.y-20,12,6,d.lamp);
    rect(c,spot.x-4,spot.y-18,8,2,"#e8d8c6");
@@ -366,6 +371,7 @@ window.VTM_DISTRICTS=(()=>{
   for(const dir of Object.keys(edges)){
    const location=exits[dir],target=neighbour(d.id,dir);
    if(!target)continue;
+   if(pictorial){noirMarker(c,location.x,location.y,({north:'↑',south:'↓',west:'←',east:'→'})[dir]);continue;}
    rect(c,location.x-14,location.y-13,28,16,"#181f2bc9");
    rect(c,location.x-11,location.y-11,22,12,"#696777");
    const arrow={north:"^",south:"v",west:"<",east:">"}[dir];
@@ -422,8 +428,8 @@ window.VTM_DISTRICTS=(()=>{
   }
   architecturalTrim(c,d);
   }
-  rect(c,0,0,480,39,"#151b28d8");
-  text(c,districtCaption(d),240,24,8,"#dfc6ab");
+  if(pictorial){c.save();const g=c.createLinearGradient(0,0,0,39);g.addColorStop(0,"#0b111bf7");g.addColorStop(1,"#0b111b00");c.fillStyle=g;c.fillRect(0,0,480,39);c.fillStyle="#e8d2af";c.font="9px Georgia";c.textAlign="center";c.fillText(districtCaption(d),240,19);c.restore();}
+  else {rect(c,0,0,480,39,"#151b28d8");text(c,districtCaption(d),240,24,8,"#dfc6ab");}
  }
  function backplate(c,id){
   const quality=id==='stjuly'&&window.VTM_NOIR_BACKPLATE?.status()==='ready'?'pictorial':'legacy';
@@ -458,9 +464,11 @@ window.VTM_DISTRICTS=(()=>{
  function draw(c,game,time,fx=true){
   const d=byId[game.district];if(!d)return;
   backplate(c,d.id);
+  const pictorial=d.id==="stjuly"&&window.VTM_NOIR_BACKPLATE?.status()==="ready";
   const observed=game.districtNotes||{};
   for(const spot of d.details){
    const found=!!observed[d.id+":"+spot.id];
+   if(pictorial){noirMarker(c,spot.x,spot.y-14,found?"✓":"?",found);continue;}
    rect(c,spot.x-6,spot.y-33,12,10,found?"#537667":"#ad8b6f");
    text(c,found?"✓":"?",spot.x,spot.y-25,9,"#faf0d8");
   }
@@ -492,7 +500,8 @@ window.VTM_DISTRICTS=(()=>{
    }
   }
   // Siempre visible incluso sin efectos, por encima de los transeúntes.
-  drawMapExitSign(c,time,fx);
+  if(pictorial){noirMarker(c,83,263,"←");c.save();c.font="7px Georgia";c.fillStyle="#efd8ac";c.textAlign="center";c.fillText("MAPA DE PARÍS",83,270);c.restore();}
+  else drawMapExitSign(c,time,fx);
  }
  function nearby(game,range=31){
   const d=byId[game.district];if(!d)return null;
