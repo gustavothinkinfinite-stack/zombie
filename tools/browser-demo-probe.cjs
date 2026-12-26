@@ -26,6 +26,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
    }
    if(window.VTM_NOIR_CITY_MAP){let state=window.VTM_NOIR_CITY_MAP.status();for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=window.VTM_NOIR_CITY_MAP.status();}out.push({kind:"atlas",id:"paris",state});}
    for(const id of ["domitor-toreador","domitor-ventrue","domitor-tremere","domitor-nosferatu","domitor-brujah","domitor-gangrel","domitor-malkavian","isabelle"]){const obj=window.VTM_NOIR_CHARACTER_ART;if(!obj)break;let state=obj.status(id);for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}out.push({kind:"character",id,state});}
+   for(const id of ["corto","largo","recogido"]){const obj=window.VTM_PAINTED_AVATAR;if(!obj)break;let state=obj.status({hairstyle:id});for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status({hairstyle:id});}out.push({kind:"avatar",id,state});}
    return out;
   });
   assert.ok(pictures.every(p=>["ready","unavailable"].includes(p.state)),JSON.stringify(pictures));

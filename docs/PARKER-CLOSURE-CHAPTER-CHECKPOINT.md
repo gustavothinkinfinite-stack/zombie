@@ -1,0 +1,23 @@
+# RPG checkpoint 26 · EP/47, lo que queda del expediente
+
+## Auditoría de continuidad
+Fuentes corroboradas: conversación histórica [Desarrollo de campaña conspirativa](https://chatgpt.com/c/6add37d7-e094-83e8-8e8d-9833008982c2?messageId=0dbf48ae-974e-41af-8ff8-50f4f67defdb), fases [XXV](https://chatgpt.com/c/6add37d7-e094-83e8-8e8d-9833008982c2?messageId=ab322cae-c853-41de-b9a5-c13fde5ba882) y [XXVI](https://chatgpt.com/c/6add37d7-e094-83e8-8e8d-9833008982c2?messageId=ec68f730-6499-4611-a6aa-7366febae22a). El pedido explícito fue que pruebas, testigos, coartada, sanción independiente de John y alianzas tuvieran consecuencias jugables. El plan de XXVI especifica que sus líneas de continuación todavía necesitaban desarrollo. No se agregan hechos privados del narrador a los diálogos. No se equipara una prueba documental con sentencia de inocencia o culpabilidad.
+
+Inventario del código previo al checkpoint:
+- Prólogo ghoul/Dupont: creación, exploración de tres lugares, dossier, tres decisiones y reporte; completo como primer encargo, con mejoras C25 y resto de encargos recurrentes todavía más simples.
+- Elizabeth Parker: 8 pruebas y tres interiores explorables, diálogo/intermediarios, Bapthiste con alternativa no violenta, custodia y decisión de informe, audiencia y continuación humana. Jugable; no constituye una solución judicial definitiva.
+- EP/47: 8 documentos, contrastes y audiencia vinculada a John; protección y tres seguimientos en Prefectura/red/Elíseo, cada uno era una consulta de una tirada con beneficio hacia el prólogo. **Falta detectada prioritaria:** cierre personal e institucional de estas diligencias, no un nuevo culpable.
+- Caso 03 vigilancia humana: tres fases de contraste, consecuencias operativas y decisiones; cierre limitado, no identidad confirmada.
+- Prólogo documental independiente del Principado: cuatro lugares, tres fuentes y presentación; abre campaña.
+- Conspiración: tres actos de tres fuentes distintas, protección, decisiones, cuatro desenlaces. Funciones reales de requisitos, presión, apoyo, XP y persistencia; gran parte del avance aún presentado en menú documental, no se afirma escena 3D ni campaña posterior completa. No se revela nada adicional aquí.
+- Casos secundarios y vínculos: once investigaciones locales, eventos reactivos, Lucien ampliado C21, Domitor C24, aprendizaje C23, ciudad C20. No duplicar esos arcos.
+
+## Capítulo añadido, opcional, en tres escenas con consecuencias
+A partir de un EP/47 evaluado y una diligencia corroborada, el jugador puede elegir cerrar esa primera parte sin bloquear el prólogo ni modificar el expediente previo. Las tres rutas existentes (Prefectura, red de testigos, Corte) sirven de punto de partida.
+1. Volver a la diligencia corroborada: **cadena documental** según los atributos de esa ruta, o **responsabilidad hacia testigos** mediante Empatía. 20 min, tirada, intento único por noche. Fallo recuperable, no pierde pruebas.
+2. Desde la próxima noche, John en Saint-Denis durante horario real. Explicar límites del expediente (18 min, Carisma/Empatía) puede ganar +1 confianza una sola vez; escuchar sin prometer sentencia (12 min) no otorga confianza nueva, permite avanzar. Fallo y reintento. Su sanción del Elíseo, expediente y obligaciones no cambian.
+3. Desde siguiente noche: Guardiana con permiso y horario, o registro en refugio. Presentación limitada (20 min) con dificultad 6 si previamente explicaste el informe o 7 si sólo escuchaste. Ruta documental +1 prestigio de presentación; ruta garantías -5 presión EP/47 y hasta -4 atención local mediante consecuencia idempotente, sin borrar avisos/casos/testimonios. Archivar en refugio o renunciar a otra presentación (10 min) cierra sin beneficio. No hay PX, dinero, favor ni condena nueva.
+Acceso real desde expediente, encuentros de John/Guardiana, diario y cuaderno/dossier del refugio. Todas las etapas se guardan; el legado conserva decisión, sanción y XP. No obliga a retrasar una investigación principal ni inventa identidades.
+
+## Verificación y límites
+`node tests/parker-closure-chapter.test.js` en CI utiliza nueve módulos. En VM local ejecutados ocho módulos completos y la función `ST.init` exacta extraída del noveno por el límite del comando único, tres rutas con diálogo real del módulo Elizabeth, guardados v1 y horarios. Verifica fallo y repetición bloqueada, John relación, prestigio único, alternativa de garantías y reducción local real, archivo en refugio, prohibición de reabrir, dictamen/evidencia/XP intactos y legado. Falta verificar navegación visual del candidato. No se implementa una nueva sentencia judicial ni se inventa una segunda campaña.

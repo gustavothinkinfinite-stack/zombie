@@ -390,6 +390,25 @@ window.VTM_ELIZABETH=(()=>{
      [{label:"Volver a Elizabeth Parker",action:menu}],"EP/47 · SEGUIMIENTO");
    }},{label:"Aplazar el seguimiento",action:menu}],"EP/47 · DILIGENCIAS");
  }
+ function parkerClosureMenu(){
+  const g=get(),P=window.VTM_PARKER_POLITICS,status=P?.closureStatus(g);if(!status)return;
+  const s=g.parkerPolitics,night=g.clock.night,opts=[];
+  const bodies={route:"Una diligencia ya corroborada no termina la responsabilidad hacia sus fuentes. Elegí cómo cerrar esta línea del EP/47: conservar la cadena de documentos o registrar las garantías de quienes declararon. Ninguna opción fabrica otro indicio.",
+   john:"John Winthrop escucha que el expediente ha avanzado. Las contradicciones no borran su sanción del Elíseo ni prueban automáticamente su inocencia. Podés explicarle los límites del dossier o escuchar su posición.",
+   court:"El informe conserva su dictamen original. La Guardiana puede recibir el cierre administrativo y sus garantías, o podés conservar tu registro en el refugio. No se solicita otra sentencia ni se modifica la investigación del homicidio."};
+  for(const o of P.closureOptions(g)){
+   const forecast=o.attr?api.forecast?.(o.attr,o.skill,o.difficulty,0):null;
+   opts.push({label:o.label+(o.attr?" · "+o.attr+" + "+o.skill+" (dif. "+o.difficulty+")":"")+" · "+o.minutes+" min"+(forecast?" · "+forecast:""),action:()=>{
+    if(get()!==g||g.clock.night!==night||g.parkerPolitics!==s||!P.closureOptions(g).some(x=>x.id===o.id))return;
+    const r=P.resolveClosure(g,o.id,o.attr?api.roll(o.attr,o.skill,o.difficulty):null);if(!r)return;
+    api.advance(r.minutes);refresh(r.message);
+    api.ask("EP/47 · Consecuencias",r.message,[{label:"Volver al expediente",action:menu}],"CIERRE DE LA INVESTIGACIÓN");
+   }});
+  }
+  opts.push({label:"Dejarlo pendiente",action:menu});
+  api.ask("EP/47 · Lo que queda del expediente",status.stage==="done"?status.objective:(bodies[status.stage]||"")+"\\n\\n"+status.objective+(status.meeting&&!status.meeting.present?" Próxima atención noche "+status.meeting.night+" a las "+String(Math.floor(status.meeting.target/60)).padStart(2,"0")+":00.":""),
+   opts,"EP/47 · CIERRE DE LA PRIMERA PARTE");
+ }
  function menu(){
   const g=get();if(!g||!api)return;
   const s=init(g),place=localPlace(g);
@@ -425,6 +444,8 @@ window.VTM_ELIZABETH=(()=>{
    for(const path of window.VTM_PARKER_POLITICS?.next?.(g)||[]){
     if(path.place===place&&!path.done)options.push({label:path.title+(path.reason?" · "+path.reason:""),disabled:!!path.reason,action:()=>followupParker(path.id)});
    }
+   const closure=window.VTM_PARKER_POLITICS?.closureStatus?.(g);
+   if(closure&&closure.stage!=="done")options.push({label:"EP/47 · Lo que queda del expediente",action:parkerClosureMenu});
    if(s.hunters&&window.VTM_HUNTERS_CASE?.menu)options.push({label:"Abrir Caso 03 · Los cazadores de la noche",action:window.VTM_HUNTERS_CASE.menu});
    if(window.VTM_PRINCIPADO?.menu)options.push({label:"Consultar la investigación documental del Principado",action:window.VTM_PRINCIPADO.menu});
   }
@@ -442,7 +463,8 @@ window.VTM_ELIZABETH=(()=>{
    (id==="passy"&&s.status==="active")||
    (id==="elysee"&&s.status==="reported"&&!s.court)||
    (id==="tuneles"&&s.status==="reported"&&!s.hunters)||
-   (s.status==="reported"&&!!window.VTM_PARKER_POLITICS?.next?.(g)?.some(path=>path.place===id&&!path.done));
+   (s.status==="reported"&&!!window.VTM_PARKER_POLITICS?.next?.(g)?.some(path=>path.place===id&&!path.done))||
+   (s.status==="reported"&&window.VTM_PARKER_POLITICS?.closureStatus?.(g)?.place===id);
  }
- return Object.freeze({bind,init,summary,nextObjective,hearingReason,start,canAttempt,attempt,interiorRoutes,interiorRouteReason,interiorAttempt,interiorChoices,canConfront,confront,confrontationPaths,resolveConfrontation,encounterBonus,encounterReward,prepareEncounter,canBattle,markBattle,withdrawEncounter,canReport,report,court,hunters,mediation,followupParker,atPlace,menu,scenes,endings,investigate,confrontation});
+ return Object.freeze({bind,init,summary,nextObjective,hearingReason,start,canAttempt,attempt,interiorRoutes,interiorRouteReason,interiorAttempt,interiorChoices,canConfront,confront,confrontationPaths,resolveConfrontation,encounterBonus,encounterReward,prepareEncounter,canBattle,markBattle,withdrawEncounter,canReport,report,court,hunters,mediation,followupParker,parkerClosureMenu,atPlace,menu,scenes,endings,investigate,confrontation});
 })();

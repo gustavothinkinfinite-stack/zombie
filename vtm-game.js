@@ -1522,6 +1522,8 @@
   if(game.embraced&&POL.PLAYERS[npc.id])opts.push({label:"Negociar favores, deudas y servicios políticos",action:()=>POLUI.npcMenu(npc.id)});
   if(CIV?.repressionStatus?.(game)?.stage!=="quiet"&&CIV?.pressureChoices?.(game)?.length)opts.push({label:"Hablar de la tensión del dominio",action:()=>{if(game===owner&&npcAtVenue(npc))CIV.menu();}});
   if(npc.id==="guardiana")opts.push({label:"Pedir acceso a los asuntos de la corte de Pierre Duvalier",action:COURTUI.page});
+  const parkerClosure=window.VTM_PARKER_POLITICS?.closureStatus?.(game);
+  if(parkerClosure&&parkerClosure.stage!=="done"&&parkerClosure.place===game.venue&&ELI?.parkerClosureMenu)opts.push({label:"Hablar del cierre del expediente EP/47",action:()=>{if(game===owner&&npcAtVenue(npc))ELI.parkerClosureMenu();}});
   // La campaña usa las conversaciones con informantes presentes, no sólo el menú Acciones.
   if(CONSP&&game.conspiracy?.started&&(
      CONSP.LEADS.some(lead=>lead.act<=game.conspiracy.chapter&&lead.witness===npc.id&&lead.place===game.venue&&(!game.conspiracy.ending||CONSP.witnessReaction?.(game,lead.id)?.aftermath))||
