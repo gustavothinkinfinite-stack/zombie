@@ -236,6 +236,30 @@ window.VTM_HUNTERS_CASE=(()=>{
   s.history=s.history.slice(-16);
   return{choice,message,exposure:choice==="alert"?4:0};
  }
+ // Alternativas a la investigación convencional. La tirada comprueba los
+ // mismos indicios, no crea fuentes adicionales ni acredita culpabilidades.
+ const disciplineAlternatives=Object.freeze([
+  {stage:"initial",id:"refugio",discipline:"Protean",rank:1,cost:1,attr:"Percepción",skill:"Alerta",diff:6,label:"Examinar las zonas oscuras con Ojos de la Bestia"},
+  {stage:"initial",id:"refugio",discipline:"Auspex",rank:1,cost:1,attr:"Percepción",skill:"Alerta",diff:6,label:"Distinguir rastros con Sentidos Agudizados"},
+  {stage:"operational",id:"material",discipline:"Auspex",rank:3,cost:1,attr:"Percepción",skill:"Investigación",diff:6,label:"Examinar el material con El Toque del Espíritu"},
+  {stage:"operational",id:"itinerario",discipline:"Animalismo",rank:1,cost:1,attr:"Carisma",skill:"Trato con Animales",diff:7,label:"Consultar la fauna para contrastar el itinerario"}
+ ]);
+ function alternativeReason(g,d){
+  if(!disciplineAlternatives.includes(d)||!g?.embraced||!(g.character?.disciplines?.[d.discipline]>=d.rank))return "Disciplina o rango no adquirido.";
+  if(!Number.isFinite(g.mechanics?.blood)||g.mechanics.blood<d.cost)return "Sangre insuficiente.";
+  return d.stage==="initial"?canAttempt(g,d.id):canOperational(g,d.id);
+ }
+ function useAlternative(g,d,roll){
+  if(alternativeReason(g,d)||typeof roll?.success!=="boolean")return null;
+  const result=d.stage==="initial"?attempt(g,d.id,roll):operationalAttempt(g,d.id,roll);
+  if(!result)return null;
+  g.mechanics.blood-=d.cost;
+  const stage=d.stage==="initial"?"inicial":"operacional";
+  const s=init(g);
+  s.history.push("Noche "+night(g)+": "+d.discipline+" aplicado al contraste "+stage+"; coste "+d.cost+" Sangre.");
+  s.history=s.history.slice(-16);
+  return {...result,discipline:d.discipline,cost:d.cost,stage};
+ }
  function menu(){
   const g=api?.getGame?.();
   if(!g||!api)return;
@@ -327,6 +351,20 @@ window.VTM_HUNTERS_CASE=(()=>{
     }
    }
   }
+  for(const d of disciplineAlternatives){
+   if(!g.embraced||!(g.character?.disciplines?.[d.discipline]>=d.rank))continue;
+   const source=d.stage==="initial"?byId[d.id]:byLead[d.id];
+   if(source?.place!==place||(d.stage==="operational"&&!p.operationalOpen))continue;
+   const reason=alternativeReason(g,d);
+   options.push({label:d.label+" · "+d.discipline+" "+d.rank+" · "+d.cost+" Sangre"+(reason?" · "+reason:""),disabled:!!reason,action:()=>{
+    if(alternativeReason(g,d))return;
+    const result=useAlternative(g,d,api.roll(d.attr,d.skill,d.diff));if(!result)return;
+    api.advance?.(15);api.log?.("Caso 03 · "+d.discipline+": "+(result.success?"indicio corroborado":"intento sin corroborar"));
+    api.refresh?.();api.save?.();
+    api.ask(d.label,result.message+"\n\nSangre gastada: "+result.cost+". Las fuentes siguen siendo independientes y la identidad de los responsables no se revela.",
+     [{label:"Volver al expediente",action:menu}],"CASO 03 · CONTRASTE SOBRENATURAL");
+   }});
+  }
   options.push({label:"Cerrar expediente",action:()=>{}});
   api.ask("Caso 03 · Los cazadores de la noche",
    "Se investiga un refugio aparentemente abandonado, un vehículo de vigilancia y registros sin firma. La desaparición de su ocupante, la identidad de los observadores y la procedencia de los avisos no están demostradas."+
@@ -344,5 +382,5 @@ window.VTM_HUNTERS_CASE=(()=>{
    (aftermath(g)?"\n\n"+aftermath(g):""),
    options,"CRÓNICAS DE PARÍS · CASO 03");
  }
- return Object.freeze({scenes,byId,people,checks,bind,unlocked,localPlace,atPlace,read,init,progress,canAttempt,attempt,compare,canCorrelate,correlate,concludeCorrelations,aftermath,leads,canOperational,operationalAttempt,concludeOperational,menu,version:"27D.3"});
+ return Object.freeze({scenes,byId,people,checks,bind,unlocked,localPlace,atPlace,read,init,progress,canAttempt,attempt,compare,canCorrelate,correlate,concludeCorrelations,aftermath,leads,canOperational,operationalAttempt,concludeOperational,disciplineAlternatives,alternativeReason,useAlternative,menu,version:"27D.4"});
 })();

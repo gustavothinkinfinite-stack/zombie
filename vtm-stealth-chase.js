@@ -91,7 +91,8 @@ window.VTM_STEALTH_CHASE=(()=>{
   const seen=sight(physics,p.x,p.y,g.x,g.y);
   const crouch=!!s.crouched,sprinting=!!options.sprinting&&!crouch;
   const speed=sprinting ? 1.7 : (crouch ? 0.65 : 1);
-  const radius=(!crouch?112:48)+(sprinting?34:0)+(hot(g,g.district)>=60?18:0);
+  const veil=window.VTM_WORLD_POWERS?.veilActive?.(g,{sprinting:!!options.sprinting});
+  const radius=((!crouch?112:48)+(sprinting?34:0)+(hot(g,g.district)>=60?18:0))*(veil ? 0.45 : 1);
   const observable=seen&&distance<=radius;
   if(observable){
    p.alert=clamp(p.alert+time*(options.moving?34*speed:17),0,100);
@@ -111,7 +112,7 @@ window.VTM_STEALTH_CHASE=(()=>{
     events.push({type:"escaped",text:"Perdiste a tus perseguidores tras las esquinas y la oscuridad."});
    }else{
     follow(g,p,physics,time);
-    if(Math.hypot(g.x-p.x,g.y-p.y)<21&&!p.capturePending){
+    if((!veil||observable)&&Math.hypot(g.x-p.x,g.y-p.y)<21&&!p.capturePending){
      p.capturePending=true;
      events.push({type:"confrontation",district:g.district,text:"La patrulla te intercepta. Deberás explicar tu presencia o intentar retirarte."});
     }

@@ -167,7 +167,8 @@ window.VTM_CONTACTS=(()=>{
   const lead=(game.contactLeads||[]).some(s=>typeof s==="string"&&s.endsWith("->"+shop.id));
   // Los efectos locales se acumulan con las referencias, pero nunca garantizan
   // automáticamente una pista ni bloquean el acceso a las misiones principales.
-  return clamp(7+pressured-helped-(introduction?1:0)-(lead?1:0),5,9);
+  const supernatural=window.VTM_WORLD_POWERS?.socialPressure?.(game,shop.id)||0;
+  return clamp(7+pressured-helped-(introduction?1:0)-(lead?1:0)+supernatural,5,9);
  }
  function nightNews(game,shop){
   const e=game.contactMemory?.[shop?.id];const current=nightOf(game);
