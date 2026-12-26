@@ -2291,7 +2291,12 @@
  }
  let caseSaveSeconds=0,cityRealSeconds=0,chaseSaveSeconds=0;
  function frame(time){
-  const dt=Math.min(.045,(time-lastTime)/1000||0);lastTime=time;
+  const dt=Math.max(0,Math.min(.045,(time-lastTime)/1000||0));lastTime=time;
+  // Suspend the entire simulation and renderer in menus or background tabs.
+  // Keep lastTime current; on resume no accumulated movement, clock or encounter.
+  if(!game||document.hidden||$("play").classList.contains("hidden")){
+   window.requestAnimationFrame(frame);return;
+  }
   visualTime+=dt;moveStep(dt);
   // El tiempo transcurre aunque el personaje permanezca quieto (1 minuto cada 30 s reales).
   // Los diálogos y los combates pausan el avance automático para permitir leer y decidir.
@@ -2608,7 +2613,7 @@
     notice("No se pudo verificar el guardado. Seguís en la partida para evitar perder el progreso.");
     return;
    }
-   show("welcome");$("continueGame").disabled=false;
+   stopWalking();show("welcome");$("continueGame").disabled=false;
   });
   $("touchUse").addEventListener("click",interact);
   for(const b of document.querySelectorAll("[data-move]")){
@@ -2631,7 +2636,7 @@
   });
   window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
   window.addEventListener("blur",()=>{stopWalking();if(game)save();});
-  document.addEventListener("visibilitychange",()=>{if(document.hidden&&game)save();});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&game){stopWalking();save();}});
   canvas.addEventListener("pointerdown",e=>{
    if(!game||overlayOpen())return;
    const r=canvas.getBoundingClientRect();
