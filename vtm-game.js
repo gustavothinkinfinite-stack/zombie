@@ -8,7 +8,7 @@
  let creator=null,step=0,game=null,keys=new Set(),lastTime=0,walkTarget=null,walkRoute=[],toastTimer=0;
  let dialogOpen=false,touchMove=null,pendingLook=null,visualTime=0,embraceFxUntil=0,canvas=$("world"),g=canvas.getContext("2d",{alpha:false});
  function overlayOpen(){
-  return dialogOpen||["appearanceModal","sheetModal","journalModal"].some(id=>!$(id).classList.contains("hidden"));
+  return dialogOpen||$( "ep-modal" )?.classList.contains("hidden")===false||["appearanceModal","sheetModal","journalModal"].some(id=>!$(id).classList.contains("hidden"));
  }
  function stopWalking(){
   keys.clear();touchMove=null;walkTarget=null;walkRoute=[];
@@ -2371,7 +2371,8 @@
  }
  function moveStep(dt){
   if(!game)return;
-  if(overlayOpen()||game.combat?.active||ST.initialDisciplinesPending(game)){game.walking=false;return;}
+  if(overlayOpen()){if(game.walking||walkTarget||keys.size||touchMove)stopWalking();return;}
+  if(game.combat?.active||ST.initialDisciplinesPending(game)){game.walking=false;return;}
   let dx=0,dy=0;
   if(keys.has("w")||keys.has("arrowup")||touchMove==="up")dy--;
   if(keys.has("s")||keys.has("arrowdown")||touchMove==="down")dy++;

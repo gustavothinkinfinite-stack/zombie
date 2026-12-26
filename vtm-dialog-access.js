@@ -6,7 +6,7 @@
  const focusables='button:not([disabled]),a[href],input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[contenteditable="true"]';
  const shown=e=>!!e&&e.isConnected&&!e.closest('.hidden,[hidden],[inert],[aria-hidden="true"]')&&e.getClientRects().length>0;
  const controls=modal=>Array.from(modal.querySelectorAll(focusables)).filter(shown);
- let active=null,origin=null;
+ let active=null,origin=null,lastOutside=null;
  const focus=e=>{if(shown(e))e.focus({preventScroll:true});};
  function first(modal){
   const headingId=modal.getAttribute("aria-labelledby"),heading=headingId&&doc.getElementById(headingId);
@@ -23,7 +23,7 @@
   const next=open.at(-1)||null;
   if(next!==active){
    const old=active;
-   if(!old&&next)origin=doc.activeElement;
+   if(!old&&next)origin=next.contains(doc.activeElement)?lastOutside:doc.activeElement;
    active=next;
    if(next){first(next);return;}
    if(origin&&origin!==doc.body&&shown(origin))focus(origin);
@@ -42,12 +42,21 @@
   }
  }
  function bind(){
+  for(const [id,symbol,label,aria] of [["actionsBtn","✦","Acciones","Acciones de la ficha"],["ep-open","▤","Exped.","Expediente Elizabeth Parker"]]){
+   const button=doc.getElementById(id);if(button){button.dataset.mobileSymbol=symbol;button.dataset.mobileLabel=label;button.setAttribute("aria-label",aria);}
+  }
   const modals=doc.querySelectorAll(selector);
   if(!modals.length)return;
   const observer=new MutationObserver(synchronize);
-  for(const modal of modals)observer.observe(modal,{attributes:true,attributeFilter:["class","hidden","aria-hidden"],childList:true,subtree:true});
+  for(const modal of modals){
+   observer.observe(modal,{attributes:true,attributeFilter:["class","hidden","aria-hidden"],childList:true,subtree:true});
+   if(modal.parentElement)observer.observe(modal.parentElement,{attributes:true,attributeFilter:["class","hidden","aria-hidden"]});
+  }
   doc.addEventListener("keydown",trap,true);
-  doc.addEventListener("focusin",e=>{if(active&&shown(active)&&!active.contains(e.target))first(active);});
+  doc.addEventListener("focusin",e=>{
+   if(active&&shown(active)&&!active.contains(e.target))first(active);
+   else if(!e.target.closest?.(selector))lastOutside=e.target;
+  });
   synchronize();
  }
  if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",bind,{once:true});else bind();
