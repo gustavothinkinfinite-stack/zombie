@@ -25,6 +25,26 @@
  const game=()=>bridge?.getGame?.()||null;
  const readSave=()=>{const g=game();if(!g)return {};if(!g.parkerDossier||typeof g.parkerDossier!=="object")g.parkerDossier={};return g.parkerDossier};
  const store=s=>{const g=game();if(!g)return;g.parkerDossier=s;bridge?.save?.();bridge?.refresh?.()};
+ const LEGACY_KEY="cronicas-paris-ep47-v1";
+ function recoverable(g,raw){
+  if(!g?.elizabeth||!["active","open","reported"].includes(g.elizabeth.status)||g.parkerDossier?.legacyRecovery===true)return null;
+  let old;try{old=JSON.parse(raw||"null")}catch{return null}
+  if(!old||!Array.isArray(old.collected)||!Array.isArray(old.linked)||!Array.isArray(g.elizabeth.evidence))return null;
+  const current=g.parkerDossier||{},have=Array.isArray(current.collected)?current.collected:[],linked=Array.isArray(current.linked)?current.linked:[];
+  const added=docs.filter(d=>old.collected.includes(d.id)&&g.elizabeth.evidence.includes(d.requires)&&!have.includes(d.id)).map(d=>d.id);
+  const combined=[...have,...added];
+  const contrasts=issues.filter(i=>old.linked.includes(i.id)&&!linked.includes(i.id)&&i.ids.every(id=>combined.includes(id)&&g.elizabeth.evidence.includes(docs.find(d=>d.id===id).requires))).map(i=>i.id);
+  if(!added.length&&!contrasts.length)return null;
+  return {documents:added,contrasts};
+ }
+ function readLegacy(){try{return localStorage.getItem(LEGACY_KEY)}catch{return null}}
+ function recoverLegacy(g,raw){
+  const found=recoverable(g,raw);if(!found)return null;
+  const s=g.parkerDossier||(g.parkerDossier={});
+  s.collected=[...new Set([...(s.collected||[]),...found.documents])];
+  s.linked=[...new Set([...(s.linked||[]),...found.contrasts])];
+  s.legacyRecovery=true;return found;
+ }
  const h=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  let active=null;
  function render(){
@@ -32,7 +52,9 @@
   const opened=!!(e.status&&e.status!=="dormant");
   const evidence=Array.isArray(e.evidence)?e.evidence:[];
   const unlocked=d=>opened&&(evidence.includes(d.requires)||d.requires==="apartment"&&evidence.includes("apartment")||d.requires==="garage"&&evidence.includes("garage"));
-  const collected=s.collected||[],linked=s.linked||[];
+  const collected=Array.isArray(s.collected)?s.collected:[],linked=Array.isArray(s.linked)?s.linked:[];
+  const legacy=recoverable(g,readLegacy());
+  const legacyPanel=legacy?'<section class="ep-verdict"><h3>Archivo antiguo disponible</h3><p>Este navegador conserva un expediente anterior sin identificación inequívoca del personaje. Sólo se ofrecen documentos compatibles con las pruebas de esta partida; no se trasladarán dictámenes, relaciones ni beneficios.</p><p>Documentos: '+h(legacy.documents.join(", ")||"ninguno")+' · Contrastes: '+h(legacy.contrasts.map(id=>issues.find(i=>i.id===id).label).join("; ")||"ninguno")+'</p><button id="ep-recover">Soy titular de ese expediente: recuperar documentos y contrastes</button></section>':"";
   const politics=window.VTM_PARKER_POLITICS,political=politics?.summary(g)||{protection:null,paths:[]};
   
   const detail=docs.find(d=>d.id===active&&collected.includes(d.id));
@@ -43,10 +65,19 @@
   document.getElementById("ep-body").innerHTML='<div class="ep-banner"><b>EP/47 · ELIZABETH PARKER</b><span>'+collected.length+'/'+docs.length+' documentos · '+count+'/'+issues.length+' contradicciones</span></div>'+
    (!opened?'<p>Este expediente se desbloquea al aceptar el encargo sobre Elizabeth Parker en Passy. Continuá la historia y regresá aquí.</p>':
    '<p class="ep-muted">Los documentos se consiguen al investigar las localizaciones del juego. Las contradicciones requieren pruebas contrastadas, no una única tirada.</p>')+
-   '<div class="ep-grid"><section><h3>Documentos</h3>'+list+'</section><section><h3>Mesa de contraste</h3>'+comparisons+'</section></div>'+
+   legacyPanel+'<div class="ep-grid"><section><h3>Documentos</h3>'+list+'</section><section><h3>Mesa de contraste</h3>'+comparisons+'</section></div>'+
    (detail?'<section class="ep-paper"><b>'+h(detail.id+" — "+detail.title)+'</b><p>'+h(detail.text)+'</p><small>CADENA DE CUSTODIA: '+h(detail.custody)+'</small><p><em>Pregunta para la audiencia: '+h(detail.challenge)+'</em></p></section>':'')+
    (s.note?'<p class="ep-finding">'+h(s.note)+'</p>':'')+
    '<section class="ep-verdict"><h3>Protección de testigos y alianzas</h3><p>'+(political.protection?"Protección elegida: "+h(politics.choices[political.protection].label):"Elegí una custodia de testigos. La decisión tiene consecuencias políticas y no puede deshacerse.")+'</p>'+(political.protection?"":Object.entries(politics?.choices||{}).map(([k,v])=>'<button class="ep-doc" data-protect="'+k+'" '+(!opened?"disabled":"")+'>'+h(v.label)+'<small>'+h(v.description)+'</small></button>').join(""))+'</section><section class="ep-verdict"><h3>Investigaciones conectadas</h3>'+(political.paths.length?political.paths.map(p=>'<p><b>'+h(p.title)+'</b> — '+h(p.description)+'<small>'+h(p.done?"Seguimiento corroborado · "+p.benefit:"Visitá "+p.place+" y elegí el seguimiento en el expediente Elizabeth Parker.")+'</small></p>').join(""):"<p>Las decisiones de la audiencia y los testigos habilitarán nuevas vías políticas.</p>")+'</section><section class="ep-verdict"><h3>Audiencia ante Duvalier</h3><p>'+result+'</p><button id="ep-hearing" '+(count<2||s.verdict||e.status!=="reported"?"disabled":"")+'>'+(s.verdict?"Presentación registrada":"Presentar argumentos ante la corte")+'</button>'+(s.verdict?'<p class="ep-finding">'+h(s.verdict)+'</p>':'')+'</section>';
+  document.getElementById("ep-recover")?.addEventListener("click",()=>{
+   if(!window.confirm("¿Confirmás que el expediente anterior pertenece a este personaje? Se recuperarán sólo las pruebas compatibles, sin trasladar ningún dictamen. El archivo original queda intacto."))return;
+   const current=game();if(!current||current!==g)return;
+   const before=JSON.stringify(current.parkerDossier||{});
+   if(recoverLegacy(current,readLegacy())){
+    if(bridge?.save?.()===false){current.parkerDossier=JSON.parse(before);render();return}
+    bridge?.refresh?.();render();
+   }
+  });
   document.querySelectorAll("[data-doc]").forEach(b=>b.addEventListener("click",()=>{
    const id=b.dataset.doc,d=docs.find(x=>x.id===id);
    if(!unlocked(d))return;
@@ -85,6 +116,6 @@
   modal.addEventListener("click",e=>{if(e.target===modal)close()});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.classList.contains("hidden"))close()});
  }
- window.VTM_PARKER_DOSSIER=Object.freeze({bind(api){bridge=api},getState:readSave});
+ window.VTM_PARKER_DOSSIER=Object.freeze({bind(api){bridge=api},getState:readSave,recoverable,recoverLegacy});
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
 })();

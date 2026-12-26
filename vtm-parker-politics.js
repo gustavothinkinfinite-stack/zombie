@@ -15,7 +15,26 @@ window.VTM_PARKER_POLITICS=(()=>{
  function init(g){if(!g)return null;let s=g.parkerPolitics;if(!s||typeof s!=="object"||Array.isArray(s))s=g.parkerPolitics={};
   s.protection=choices[s.protection]?s.protection:null;s.processed=!!s.processed;s.verdict=s.verdict||null;
   s.flags=s.flags&&typeof s.flags==="object"?s.flags:{};s.followups=s.followups&&typeof s.followups==="object"&&!Array.isArray(s.followups)?s.followups:{};s.history=Array.isArray(s.history)?s.history.slice(-30):[];
-  s.pressure=clamp(Number(s.pressure)||0,0,100);return s;}
+  s.pressure=clamp(Number(s.pressure)||0,0,100);
+  migrateHistoricalVerdict(g,s);return s;}
+ // Fase XXV ya registraba el dictamen, pero aún no existían los seguimientos políticos.
+ // Sólo reconstruir acceso desde el dictamen textual y la marca histórica; nunca volver a premiarlo.
+ function migrateHistoricalVerdict(g,s){
+  if(s.processed||g.elizabeth?.status!=="reported"||g.elizabeth.court!=="inquiry")return;
+  const d=g.parkerDossier,links=d?.linked,docs=d?.collected,evidence=g.elizabeth.evidence;
+  if(!Array.isArray(links)||!Array.isArray(docs)||!Array.isArray(evidence)||typeof d.verdict!=="string")return;
+  const requires={"EP-03":"apartment","EP-04":"police","EP-05":"apartment","EP-06":"apartment","EP-09":"mathieu","EP-11":"elodie","EP-12":"john","EP-13":"garage"};
+  const issueDocs={porter:["EP-04","EP-05"],route:["EP-05","EP-06"],fabric:["EP-03","EP-11","EP-12"],order:["EP-04","EP-05","EP-13"],network:["EP-09","EP-11","EP-13"]};
+  const valid=Object.keys(issueDocs).filter(id=>links.includes(id)&&issueDocs[id].every(doc=>docs.includes(doc)&&evidence.includes(requires[doc])));
+  const inquiry="Duvalier autoriza nuevas diligencias y suspende cualquier conclusión definitiva contra John.";
+  const strong="Duvalier ordena revisar la acusación contra John y abrir una investigación reservada sobre las alteraciones del expediente.";
+  const kind=d.verdict.startsWith(strong)&&valid.length>=4?"strong":d.verdict.startsWith(inquiry)&&valid.length>=2?"inquiry":null;
+  if(!kind)return;
+  s.processed=true;s.verdict=kind;s.flags.prefectura=true;
+  if(s.protection)s.flags.testigos=true;
+  s.history.unshift("Se conservaron las diligencias autorizadas en la audiencia histórica EP/47.");
+  s.history=s.history.slice(0,30);
+ }
  function log(g,t){const s=init(g);s.history.unshift("Noche "+(g.clock?.night||1)+": "+t);s.history=s.history.slice(0,30);}
  function protect(g,key){
   const s=init(g);if(!choices[key]||s.protection||!["active","reported","open"].includes(g?.elizabeth?.status))return false;
