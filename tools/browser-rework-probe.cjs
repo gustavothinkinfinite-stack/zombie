@@ -115,7 +115,8 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
     if(pending){localStorage.setItem(saveKey,pending);sessionStorage.removeItem("__noir_probe_pending");}
    },key);
    const art=[];
-   for(const id of ["stjuly","passy","bastilla"]){
+   const districts=await page.evaluate(()=>window.VTM_NOIR_INTERIORS?["stjuly","passy","bastilla","hemeroteca","policia"]:["stjuly","passy","bastilla"]);
+   for(const id of districts){
     await page.evaluate(({key,id})=>{
      const g=JSON.parse(localStorage.getItem(key));const loc=window.VTM_DATA.locations.find(x=>x.id===id);
      g.scene="paris";g.district=null;g.x=(loc.x+loc.w/2)/2.1;g.y=(loc.y+loc.h/2)/2;g.cityPos={x:g.x,y:g.y};
