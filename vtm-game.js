@@ -695,11 +695,12 @@
    if(choice.disabled)b.disabled=true;
    b.addEventListener("click",()=>{closeDialog();choice.action?.();});
    target.appendChild(b);
-   if(choice.decision&&window.VTM_NOIR_ROLL?.presentChoice(b,choice.decision))presentedChoice=true;
+   if(choice.noirDecision&&window.VTM_NOIR_ROLL?.presentChoice(b,choice.noirDecision))presentedChoice=true;
   }
   renderSpeakerPortrait(title);
   if(presentedChoice)document.querySelector("#dialog .dialogue-shell")?.classList.add("noir-roll-active");
-  if(presentation?.result)window.VTM_NOIR_ROLL?.presentResult(document,presentation.result);
+  const presentedResult=presentation?.result&&window.VTM_NOIR_ROLL?.presentResult(document,presentation.result);
+  if(presentedChoice||presentedResult)window.VTM_NOIR_ROLL?.resetScroll(document);
  }
  function closeDialog(){window.VTM_NOIR_ROLL?.reset(document);window.VTM_NOIR_SCENES?.clear();$("dialog").classList.add("hidden");dialogOpen=false;keys.clear();walkTarget=null;}
  function addAppreciation(n,why){game.appreciation=clamp(game.appreciation+n,0,100);log((n>=0?"+":"")+n+" aprecio · "+why);hud();save();}
@@ -1857,7 +1858,7 @@
  function resolveStandardQuest(q){
   if(game?.mechanics?.health===0){askMenu(q.title,"Estás incapacitado. El encargo queda pendiente; podés consultar tu informe, volver al refugio o buscar atención.",[{label:"Regresar",action:()=>{}}],"ENCARGO");return;}
   const owner=game,night=game.clock.night,venue=game.venue;
-  const choices=[false,true].map(hard=>{const p=standardQuestPlan(game,q,hard),decision={label:hard?"Intentar una aproximación discreta":"Proceder",...p,forecast:decisionForecast(game,p.attr,p.skill,p.difficulty)};return {label:ST.decisionLabel(decision),decision,action:()=>{if(game===owner&&game.clock.night===night&&game.scene==="venue"&&game.venue===venue&&game.activeQuest===q.id&&!game.readyReport)questAction(q,hard);}};});
+  const choices=[false,true].map(hard=>{const p=standardQuestPlan(game,q,hard),decision={label:hard?"Intentar una aproximación discreta":"Proceder",...p,forecast:decisionForecast(game,p.attr,p.skill,p.difficulty)};return {label:ST.decisionLabel(decision),noirDecision:decision,action:()=>{if(game===owner&&game.clock.night===night&&game.scene==="venue"&&game.venue===venue&&game.activeQuest===q.id&&!game.readyReport)questAction(q,hard);}};});
   choices.push({label:"Posponer el encargo",action:()=>{}});
   askMenu(q.title,q.summary+"\n\nTu maestro evaluará el resultado y la discreción. Ambos enfoques consumen 20 minutos. El fallo puede dejar un rastro; la cobertura existente puede reducir la exposición base mostrada. El enfoque discreto es más exigente, pero reduce ese riesgo.",choices,"OBJETIVO DEL DOMITOR");
  }
@@ -1899,7 +1900,7 @@
    const profile=diceProfile(JSON.parse(JSON.stringify(game)),p.attr,p.skill,intentBonus);
    const probability=Math.round(M.huntForecast(profile.count,p.difficulty,3).success*100);
    const decision={label:p.label,attr:p.attr,skill:p.skill,difficulty:p.difficulty,forecast:{dice:profile.count,chance:probability},minutes:p.minutes,successRisk:0,failureRisk:9};
-   choices.push({label:ST.decisionLabel?.(decision)||p.label+" · "+p.attr+" + "+p.skill+" (dif. "+p.difficulty+") · "+profile.count+" dados · "+probability+"% · "+p.minutes+" min",decision,action:()=>{
+   choices.push({label:ST.decisionLabel?.(decision)||p.label+" · "+p.attr+" + "+p.skill+" (dif. "+p.difficulty+") · "+profile.count+" dados · "+probability+"% · "+p.minutes+" min",noirDecision:decision,action:()=>{
     if(game!==owner||game.clock.night!==night||game.clock.minutes!==minute||ST.earlySourceActionReason(game,location.id)||!ST.earlySourcePaths(game,location.id).some(x=>x.id===p.id))return;
     const roll=dicePool(p.attr,p.skill,p.difficulty,ST.consumeNightBonus?.(game,"source:"+location.id)||0);
     rememberClue(location.id,roll.success,roll.success?source.success:source.failure,roll,p.id,p);

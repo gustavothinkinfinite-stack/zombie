@@ -74,7 +74,8 @@
   const summary=element(doc,"summary","","Texto íntegro y detalle original");summary.setAttribute("tabindex","0");details.appendChild(summary);raw.before(details);details.appendChild(raw);
   doc.querySelector("#dialog .dialogue-shell")?.classList.add("noir-roll-active","noir-roll-result-active");return true;
  }
- const api=Object.freeze({decision,result,presentChoice,presentResult,reset});
+ function resetScroll(doc){for(const e of doc.querySelectorAll("#dialog .dialogue-shell,#dialog .dialog-main,#dialogOptions"))e.scrollTop=0;}
+ const api=Object.freeze({decision,result,presentChoice,presentResult,reset,resetScroll});
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  if(root)root.VTM_NOIR_ROLL=api;
 })(typeof window!=="undefined"?window:null);
