@@ -102,13 +102,18 @@ window.VTM_POLITICS=(()=>{
   const score=standing+Math.min(12,tasks*2)+Math.min(9,active*3);
   return {score,rank:score>=60?"Reputación elevada":score>=30?"Conocido en la corte":score>=10?"Reconocido por algunos":"Recién llegado"};
  }
+ function present(g,id){return window.VTM_ARCS?.presence?.(id,g.clock)??true;}
+ function meetingPlan(g,id){return window.VTM_ARCS?.waitPlan?.(id,g.clock)||null;}
  function activeDebt(g,id){
   return init(g).debts.find(d=>d.npc===id&&d.status==="open")||null;
  }
  function canEarn(g,id){
   const n=PLAYERS[id];if(!n)return "Sin encargo disponible";
   if(!g.embraced)return "Los encargos políticos de la corte requieren el Abrazo";
+  if(g.combat?.active)return "Primero terminá el combate.";
+  if(n.place==="elysee"&&!g.access?.elysee)return "Necesitás permiso de acceso al Elíseo.";
   if(g.scene!=="venue"||g.venue!==n.place)return "Hablá con el personaje en su ubicación";
+  if(!present(g,id))return "El personaje no está en su horario de atención.";
   if(trust(g,id)<n.rank)return "Tu reputación no permite solicitar el encargo";
   if(init(g).errands[id])return "Ya aceptaste este encargo";
   return null;
@@ -121,6 +126,7 @@ window.VTM_POLITICS=(()=>{
   return {ok:true,...PLAYERS[id].errand};
  }
  function tasksAt(g,place){
+  if(!g.embraced||g.combat?.active)return [];
   const p=init(g);
   return Object.entries(p.errands).filter(([id,task])=>task.status==="active"&&PLAYERS[id]?.errand.target===place)
    .map(([id,task])=>({id,title:PLAYERS[id].errand.title,description:PLAYERS[id].errand.mission,
@@ -129,7 +135,7 @@ window.VTM_POLITICS=(()=>{
  }
  function investigate(g,id,roll){
   const p=init(g),n=PLAYERS[id],task=p.errands[id];
-  if(!n||!g.embraced||!task||task.status!=="active")return {error:"No tenés ese encargo"};
+  if(!n||!g.embraced||g.combat?.active||!task||task.status!=="active")return {error:"No tenés ese encargo"};
   if(g.scene!=="venue"||g.venue!==n.errand.target)return {error:"Debés investigar el lugar indicado"};
   if(task.attemptNight===g.clock.night)return {error:"Ya investigaste este asunto esta noche"};
   if(!roll||typeof roll.success!=="boolean"||!Array.isArray(roll.dice))return {error:"Tirada inválida"};
@@ -141,7 +147,7 @@ window.VTM_POLITICS=(()=>{
  }
  function report(g,id,choice){
   const p=init(g),n=PLAYERS[id],task=p.errands[id];
-  if(!n||!g.embraced||task?.status!=="ready"||g.scene!=="venue"||g.venue!==n.place)return {error:"No hay un encargo listo para informar aquí"};
+  if(!n||!g.embraced||task?.status!=="ready"||g.scene!=="venue"||g.venue!==n.place||!present(g,id)||g.combat?.active||(n.place==="elysee"&&!g.access?.elysee))return {error:"No hay un encargo listo para informar aquí"};
   const due=activeDebt(g,id);
   if(!["credit","settle"].includes(choice))return {error:"Decisión inválida"};
   if(choice==="settle"&&!due)return {error:"No existe una deuda abierta con este personaje"};
@@ -163,7 +169,10 @@ window.VTM_POLITICS=(()=>{
   const n=PLAYERS[id],s=SERVICES[service],p=init(g);
   if(!n||!s||!n.services.includes(service))return "Ese Vástago no puede prestarte este favor";
   if(!g.embraced)return "Los favores vampíricos requieren el Abrazo";
+  if(g.combat?.active)return "Primero terminá el combate.";
+  if(n.place==="elysee"&&!g.access?.elysee)return "Necesitás permiso de acceso al Elíseo.";
   if(g.scene!=="venue"||g.venue!==n.place)return "Necesitás hablar con el personaje";
+  if(!present(g,id))return "El personaje no está en su horario de atención.";
   if(trust(g,id)<Math.max(n.rank,s.trust))return "No existe confianza suficiente";
   if((g.factions?.[n.faction]||0)<=-30)return "La facción se niega a colaborar";
   if(p.used[g.clock.night+"|"+id+"|"+service])return "Ya pediste este servicio esta noche";
@@ -212,7 +221,7 @@ window.VTM_POLITICS=(()=>{
  function settle(g,id){
   const p=init(g),due=activeDebt(g,id);
   if(!due||!g.embraced)return {error:"No hay ninguna deuda abierta"};
-  if(g.scene!=="venue"||g.venue!==PLAYERS[id].place)return {error:"Debés hablar con el acreedor"};
+  if(g.scene!=="venue"||g.venue!==PLAYERS[id].place||!present(g,id)||g.combat?.active||(PLAYERS[id].place==="elysee"&&!g.access?.elysee))return {error:"Debés hablar con el acreedor en su horario"};
   if(p.credits[id]<1)return {error:"Necesitás un favor ganado para compensar esta deuda"};
   p.credits[id]--;due.status="paid";due.paidNight=g.clock.night;
   history(g,{type:"settle",npc:id,reason:"Favor cobrado para saldar una obligación"});
@@ -222,7 +231,7 @@ window.VTM_POLITICS=(()=>{
  function compensationReason(g,id){
   const n=PLAYERS[id],p=init(g),debt=activeDebt(g,id);
   if(!n||!debt||!g.embraced)return "No hay una obligación abierta con este acreedor.";
-  if(g.scene!=="venue"||g.venue!==n.place||g.combat?.active)return "Debés hablar con el acreedor fuera de combate.";
+  if(g.scene!=="venue"||g.venue!==n.place||g.combat?.active||!present(g,id))return "Debés hablar con el acreedor en su horario, fuera de combate.";
   if(n.place==="elysee"&&!g.access?.elysee)return "Necesitás permiso de acceso al Elíseo.";
   if(p.credits[id]>0)return "Todavía podés compensar la deuda con un favor ganado.";
   if(p.errands[id]?.status==="ready")return "El encargo está listo para ser entregado.";
@@ -267,15 +276,15 @@ window.VTM_POLITICS=(()=>{
    const npc=PLAYERS[d.npc],task=p.errands?.[d.npc],credit=Number(p.credits?.[d.npc])||0;
    const overdue=!!d.overdue||n>d.dueNight;
    rows.push({kind:"debt",npc:d.npc,name:npc.name,place:npc.place,dueNight:d.dueNight,remaining:d.dueNight-n,overdue,
-    status:overdue?"vencida":d.dueNight===n?"vence esta noche":"pendiente",canSettle:!!g.embraced&&g.scene==="venue"&&g.venue===npc.place&&credit>0,
-    canCompensate:!!g.embraced&&g.scene==="venue"&&g.venue===npc.place&&!g.combat?.active&&(npc.place!=="elysee"||!!g.access?.elysee)&&credit===0&&task?.status!=="ready"&&d.compensationNight!==n,
+    status:overdue?"vencida":d.dueNight===n?"vence esta noche":"pendiente",canSettle:!!g.embraced&&g.scene==="venue"&&g.venue===npc.place&&present(g,d.npc)&&!g.combat?.active&&(npc.place!=="elysee"||!!g.access?.elysee)&&credit>0,meeting:meetingPlan(g,d.npc),
+    canCompensate:!!g.embraced&&g.scene==="venue"&&g.venue===npc.place&&present(g,d.npc)&&!g.combat?.active&&(npc.place!=="elysee"||!!g.access?.elysee)&&credit===0&&task?.status!=="ready"&&d.compensationNight!==n,
     task:task?.status==="ready"?"El encargo está listo para entregar":credit>0?"Compensá con un favor ganado":task?.status==="active"?"Completá el encargo o proponé compensación":"Sin crédito: proponé un servicio compensatorio al acreedor."});
   }
   for(const [id,q] of Object.entries(p.errands||{})){
    if(!Object.prototype.hasOwnProperty.call(PLAYERS,id)||!["active","ready"].includes(q?.status))continue;
    const npc=PLAYERS[id],ready=q.status==="ready",place=ready?npc.place:npc.errand.target;
    rows.push({kind:"errand",npc:id,name:npc.name,place,ready,title:npc.errand.title,
-    status:ready?"listo para informar":q.attemptNight===n?"ya intentado esta noche":"en curso",canAct:!!g.embraced&&g.scene==="venue"&&g.venue===place&&(ready||q.attemptNight!==n),
+    status:ready?"listo para informar":q.attemptNight===n?"ya intentado esta noche":"en curso",canAct:!!g.embraced&&g.scene==="venue"&&g.venue===place&&(ready?present(g,id):q.attemptNight!==n),meeting:ready?meetingPlan(g,id):null,
     dueNight:rows.find(r=>r.kind==="debt"&&r.npc===id)?.dueNight??null});
   }
   return rows.sort((a,b)=>(a.dueNight??Infinity)-(b.dueNight??Infinity)||(a.kind==="debt"?-1:1)-(b.kind==="debt"?-1:1)||a.name.localeCompare(b.name));
@@ -286,6 +295,6 @@ window.VTM_POLITICS=(()=>{
   const active=Object.values(p.errands).filter(q=>q.status==="active"||q.status==="ready").length;
   return "Favores a cobrar "+credits+" · deudas abiertas "+pending.length+" · encargos políticos "+active+" · "+respect(g).rank;
  }
- return {PLAYERS,SERVICES,init,trust,respect,activeDebt,canEarn,accept,tasksAt,investigate,report,
+ return {PLAYERS,SERVICES,init,trust,respect,present,meetingPlan,activeDebt,canEarn,accept,tasksAt,investigate,report,
   availability,request,settle,compensationReason,compensation,nextNight,summary,agenda,favor,personal};
 })();

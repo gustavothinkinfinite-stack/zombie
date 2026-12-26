@@ -463,36 +463,32 @@
      }},
       {label:"Todavía no",action:()=>{}}],"PASO DEL TIEMPO");
  }
- function npcIsPresent(npcId){
-   const schedule=A.schedules[npcId];if(!schedule)return true;
-   const hour=game.clock.minutes/60;
-   return schedule.end<=schedule.start?(hour>=schedule.start||hour<schedule.end):(hour>=schedule.start&&hour<schedule.end);
- }
+ function npcIsPresent(npcId){return A.presence?.(npcId,game.clock)??true;}
+ function npcAtVenue(npc){return !!(game&&game.scene==="venue"&&N.byLocation[game.venue]?.id===npc?.id&&!game.combat?.active&&npcIsPresent(npc.id));}
+
  function waitForNPC(npc){
-   const schedule=A.schedules[npc.id];
-   if(!schedule)return;
-   const current=game.clock.minutes,target=schedule.start*60;
-   // Una espera dentro de la misma noche no concede ingresos ni renueva favores.
-   // Después de medianoche, una cita de la tarde siguiente pertenece a otra noche.
-   const nextNight=current>=target||current<360;
-   if(nextNight){
+   if(!game||game.scene!=="venue"||N.byLocation[game.venue]?.id!==npc.id||game.combat?.active)return;
+   const plan=A.waitPlan?.(npc.id,game.clock);
+   if(!plan||plan.present){meetNPC(npc);return;}
+   // Esperar por una cita del día siguiente completa la noche una sola vez.
+   if(plan.nextNight){
      if(CITY)CITY.tick(game,true);
      processReactiveNight(true);
      game.clock.night++;
    }
-   game.clock.minutes=target;
+   game.clock.minutes=plan.target;
    if(CITY)CITY.tick(game);
    processReactiveNight();
-   if(nextNight){
+   if(plan.nextNight){
      M.nextNight(game);
      const stipend=ECON.nextNight(game);
      if(stipend)log("Recursos: ingresos nocturnos +"+stipend+" €.");
      processContactNight();processPoliticalNight();
    }
    log("Esperaste hasta que "+npc.name+" regresara al lugar.");
-   hud();save();
-   meetNPC(npc);
+   hud();save();meetNPC(npc);
  }
+
  function increaseFaction(id,delta,reason){
    if(!A.factions[id])return;
    game.factions[id]=clamp(game.factions[id]+delta,-100,100);
@@ -1344,9 +1340,11 @@
 
  function offerPersonalQuest(npc){
    const arc=A.personal[npc.id];
-   if(!arc||game.sideQuests[npc.id])return;
+   if(!arc||game.sideQuests[npc.id]||!npcAtVenue(npc))return;
+   const owner=game;
    askMenu(arc.title,arc.offer+"\n\n"+arc.objective,[
     {label:"Aceptar el encargo personal",action:()=>{
+      if(game!==owner||!npcAtVenue(npc)||game.sideQuests[npc.id])return;
       game.sideQuests[npc.id]={id:npc.id,status:"active",result:null};
       log("Nuevo encargo de "+npc.name+": "+arc.title+".");
       advanceClock(4);hud();save();
@@ -1360,11 +1358,12 @@
  }
  function resolvePersonalAtTarget(arc){
    const quest=game.sideQuests[arc.id];
-   if(!quest||quest.status!=="active")return;
-   const prepared=!!quest.prepared;
+   if(!quest||quest.status!=="active"||game.scene!=="venue"||game.venue!==arc.target||game.combat?.active)return;
+   const owner=game,prepared=!!quest.prepared;
    const choices=arc.options.map(option=>({
     label:option.label+" · "+option.attr+" + "+option.skill+" (dif. "+Math.max(4,option.difficulty-(prepared?1:0))+")",
     action:()=>{
+     if(game!==owner||game.sideQuests[arc.id]!==quest||quest.status!=="active"||game.scene!=="venue"||game.venue!==arc.target||game.combat?.active)return;
      const dice=dicePool(option.attr,option.skill,Math.max(4,option.difficulty-(prepared?1:0)));
      const successful=dice.success;
      const result={
@@ -1387,11 +1386,12 @@
  }
  function reportPersonal(npc){
    const arc=A.personal[npc.id],quest=game.sideQuests[npc.id];
-   if(!arc||quest?.status!=="ready")return;
-   const result=quest.result;
+   if(!arc||quest?.status!=="ready"||!npcAtVenue(npc)||!quest.result)return;
+   const owner=game,result=quest.result,current=()=>game===owner&&game.sideQuests[arc.id]===quest&&quest.status==="ready"&&npcAtVenue(npc);
    const options=[
-    {label:"Entregar un informe honesto",action:()=>completePersonal(npc,arc,result,true)},
+    {label:"Entregar un informe honesto",action:()=>{if(current())completePersonal(npc,arc,result,true);}},
     {label:"Exagerar tus logros · Manipulación + Subterfugio (dif. 7)",action:()=>{
+      if(!current())return;
       const check=dicePool("Manipulación","Subterfugio",7);
       if(!check.success){exposure(6,"Una mentira mal construida llamó la atención.");}
       completePersonal(npc,arc,result,check.success);
@@ -1402,7 +1402,7 @@
  }
  function completePersonal(npc,arc,result,credible){
    const quest=game.sideQuests[arc.id];
-   if(quest?.status!=="ready")return;
+   if(quest?.status!=="ready"||quest.result!==result||!npcAtVenue(npc))return;
    const excellent=result.success&&credible;
    quest.status="done";quest.reported=true;quest.reportCredible=credible;
    const honorarium=ECON.creditOnce(game,"personal:"+arc.id,excellent?42:12,"Encargo para "+npc.name);
@@ -1475,7 +1475,8 @@
   return texts[id]||"Se registró una nueva relación.";
  }
  function meetNPC(npc){
-  const state=npcState(npc.id);
+  if(!npcAtVenue(npc))return;
+  const owner=game,state=npcState(npc.id);
   if(!game.knownNpcs.includes(npc.id)){
     game.knownNpcs.push(npc.id);
     log("Conociste a "+npc.name+".");
@@ -1488,15 +1489,16 @@
   if(game.embraced&&POL.PLAYERS[npc.id])opts.push({label:"Negociar favores, deudas y servicios políticos",action:()=>POLUI.npcMenu(npc.id)});
   if(npc.id==="guardiana")opts.push({label:"Pedir acceso a los asuntos de la corte de Pierre Duvalier",action:COURTUI.page});
   // La campaña usa las conversaciones con informantes presentes, no sólo el menú Acciones.
-  if(CONSP&&game.conspiracy?.started&&!game.conspiracy?.ending&&(
-     CONSP.LEADS.some(lead=>lead.act===game.conspiracy.chapter&&lead.witness===npc.id&&lead.place===game.venue)||
-     (npc.id==="guardiana"&&game.conspiracy.chapter===4))){
+  if(CONSP&&game.conspiracy?.started&&(
+     CONSP.LEADS.some(lead=>lead.act<=game.conspiracy.chapter&&lead.witness===npc.id&&lead.place===game.venue&&(!game.conspiracy.ending||CONSP.witnessReaction?.(game,lead.id)?.aftermath))||
+     (npc.id==="guardiana"&&game.conspiracy.chapter===4&&!game.conspiracy.ending))){
    opts.unshift({label:npc.id==="guardiana"?
      "Presentar el dossier y deliberar sobre el futuro del Principado":
-     "Contrastar los testimonios de la conspiración",action:CONSP.menu});
+     game.conspiracy.ending?"Hablar sobre las consecuencias del Principado":"Contrastar los testimonios de la conspiración",action:CONSP.menu});
   }
   if(!state.impression){
    opts.push({label:"Presentarte con respeto · "+npc.check.attr+" + "+npc.check.skill,action:()=>{
+    if(game!==owner||state.impression||!npcAtVenue(npc))return;
     state.impression=true;
     const roll=dicePool(npc.check.attr,npc.check.skill,npc.check.difficulty);
     const shift=roll.success?1:-1;
@@ -1519,6 +1521,7 @@
   }});
   if(!state.aid){
    opts.push({label:"Solicitar una ayuda o referencia ("+(trust>=1?"confianza suficiente":"requiere confianza +1")+")",disabled:trust<1,action:()=>{
+    if(game!==owner||!npcAtVenue(npc)||state.aid||trust<1)return;
     state.aid=true;game.access[npc.aidKey]=true;
     if(npc.id==="dupont"){game.relations.dupont=clamp(game.relations.dupont+1,-5,5);game.npcRelations.dupont=clamp(game.relations.dupont,-3,3);}
     log(npc.name+" te debe un pequeño favor.");hud();save();
@@ -1540,6 +1543,7 @@
   }
   if(npc.id==="isabelle"&&!state.stjulyWarning){
    opts.push({label:"Preguntar por la autoridad Tremere en París",action:()=>{
+     if(game!==owner||state.stjulyWarning||!npcAtVenue(npc))return;
      state.stjulyWarning=true;log("Isabelle mencionó la autoridad del Regente Marcus von Württemberg.");
      save();askMenu("La casa Tremere","El Alto Regente Marcus von Württemberg mantiene un férreo control del clan. Aquí no conviene tomar partido entre sus subordinados.",
       [{label:"Comprendido",action:()=>{}}],"POLÍTICA DEL CLAN");
@@ -1547,7 +1551,10 @@
   }
   opts.push({label:"Despedirte",action:()=>{}});
   hud();save();
-  askMenu(npc.name,npc.greeting+"\n\n"+npc.role+"\nRelación actual: "+trust+" (−3 a +3)",opts,
+  const completed=game.sideQuests[npc.id]?.status==="done"?game.sideQuests[npc.id]:null;
+  const memory=completed?(completed.result?.success&&completed.reportCredible!==false?" Recuerda el servicio que cumpliste; no es un nuevo encargo.":" Recuerda las dificultades del informe anterior."):"";
+  const mood=trust>=2?"Te recibe con más disposición a escuchar.":trust<0?"Mantiene una distancia cautelosa.":"Mantiene una conversación reservada.";
+  askMenu(npc.name,npc.greeting+"\n\n"+npc.role+"\n"+mood+memory+"\nRelación actual: "+trust+" (−3 a +3)",opts,
    npc.clan.toUpperCase()+" · ENCUENTRO");
  }
  function elyseeGate(){
@@ -1831,10 +1838,11 @@
   }
   if(Math.hypot(game.x-240,game.y-104)<60){
    if(npcIsPresent(npc.id)){meetNPC(npc);}
-   else askMenu("Ahora no está "+npc.name,
-     "Son las "+formatClock()+". "+npc.name+" suele atender a partir de las "+String(A.schedules[npc.id].start).padStart(2,"0")+":00. Podés recorrer otros lugares o esperar.",
+   else {const plan=A.waitPlan?.(npc.id,game.clock);
+     askMenu("Ahora no está "+npc.name,
+     "Son las "+formatClock()+". "+npc.name+" vuelve a las "+String(A.schedules[npc.id].start).padStart(2,"0")+":00 de la noche "+plan?.night+". "+(plan?.nextNight?"Esperar implica dejar transcurrir otra noche"+(game.embraced?" y consumir Vitae":"")+". Los encargos y obligaciones siguen su curso.":"Podés esperar "+plan?.minutes+" minutos sin cambiar de noche.")+" También podés explorar por tu cuenta.",
      [{label:"Esperar hasta su llegada",action:()=>waitForNPC(npc)},
-      {label:"Explorar por tu cuenta",action:()=>{}}],"HORARIOS DE PARÍS");
+      {label:"Explorar por tu cuenta",action:()=>{}}],"HORARIOS DE PARÍS");}
    return;
   }
   if(Math.hypot(game.x-350,game.y-146)<55){

@@ -83,6 +83,8 @@ window.VTM_CONSPIRACY=(()=>{
  });
  let bridge=null;
  const has=(g,id)=>!!init(g)?.clues[id]?.confirmed;
+ const witnessPresent=(g,lead)=>window.VTM_ARCS?.presence?.(lead?.witness,g.clock)??true;
+ const witnessMeeting=(g,lead)=>window.VTM_ARCS?.waitPlan?.(lead?.witness,g.clock)||null;
  const at=(g,place)=>g.scene==="venue"&&g.venue===place||g.scene==="district"&&g.district===place;
  function bind(api){bridge=api;}
  function init(g){
@@ -175,10 +177,10 @@ window.VTM_CONSPIRACY=(()=>{
   const after=!!s.ending&&g.clock.night>s.endedNight;
   const eligible=!s.ending&&!!d&&g.clock.night>d.night&&!recorded;
   const aftermathEligible=after&&!s.aftertalks[id];
-  const here=at(g,lead.place)&&!g.combat?.active;
+  const here=at(g,lead.place)&&!g.combat?.active&&witnessPresent(g,lead);
   const available=here&&eligible,aftermath=here&&aftermathEligible;
   return {name:voice.name,mood,text:after?voice.after:trust<0?voice.repair:voice.tone,
-   available,aftermath,eligible,aftermathEligible,approach:d?.status==="pressured"?"repair":"respect"};
+   available,aftermath,eligible,aftermathEligible,meeting:witnessMeeting(g,lead),approach:d?.status==="pressured"?"repair":"respect"};
  }
  function publicReaction(g,district){
   const s=g?.conspiracy,night=Number(g?.clock?.night)||1;
@@ -217,6 +219,7 @@ window.VTM_CONSPIRACY=(()=>{
   if(!at(g,lead.place))return {error:"Tenés que visitar "+lead.place+" para contrastar esta pista."};
   if(has(g,id))return {error:"Esta prueba ya está incorporada al dossier."};
   if(!["document","witness"].includes(method))return {error:"Método desconocido."};
+  if(method==="witness"&&!witnessPresent(g,lead))return {error:"El testigo no está atendiendo en este horario. Podés examinar documentos si están disponibles."};
   const key=g.clock.night+":"+id;if(s.attempts[key])return {error:"Ya trabajaste esta pista esta noche."};
   s.attempts[key]=true;
   const alt=method==="witness",difficulty=clamp(lead.dif+(alt?0:0)+(s.pressure>=75?1:0),4,10);
@@ -252,6 +255,7 @@ window.VTM_CONSPIRACY=(()=>{
  }
  function witnessDecisionReason(g,id){
   const s=init(g),d=s.witnessDecisions[id];
+  if(BY_ID[id]&&!witnessPresent(g,BY_ID[id]))return "El testigo no está atendiendo en este horario.";
   // An old irreversible marker cannot be reinterpreted as a failed attempt.
   if(s.credits["witness:"+id]||["protected","pressured"].includes(d?.status))return "Ya tomaste una decisión irreversible sobre esta fuente.";
   if(d?.night===g.clock.night)return "El testigo ya recibió una propuesta esta noche.";
@@ -402,7 +406,7 @@ window.VTM_CONSPIRACY=(()=>{
   for(const a of [1,2,3])out.push("Acto "+a+": "+p.counts[a-1]+"/4 pruebas reunidas.");
   out.push("Testigos protegidos: "+p.protected+" · apoyos: "+(p.support.join(", ")||"ninguno")+".");
   if(!s.ending){const pending=LEADS.filter(x=>x.act<=Math.min(s.chapter,3)&&!has(g,x.id));if(pending.length)out.push("Fuentes aún revisables: "+pending.map(x=>x.title+" ("+x.place+")").join("; ")+".");const retry=LEADS.filter(x=>s.witnessDecisions[x.id]?.status==="retry"&&!s.credits["witness:"+x.id]);if(retry.length)out.push("Protección pendiente: "+retry.map(x=>x.title).join(", ")+". Volvé otra noche.");}
-  for(const lead of LEADS){const r=witnessReaction(g,lead.id);if(r&&(r.eligible||r.aftermathEligible))out.push(r.name+" ("+lead.place+"): conversación disponible · "+r.mood+".");}
+  for(const lead of LEADS){const r=witnessReaction(g,lead.id);if(r&&(r.eligible||r.aftermathEligible))out.push(r.name+" ("+lead.place+"): conversación pendiente · "+r.mood+(r.meeting&&!r.meeting.present?" · próxima atención noche "+r.meeting.night+" a las "+String(Math.floor(r.meeting.target/60)).padStart(2,"0")+":00":"")+".");}
   if(canReadRevelation(g))out.push("Revelación comprobada: "+SECRETS.report);
   if(s.ending)out.push(canReadRevelation(g)?"Desenlace: "+ENDINGS[s.ending].name+". "+ENDINGS[s.ending].text:"Un desenlace anterior está registrado; el guardado no conserva suficientes referencias para mostrar su contenido.");
   out.push(...p.history);
@@ -430,10 +434,11 @@ window.VTM_CONSPIRACY=(()=>{
     const proved=has(g,lead.id);
     body+=(proved?"✓ ":"○ ")+lead.title+" · "+lead.place+"\n"+
      (proved?(s.clues[lead.id].method==="witness"?lead.social:lead.proof):lead.lead)+"\n\n";
+    const meeting=witnessMeeting(g,lead);if(meeting&&!meeting.present)body+="Testigo disponible desde noche "+meeting.night+" a las "+String(Math.floor(meeting.target/60)).padStart(2,"0")+":00. El examen documental sigue disponible.\n\n";
     if(!proved&&at(g,lead.place)&&!s.attempts[g.clock.night+":"+lead.id]){
      opts.push({label:"Examinar pruebas · "+lead.title+" ("+lead.attr+" + "+lead.skill+")",
       action:()=>investigate(g,lead.id,"document")});
-     opts.push({label:"Entrevistar testigo · "+lead.title+" ("+lead.altAttr+" + "+lead.altSkill+")",
+     opts.push({label:"Entrevistar testigo · "+lead.title+" ("+lead.altAttr+" + "+lead.altSkill+")"+(!witnessPresent(g,lead)?" · fuera de horario":""),disabled:!witnessPresent(g,lead),
       action:()=>investigate(g,lead.id,"witness")});
     }
     if(proved&&at(g,lead.place)&&!witnessDecisionReason(g,lead.id)){
@@ -461,11 +466,12 @@ window.VTM_CONSPIRACY=(()=>{
     body+="\n\nFuentes de actos anteriores: podés regresar por pruebas no contrastadas o por protección de testigos. No se repiten recompensas.\n";
     for(const lead of revisitable){
      const proved=has(g,lead.id),decision=s.witnessDecisions[lead.id],here=at(g,lead.place);
+     const meeting=witnessMeeting(g,lead);if(here&&meeting&&!meeting.present)body+="Testigo de "+lead.title+": vuelve noche "+meeting.night+" a las "+String(Math.floor(meeting.target/60)).padStart(2,"0")+":00.\n";
      if(!proved){
       body+="○ "+lead.title+" · "+lead.place+" · pendiente\n";
       if(here&&!s.attempts[g.clock.night+":"+lead.id]){
        opts.push({label:"Retomar examen · "+lead.title,action:()=>investigate(g,lead.id,"document")});
-       opts.push({label:"Retomar entrevista · "+lead.title,action:()=>investigate(g,lead.id,"witness")});
+       opts.push({label:"Retomar entrevista · "+lead.title+(!witnessPresent(g,lead)?" · fuera de horario":""),disabled:!witnessPresent(g,lead),action:()=>investigate(g,lead.id,"witness")});
       }
      }else if(!s.credits["witness:"+lead.id]){
       body+="✓ "+lead.title+" · "+lead.place+" · "+(decision?.status==="retry"?"protección pendiente de nuevo intento":"testigo disponible para proteger")+"\n";

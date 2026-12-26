@@ -1,7 +1,25 @@
 "use strict";
 /* Misiones secundarias y horarios — contenido original del videojuego.
    No se presenta como canon adicional del material de campaña. */
-window.VTM_ARCS = Object.freeze({
+window.VTM_ARCS = (()=>{
+ const schedules=Object.freeze({
+  isabelle:{start:21,end:3},ingrid:{start:20,end:5},lucien:{start:19,end:2},john:{start:22,end:4},
+  marcus:{start:20,end:1},dupont:{start:19,end:2},archivista:{start:18,end:5},guardiana:{start:20,end:4}
+ });
+ const phase=clock=>{const n=Number(clock?.minutes);return Number.isFinite(n)?(n<720?n+1440:n):1215;};
+ function presence(id,clock){
+  const s=schedules[id];if(!s)return true;
+  const now=phase(clock),start=s.start*60,end=(s.end<=s.start?s.end+24:s.end)*60;
+  return now>=start&&now<end;
+ }
+ function waitPlan(id,clock){
+  const s=schedules[id];if(!s)return null;
+  const current=phase(clock),start=s.start*60;
+  if(presence(id,clock))return {present:true,nextNight:false,night:Math.max(1,Number(clock?.night)||1),minutes:0,target:start};
+  const nextNight=current>=start;
+  return {present:false,nextNight,night:Math.max(1,Number(clock?.night)||1)+(nextNight?1:0),minutes:(nextNight?start+1440:start)-current,target:start};
+ }
+ return Object.freeze({
  factions:{
   camarilla:{name:"Camarilla",color:"#b9a28e"},
   brujah:{name:"Brujah de París",color:"#b57570"},
@@ -40,8 +58,6 @@ window.VTM_ARCS = Object.freeze({
    ]
   }
  },
- schedules:{
-  isabelle:{start:21,end:3},ingrid:{start:20,end:5},lucien:{start:19,end:2},john:{start:22,end:4},
-  marcus:{start:20,end:1},dupont:{start:19,end:2},archivista:{start:18,end:5},guardiana:{start:20,end:4}
- }
+ schedules,presence,waitPlan
 });
+})();

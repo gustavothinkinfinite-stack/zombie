@@ -29,7 +29,8 @@ window.VTM_POLITICS_UI=(()=>{
    }
   }
   options.push({label:"Cerrar el libro",action:()=>{}});
-  const upcoming=agenda.map(row=>row.kind==="debt"?row.name+" · "+row.status+" · noche "+row.dueNight+" · "+placeName(row.place)+" · "+row.task:row.title+" · "+row.status+" · "+placeName(row.place)).join("\n");
+  const schedule=row=>row.meeting&&!row.meeting.present?" · próxima atención noche "+row.meeting.night+" a las "+String(Math.floor(row.meeting.target/60)).padStart(2,"0")+":00":"";
+  const upcoming=agenda.map(row=>(row.kind==="debt"?row.name+" · "+row.status+" · noche "+row.dueNight+" · "+placeName(row.place)+" · "+row.task:row.title+" · "+row.status+" · "+placeName(row.place))+schedule(row)).join("\n");
   dialog("Libro de favores y deudas",
    "Prestigio social local: "+rep.rank+" ("+rep.score+"). No equivale a un cargo formal de la Camarilla.\n\n"+
    "Prioridades de la noche:\n"+(upcoming||"No tenés obligaciones activas.")+"\n\n"+credits+"\n\nMovimientos recientes:\n"+(recent||"No se han establecido compromisos.")+
@@ -40,6 +41,7 @@ window.VTM_POLITICS_UI=(()=>{
   const game=g(),n=P.PLAYERS[id];
   if(!game||!n)return;
   if(game.scene!=="venue"||game.venue!==n.place)return;
+  if(!P.present(game,id)){const when=P.meetingPlan(game,id);return dialog(n.name,"El interlocutor no está atendiendo. Volvé al lugar durante su horario"+(when?" (noche "+when.night+" a las "+String(Math.floor(when.target/60)).padStart(2,"0")+":00)":"")+". Podés esperar en el lugar o explorar otros asuntos.",[{label:"Consultar obligaciones",action:ledger}]);}
   const data=P.init(game),trust=P.trust(game,id),debt=P.activeDebt(game,id),task=data.errands[id];
   const options=[];
   if(!task){
