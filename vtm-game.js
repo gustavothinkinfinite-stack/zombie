@@ -998,14 +998,15 @@
     CASES.choices.map(choice=>({label:choice.label,action:()=>resolveLocalCase(id,choice.id)}))
       .concat([{label:"Decidir más adelante",action:()=>{}}]),"EXPEDIENTE · "+c.count+"/"+c.total);
  }
- function investigateLocalCase(shop){
+ function investigateLocalCase(shop,route=null){
    if(!CASES)return;
    const status=CASES.atShop(game,shop);
    if(!status?.eligible||status.blockedUntil)return;
+   if(route&&CASES.alternativeReason(game,shop,route))return;
    const prior=status.priorEvidence;
    const difficulty=H?.inquiryDifficulty(game,shop)||7;
-   const roll=prior?null:dicePool("Percepción","Investigación",difficulty);
-   const result=CASES.attempt(game,shop,prior||!!roll?.success);
+   const roll=prior?null:route?dicePool(route.attr,route.skill,route.discipline==="Presencia"?Math.max(route.difficulty,difficulty):route.difficulty):dicePool("Percepción","Investigación",difficulty);
+   const result=route?CASES.useAlternative(game,shop,route,roll):CASES.attempt(game,shop,prior||!!roll?.success);
    if(!result)return;
    if(result.success){
      log("Expediente "+result.title+": pista "+result.count+"/"+result.total+" en "+shop.name+".");
@@ -1018,13 +1019,13 @@
           {label:"Resolver más adelante",action:()=>{}}]
        :[{label:"Seguir la pista cuando estés preparado",action:()=>{}}];
      askMenu("Nueva conexión: "+result.title,result.message+direction+
-       (prior?"\n\nEste indicio ya figuraba entre tus notas; no necesitaste repetir la tirada.":"\n\nTirada: "+roll.dice.join(", ")+"."),
+       (prior?"\n\nEste indicio ya figuraba entre tus notas; no necesitaste repetir la tirada.":"\n\nTirada: "+roll.dice.join(", ")+".")+(route?"\n"+route.discipline+": gastaste "+result.cost+" Vitae. La fuente sigue siendo la misma.":""),
        opts,"INVESTIGACIÓN ENCADENADA");
    }else{
      exposure(3,"Tu inspección en "+shop.name+" despertó suspicacias.");
      advanceClock(8);hud();save();
      askMenu("Un indicio sin verificar",result.message+
-       "\n\nTirada: "+roll.dice.join(", ")+".",
+       "\n\nTirada: "+roll.dice.join(", ")+". "+(route?"Se consumió "+result.cost+" Vitae.":""),
        [{label:"Regresar otra noche",action:()=>{}}],"INVESTIGACIÓN ENCADENADA");
    }
  }
@@ -1035,10 +1036,11 @@
    if(p.ready&&p.steps[p.steps.length-1]===shop.id)return [
      {label:"Cerrar expediente: "+p.title,action:()=>localCaseConclusions(p.id)}
    ];
-   if(p.eligible)return [
-     {label:"Contrastar indicios: "+p.title+" ("+(p.count+1)+"/"+p.total+")",
-       disabled:p.blockedUntil,action:()=>investigateLocalCase(shop)}
-   ];
+   if(p.eligible){const options=[{label:"Contrastar indicios: "+p.title+" ("+(p.count+1)+"/"+p.total+")",disabled:p.blockedUntil,action:()=>investigateLocalCase(shop)}];
+     for(const route of CASES.alternatives||[]){if(route.shop!==shop.id||!game.embraced||(game.character.disciplines?.[route.discipline]||0)<route.rank)continue;
+      const reason=CASES.alternativeReason(game,shop,route);options.push({label:route.label+" · "+route.discipline+" "+route.rank+" · "+route.cost+" Vitae"+(reason?" · "+reason:""),disabled:!!reason,action:()=>investigateLocalCase(shop,route)});}
+     return options;
+   }
    return[];
  }
 

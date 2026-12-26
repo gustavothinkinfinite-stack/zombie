@@ -157,6 +157,8 @@ window.VTM_REACTIVE_DISTRICTS=(()=>{
    c.outcome=OUTCOMES.includes(c.outcome)?c.outcome:null;
    c.flags=c.flags&&typeof c.flags==="object"&&!Array.isArray(c.flags)?c.flags:{};
    c.attempts=c.attempts&&typeof c.attempts==="object"&&!Array.isArray(c.attempts)?c.attempts:{};
+   if(!c.milestones||typeof c.milestones!=="object"||Array.isArray(c.milestones))c.milestones={};
+   for(const phase of ["incident","response","search"])if(STAGES.indexOf(c.stage)>=STAGES.indexOf(phase))c.milestones[phase]=true;
    c.history=Array.isArray(c.history)?c.history.filter(e=>e&&typeof e.text==="string").slice(-12):[];
    c.memory=c.memory&&typeof c.memory==="object"&&!Array.isArray(c.memory)?c.memory:{};
    for(const key of ["witness","authority","neighbors"])
@@ -197,7 +199,8 @@ window.VTM_REACTIVE_DISTRICTS=(()=>{
     ["search","search",def.search,def.searchText,[def.id,...def.rumorTo]]
    ];
    for(const [stage,id,at,description,dest] of phases){
-    if(now<at||!record(c,id,description,at))continue;
+    if(now<at||c.milestones[id])continue;
+    c.milestones[id]=true;record(c,id,description,at);
     c.stage=stage;spread(s,c,def,id,description,at,dest);
     changes.push({district:def.id,stage,text:description});
    }
@@ -215,7 +218,7 @@ window.VTM_REACTIVE_DISTRICTS=(()=>{
  function visible(g){
   if(g?.scene!=="district"||!byId[g.district])return[];
   const def=byId[g.district],c=init(g).cases[def.id],now=clock(g,c);
-  if(c.stage==="pending"||c.stage==="closed")return[];
+  if(c.stage==="pending"||c.stage==="closed"||now<def.start||now>=def.end)return[];
   return spots.filter(s=>s.id!=="authority"||now>=def.report)
    .filter(s=>s.id!=="person"||now<def.report)
    .filter(s=>s.id!=="witness"||!c.flags.intimidated)
@@ -227,7 +230,7 @@ window.VTM_REACTIVE_DISTRICTS=(()=>{
  }
  function change(g,def,flag,message,effects){
   const s=init(g),c=s.cases[def.id];
-  if(c.outcome||c.flags[flag])return false;
+  if(c.outcome||c.flags[flag]||clock(g,c)<def.start||clock(g,c)>=def.end)return false;
   c.flags[flag]=true;
   for(const [k,v]of Object.entries(effects||{}))c.memory[k]=clamp(c.memory[k]+v,-3,3);
   record(c,"action-"+flag,message,clock(g,c));
@@ -239,7 +242,7 @@ window.VTM_REACTIVE_DISTRICTS=(()=>{
  }
  function test(g,def,flag,attr,skill,diff,positive,negative,effects){
   const c=init(g).cases[def.id];
-  if(c.outcome||c.flags[flag]||c.attempts[flag]===g.clock.night)return;
+  if(c.outcome||clock(g,c)<def.start||clock(g,c)>=def.end||c.flags[flag]||c.attempts[flag]===g.clock.night)return;
   const dice=api?.roll?.(attr,skill,diff)||{success:false,dice:[]};
   c.attempts[flag]=g.clock.night;
   if(dice.success)change(g,def,flag,positive,effects);
@@ -252,11 +255,48 @@ window.VTM_REACTIVE_DISTRICTS=(()=>{
   result(dice.success?"Indicio contrastado":"No conseguís confirmar la pista",
    (dice.success?positive:negative)+"\n\n"+attr+" + "+skill+" (dif. "+diff+") · Dados: "+(dice.dice||[]).join(", "));
  }
+ const disciplineRoutes=Object.freeze([
+  Object.freeze({point:"clue",flag:"evidence",discipline:"Auspex",rank:1,cost:1,attr:"Percepción",skill:"Alerta",diff:6,risk:0,label:"Percibir detalles con Sentidos Agudizados"}),
+  Object.freeze({point:"person",flag:"helped",discipline:"Celeridad",rank:2,cost:1,attr:"Destreza",skill:"Atletismo",diff:6,risk:2,label:"Intervenir a tiempo con Celeridad"})
+ ]);
+ function disciplineReason(g,route){
+  if(!disciplineRoutes.includes(route))return "Poder no aplicable a este incidente.";
+  if(!g?.embraced||(Number(g.character?.disciplines?.[route.discipline])||0)<route.rank)return "No conocés este poder.";
+  if((Number(g.mechanics?.blood)||0)<route.cost)return "No queda Vitae suficiente.";
+  if(g.combat?.active||near(g)?.id!==route.point)return "La oportunidad ya no está al alcance.";
+  const c=init(g).cases[g.district];
+  if(c.outcome||c.flags[route.flag]||c.attempts[route.flag]===g.clock.night)return "La intervención ya se intentó esta noche.";
+  return null;
+ }
+ function useDiscipline(g,route,roll){
+  if(disciplineReason(g,route)||typeof roll?.success!=="boolean")return null;
+  const def=byId[g.district],c=init(g).cases[def.id];
+  c.attempts[route.flag]=g.clock.night;g.mechanics.blood-=route.cost;
+  const positive=route.flag==="evidence"?def.evidence:def.help;
+  const negative=route.flag==="evidence"?"Los detalles no alcanzan para una corroboración.":"La intervención no llegó a tiempo. No se agrava el peligro.";
+  if(roll.success)change(g,def,route.flag,positive,route.flag==="evidence"?{authority:1}:{neighbors:1});
+  else{record(c,"fail-"+route.flag+"-"+g.clock.night,negative,clock(g,c));api?.log?.(negative);api?.save?.();}
+  if(route.risk)api?.exposure?.(route.risk,"Una acción sobrenatural a la vista de mortales aumenta el riesgo de Mascarada.");
+  api?.advance?.(7);api?.refresh?.();api?.save?.();
+  result(roll.success?"Intervención sobrenatural":"Oportunidad perdida",(roll.success?positive:negative)+"\n\nGastaste "+route.cost+" Vitae. "+(route.risk?"Riesgo de Mascarada +"+route.risk+". ":"")+"No genera prueba adicional o automática.");
+  return {success:!!roll.success,flag:route.flag,cost:route.cost,risk:route.risk};
+ }
+ function disciplineOption(g,point){
+  const route=disciplineRoutes.find(r=>r.point===point);
+  if(!route||!g?.embraced||(Number(g.character?.disciplines?.[route.discipline])||0)<route.rank)return [];
+  const reason=disciplineReason(g,route);
+  return [{label:route.label+" · "+route.discipline+" "+route.rank+" · "+route.cost+" Vitae"+(route.risk?" · Mascarada +"+route.risk:"")+(reason?" · "+reason:""),disabled:!!reason,action:()=>{
+   if(disciplineReason(g,route))return;
+   const roll=api?.roll?.(route.attr,route.skill,route.diff)||{success:false,dice:[]};
+   useDiscipline(g,route,roll);
+  }}];
+ }
  function scene(g,point){
   const s=init(g),def=byId[g.district],c=s.cases[def.id];
   if(c.outcome)return result(def.title,outcomeText(def,c));
   const opts=[];
   if(point==="clue"){
+   opts.push(...disciplineOption(g,point));
    if(!c.flags.evidence&&c.attempts.evidence!==g.clock.night)
     opts.push({label:"Examinar indicios · Percepción + Investigación (dif. 6)",action:()=>test(g,def,"evidence","Percepción","Investigación",6,def.evidence,"No conseguís identificar marcas verificables.",{authority:1})});
    if((c.flags.evidence||c.flags.helped)&&!c.flags.hidden&&!c.flags.reported)
@@ -273,6 +313,7 @@ window.VTM_REACTIVE_DISTRICTS=(()=>{
     opts.push({label:"Escuchar al testigo · Carisma + Empatía (dif. 6)",action:()=>test(g,def,"testimony","Carisma","Empatía",6,def.testimony,"El testigo evita precisar lo que vio.",{witness:1,neighbors:1})});
    if(!c.flags.intimidated&&c.attempts.intimidated!==g.clock.night)
     opts.push({label:"Intimidarlo para que calle · Manipulación + Intimidación (dif. 7)",action:()=>{
+      if(c.outcome||c.flags.intimidated||c.attempts.intimidated===g.clock.night||clock(g,c)<def.start||clock(g,c)>=def.end)return;
       const r=api?.roll?.("Manipulación","Intimidación",7)||{success:false,dice:[]};
       c.attempts.intimidated=g.clock.night;
       if(r.success)change(g,def,"intimidated","El testigo se aleja atemorizado.",{witness:-2,authority:-1});
@@ -284,6 +325,7 @@ window.VTM_REACTIVE_DISTRICTS=(()=>{
     [...opts,{label:"No intervenir",action:()=>{}}],"PARÍS REACTIVO · TESTIGO");
   }
   if(point==="person"){
+   opts.push(...disciplineOption(g,point));
    if(!c.flags.helped&&c.attempts.helped!==g.clock.night)
     opts.push({label:"Auxiliar sin violencia · Destreza + Atletismo (dif. 6)",action:()=>test(g,def,"helped","Destreza","Atletismo",6,def.help,"No conseguís intervenir a tiempo, pero evitás agravar el peligro.",{neighbors:1})});
    return api?.ask?.(def.person,def.scene+"\n\nHay una situación inmediata que podés aliviar sin resolver necesariamente el caso.",
@@ -376,5 +418,5 @@ window.VTM_REACTIVE_DISTRICTS=(()=>{
   opts.push({label:"Cerrar",action:()=>{}});
   api?.ask?.("Los siete barrios — París reactivo",bulletin(g),opts,"FASE XVII · MUNDO REACTIVO");
  }
- return Object.freeze({defs,byId,bind,init,tick,visible,near,interact,shopChoices,draw,overview,bulletin,menu,version:"17.0"});
+ return Object.freeze({defs,byId,bind,init,tick,visible,near,interact,shopChoices,disciplineRoutes,disciplineReason,useDiscipline,draw,overview,bulletin,menu,version:"17.0"});
 })();
