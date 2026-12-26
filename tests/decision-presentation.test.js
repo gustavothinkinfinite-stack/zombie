@@ -36,7 +36,7 @@ function option(ctx,prefix){const o=ctx.dialog.options.find(x=>x.label.startsWit
 {
  const w=load(base),g=make(w,"Toreador",{Auspex:1,Celeridad:1,Presencia:1}),ctx=ui(w,g);
  g.scene="venue";g.venue="hemeroteca";g.x=350;g.y=146;
- const context={game:g,M:w.VTM_MECHANICS,ST:w.VTM_STORY,VITAE:w.VTM_VITAE,CIV:null,COURT:{hunting:()=>null},SU:{},diceProfile:()=>({count:2}),dicePool:()=>ctx.roll,askMenu:ctx.api.ask,notice:()=>{},log:()=>{},hud:()=>{},save:()=>{},advanceClock:ctx.api.advance,exposure:ctx.api.exposure,traitsMenu:()=>{},traitsResult:()=>{}};
+ const context={window:w,game:g,M:w.VTM_MECHANICS,ST:w.VTM_STORY,VITAE:w.VTM_VITAE,CIV:null,COURT:{hunting:()=>null},SU:{},diceProfile:()=>({count:2}),dicePool:()=>ctx.roll,askMenu:ctx.api.ask,notice:()=>{},log:()=>{},hud:()=>{},save:()=>{},advanceClock:ctx.api.advance,exposure:ctx.api.exposure,traitsMenu:()=>{},traitsResult:()=>{}};
  const src=fs.readFileSync(path.join(__dirname,"..","vtm-game.js"),"utf8"),i=src.indexOf("function traitsHunt(focus=false)"),j=src.indexOf(" function traitsWill",i);
  vm.createContext(context);vm.runInContext(src.slice(i,j)+";traitsHunt();",context);
  assert.match(option(ctx,"Contener la Bestia").label,/35 min/);assert.match(option(ctx,"Contener la Bestia").label,/Vitae \+1–2/);assert.match(option(ctx,"Contener la Bestia").label,/exposición base \+1\/\+8/);

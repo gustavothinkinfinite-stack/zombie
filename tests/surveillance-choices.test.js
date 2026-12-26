@@ -16,12 +16,12 @@ function game(exposure=85){
   vitae:{lastNight:4},stealthChase:{patrols:{}}};
 }
 function harness(success){
- const dialogs=[],logs=[],exposures=[],saves=[];
+ const dialogs=[],logs=[],exposures=[],saves=[],advances=[];
  CITY.bind({ask:(title,body,options)=>dialogs.push({title,body,options}),
   roll:(attr,skill,difficulty)=>{assert.equal(attr,"Percepción");assert.equal(skill,"Investigación");assert.equal(difficulty,7);return {success};},
   exposure:(amount,reason)=>exposures.push({amount,reason}),
-  log:message=>logs.push(message),save:()=>saves.push(true),refresh:()=>{}});
- return {dialogs,logs,exposures,saves};
+  log:message=>logs.push(message),advance:n=>advances.push(n),save:()=>saves.push(true),refresh:()=>{}});
+ return {dialogs,logs,exposures,saves,advances};
 }
 function option(dialogs,label){
  const found=dialogs.at(-1).options.find(o=>o.label.includes(label));
@@ -33,7 +33,7 @@ test("Ghoul discreto sin exposición no desencadena encuentros ni emboscadas",()
  assert.equal(CITY.hunterWarning(g),"");
  const h=harness(true);
  CITY.interactWalker(g,CITY.walkers(g,9)[0]);
- assert.equal(h.dialogs.at(-1).options.some(o=>/Observar discretamente|Cambiar de ruta/.test(o.label)),false);
+ assert.equal(h.dialogs.at(-1).options.some(o=>/Observar discretamente|Retirarte sin intervenir/.test(o.label)),false);
  assert.equal(CITY.surveillanceEpisode(g),null);
  assert.equal(g.conspiracy.secret,"sin revelar");
 });
@@ -45,10 +45,10 @@ test("Investigar puede aumentar exposición una vez y la decisión se mantiene a
  assert.match(h.dialogs.at(-1).body,/no identifica/i);
  assert.equal(CITY.surveillanceEpisode(g).outcome,"noticed");
  assert.equal(h.exposures.length,1);
- assert.equal(h.exposures[0].amount,5);
+ assert.equal(h.exposures[0].amount,5);assert.deepEqual(h.advances,[8]);
  assert.equal(h.logs.length,1);assert.equal(h.saves.length,1);
  CITY.interactWalker(g,CITY.walkers(g,9)[1]);
- assert.equal(h.dialogs.at(-1).options.some(o=>/Observar discretamente|Cambiar de ruta/.test(o.label)),false);
+ assert.equal(h.dialogs.at(-1).options.some(o=>/Observar discretamente|Retirarte sin intervenir/.test(o.label)),false);
  const other={...g,district:"passy",exposure:85};
  assert.equal(CITY.resolveSurveillance(other,"avoid"),null,"La decisión vale para toda la noche");
  const loaded=JSON.parse(JSON.stringify(g));loaded.clock.night=6;
@@ -58,14 +58,14 @@ test("Investigar puede aumentar exposición una vez y la decisión se mantiene a
  assert.doesNotMatch(h.dialogs.at(-1).body,/Senescal|Etienne|Moreau|impostora/i);
  assert.equal(JSON.stringify([loaded.elizabeth,loaded.localCases,loaded.principado,loaded.conspiracy,loaded.parkerDossier,loaded.parkerPolitics,loaded.vitae,loaded.stealthChase,loaded.cityConsequences]),protectedState);
 });
-test("Cambiar de ruta evita exposición y conserva consecuencias dos noches",()=>{
+test("Retirarte sin intervenir evita exposición y conserva consecuencias dos noches",()=>{
  const g=game(),h=harness(true);
  CITY.interactWalker(g,CITY.walkers(g,9)[0]);
- option(h.dialogs,"Cambiar de ruta").action();
+ option(h.dialogs,"Retirarte sin intervenir").action();
  assert.equal(CITY.surveillanceEpisode(g).outcome,"avoided");
- assert.equal(h.exposures.length,0);assert.equal(h.saves.length,1);
- g.clock.night=6;assert.match(CITY.surveillanceAftermath(g),/otra ruta/);
- g.clock.night=7;assert.match(CITY.surveillanceAftermath(g),/otra ruta/);
+ assert.equal(h.exposures.length,0);assert.equal(h.saves.length,1);assert.deepEqual(h.advances,[5]);assert.deepEqual([g.x,g.y],[202,169],"Retirada no teletransporta");
+ g.clock.night=6;assert.match(CITY.surveillanceAftermath(g),/decidiste no intervenir/);
+ g.clock.night=7;assert.match(CITY.surveillanceAftermath(g),/decidiste no intervenir/);
  g.clock.night=8;assert.equal(CITY.surveillanceAftermath(g),"");
 });
 test("Observar con éxito no concede pruebas, recompensas ni identifica cazadores",()=>{

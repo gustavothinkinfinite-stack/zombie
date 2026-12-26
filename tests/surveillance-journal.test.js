@@ -20,7 +20,7 @@ const before=JSON.stringify(g),lines=Array.from(CITY.surveillanceJournal(g));
 assert.equal(lines.length,3);
 assert.match(lines[0],/Noche 2.*no hay identificación/);
 assert.match(lines[1],/Noche 3.*sin identificar/);
-assert.match(lines[2],/Noche 4.*cambiaste de ruta/);
+assert.match(lines[2],/Noche 4.*decidiste no intervenir/);
 assert.doesNotMatch(lines.join(" "),/Etienne|Moreau|Senescal|impostora/);
 assert.equal(JSON.stringify(g),before);
 const more={cityLife:{surveillanceEpisodes:[{...episode(9,"noticed"),district:"desconocido"},
