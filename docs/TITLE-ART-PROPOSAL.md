@@ -1,0 +1,7 @@
+# Dirección de portada — Crónicas de París
+
+Ilustración original generada específicamente para este juego, no material de otra franquicia. PNG fuente 1672×941 archivada en docs/art-sources; WebP runtime 1440×810 ≈106KB.
+
+Propuesta pantalla de bienvenida: fondo panorámico completo, ilustración en derecho y zona izquierda oscura con título jerarquizado real HTML: CRÓNICAS DE PARÍS / Bajo la Máscara; conservar exactamente IDs de Crear personaje, Continuar, Descargar, Importar, Partida anterior y sus guardas. Mantener texto inicial del ghoul (tono actual), colocar botones principales arriba y guardados secundarios como grupo claro bajo ellos. Footer de adaptación no oficial visible; sustituir etiqueta obsoleta de cabecera «FASE XXVI» por RPG NARRATIVO · EN DESARROLLO (no afirmar juego final). Versión retrato móvil: imagen en fondo con gradiente fuerte y cropped centro-derecha si hace falta; los controles no quedan ocultos ni exigen scroll horizontal. Contraste AA, focus visible, sin animación de fondo pesada, no precargar escenas ni audio. Fallback color oscuro cuando falta WebP. No alterar creador, guardados ni gameplay.
+
+Gate: comprobar pantallas 1280×720, 844×390 y 390×844, ambos estados de Continuar, export/import/partida anterior, focus y navegación; medir carga exclusiva del asset y no hacer rediseño de controles a mitad de una prueba. Runtime y PNG fuente verificados visualmente. Pendiente implementación en rama técnica tras C13/C14.

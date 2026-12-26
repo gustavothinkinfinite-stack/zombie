@@ -1,0 +1,12 @@
+# C14A — Painted anonymous civilian family
+Visual polish only. This is independent of Passy geometry; the latter stays as documentation, not a runtime pilot.
+
+Three original, non-cartoon ordinary adult civilian silhouettes: a charcoal/blue-scarf man, an ochre-brown coat woman, and an older olive-coated man. 4 camera-relative directions × 3 poses (idle and two opposing steps), 36 original painted cells. The atlas crop normalizes ground contact to row180/184 and visible height 176px; stride-wide crops fit 108px. Slight +12% baked brightness helps small-scale night legibility. No filters or offscreen allocation in the per-frame renderer. The three runtime files total ~251KB, lazy per first visible variant, reused across shops/districts. Original sources in art-prototype/civilian-source, optional compose script accepts JSON array of source base64 on stdin, emits named WebP and QA buffers.
+
+`VTM_NOIR_CIVILIANS` serves only explicit anonymous variant indices, never a known actor or identity API. `CITY.districtDraw` and `CITY.shopDraw` call it from exactly the existing generic walker/customer loops; existing positions, activity schedules, counts, interaction IDs, witness/pressure logic and state are unmodified. Direction follows movement; an existing public head-facing signal is represented by a brief idle glance. Pilot figures use exact ground anchor; legacy figures retain prior apparent foot offset. Fallback remains the existing articulated/vector or generic human path if any art fails. Identified NPCs and shopkeepers keep their own artist-authored or existing identities, never borrow these generic faces.
+
+Local unit assertions: all 36 cells use exact source rectangle, correct foot baseline, lazy cache, idle turn, invalid/missing fallback. Measured extraction had all 36 large alpha components entirely contained within assigned source cells, no cross-cell clipping; 172.9–176px visible height. Real N-API CITY.shopDraw / districtDraw composites inspected at actual logical scale: the warmer neutral figures harmonize with Juliette and architectural art. Screenshots here are renderer/module QA, not complete browser game screenshots; protagonist and traffic in this local fixture are existing fallback drawing. Full integration must confirm actual browser movement, atlas loading and failure fallback.
+- docs/art-qa-civilian-atlas-c14a.jpg
+- docs/art-qa-civilian-libreria-c14a.jpg
+- docs/art-qa-civilian-hemeroteca-c14a.jpg
+Do not publish; C14 and critical recovery/behavior QA gates remain independent.

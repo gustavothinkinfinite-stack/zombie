@@ -747,7 +747,7 @@ function character(c,x,y,opts={}){
  const scale=opts.mapScale?.40:opts.streetScale?.43:opts.districtScale?.60:opts.seated?.98:.83;
  const groundAnchor=!!opts.groundAnchor||!!opts.streetScale;const art=window.VTM_NOIR_CHARACTER_ART?.draw(c,x,y,{...opts,scale,groundAnchor});
  if(art||window.VTM_NOIR_ACTORS?.draw(c,x,y,{...opts,appearance:opts.appearance||(!opts.npc&&!opts.master?window.VTM_APPEARANCE?.defaults:null),scale,groundAnchor})){
-  if((opts.npc||opts.master)&&!opts.hideNoirName&&!opts.mapScale){c.save();c.fillStyle="#e8d2ae";c.font="7px Georgia";c.textAlign="center";c.fillText(opts.npc?.name||"DOMITOR",x,y-(groundAnchor&&!opts.seated?47*scale+6:opts.seated?26:24));c.restore();}
+  if((opts.npc||opts.master)&&!opts.hideNoirName&&!opts.mapScale){c.save();c.fillStyle="#e8d2ae";c.font="7px Georgia";let labelX=x,labelY=y-(groundAnchor&&!opts.seated?47*scale+6:opts.seated?26:24);c.textAlign="center";if(groundAnchor&&labelY<46){labelX=x+(x>300?-16:16);labelY=46;c.textAlign=x>300?"right":"left";}c.fillText(opts.npc?.name||"DOMITOR",labelX,labelY);c.restore();}
   return;
  }
  // En el mapa general una persona ocupa menos de una manzana. Mantener los

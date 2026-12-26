@@ -55,8 +55,8 @@ if(verifyBrowserAssets){
  });
  try{
   await page.goto(base,{waitUntil:"load"});
-  await check("La portada identifica la fase vigente",async()=>{
-   assert.match(await page.locator(".brand-version").innerText(),/INVESTIGACIÓN · FASE [IVXLCDM]+/);
+  await check("La portada identifica el RPG en desarrollo",async()=>{
+   assert.match(await page.locator(".brand-version").innerText(),/RPG NARRATIVO · EN DESARROLLO/);
    assert.match(await page.title(),/Crónicas de París/);
    assert.equal(errors.length,0,errors.join("\n"));
   });
