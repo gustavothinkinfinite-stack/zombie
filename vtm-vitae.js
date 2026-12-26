@@ -128,11 +128,11 @@ window.VTM_VITAE=(()=>{
   const pressure=window.VTM_CITY_CONSEQUENCES?.repressionStatus?.(g,d);
   const label=blood<=2?"La Bestia · sed intensa":blood<=5?"La sed se hace presente":"Reserva de Vitae";
   const parts=["Vitae "+blood+"/10."];
-  if(blood<=2)parts.push("La sed amenaza tu control; la prueba de Frenesí sigue siendo posible.");
-  if(pressure?.stage==="pressure")parts.push("El lugar está bajo tensión sostenida: el tiempo de la acción aumenta.");
-  else if(pressure?.stage==="warning")parts.push("Hay advertencias locales todavía sin confirmar.");
-  if(g.scene==="district")parts.push("Desde la calle podés leer señales del barrio. La acción abstracta de caza está disponible en el mapa de París o al consultar el entorno dentro del edificio.");
-  if(g.scene==="venue")parts.push("Consultá el entorno físico del lugar; no se actúa sobre el interlocutor ni se identifica una persona concreta.");
+  if(blood<=2)parts.push("El hambre amenaza con imponerse a tu voluntad. Podrías entrar en Frenesí.");
+  if(pressure?.stage==="pressure")parts.push("La inquietud del lugar no ha cedido. Cazar ahora llevará más tiempo.");
+  else if(pressure?.stage==="warning")parts.push("Los rumores del barrio todavía no están confirmados.");
+  if(g.scene==="district")parts.push("Desde la calle podés observar el barrio. Para iniciar la caza, consultá el entorno dentro del edificio o regresá al mapa de París.");
+  if(g.scene==="venue")parts.push("Observá el entorno para consultar las opciones de caza. Esta acción no se dirige al interlocutor.");
   return {label,message:parts.join(" "),district:d};
  }
  function huntAccess(g){

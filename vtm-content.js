@@ -91,28 +91,28 @@ window.VTM_CONTENT={
  investigation:{
   sources:{
    policia:{name:"Registro policial",skill:"Investigación",attr:"Inteligencia",difficulty:6,
-    success:"Encontraste una copia de la denuncia original. La policía intenta relacionar varios incidentes nocturnos.",
-    failure:"Una consulta imprudente llama la atención del personal. Rescataste un número de expediente, pero dejaste una pista.",
-    hint:"La comisaría conserva un parte sobre sucesos extraños cerca del Sena."},
+    success:"Entre los papeles aparece la copia de una denuncia. Leída junto con los otros partes, apunta a varios incidentes nocturnos que la policía intenta relacionar.",
+    failure:"El empleado levanta la vista: tus preguntas han llamado la atención. Alcanzaste a retener un número de expediente, nada más.",
+    hint:"Entre los partes del archivo policial hay uno sobre sucesos extraños cerca del Sena."},
    stjuly:{name:"Testigo del St. July",skill:"Etiqueta",attr:"Carisma",difficulty:6,
-    success:"Un camarero recuerda quién entregó fotografías a Pierre Dupont y te proporciona una descripción.",
-    failure:"Preguntaste demasiado y la conversación se cerró. Aun así, reconocés el nombre del mensajero.",
-    hint:"En el St. July se comenta que un desconocido entregó un sobre a un periodista."},
+    success:"El camarero baja la voz entre el ruido del salón. Recuerda a quien entregó las fotografías a Dupont y te describe a esa persona.",
+    failure:"El camarero deja de responder y vuelve a la barra. Sólo alcanzaste a reconocer el nombre del mensajero.",
+    hint:"En el St. July circula una historia sobre un desconocido, un sobre y un periodista."},
    hemeroteca:{name:"Notas de Dupont",skill:"Alerta",attr:"Percepción",difficulty:6,
-    success:"Revisaste una mesa de trabajo y descubriste dónde guarda Dupont las copias de sus fotografías.",
-    failure:"Un archivero te sorprende revisando documentos. Retuviste un detalle útil, pero sospecha de vos.",
-    hint:"Pierre Dupont utiliza la hemeroteca para ordenar sus recortes y preparar una investigación."}
+    success:"Entre los recortes de la mesa encontrás una referencia precisa al lugar donde Dupont conserva las copias de sus fotografías.",
+    failure:"El archivero interrumpe tu consulta. Te queda un detalle en la memoria y la certeza de haber despertado sus sospechas.",
+    hint:"En la hemeroteca, Dupont ordena los recortes que sostienen su investigación."}
   },
   approaches:{
    persuade:{label:"Negociar con Pierre Dupont",attr:"Carisma",skill:"Empatía",difficulty:7,
-    success:"Dupont acepta resguardar los documentos y conversar con vos. No olvida el gesto de confianza.",
-    failure:"Dupont se niega a entregar las pruebas y te exige explicaciones. Tu oferta no lo convenció."},
+    success:"Dupont cierra la carpeta. «Está bien. Los guardaré. Pero quiero que sigamos hablando». No olvida que elegiste negociar con él.",
+    failure:"Dupont retiene la carpeta. «No. Antes quiero una explicación». Tu oferta no basta para que entregue sus pruebas."},
    steal:{label:"Sustraer las pruebas discretamente",attr:"Destreza",skill:"Sigilo",difficulty:7,
-    success:"Recuperaste las copias sin ser visto. El periodista todavía desconoce quién accedió al archivo.",
-    failure:"Una cámara registró tus movimientos. Conseguís sacar parte de las pruebas, pero dejás un rastro."},
+    success:"Las copias quedan en tu poder. Dupont todavía ignora quién accedió a su archivo.",
+    failure:"Sólo recuperás parte de las pruebas. Una cámara registró tus movimientos; queda un rastro."},
    threaten:{label:"Intimidarlo para conseguir los documentos",attr:"Manipulación",skill:"Intimidación",difficulty:6,
-    success:"Dupont cede por miedo. Obtenés los documentos, pero el periodista recordará tu rostro.",
-    failure:"Dupont resiste las amenazas y comienza a buscar protección. La Mascarada se resiente."}
+    success:"Dupont te entrega los documentos con las manos tensas. No hay acuerdo entre ustedes, sólo miedo. Recordará tu rostro.",
+    failure:"Dupont no cede. Las amenazas lo empujan a buscar protección; lo ocurrido pone en riesgo la Mascarada."}
   }
  }
 };

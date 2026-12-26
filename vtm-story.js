@@ -180,7 +180,9 @@ window.VTM_STORY=(()=>{
   if(powerCost(path)>0&&(g.mechanics?.blood||0)<powerCost(path))return "Sangre insuficiente";
   return null;
  }
+ function incapacityReason(g){return g?.mechanics?.health===0?"Estás incapacitado. Regresá al refugio o buscá atención antes de investigar.":null;}
  function canAttempt(g,place,path){
+  if(incapacityReason(g))return incapacityReason(g);
   init(g);
   const status=g.story.locations[place];
   if(!scenes[place]||!path)return "Escena inexistente";
@@ -480,6 +482,7 @@ window.VTM_STORY=(()=>{
  // El primer expediente distingue reunir de contrastar. No crea nuevas
  // fuentes ni recompensa reintentos. Los horarios se consultan, no se alteran.
  function earlySourceReason(g,id){
+  if(incapacityReason(g))return incapacityReason(g);
   const src=window.VTM_CONTENT?.investigation?.sources?.[id],a=g?.arc;
   if(!src||!a||g.activeQuest!=="archivos"||g.readyReport||a.outcome)return "No hay una investigación inicial activa.";
   if(g.scene!=="venue"||g.venue!==id||g.combat?.active)return "Entrá al lugar indicado.";
@@ -710,5 +713,5 @@ window.VTM_STORY=(()=>{
   if(!roll.success)g.mechanics.will=Math.max(0,g.mechanics.will-1);
   return {roll,afraid:!roll.success};
  }
- return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,nightMinutesRemaining,nightIntent,nightChoices,selectNightIntent,nightBonus,consumeNightBonus,nightSnapshot,nightTransition,decisionLabel,decisionOutcome,archiveWalk,archiveObservation,archiveWalkReady,markArchiveWalk,archiveGuidance,spatialDiscovery,spatialNote,spatialCrossing,spatialGuidance,earlySourceReason,earlySourcePaths,recordEarlySource,earlyObjectives,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
+ return {scenes,init,migrateProgress,qualifications,incapacityReason,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,nightMinutesRemaining,nightIntent,nightChoices,selectNightIntent,nightBonus,consumeNightBonus,nightSnapshot,nightTransition,decisionLabel,decisionOutcome,archiveWalk,archiveObservation,archiveWalkReady,markArchiveWalk,archiveGuidance,spatialDiscovery,spatialNote,spatialCrossing,spatialGuidance,earlySourceReason,earlySourcePaths,recordEarlySource,earlyObjectives,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
 })();

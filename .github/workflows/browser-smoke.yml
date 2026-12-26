@@ -58,6 +58,8 @@ jobs:
           node tools/browser-ep47-closure-probe.cjs
           node tools/browser-geometry-pilot-probe.cjs
           node tools/browser-metric-study-probe.cjs
+          node tools/browser-hemeroteca-venue-probe.cjs
+          node tools/browser-rpg-availability-probe.cjs
           node tools/browser-budget-probe.cjs
       - name: Empaquetar y probar demo privada extraída
         shell: bash
@@ -119,6 +121,8 @@ jobs:
             browser-ep47-closure-probe.json
             browser-geometry-pilot-probe.json
             browser-metric-study-probe.json
+            browser-hemeroteca-venue-probe.json
+            browser-rpg-availability-probe.json
             browser-budget-probe.json
             rework-*.png
           if-no-files-found: warn

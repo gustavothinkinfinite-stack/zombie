@@ -8,7 +8,7 @@
  let creator=null,step=0,game=null,keys=new Set(),lastTime=0,walkTarget=null,walkRoute=[],toastTimer=0;
  let dialogOpen=false,touchMove=null,touchSprint=false,pendingLook=null,visualTime=0,embraceFxUntil=0,canvas=$("world"),g=canvas.getContext("2d",{alpha:false});
  function physicsScene(state=game){return P?.sceneFor?.(state)||state?.scene;}
- function pilotRoom(state=game){return window.VTM_URBAN_LAYOUT?.rooms?.[state?.character?.clan+":"+state?.scene]||null;}
+ function pilotRoom(state=game){const scene=state?.scene,key=scene==="venue"?"venue:"+state?.venue:state?.character?.clan+":"+scene;return window.VTM_URBAN_LAYOUT?.rooms?.[key]||null;}
  function residenceExitNear(){const room=pilotRoom();return room?Math.hypot(game.x-(room.door?.x??240),game.y-(room.door?.y??278))<24:Math.hypot(game.x-240,game.y-268)<48;}
  function residenceObjects(room=game?.scene){const objects=C.residenceObjects[room]||[];return window.VTM_URBAN_LAYOUT?.roomObjects?.(room,game?.character?.clan,objects)||objects;}
  function pilotStreet(){return game?.scene==="district"&&game.district==="hemeroteca"&&P?.sceneInfo?.(physicsScene())?.unitsPerMeter===10;}
@@ -672,7 +672,7 @@
  function addAppreciation(n,why){game.appreciation=clamp(game.appreciation+n,0,100);log((n>=0?"+":"")+n+" aprecio · "+why);hud();save();}
  function speak(){
   if(!game.hasSpoken){game.hasSpoken=true;log("Has hablado con tu Domitor por primera vez.");save();}
-  const clan=D.clans[game.character.clan],name=clan.master;
+  const clan=D.clans[game.character.clan],name=clan.master,voice=D.domitorDialogue[game.character.clan];
   const choices=[];
   if(game.embraced)choices.push({label:"Aprender Disciplinas con tu Domitor",action:SU.training});
   const bond=ST.mentorStatus?.(game);
@@ -683,7 +683,7 @@
   if(!game.activeQuest&&!game.readyReport)choices.push({label:"Solicitar un nuevo encargo",action:requestQuest});
   if(game.activeQuest&&!game.readyReport)choices.push({label:"Pedir instrucciones sobre el encargo",action:()=>{const q=questObj(game.activeQuest);askMenu("Instrucciones",q.summary,[{label:"Entendido. Partiré ahora.",action:()=>{}}],"ENCARGO ACTIVO");}});
   choices.push({label:"Preguntar por la corte de París",action:()=>askMenu("El Principado de París",
-   "Pierre Duvalier rige el Principado. Lord Thomas Wyndham ejerce como Sheriff y Etienne Moreau ocupa el cargo de Senescal. Un comentario a destiempo basta para crear enemigos; respetá la Mascarada.",
+   voice.brief+"\n\nPierre Duvalier rige el Principado. Lord Thomas Wyndham ejerce como Sheriff y Etienne Moreau ocupa el cargo de Senescal. Respetá la Mascarada.",
    [{label:"Comprendo las reglas de la corte",action:()=>{
      if(!game.flags.courtBriefed){game.flags.courtBriefed=true;addAppreciation(1,"Atendiste la primera lección de protocolo.");}
      else{log("Repasaste el protocolo de la corte.");save();}
@@ -694,7 +694,7 @@
    const n=r.success?4:-2;
    addAppreciation(n,r.success?"Tu saludo fue recibido con aprobación.":"Tu trato resultó demasiado torpe para la corte.");
    askMenu(D.clans[game.character.clan].master,r.success?
-    "Aprendés deprisa. Prestá atención a las formas; también son armas.":"Antes de hablar de honor o discreción, aprendé cómo dirigirte a un Vástago.",
+    voice.greet:voice.falter,
     [{label:"Entendido.",action:()=>{}}],"PRUEBA SOCIAL · DADOS: "+r.dice.join(", "));
   }});
   if(game.exposure>=25&&game.flags.exposureHelpNight!==game.clock.night){
@@ -718,7 +718,7 @@
    askMenu("Los gestos del poder",text+"\nTirada: "+r.dice.join(", ")+" · "+r.net+" éxitos netos.",
      [{label:"Guardar la impresión",action:()=>{}}],"PERCEPCIÓN");
   }});
-  choices.push({label:"Responder de forma desafiante",action:()=>{addAppreciation(-4,"Una insolencia delante del maestro.");askMenu(name,"La confianza se gana. Tus palabras, por ahora, te alejan de ella.",[{label:"Retirarme.",action:()=>{}}],"REPRIMENDA");}});
+  choices.push({label:"Responder de forma desafiante",action:()=>{addAppreciation(-4,"Una insolencia delante del maestro.");askMenu(name,voice.defy,[{label:"Retirarme.",action:()=>{}}],"REPRIMENDA");}});
   askMenu(name,clan.opening,choices,"TU DOMITOR · "+game.character.clan.toUpperCase());
  }
  function mentorBondMenu(){
@@ -751,7 +751,7 @@
   const accept=(delta,reason)=>{if(game!==owner||game.questIndex!==expectedIndex||game.activeQuest||game.readyReport)return;game.activeQuest=q.id;game.readyReport=null;addAppreciation(delta,reason);};
   const route=q.id==="archivos"?" Primero reuní dos de las tres fuentes (comisaría, St. July, hemeroteca); después hablá con Dupont en la hemeroteca y regresá al Domitor.":" Deberás desplazarte hasta "+D.locations.find(l=>l.id===q.place).name+".";
   askMenu("Un encargo para "+game.character.name,
-   q.summary+route+" Tu forma de actuar determinará cuánto confiaré en vos.",
+   D.domitorDialogue[game.character.clan].assign+"\n\n"+q.summary+route+"\n\nTu forma de actuar determinará el aprecio de tu Domitor.",
    [{label:"Aceptar con respeto (+2 aprecio)",action:()=>{accept(2,"Aceptaste el encargo con cortesía.");if(game===owner&&game.activeQuest===q.id)notice("Salí de la residencia. "+domitorObjective());}},
     {label:"Aceptar con arrogancia (−3 aprecio)",action:()=>accept(-3,"Tu arrogancia incomodó al Domitor.")},
     {label:"Todavía no estoy listo",action:()=>{}}],"MISIÓN · "+q.kind.toUpperCase());
@@ -861,7 +861,7 @@
    if(!focus&&preview.will>0)choices.push({label:"Concentrarte con Voluntad · +1 dado (1 punto sólo al cazar)",action:()=>traitsHunt(true)});
    if(focus)choices.push({label:"Cazar sin gastar Voluntad",action:()=>traitsHunt(false)});
    choices.push({label:"Postergar la caza",action:traitsMenu});
-   askMenu("La sed de sangre","Sangre "+preview.blood+"/10 · Voluntad "+preview.will+" · "+profile.count+" dados · probabilidad de éxito "+Math.round(chances.success*100)+"%"+(focus?" (incluye 1 Voluntad al confirmar)":"")+"\n\n"+
+   askMenu("La sed de sangre","El hambre insiste, incluso cuando intentás pensar en otra cosa. La Bestia reclama lo suyo; todavía podés decidir cómo responder.\n\nVitae "+preview.blood+"/10 · Voluntad "+preview.will+" · "+profile.count+" dados · probabilidad de éxito "+Math.round(chances.success*100)+"%"+(focus?" (incluye 1 Voluntad al confirmar)":"")+"\n\n"+
     [...preview.warnings,...preview.costs].join("\n")+"\n\nÉxito / fallo: riesgo base antes de cobertura; el fallo cuesta 1 Voluntad. Ceder a la Bestia requiere una prueba de Conciencia.",
     choices,"LA SANGRE · ELECCIÓN");
  }
@@ -963,6 +963,7 @@
   return {dice,success:net>0,net,botch,count,modifiers};
  }
  function questAction(q,hard){
+  if(game?.mechanics?.health===0){notice("Estás incapacitado. Regresá al refugio o buscá atención.");return;}
   if(!game||game.activeQuest!==q?.id||game.readyReport||game.scene!=="venue"||game.venue!==q.place)return;
   const prepared=!!ST.init(game).locations[q.place]?.success;
   const checks=hard?{skill:"Sigilo",attr:"Astucia",difficulty:q.difficulty+1}:{skill:q.skill,attr:q.attr,difficulty:q.difficulty};
@@ -1082,6 +1083,7 @@
       .concat([{label:"Decidir más adelante",action:()=>{}}]),"EXPEDIENTE · "+c.count+"/"+c.total);
  }
  function investigateLocalCase(shop,route=null){
+   if(game?.mechanics?.health===0){notice("Estás incapacitado. Podés consultar el diario y retomar la pesquisa después.");return;}
    if(!CASES)return;
    const status=CASES.atShop(game,shop);
    if(!status?.eligible||status.blockedUntil)return;
@@ -1443,13 +1445,14 @@
    return Object.values(game.sideQuests).filter(sq=>sq.status==="active"&&A.personal[sq.id]?.target===id);
  }
  function resolvePersonalAtTarget(arc){
+   if(game?.mechanics?.health===0){notice("Estás incapacitado. El encargo queda pendiente hasta que te recuperes.");return;}
    const quest=game.sideQuests[arc.id];
    if(!quest||quest.status!=="active"||game.scene!=="venue"||game.venue!==arc.target||game.combat?.active)return;
    const owner=game,prepared=!!quest.prepared;
    const choices=arc.options.map(option=>({
     label:option.label+" · "+option.attr+" + "+option.skill+" (dif. "+Math.max(4,option.difficulty-(prepared?1:0))+")",
     action:()=>{
-     if(game!==owner||game.sideQuests[arc.id]!==quest||quest.status!=="active"||game.scene!=="venue"||game.venue!==arc.target||game.combat?.active)return;
+     if(game!==owner||game.mechanics?.health===0||game.sideQuests[arc.id]!==quest||quest.status!=="active"||game.scene!=="venue"||game.venue!==arc.target||game.combat?.active)return;
      const dice=dicePool(option.attr,option.skill,Math.max(4,option.difficulty-(prepared?1:0)));
      const successful=dice.success;
      const result={
@@ -1710,6 +1713,7 @@
   askMenu("Las puertas del Elíseo","Una guardia discreta custodia la entrada. No basta con conocer el nombre del príncipe Pierre Duvalier para presentarse ante la corte. Una presentación denegada no bloquea para siempre: podés revisar documentos de tu residencia, pedir una referencia o volver otra noche.",opts,"ACCESO RESTRINGIDO");
  }
  function resolveStandardQuest(q){
+  if(game?.mechanics?.health===0){askMenu(q.title,"Estás incapacitado. El encargo queda pendiente; podés consultar tu informe, volver al refugio o buscar atención.",[{label:"Regresar",action:()=>{}}],"ENCARGO");return;}
   const choices=[
    {label:"Proceder con "+q.attr+" + "+q.skill+" (dificultad "+q.difficulty+")",action:()=>questAction(q,false)},
    {label:"Intentar una aproximación discreta · Astucia + Sigilo (dif. "+(q.difficulty+1)+")",action:()=>questAction(q,true)},
@@ -1759,10 +1763,11 @@
    }});
   }
   choices.push({label:"Aún no voy a arriesgarme",action:()=>{}});
-  askMenu(source.name,source.hint+"\nSi la consulta sale mal, conservarás una referencia parcial y quedará un rastro. Podés regresar otra noche para intentar aclararla.",choices,"BUSCAR EVIDENCIAS");
+  askMenu(source.name,source.hint+"\n\nSi la consulta sale mal, conservarás una referencia parcial y quedará un rastro. Podés regresar otra noche para aclararla.",choices,"BUSCAR EVIDENCIAS");
  }
  function confrontDupont(){
   if(!game||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome)return;
+  if(game.mechanics?.health===0){askMenu("Pierre Dupont","Estás incapacitado. Conservás las pistas: retomá la conversación cuando te recuperes.",[{label:"Regresar",action:()=>{}}],"HEMEROTECA");return;}
   if(game.arc.clues.length<2){
     askMenu("Pierre Dupont","El periodista te estudia con cautela. Sin al menos dos pistas, no tenés argumentos suficientes para forzar una conversación útil.",
       [{label:"Seguir reuniendo pistas",action:()=>{}}],"HEMEROTECA");return;
@@ -1774,7 +1779,7 @@
   const options=Object.entries(C.investigation.approaches).map(([key,a])=>({
    label:a.label+" · "+a.attr+" + "+a.skill+" (dif. "+difficulty(key,a)+") · "+Math.round(M.huntForecast(diceProfile(JSON.parse(JSON.stringify(game)),a.attr,a.skill).count,difficulty(key,a),3).success*100)+"% · 20 min"+(key==="threaten"?" · riesgo para Humanidad y Mascarada":""),
    action:()=>{
-    if(game!==owner||game.clock.night!==night||!npcIsPresent("dupont")||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome||game.scene!=="venue"||game.venue!=="hemeroteca")return;
+    if(game!==owner||game.clock.night!==night||game.mechanics?.health===0||!npcIsPresent("dupont")||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome||game.scene!=="venue"||game.venue!=="hemeroteca")return;
     const actualDifficulty=difficulty(key,a),roll=dicePool(a.attr,a.skill,actualDifficulty);
     const success=roll.success;
     let favor=0,rel=0,risk=0;
@@ -1795,8 +1800,8 @@
    }
   }));
   options.push({label:"Aplazar la confrontación",action:()=>{}});
-  askMenu("Pierre Dupont","El periodista abre una carpeta repleta de fotografías y testimonios. Tenés "+game.arc.clues.length+
-   " fuentes reunidas; "+verified+" verificadas en esta investigación. "+(verified>=2?"El respaldo documental facilita negociar. ":"Las pistas parciales o antiguas permiten conversar pero no conceden esa ventaja. ")+"¿Qué precio estás dispuesto a pagar para proteger la Mascarada?",options,"DECISIÓN IMPORTANTE");
+  askMenu("Pierre Dupont","Dupont abre su carpeta y sostiene tu mirada. «¿Qué es lo que querés de mí?».\n\nTenés "+game.arc.clues.length+
+   " fuentes reunidas; "+verified+" verificadas en esta investigación. "+(verified>=2?"El respaldo documental facilita negociar. ":"Las pistas parciales o antiguas permiten conversar pero no conceden esa ventaja. ")+"\n¿Qué precio estás dispuesto a pagar para proteger la Mascarada?",options,"DECISIÓN IMPORTANTE");
  }
  function enterCaseInterior(id){
   const p=CI?.byId(id),caseState=ELI?.summary(game);
@@ -1905,7 +1910,7 @@
  }
  function enterVenue(location){
    game.venueReturn=game.scene==="district"?{scene:"district",district:game.district,x:game.x,y:game.y}:null;
-   game.venue=location.id;if(game.scene==="paris")game.cityPos={x:game.x,y:game.y};game.scene="venue";game.x=240;game.y=237;walkTarget=null;walkRoute=[];
+   game.venue=location.id;if(game.scene==="paris")game.cityPos={x:game.x,y:game.y};game.scene="venue";const room=pilotRoom();game.x=room?.spawn?.x??240;game.y=room?.spawn?.y??237;if(room&&P){const safe=P.nearestFree(physicsScene(),game.x,game.y);game.x=safe.x;game.y=safe.y;}walkTarget=null;walkRoute=[];
    if(!game.arc.visited.includes(location.id))game.arc.visited.push(location.id);
    log("Visitaste "+location.name+".");
    const beauty=VITAE?.observeBeauty(game);
@@ -1954,7 +1959,7 @@
   if(!game?.readyReport||game.readyReport.id!==game.activeQuest)return;
   const r=game.readyReport,owner=game,expectedIndex=game.questIndex,master=D.clans[game.character.clan].master;
   const current=()=>game===owner&&game.questIndex===expectedIndex&&game.readyReport===r&&game.activeQuest===r.id;
-  askMenu("Tu informe al Domitor",r.detail+" ¿Cómo lo presentarás a "+master+"?",
+  askMenu("Tu informe al Domitor",master+": «"+D.domitorDialogue[game.character.clan].report+"»\n\n"+r.detail+"\n\n¿Cómo presentarás tu informe?",
     [{label:"Informar con honestidad (aprecio "+(r.praise>=0?"+":"")+r.praise+")",action:()=>{if(current())endQuest(r.praise,"Presentaste un informe veraz.","honest");}},
      {label:"Disimular las dificultades (arriesgado)",action:()=>{
       if(!current())return;
@@ -2200,9 +2205,10 @@
   if(G){
     const npc=N.byLocation[game.venue];
     G.drawVenue(g,game.venue,N,game,visualTime,effectsEnabled);
-    if(B)B.interior(g,game.venue,visualTime,game,effectsEnabled);
-    if(npc&&npcIsPresent(npc.id))portrait(240,104,"master",npc.color);
-    else {pixel(216,96,48,25,"#332b36");textPixel("AUSENTE",240,90,"#d0a2a0",9,"center");}
+    const room=pilotRoom(),pos=room?.anchors?.npc||{x:240,y:104};
+    if(B&&!room)B.interior(g,game.venue,visualTime,game,effectsEnabled);
+    if(npc&&npcIsPresent(npc.id))portrait(pos.x,pos.y,"master",npc.color);
+    else {if(!room)pixel(216,96,48,25,"#332b36");textPixel("AUSENTE",pos.x,pos.y-14,"#d0a2a0",9,"center");}
     portrait(game.x,game.y,"player",game.embraced?"#a65164":"#8fa2a0");
     return;
   }
