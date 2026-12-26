@@ -1,0 +1,40 @@
+name: Notebook runtime QA (isolated C20)
+on:
+  push:
+    branches:
+      - develop/paris-rework-notebook-runtime
+    paths:
+      - '.github/workflows/notebook-runtime-qa.yml'
+      - 'vtm-notebook.js'
+      - 'vtm-notebook.css'
+      - 'vtm-game.js'
+      - 'index.html'
+      - 'tools/notebook-runtime-node.cjs'
+      - 'tools/browser-notebook-runtime-probe.cjs'
+permissions:
+  contents: read
+jobs:
+  isolated-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright linkedom
+      - run: node tools/notebook-runtime-node.cjs
+      - run: npx playwright install --with-deps chromium
+      - name: Browser real C20 fixture
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/notebook-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tools/browser-notebook-runtime-probe.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notebook-runtime-qa
+          path: notebook-runtime-qa/
+          if-no-files-found: ignore

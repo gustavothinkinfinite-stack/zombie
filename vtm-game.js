@@ -1578,18 +1578,20 @@
   choices.push({label:"Retirarte por ahora",action:()=>{}});
   askMenu(summary.title,voices.join("\n\n")+"\n\n"+summary.count+"/2 referencias necesarias · una tercera es opcional.",choices,"CRÓNICA");
  }
- function postVerdictJournal(root){
+ function postVerdictJournal(root,nb){
   if(!POST)return;
   const owner=game;
   for(const id of POST.ids){
    const info=POST.summary(owner,id);if(!info)continue;
-   const title=document.createElement("h3");title.textContent=info.title;root.appendChild(title);
-   const note=document.createElement("p");note.textContent=info.message||[info.context,info.objective].filter(Boolean).join(" ");root.appendChild(note);
+   const documented=info.status==="active"||info.status==="done";
+   nb?.case("chapter:"+id,{title:info.title,kind:"Crónica",state:info.status==="done"?"closed":info.status==="available"?"available":info.status==="unavailable"?"review":"active",status:info.status==="done"?"Cerrado":info.status==="available"?"Disponible":info.status==="unavailable"?"Revisión necesaria":"En investigación",count:documented?info.count:null,target:documented?info.necessary:null,unit:"referencias necesarias",optional:documented?Math.max(0,info.sources.length-info.necessary):0,closure:info.status==="done"?info.closure:null,summary:info.message||[info.context,info.objective].filter(Boolean).join(" "),sources:documented?info.sources:null});
+   const title=document.createElement("h3");title.textContent=info.title;title.dataset.notebookDuplicate="true";root.appendChild(title);
+   const note=document.createElement("p");note.textContent=info.message||[info.context,info.objective].filter(Boolean).join(" ");note.dataset.notebookDuplicate="true";root.appendChild(note);
    if(info.status==="available"){
     const button=document.createElement("button");button.textContent="Abrir capítulo · "+info.title;
     button.addEventListener("click",()=>{if(game!==owner||!POST.begin(game,id))return;log("Abriste una nueva investigación: "+info.title+".");save();hud();journalModal();});root.appendChild(button);
    }else if(info.status==="active"||info.status==="done"){
-    const details=document.createElement("p");details.textContent=(info.status==="done"?"Cerrado: "+(info.closure||"registro conservado")+". ":"")+info.sources.map(s=>s.label+" · "+(s.verified?"verificada. "+s.known:"pendiente")).join(" · ");root.appendChild(details);
+    const details=document.createElement("p");details.textContent=(info.status==="done"?"Cerrado: "+(info.closure||"registro conservado")+". ":"")+info.sources.map(s=>s.label+" · "+(s.verified?"verificada. "+s.known:"pendiente")).join(" · ");if(info.sources.length&&(info.status!=="done"||info.closure))details.dataset.notebookSourceLine="true";root.appendChild(details);
     if(info.status==="active"&&["house","study","quarters"].includes(owner.scene)){
      const archive=POST.choices(owner,id).find(x=>x.kind==="closure"&&x.key==="archive");
      if(archive){const button=document.createElement("button");button.textContent="Conservar en archivo privado · "+info.title;button.disabled=!!archive.reason;if(archive.reason)button.title=archive.reason;button.addEventListener("click",()=>{if(game!==owner)return;$("journalModal").classList.add("hidden");postVerdictMenu(id);});root.appendChild(button);}
@@ -2690,6 +2692,7 @@
  }
  function journalModal(){
   const root=$("journalDetail");root.innerHTML="";
+  const nb=window.VTM_NOTEBOOK?.collect(root,game);nb?.mark("night","Prioridades de esta noche");
   const p=document.createElement("p");p.textContent="Domitor: "+D.clans[game.character.clan].master+" · Aprecio: "+game.appreciation+"/100 · Encargos completados: "+game.questIndex+" · Estado: "+(game.embraced?"Vástago":"Ghoul");root.appendChild(p);
   const priorities=document.createElement("p");priorities.textContent="Prioridad de esta noche: "+domitorObjective()+" "+(ST.noviceGuidance?.(game)||"");root.appendChild(priorities);
   const archival=ST.archiveGuidance?.(game);if(archival){const note=document.createElement("p");note.textContent=archival;root.appendChild(note);}
@@ -2699,10 +2702,12 @@
   if(ST.developmentGuidance?.(game)){const development=document.createElement("p");development.textContent=ST.developmentGuidance(game);root.appendChild(development);const learn=document.createElement("button");learn.textContent="Consultar aprendizaje pendiente";learn.addEventListener("click",()=>{$("journalModal").classList.add("hidden");SU.disciplineProgress?.();});root.appendChild(learn);}
   if(game.activeQuest){const q=questObj(game.activeQuest),r=document.createElement("p");r.textContent="Misión actual: "+q.title+" — "+q.summary+(game.readyReport?" / Regresá a informar.":"");root.appendChild(r);}
   if(game.activeQuest==="archivos"||game.arc.outcome){
+   nb?.case("dupont",{title:"Caso Dupont",kind:"Investigación",status:game.arc.outcome?"Resolución registrada":"En investigación",state:"active",count:game.arc.clues.length,unit:"fuentes investigadas"});
    const p=document.createElement("p");p.textContent="Caso Dupont: "+game.arc.clues.length+" fuentes investigadas · "+game.arc.clues.map(k=>C.investigation.sources[k]?.name||k).join(", ")+". "+(game.arc.outcome?"Resolución: "+game.arc.outcome.approach+".":"Visitá dos fuentes y hablá con Dupont en la hemeroteca.");
    root.appendChild(p);
    const record=document.createElement("p");record.textContent="Calidad de las fuentes: "+game.arc.clues.map(id=>C.investigation.sources[id]?.name+": "+(game.arc.findings?.[id]?.quality==="verified"?"contrastada":game.arc.findings?.[id]?.quality==="partial"?"parcial":"sin clasificación")).join(" · ")+". "+domitorObjective();root.appendChild(record);
   }
+  nb?.mark("relations","Mascarada, política y encargos personales");
   const rep=document.createElement("p");rep.textContent="Exposición de la Mascarada: "+game.exposure+"/100 · Relación con Dupont: "+game.relations.dupont+" (−5 a +5) · Objetos examinados en la residencia: "+Object.keys(game.observed).filter(k=>game.observed[k]).length;root.appendChild(rep);
   const f=document.createElement("p");f.textContent="Reputación política: "+Object.keys(A.factions).map(id=>A.factions[id].name+" "+(game.factions[id]>0?"+":"")+(game.factions[id]||0)).join(" · ")+". Noche "+game.clock.night+", "+formatClock()+".";root.appendChild(f);
   if(game.embraced&&POL.agenda){for(const item of POL.agenda(game)){const row=document.createElement("p");const place=D.locations.find(l=>l.id===item.place)?.name||item.place;row.textContent=item.kind==="debt"?"Obligación política · "+item.name+" · "+item.status+" · noche "+item.dueNight+" · "+place:"Encargo político · "+item.title+" · "+item.status+" · "+place;root.appendChild(row);}}
@@ -2711,6 +2716,7 @@
     const row=document.createElement("p");row.textContent="Encargo personal · "+arc.title+": "+(quest.status==="done"?"Finalizado":quest.status==="ready"?"Volvé con "+N.byLocation[arc.origin].name:arc.objective)+".";
     root.appendChild(row);
   }
+  nb?.mark("exploration","Exploración y red secundaria");
   if(T){
     const progress=document.createElement("p");
     progress.textContent="Barrios explorados: "+game.districtVisited.length+"/"+T.defs.length+" · Rincones descubiertos: "+Object.keys(game.districtNotes).filter(k=>game.districtNotes[k]).length+"/"+T.defs.reduce((a,b)=>a+b.details.length,0)+".";
@@ -2742,10 +2748,12 @@
   }
   if(CASES){
     const cases=CASES.summary(game);
+    nb?.mark("local-summary","Expedientes locales");
     const caption=document.createElement("p");
     caption.textContent="Expedientes locales: "+cases.completed+"/"+cases.total+" resueltos · "+cases.evidence+"/"+cases.maxEvidence+" pruebas contrastadas.";
     root.appendChild(caption);
     for(const c of cases.cases){
+      nb?.case("local:"+c.id,{title:c.title,kind:"Expediente local",state:c.complete?"closed":"active",status:c.complete?"Cerrado":c.ready?"Listo para resolver":c.count?"En investigación":"Por descubrir",count:c.count,target:c.total,unit:"fuentes"});
       const line=document.createElement("p");
       line.textContent=c.title+" · "+c.count+"/"+c.total+" fuentes · "+(c.complete?"Cerrado ("+c.mode+")":
          c.ready?"Listo para resolver; regresá a "+K.byId[c.steps[c.steps.length-1]].name:
@@ -2755,7 +2763,9 @@
     }
   }
   if(ELI){
-    const ep=ELI.summary(game);const line=document.createElement("p");
+    const ep=ELI.summary(game);
+    nb?.case("parker",{title:"Elizabeth Parker",kind:"Investigación · EP/47",state:ep.status==="dormant"?"available":ep.status==="reported"?"reported":"active",status:ep.status==="dormant"?"Encargo pendiente en Passy":ep.status==="reported"?"Informe entregado":"Investigación abierta",count:ep.count,target:ep.total,unit:"pistas"});
+    const line=document.createElement("p");
     line.textContent="Elizabeth Parker: "+(ep.status==="dormant"?"Encargo pendiente en Passy":ep.status==="reported"?"Informe entregado":"Investigación abierta")+" · "+ep.count+"/"+ep.total+" pistas · alerta "+ep.alert+"/6. "+(ep.objective||"");
     root.appendChild(line);
     if(ep.bapthisteOutcome){const b=document.createElement("p");b.textContent="Bapthiste: "+({captured:"capturado con vida",escaped:"escapó del refugio"})[ep.bapthisteOutcome];root.appendChild(b);}
@@ -2765,6 +2775,7 @@
   }
   if(HCASE?.unlocked(game)){
     const report=HCASE.progress(game),row=document.createElement("p");
+    nb?.case("hunters",{title:"Caso 03 · Los cazadores de la noche",kind:"Investigación",state:report.decision?"reported":"active",status:report.decision?"Informe preliminar "+(report.decision==="archive"?"resguardado":"comunicado"):"Identidad y fuente sin verificar",count:report.found,target:report.total,unit:"fuentes contrastadas"});
     row.textContent="Caso 03 · Los cazadores de la noche: "+report.found+"/"+report.total+" fuentes contrastadas · "+(report.decision?"informe preliminar "+(report.decision==="archive"?"resguardado":"comunicado"):"identidad y fuente sin verificar")+".";
     root.appendChild(row);
     if(HCASE.nextObjective){const next=document.createElement("p");next.textContent=HCASE.nextObjective(game);root.appendChild(next);}
@@ -2772,19 +2783,23 @@
     if(report.decision){for(const person of report.suspects){const line=document.createElement("p");line.textContent="• Persona de interés: "+person.name+" · "+person.status+" (sin acusación).";root.appendChild(line);}}
     if(report.followupDecision){const note=document.createElement("p");note.textContent="• Comprobaciones posteriores: "+report.crosschecked+"/"+report.checksTotal+" · "+(report.followupDecision==="protect"?"testigos protegidos":"observación discreta");root.appendChild(note);}
    }
-   if(window.VTM_PARKER_POLITICS){const p=window.VTM_PARKER_POLITICS.summary(game);if(p.verdict||p.protection){const title=document.createElement("p");title.textContent="Consecuencias del expediente Parker: "+(p.verdict||"sin audiencia")+" · custodia de testigos: "+(p.protection||"sin asignar");root.appendChild(title);if(p.closure){const closing=document.createElement("p");closing.textContent="Cierre EP/47 · "+p.closure.objective;root.appendChild(closing);if(p.closure.available&&p.closure.stage!=="done"){const action=document.createElement("button");action.textContent="Retomar cierre del expediente EP/47";action.addEventListener("click",()=>{$("journalModal").classList.add("hidden");ELI.parkerClosureMenu();});root.appendChild(action);}}for(const next of p.paths){const entry=document.createElement("p");entry.textContent="• Nueva línea política: "+next.title+" — "+next.description;root.appendChild(entry);}}}
+   if(window.VTM_PARKER_POLITICS){const p=window.VTM_PARKER_POLITICS.summary(game);if(p.verdict||p.protection){nb?.case("parker",null,"Consecuencias y cierre EP/47");const title=document.createElement("p");title.textContent="Consecuencias del expediente Parker: "+(p.verdict||"sin audiencia")+" · custodia de testigos: "+(p.protection||"sin asignar");root.appendChild(title);if(p.closure){const closing=document.createElement("p");closing.textContent="Cierre EP/47 · "+p.closure.objective;root.appendChild(closing);if(p.closure.available&&p.closure.stage!=="done"){const action=document.createElement("button");action.textContent="Retomar cierre del expediente EP/47";action.addEventListener("click",()=>{$("journalModal").classList.add("hidden");ELI.parkerClosureMenu();});root.appendChild(action);}}for(const next of p.paths){const entry=document.createElement("p");entry.textContent="• Nueva línea política: "+next.title+" — "+next.description;root.appendChild(entry);}}}
   if(CONSP){
-   for(const description of CONSP.journal(game)){
+   const descriptions=CONSP.journal(game);
+   if(descriptions.length)nb?.case("conspiracy",{title:"Conspiración del Principado",kind:"Crónica",state:game.conspiracy?.ending?"closed":"active",status:game.conspiracy?.ending?"Desenlace registrado":"Crónica en investigación"});
+   for(const description of descriptions){
     const row=document.createElement("p");row.textContent=description;root.appendChild(row);
    }
   }
-  postVerdictJournal(root);
+  postVerdictJournal(root,nb);
   if(PRINC){
    const state=PRINC.summary(game),line=document.createElement("p");
+   nb?.case("principado",{title:"Coincidencias del Principado",kind:"Pesquisa independiente",state:state.dossier?"reported":"active",status:state.dossier?"Dossier presentado":"Sin dossier",count:state.found,target:state.total,unit:"fuentes corroboradas"});
    line.textContent="Conspiración del Principado: "+state.found+"/"+state.total+
     " fuentes corroboradas · "+(state.dossier?"dossier presentado":"sin dossier")+". "+(PRINC.nextObjective?.(game)||"");
    root.appendChild(line);
   }
+  nb?.mark("vitae","Vida de Vástago, persecución y Mascarada");
   if(VITAE){
    const line=document.createElement("p");
    line.textContent="Vida de Vástago: "+VITAE.summary(game);
@@ -2807,6 +2822,7 @@
     const note=document.createElement("p");note.textContent="• "+text;root.appendChild(note);
    }
   }
+  nb?.mark("world","Sucesos nocturnos y vigilancia");
   if(REGION){
    for(const item of REGION.overview(game)){
     const row=document.createElement("p");
@@ -2860,6 +2876,7 @@
     }
    }
   }
+  nb?.mark("resources","Contactos, recursos, corte y favores");
   const contacts=document.createElement("p");
   contacts.textContent="Contactos conocidos ("+game.knownNpcs.length+"/8): "+(game.knownNpcs.map(id=>Object.values(N.byLocation).find(n=>n.id===id)).filter(Boolean).map(n=>n.name+" ["+(game.npcRelations[n.id]||0)+"]").join("; ")||"Ninguno");
   root.appendChild(contacts);
@@ -2871,7 +2888,9 @@
   }
   const favours=Object.entries(game.access).filter(([k,v])=>v).map(([k])=>favorDescription(k));
   const favors=document.createElement("p");favors.textContent="Referencias y favores: "+(favours.join("; ")||"Ninguno");root.appendChild(favors);
+  nb?.mark("history","Historial íntegro");
   game.history.forEach(entry=>{const r=document.createElement("p");r.textContent="• "+entry;root.appendChild(r);});
+  nb?.finish();
   stopWalking();$("journalModal").classList.remove("hidden");
  }
  function setup(){
