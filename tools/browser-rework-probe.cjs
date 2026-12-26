@@ -51,7 +51,7 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
     });
     for(const k of ["canvas","touch"]){const r=mobileFit[k];assert.ok(r.visible&&r.left>=-3&&r.top>=-3&&r.right<=v.width+3&&r.bottom<=v.height+3,"Zona crítica fuera del viewport móvil: "+k+" "+JSON.stringify(mobileFit));}
     assert.ok(mobileFit.targets.every(t=>t.width>=44&&t.height>=44),"Controles táctiles menores de 44px");
-    assert.equal(mobileFit.toolbar.length,6);for(const t of mobileFit.toolbar)assert.ok(t.label&&t.w>=44&&t.h>=44&&t.left>=-3&&t.right<=v.width+3&&t.top>=-3&&t.bottom<=v.height+3,"Toolbar recortada: "+JSON.stringify(t));
+    assert.equal(mobileFit.toolbar.length,8);for(const t of mobileFit.toolbar)assert.ok(t.label&&t.w>=44&&t.h>=44&&t.left>=-3&&t.right<=v.width+3&&t.top>=-3&&t.bottom<=v.height+3,"Toolbar recortada: "+JSON.stringify(t));
     assert.ok(mobileFit.sceneHeading.left>=-3&&mobileFit.sceneHeading.right<=v.width+3&&mobileFit.sceneHeading.scrollWidth<=mobileFit.sceneHeading.clientWidth+1,"Título de escena recortado");
    }
 
