@@ -19,16 +19,17 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
     for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}
     out.push({kind:"district",id,state});
    }
-   for(const id of ["Toreador:house","Toreador:study","Toreador:quarters","venue:stjuly","case-apartment","case-garage","case-hideout","venue:elysee"]){
+   for(const id of ["Toreador:house","Ventrue:house","Tremere:house","Nosferatu:house","Brujah:house","Gangrel:house","Malkavian:house","Toreador:study","Toreador:quarters","venue:stjuly","case-apartment","case-garage","case-hideout","venue:elysee"]){
     const obj=window.VTM_NOIR_INTERIORS;if(!obj)break;let state=obj.status(id);
     for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}
     out.push({kind:"interior",id,state});
    }
    if(window.VTM_NOIR_CITY_MAP){let state=window.VTM_NOIR_CITY_MAP.status();for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=window.VTM_NOIR_CITY_MAP.status();}out.push({kind:"atlas",id:"paris",state});}
-   for(const id of ["domitor-toreador","isabelle"]){const obj=window.VTM_NOIR_CHARACTER_ART;if(!obj)break;let state=obj.status(id);for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}out.push({kind:"character",id,state});}
+   for(const id of ["domitor-toreador","domitor-ventrue","domitor-tremere","domitor-nosferatu","domitor-brujah","domitor-gangrel","domitor-malkavian","isabelle"]){const obj=window.VTM_NOIR_CHARACTER_ART;if(!obj)break;let state=obj.status(id);for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}out.push({kind:"character",id,state});}
    return out;
   });
   assert.ok(pictures.every(p=>["ready","unavailable"].includes(p.state)),JSON.stringify(pictures));
+  assert.ok(pictures.filter(p=>p.id.includes(":house")||p.id.startsWith("domitor-")).every(p=>p.state==="ready"),"Every clan asset required in C08");
   console.log("DEMO ASSETS "+JSON.stringify(pictures));
   assert.equal(errors.length,0,errors.join("\n"));
   console.log("OK: demo extraída abre en localhost, sin partida previa, creador funcional");

@@ -70,6 +70,7 @@ window.VTM_ELIZABETH=(()=>{
   s.mediationChoice=["listen","summary"].includes(s.mediationChoice)?s.mediationChoice:null;
   s.confrontation=s.confrontation||null;
   s.confrontNight=Math.max(0,Math.floor(Number(s.confrontNight)||0));
+  s.encounter=s.encounter&&typeof s.encounter==="object"&&!Array.isArray(s.encounter)?s.encounter:{};
   s.court=s.court||null;
   s.hunters=!!s.hunters;
   s.startedNight=Math.max(0,Math.floor(Number(s.startedNight)||0));
@@ -105,6 +106,9 @@ window.VTM_ELIZABETH=(()=>{
   const s=init(g);
   if(s.status==="dormant"||!has(s,"garage")||s.evidence.length<4)return "Necesitás el garaje y al menos cuatro pruebas contrastadas.";
   if(s.confrontation?.success)return "La confrontación ya produjo una ventaja verificable.";
+  if(g.combat?.records?.bapthiste==="won")return "El enfrentamiento físico ya terminó; resolvé su custodia.";
+  if(s.encounter.battleNight===g.clock.night||s.encounter.withdrawNight===g.clock.night)return "El encuentro se cerró esta noche; volvé otra noche.";
+  if(g.combat?.active||g.mechanics?.health===0||window.VTM_STORY?.initialDisciplinesPending?.(g))return "No podés afrontar esta conversación ahora.";
   if(s.confrontNight===g.clock.night)return "Ya intentaste confrontarlo esta noche.";
   return null;
  }
@@ -113,6 +117,7 @@ window.VTM_ELIZABETH=(()=>{
   const s=init(g);s.confrontNight=g.clock.night;
   if(success){
    s.confrontation={success:true,method,night:g.clock.night};
+   s.alert=clamp(s.alert-1,0,6);
    s.history.push("Noche "+g.clock.night+": Bapthiste confrontado; su versión mostró contradicciones.");
   } else {
    s.alert=clamp(s.alert+2,0,6);
@@ -120,6 +125,55 @@ window.VTM_ELIZABETH=(()=>{
   }
   s.history=s.history.slice(-20);
   return {success:!!success,alert:s.alert};
+ }
+ // Preparación/alternativas y recompensa única del mismo enfrentamiento.
+ function encounterPlace(g){return localPlace(g)==="bastilla";}
+ function canBattle(g){
+  const s=init(g);if(!encounterPlace(g)||s.status==="dormant"||!has(s,"garage"))return "El refugio todavía no está disponible.";
+  if(g.combat?.records?.bapthiste==="won"||s.bapthisteOutcome)return "El enfrentamiento ya se resolvió.";
+  if(s.encounter.battleNight===g.clock.night||s.encounter.withdrawNight===g.clock.night||s.confrontNight===g.clock.night)return "El encuentro ya tuvo una resolución esta noche.";
+  if(g.combat?.active||!(g.mechanics?.health>0)||window.VTM_STORY?.initialDisciplinesPending?.(g))return "Primero recuperate y resolvé tus acciones pendientes.";
+  return null;
+ }
+ function markBattle(g){if(canBattle(g))return false;init(g).encounter.battleNight=g.clock.night;return true;}
+ function withdrawEncounter(g){
+  const s=init(g);if(!encounterPlace(g)||s.status==="dormant"||!has(s,"garage")||g.combat?.active||s.bapthisteOutcome||s.encounter.withdrawNight===g.clock.night||s.encounter.battleNight===g.clock.night||s.confrontNight===g.clock.night)return false;
+  s.encounter.withdrawNight=g.clock.night;
+  s.history.push("Noche "+g.clock.night+": pospusiste el enfrentamiento. Conservás el expediente y podés informar sin capturarlo.");
+  s.history=s.history.slice(-20);return true;
+ }
+ function prepareEncounter(g){
+  const s=init(g),m=g.mechanics;
+  if(!encounterPlace(g)||canConfront(g)||s.encounter.preparedNight===g.clock.night||!(m?.will>=1))return false;
+  m.will--;s.encounter.preparedNight=g.clock.night;
+  s.encounter.preparedUsed=false;
+  s.history.push("Noche "+g.clock.night+": contrastaste las referencias antes de la conversación.");s.history=s.history.slice(-20);return true;
+ }
+ function encounterBonus(g){const s=init(g);return s.encounter.preparedNight===g.clock.night&&!s.encounter.preparedUsed?1:0;}
+ function confrontationPaths(g){
+  if(!encounterPlace(g)||canConfront(g))return[];
+  const out=[{id:"documentos",label:"Exponer contradicciones",attr:"Inteligencia",skill:"Investigación",diff:7,cost:0},
+   {id:"negociación",label:"Proponer una negociación documentada",attr:"Manipulación",skill:"Política",diff:8,cost:0}];
+  if(g.embraced&&g.mechanics?.blood>=1){
+   if(g.character?.disciplines?.Auspex>=2)out.push({id:"aura",label:"Percepción del Aura · interpretar la reacción emocional",attr:"Percepción",skill:"Empatía",diff:7,cost:1});
+   if(g.character?.disciplines?.Presencia>=1)out.push({id:"presencia",label:"Presencia · facilitar una conversación difícil",attr:"Carisma",skill:"Etiqueta",diff:7,cost:1});
+  }
+  return out;
+ }
+ function encounterReward(g){
+  if(!g.combat)g.combat={};g.combat.rewards=g.combat.rewards||{};
+  if(g.combat.rewards.bapthiste)return 0;
+  const story=window.VTM_STORY?.init(g);if(!story)return 0;
+  g.combat.rewards.bapthiste=true;story.xp+=3;story.totalXp+=3;return 3;
+ }
+ function resolveConfrontation(g,id,roll){
+  const path=confrontationPaths(g).find(x=>x.id===id);if(!path||typeof roll?.success!=="boolean")return null;
+  const s=init(g),bonus=encounterBonus(g);
+  if(path.cost)g.mechanics.blood-=path.cost;
+  if(bonus)s.encounter.preparedUsed=true;
+  const result=confront(g,roll.success,id);if(!result)return null;
+  result.reward=result.success?encounterReward(g):0;result.cost=path.cost;result.bonus=bonus;
+  return result;
  }
  function canReport(g){
   const s=init(g);
@@ -260,21 +314,27 @@ window.VTM_ELIZABETH=(()=>{
     {label:"Posponer la reunión",action:menu}],"POLÍTICA · ST. JULY");
  }
  function confrontation(){
-  const g=get(),reason=canConfront(g);if(reason)return;
+  const g=get(),reason=canConfront(g);if(reason||!encounterPlace(g))return;
+  const n=g.clock.night,bonus=encounterBonus(g),paths=confrontationPaths(g);
+  const opts=[];
+  for(const p of paths){
+   const forecast=api.forecast?.(p.attr,p.skill,p.diff,bonus);
+   opts.push({label:p.label+" · "+p.attr+" + "+p.skill+" (dif. "+p.diff+")"+(p.cost?" · "+p.cost+" Vitae":"")+(forecast?" · "+forecast:""),action:()=>{if(get()===g&&g.clock.night===n)handleConfront(p.id);}});
+  }
+  if(g.mechanics?.will>=1&&init(g).encounter.preparedNight!==n)opts.push({label:"Ordenar referencias antes de hablar · 15 min · 1 Voluntad · +1 dado",action:()=>{if(get()===g&&g.clock.night===n&&prepareEncounter(g)){api.advance(15);refresh("Preparación documental completada.");confrontation();}}});
+  opts.push({label:"Seguir reuniendo pruebas",action:menu});
   api.ask("Bapthiste — Confrontación",
-   "Bapthiste cuestiona la imparcialidad del Sheriff. Una contradicción documentada puede debilitar su coartada, pero una tirada social no lo captura ni autoriza su destrucción.",
-   [{label:"Exponer contradicciones · Inteligencia + Investigación (dif. 7)",action:()=>handleConfront("documentos","Inteligencia","Investigación",7)},
-    {label:"Forzar una negociación · Manipulación + Política (dif. 8)",action:()=>handleConfront("negociación","Manipulación","Política",8)},
-    {label:"Seguir reuniendo pruebas",action:menu}],"CONFRONTACIÓN BRUJAH");
+   "Bapthiste cuestiona la imparcialidad del Sheriff. Una contradicción documentada puede debilitar su coartada y reducir su alerta. No lo captura ni autoriza su destrucción. La confrontación y el combate comparten una sola recompensa máxima de 3 PX. Cada intento consume 30 minutos; el fracaso aumenta su cautela y la exposición."+ (bonus?"\\nPreparación disponible: +1 dado al siguiente intento de esta noche.":""),
+   opts,"CONFRONTACIÓN BRUJAH");
  }
- function handleConfront(method,attr,skill,diff){
-  const g=get();if(canConfront(g)||localPlace(g)!=="bastilla"||g.combat?.active)return;
-  const roll=api.roll(attr,skill,diff),result=confront(g,roll.success,method);if(!result)return;
+ function handleConfront(id){
+  const g=get(),path=confrontationPaths(g).find(x=>x.id===id);if(!path)return;
+  const roll=api.roll(path.attr,path.skill,path.diff,encounterBonus(g)),result=resolveConfrontation(g,id,roll);if(!result)return;
   if(!result.success)api.exposure(5,"La conversación con Bapthiste pone en riesgo la discreción.");
   api.advance(30);refresh(result.success?"Bapthiste no consigue sostener su versión.":"Bapthiste queda advertido de la investigación.");
   api.ask("La respuesta de Bapthiste",result.success?
-   "Al confrontarlo con datos contradictorios, Bapthiste pierde credibilidad ante posibles mediadores. No ha sido capturado; necesitás autoridad, acuerdos o una operación para detenerlo.":
-   "Bapthiste retuerce las acusaciones y se marcha o corta el contacto. Aumenta la presión sobre los testigos y las pruebas.",
+   "Bapthiste pierde credibilidad ante posibles mediadores. Su alerta baja un punto. No ha sido capturado ni identificado como responsable definitivo."+(result.reward?" Experiencia del encuentro +"+result.reward+" PX.":""):
+   "Bapthiste retuerce las acusaciones y corta el contacto. Aumenta la presión sobre los testigos y las pruebas. Podés presentar el expediente o regresar otra noche.",
    [{label:"Volver al expediente",action:menu}],"RESULTADO · "+roll.dice.join(", "));
  }
  function submit(){
@@ -384,5 +444,5 @@ window.VTM_ELIZABETH=(()=>{
    (id==="tuneles"&&s.status==="reported"&&!s.hunters)||
    (s.status==="reported"&&!!window.VTM_PARKER_POLITICS?.next?.(g)?.some(path=>path.place===id&&!path.done));
  }
- return Object.freeze({bind,init,summary,nextObjective,hearingReason,start,canAttempt,attempt,interiorRoutes,interiorRouteReason,interiorAttempt,interiorChoices,canConfront,confront,canReport,report,court,hunters,mediation,followupParker,atPlace,menu,scenes,endings,investigate,confrontation});
+ return Object.freeze({bind,init,summary,nextObjective,hearingReason,start,canAttempt,attempt,interiorRoutes,interiorRouteReason,interiorAttempt,interiorChoices,canConfront,confront,confrontationPaths,resolveConfrontation,encounterBonus,encounterReward,prepareEncounter,canBattle,markBattle,withdrawEncounter,canReport,report,court,hunters,mediation,followupParker,atPlace,menu,scenes,endings,investigate,confrontation});
 })();

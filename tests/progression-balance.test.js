@@ -14,12 +14,12 @@ const code=section(" function diceProfile(","\n function ")
 const clans=["Brujah","Gangrel","Malkavian","Nosferatu","Toreador","Tremere","Ventrue"];
 function fixture(clan,n=3){return {embraced:true,clock:{night:2,minutes:1215},scene:"venue",venue:"stjuly",character:{clan,attr:{Percepción:2,Inteligencia:2},skills:{Callejeo:n-2,Investigación:2},virtues:{Autocontrol:3,Conciencia:3,Coraje:3},willpower:4,humanity:6,backgrounds:{Recursos:1},disciplines:{}},factions:{},access:{},mechanics:{blood:0,health:7,will:3},vitae:{taste:"stjuly"}};}
 let g=fixture("Ventrue");M.init(g);VITAE.init(g);
-let choices=[],output="",minutes=0,roll=null,exposure=0,illustration=null;
-const ctx={game:g,M,VITAE,ST,window:{VTM_NOIR_SCENES:{present:key=>illustration=key}},COURT:{hunting:()=>null},Math:Object.create(Math),askMenu:(_t,b,o)=>{output=b;choices=o;},notice:()=>{},traitsMenu:()=>{},log:()=>{},exposure:n=>exposure+=n,advanceClock:n=>minutes+=n,hud:()=>{},save:()=>{},traitsResult:(_t,_r,d)=>roll=d};
+let choices=[],output="",minutes=0,roll=null,exposure=0,illustration=null,huntRecords=0;
+const ctx={game:g,M,VITAE,ST,window:{VTM_NOIR_SCENES:{present:key=>illustration=key}},COURT:{hunting:()=>null},CIV:{repressionStatus:()=>({extraMinutes:3}),recordHunt:()=>huntRecords++},Math:Object.create(Math),askMenu:(_t,b,o)=>{output=b;choices=o;},notice:()=>{},traitsMenu:()=>{},log:()=>{},exposure:n=>exposure+=n,advanceClock:n=>minutes+=n,hud:()=>{},save:()=>{},traitsResult:(_t,_r,d)=>roll=d};
 ctx.Math.random=()=>.91;
 vm.runInNewContext(code+"\ntraitsHunt()",ctx);assert.match(output,/1 dados · probabilidad de éxito 40%/);const snapshot=JSON.stringify(g);
 choices.find(x=>x.label.startsWith("Concentrarte")).action();assert.equal(JSON.stringify(g),snapshot);assert.match(output,/2 dados · probabilidad de éxito 56%/);
-choices.find(x=>x.label.startsWith("Caza habitual")).action();assert.equal(g.mechanics.blood,2);assert.equal(g.mechanics.will,2);assert.equal(roll.count,2);assert.equal(minutes,25);assert.equal(illustration,"hunt_success");
+choices.find(x=>x.label.startsWith("Caza habitual")).action();assert.equal(g.mechanics.blood,2);assert.equal(g.mechanics.will,2);assert.equal(roll.count,2);assert.equal(minutes,28);assert.equal(huntRecords,1);assert.equal(illustration,"hunt_success");
 vm.runInNewContext("traitsHunt()",ctx);assert.ok(!choices.some(x=>x.label.startsWith("Concentrarte")));assert.equal(g.mechanics.blood,2);
 g.venue="passy";vm.runInNewContext("traitsHunt()",ctx);assert.ok(!choices.some(x=>x.label.startsWith("Concentrarte")));assert.match(output,/Ventrue/);assert.equal(M.huntResult(g,{success:true,net:3},"normal"),null);
 g=fixture("Toreador");g.mechanics.damage={contundente:0,letal:0,agravado:0};const weapon=M.actions.find(a=>a.skill==="Pelea");M.actionResult(g,weapon,{success:false});assert.equal(g.mechanics.health,6);assert.equal(g.mechanics.damage.contundente,1);assert.equal(M.actionResult(g,weapon,{success:false}),null);

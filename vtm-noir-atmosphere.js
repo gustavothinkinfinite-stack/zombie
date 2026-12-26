@@ -3,7 +3,7 @@
  * No hidden NPC/case state; no per-frame canvas allocation or random texture.
  */
 window.VTM_NOIR_ATMOSPHERE=(()=>{
- const colors={paris:["113,146,168",.035],passy:["218,185,145",.08],stjuly:["190,88,137",.09],elysee:["221,198,153",.07],hemeroteca:["206,159,111",.08],bastilla:["216,126,89",.09],saintdenis:["145,177,201",.07],policia:["131,174,207",.08],tuneles:["90,159,142",.09],Toreador:["211,137,111",.06],"case-apartment":["147,174,203",.06],"case-garage":["124,169,194",.06],"case-hideout":["150,177,201",.07]};
+ const colors={paris:["113,146,168",.035],passy:["218,185,145",.08],stjuly:["190,88,137",.09],elysee:["221,198,153",.07],hemeroteca:["206,159,111",.08],bastilla:["216,126,89",.09],saintdenis:["145,177,201",.07],policia:["131,174,207",.08],tuneles:["90,159,142",.09],Toreador:["211,137,111",.06],Ventrue:["145,171,196",.055],Tremere:["151,115,194",.07],Nosferatu:["87,157,142",.07],Brujah:["202,117,90",.065],Gangrel:["134,157,112",.055],Malkavian:["174,143,200",.065],"case-apartment":["147,174,203",.06],"case-garage":["124,169,194",.06],"case-hideout":["150,177,201",.07]};
  const fixed=new Map(),circle=(c,x,y,r,rgb,strength)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"rgba("+rgb+","+strength+")");g.addColorStop(1,"rgba("+rgb+",0)");c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
  const locations=(g)=>{if(g.scene==="paris")return [[103,181,38],[238,181,42],[376,181,38]];if(g.scene==="district")return [[28,114,32],[449,114,32],[186,132,32],[292,182,40],[240,115,40]];
   if(g.scene==="house")return [[58,142,57],[364,138,50],[240,86,41]];

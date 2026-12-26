@@ -793,9 +793,11 @@
     const roll=dicePool("Percepción","Callejeo",7,cost);
     const result=M.huntResult(game,roll,approach);
     if(!result)return;
+    const tensionMinutes=CIV?.repressionStatus?.(game)?.extraMinutes||0;
     VITAE?.afterHunt(game,result,roll);
     const huntingCase=COURT.hunting(game,game.scene==="venue"?game.venue:null,{success:roll.success});
     if(huntingCase)log("La caza en otro dominio quedó anotada para su eventual revisión por la corte.");
+    CIV?.recordHunt?.(game,result,roll,huntingCase);
     if(result.exposure)exposure(result.exposure,"La caza nocturna puso en riesgo la Mascarada.");
     if(result.moral&&ST?.moralTest){
      const moral=ST.moralTest(game,1);
@@ -803,14 +805,15 @@
      log(account);result.description+=" "+account;
     }
     log(roll.success?"Te alimentaste sin matar.":"La presa escapó.");
-    advanceClock(result.minutes||25);hud();save();traitsResult("La sed de sangre",result,roll);window.VTM_NOIR_SCENES?.present(roll.success?"hunt_success":"hunt_failed");
+    if(tensionMinutes)result.description+=" La tensión del lugar añadió "+tensionMinutes+" minutos.";
+    advanceClock((result.minutes||25)+tensionMinutes);hud();save();traitsResult("La sed de sangre",result,roll);window.VTM_NOIR_SCENES?.present(roll.success?"hunt_success":"hunt_failed");
    }
    if(!preview||!preview.approaches.length){execute("normal");return;}
    if(!preview.allowed){askMenu("La sed de sangre",preview.blocked,[{label:"Regresar",action:traitsMenu}],"LA SANGRE");return;}
    const profile=diceProfile(JSON.parse(JSON.stringify(game)),"Percepción","Callejeo",focus?1:0);
    const chances=M.huntForecast(profile.count,7,3);
    const choices=preview.approaches.map(a=>({
-    label:a.label+" · "+a.minutes+" min · sangre 1–"+a.maxBlood+" · exposición +"+a.successHeat+"/+"+a.failureHeat+(a.moral?" · Conciencia":""),
+    label:a.label+" · "+(a.minutes+(CIV?.repressionStatus?.(game)?.extraMinutes||0))+" min · sangre 1–"+a.maxBlood+" · exposición +"+a.successHeat+"/+"+a.failureHeat+(a.moral?" · Conciencia":""),
     action:()=>execute(a.id)
    }));
    if(!focus&&preview.will>0)choices.push({label:"Concentrarte con Voluntad · +1 dado (1 punto sólo al cazar)",action:()=>traitsHunt(true)});
@@ -1439,6 +1442,7 @@
    const actions=[];
    if(location.id==="elysee")actions.push({label:"Participar en la corte de Pierre Duvalier",action:COURTUI.page});
    if(game.embraced&&["policia","stjuly","passy","tuneles"].includes(location.id))actions.push({label:"Contrastar irregularidades documentales para la corte",action:()=>COURTUI.archive(location.id)});
+   if(location.id==="saintdenis"&&POL.witnessAftermath?.(game)?.available)actions.push({label:"Los testigos de Saint-Denis · escuchar consecuencias",action:POLUI.witnessFollowup});
    for(const task of POL.tasksAt(game,location.id))actions.push({label:"Servicio político: "+task.title+(task.blocked?" · "+task.blocked:""),disabled:!!task.blocked,action:()=>POLUI.investigate(task.id)});
    if(ELI&&ELI.atPlace(game,location.id))actions.push({label:"Investigar el asesinato de Elizabeth Parker",action:ELI.menu});
    if(HCASE?.atPlace(game,location.id))actions.push({label:"Caso 03 · Los cazadores de la noche · buscar indicios",action:HCASE.menu});
@@ -1491,6 +1495,7 @@
   const trust=clamp(baseTrust+(standing>=20?1:standing<=-20?-1:0),-3,3);
   const opts=[];
   if(game.embraced&&POL.PLAYERS[npc.id])opts.push({label:"Negociar favores, deudas y servicios políticos",action:()=>POLUI.npcMenu(npc.id)});
+  if(CIV?.repressionStatus?.(game)?.stage!=="quiet"&&CIV?.pressureChoices?.(game)?.length)opts.push({label:"Hablar de la tensión del dominio",action:()=>{if(game===owner&&npcAtVenue(npc))CIV.menu();}});
   if(npc.id==="guardiana")opts.push({label:"Pedir acceso a los asuntos de la corte de Pierre Duvalier",action:COURTUI.page});
   // La campaña usa las conversaciones con informantes presentes, no sólo el menú Acciones.
   if(CONSP&&game.conspiracy?.started&&(
@@ -1749,6 +1754,7 @@
   askMenu("Bapthiste ha sido reducido",
    "El Brujah está incapacitado. Derrotarlo no permite asumir que su destrucción esté autorizada. La custodia corresponde a la autoridad del Principado.",
    [{label:"Entregarlo vivo a Lord Thomas Wyndham",action:()=>{
+      if(game?.combat?.records?.bapthiste!=="won"||state!==game.elizabeth||state.bapthisteOutcome)return;
       state.bapthisteOutcome="captured";
       state.history.push("Noche "+game.clock.night+": Bapthiste fue capturado con vida.");
       increaseFaction("camarilla",3,"El acusado fue entregado vivo al Sheriff.");
@@ -1756,6 +1762,7 @@
       askMenu("La custodia del Sheriff","Wyndham recibe a Bapthiste. Pierre Duvalier debe decidir sus responsabilidades y el destino del acusado.",[{label:"Continuar",action:()=>{}}],"JUSTICIA DEL PRINCIPADO");
     }},
     {label:"Retirarte sin custodiarlo",action:()=>{
+      if(game?.combat?.records?.bapthiste!=="won"||state!==game.elizabeth||state.bapthisteOutcome)return;
       state.bapthisteOutcome="escaped";state.alert=Math.min(6,state.alert+1);
       state.history.push("Noche "+game.clock.night+": Bapthiste escapó después de recuperarse.");
       log("Bapthiste logró escapar después del enfrentamiento.");hud();save();
@@ -1771,8 +1778,8 @@
   const reason=ELI.canConfront(game);
   askMenu("Bapthiste","El Brujah intenta desacreditar al Sheriff. Podés intentar una confrontación documentada, un combate o retirarte.",
     [{label:"Confrontarlo con las pruebas"+(reason?" · "+reason:""),disabled:!!reason,action:ELI.confrontation},
-     {label:"Intentar reducirlo en combate",action:()=>TACTUI.battleEntry("bapthiste")},
-     {label:"Retirarte",action:()=>{}}],"ENCUENTRO · BRUJAH");return;
+     {label:"Intentar reducirlo en combate"+(ELI.canBattle?.(game)?" · "+ELI.canBattle(game):""),disabled:!!ELI.canBattle?.(game),action:()=>TACTUI.battleEntry("bapthiste")},
+     {label:"Retirarte y conservar el expediente · 8 min",action:()=>{if(ELI.withdrawEncounter?.(game)){advanceClock(8);save();}}}],"ENCUENTRO · BRUJAH");return;
  }
  function caseInteriorInteract(){
   const spot=CI?.nearest(game),actor=ACT?.nearby(game,37);
@@ -2003,7 +2010,7 @@
     G.character(g,x,y,{master:type==="master",npc,clan:npc?.clan||game.character.clan,
       embraced:!!game.embraced,facing:type==="player"?(game.facing||"down"):"down",
       walking:type==="player"&&!!game.walking,cycle:game.walkCycle||0,time:visualTime,
-      mapScale:game.scene==="paris",districtScale:game.scene==="district",interiorScale:["house","study","quarters","venue"].includes(game.scene)||!!CI?.byId(game.scene),seated:type==="master"&&game.scene==="house"&&game.character.clan==="Toreador",
+      mapScale:game.scene==="paris",districtScale:game.scene==="district",interiorScale:["house","study","quarters","venue"].includes(game.scene)||!!CI?.byId(game.scene),seated:type==="master"&&game.scene==="house"&&window.VTM_NOIR_INTERIORS?.status(game.character.clan+":house")==="ready",
       appearance:type==="player"?game.character.appearance:null});
     return;
   }
@@ -2676,7 +2683,7 @@
   WORLDUI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,save,refresh:hud,advance:advanceClock,exposure,actions:traitsMenu,observedPower:(name,result)=>{CIV?.power(game,name,result);VITAE?.ritual(game,name);}});
   TACTUI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,save,refresh:hud,advance:advanceClock,exposure,faction:increaseFaction,scene:id=>id==="bapthiste"?ELI.menu():SU.openScene(D.locations.find(l=>l.id===id)),bapthisteOutcome:caseAfterBattle,actions:traitsMenu,vitaeFrenzy:(reason)=>VITAE?.frenzy(game,reason),vitaeRitual:(name)=>VITAE?.ritual(game,name)});
   SU.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,faction:increaseFaction,advance:advanceClock,refresh:hud,save});
-  if(ELI)ELI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,faction:increaseFaction,advance:advanceClock,refresh:hud,save,enterInterior:enterCaseInterior});
+  if(ELI)ELI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,forecast:(attr,skill,difficulty,bonus)=>{const profile=diceProfile(JSON.parse(JSON.stringify(game)),attr,skill,bonus);const p=M.huntForecast(profile.count,difficulty,3);return profile.count+" dados · "+Math.round(p.success*100)+"% de éxito";},exposure,log,faction:increaseFaction,advance:advanceClock,refresh:hud,save,enterInterior:enterCaseInterior});
   if(HCASE)HCASE.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,advance:advanceClock,refresh:hud,save});
   window.VTM_PARKER_DOSSIER?.bind({getGame:()=>game,save,refresh:hud});
   if(ACT)ACT.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,refresh:hud,save,advance:advanceClock,bapthiste:caseBapthisteEncounter});

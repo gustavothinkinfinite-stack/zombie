@@ -23,6 +23,7 @@ window.VTM_POLITICS_UI=(()=>{
   for(const row of agenda){
    if(row.kind==="debt"&&row.canSettle)options.push({label:"Saldar ahora la deuda con "+row.name,action:()=>settle(row.npc)});
    if(row.kind==="debt"&&row.canCompensate)options.push({label:"Proponer compensación a "+row.name,action:()=>compensationMenu(row.npc)});
+   if(row.kind==="followup"&&row.canAct)options.push({label:"Volver a escuchar a los vecinos de Saint-Denis",action:witnessFollowup});
    if(row.kind==="errand"&&row.canAct){
     if(row.ready)options.push({label:"Informar del encargo a "+row.name,action:()=>npcMenu(row.npc)});
     else options.push({label:"Investigar ahora: "+row.title,action:()=>investigate(row.npc)});
@@ -55,6 +56,7 @@ window.VTM_POLITICS_UI=(()=>{
    options.push({label:"Entregar el servicio y cobrar un favor",action:()=>report(id,"credit")});
    if(debt)options.push({label:"Entregar el servicio para saldar tu deuda",action:()=>report(id,"settle")});
   }
+  if(id==="lucien"&&P.witnessAftermath(game))options.push({label:"Preguntar cómo quedaron los testigos",action:()=>dialog("Después de los testimonios",P.witnessAftermath(game).message,[{label:"Volver a negociar",action:()=>npcMenu(id)}])});
   options.push({label:"Pedir protección, información o mediación",action:()=>requestMenu(id)});
   if(debt&&data.credits[id]>0)options.push({label:"Saldar una deuda con un favor ganado",action:()=>settle(id)});
   if(debt&&data.credits[id]===0&&task?.status!=="ready"){const blocked=P.compensationReason(game,id);options.push({label:"Proponer un servicio compensatorio"+(blocked?" · "+blocked:""),disabled:!!blocked,action:()=>compensationMenu(id)});}
@@ -78,19 +80,36 @@ window.VTM_POLITICS_UI=(()=>{
    ". Después regresá con "+P.PLAYERS[id].name+".",
    [{label:"Empezar la investigación",action:()=>{}}],"ENCARGO A CAMBIO DE FAVOR");
  }
- function investigate(id){
+ function investigate(id,path=null){
   const game=g(),n=P.PLAYERS[id],task=P.tasksAt(game,game.venue).find(t=>t.id===id);
   if(!task||task.blocked)return;
-  const roll=bridge.roll(task.attr,task.skill,task.difficulty);
-  const result=P.investigate(game,id,roll);
+  const paths=P.investigationPaths(game,id),time=game.clock.night,place=game.venue;
+  if(!path&&id==="lucien"&&P.init(game).errands[id]?.chapter==="testigos-v2"){
+   return dialog(task.title,"Los vecinos de Saint-Denis hablan en voz baja. Uno recuerda el altercado; otro duda de las versiones que circulan. Nadie quiere repetir acusaciones sin fundamento. El objetivo de Lucien es corroborar la secuencia, no decidir culpabilidades. Cada vía comparte un intento por noche.",
+    [...paths.map(o=>({label:o.label+" · "+o.attr+" + "+o.skill+" (dif. "+o.difficulty+") · "+o.minutes+" min"+(o.cost?" · "+o.cost+" Vitae":""),action:()=>{if(g()===game&&game.clock.night===time&&game.venue===place)investigate(id,o.id);}})),{label:"Dejarlo para otra noche",action:()=>{}}],"TESTIGOS SIN INTIMIDACIÓN");
+  }
+  const selected=paths.find(o=>o.id===(path||"ordinary"));if(!selected)return;
+  const roll=bridge.roll(selected.attr,selected.skill,selected.difficulty);
+  const result=P.investigate(game,id,roll,selected.id);
   if(result.error)return;
   bridge.log((result.success?"Se resolvió":"Falló")+" la investigación para "+n.name+".");
-  bridge.advance(14);persist();
+  bridge.advance(result.minutes||14);persist();
   dialog(result.success?"Pruebas recuperadas":"Investigación sin resultados",
-   result.description+"\n\nTirada "+task.attr+" + "+task.skill+" (dif. "+task.difficulty+") ["+
-   roll.dice.join(", ")+"] · "+roll.net+" éxitos."+
-   (result.success?"\n\nRegresá con "+n.name+" para entregar el servicio.":"\n\nPodés volver a intentarlo otra noche. La consulta elevó tu exposición."),
+   result.description+"\\n\\nTirada "+selected.attr+" + "+selected.skill+" (dif. "+selected.difficulty+") ["+
+   roll.dice.join(", ")+"] · "+roll.net+" éxitos."+(result.cost?" · Vitae gastada "+result.cost:"")+
+   (result.success?"\\n\\nRegresá con "+n.name+" para entregar el servicio.":"\\n\\nPodés volver a intentarlo otra noche. La consulta elevó tu exposición."),
    [{label:"Continuar",action:()=>{}}],"INVESTIGACIÓN POLÍTICA");
+ }
+ function witnessFollowup(){
+  const game=g(),state=P.witnessAftermath(game);if(!state?.available)return;
+  const night=game.clock.night;
+  dialog("Los testigos de Saint-Denis","Volviste después de entregar el informe. Una persona recuerda que la escuchaste; otra todavía teme que sus palabras se conviertan en una acusación. No estás obligado a continuar. Podés dedicar tiempo a recomponer el vínculo sin obtener nuevos favores.",
+   [...P.witnessAftermathChoices(game).map(o=>({label:o.label,action:()=>{
+    if(g()!==game||game.clock.night!==night||!P.witnessAftermath(game)?.available)return;
+    const r=P.resolveWitnessAftermath(game,o.id,o.id==="close"?null:bridge.roll(o.attr,o.skill,o.difficulty));if(!r)return;
+    bridge.log(r.message);if(r.minutes)bridge.advance(r.minutes);persist();
+    dialog("La ciudad recuerda",r.message,[{label:"Continuar",action:()=>{}}],"EPÍLOGO · SAINT-DENIS");
+   }})),{label:"Volver más tarde",action:()=>{}}],"SERVICIO COMPLETADO · CONSECUENCIAS");
  }
  function report(id,mode){
   const game=g(),result=P.report(game,id,mode);
@@ -156,5 +175,5 @@ window.VTM_POLITICS_UI=(()=>{
    (out.access?"\nConseguiste una referencia reconocible: "+out.access+".":""),
    [{label:"Continuar la conversación",action:()=>npcMenu(id)}],"COMPROMISO POLÍTICO");
  }
- return {bind,ledger,npcMenu,investigate,accept,report,settle,compensationMenu,requestMenu};
+ return {bind,ledger,npcMenu,investigate,witnessFollowup,accept,report,settle,compensationMenu,requestMenu};
 })();

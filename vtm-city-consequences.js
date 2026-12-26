@@ -42,8 +42,108 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
    // procesado en esa versión debe crear una sanción retroactiva al actualizar.
    if(s.known["court:evidence"])for(const r of s.reports)if(r.processed&&r.observed&&r.kind==="supernatural")s.courtReviewed[r.id]=true;
   }
+  pressureState(g,s);
   s.courtSerial=Object.keys(s.courtCases).reduce((n,key)=>Math.max(n,Number(key.split(":").at(-1))||0),Math.max(0,Math.floor(Number(s.courtSerial)||0)));
   return s;
+ }
+ // Ficción RPG: tensión social de medio plazo, separada del expediente policial
+ // y de la identidad de los observadores. Nunca inicia combate ni revela secretos.
+ const PRESSURE_PLACES=["paris",...DISTRICTS];
+ const LINKS={passy:"marcus",stjuly:"isabelle",bastilla:"lucien",tuneles:"ingrid",saintdenis:"john",elysee:"guardiana"};
+ function pressureState(g,s){
+  const now=Math.max(1,Number(g.clock?.night)||1);
+  if(!s.repression||typeof s.repression!=="object"||Array.isArray(s.repression))s.repression={};
+  const p=s.repression;
+  if(!p.cells||typeof p.cells!=="object"||Array.isArray(p.cells))p.cells={};
+  for(const d of PRESSURE_PLACES){
+   let c=p.cells[d];if(!c||typeof c!=="object"||Array.isArray(c))c=p.cells[d]={};
+   c.points=cap(Math.floor(Number(c.points)||0),0,8);
+   c.warningNight=Math.max(0,Math.min(now,Math.floor(Number(c.warningNight)||0)));
+   c.lastIncident=Math.max(0,Math.min(now,Math.floor(Number(c.lastIncident)||0)));
+   c.lastAction=Math.max(0,Math.min(now,Math.floor(Number(c.lastAction)||0)));
+   c.lastTick=Math.max(1,Math.min(now,Math.floor(Number(c.lastTick)||now)));
+   c.stage=["quiet","warning","pressure"].includes(c.stage)?c.stage:"quiet";
+   if(c.points<2){c.stage="quiet";c.warningNight=0;}
+  }
+  p.sources=p.sources&&typeof p.sources==="object"&&!Array.isArray(p.sources)?p.sources:{};
+  return p;
+ }
+ function pressurePlace(g){return district(g)||(g?.scene==="paris"?"paris":null);}
+ // Consulta puramente visual; puede usarse en el render sin inicializar datos.
+ function repressionStatus(g,d=pressurePlace(g)){
+  const cell=g?.cityConsequences?.repression?.cells?.[d];
+  const points=cap(Math.floor(Number(cell?.points)||0),0,8),stage=points<2?"quiet":cell?.stage==="pressure"?"pressure":"warning";
+  return {place:d,points,stage,label:stage==="pressure"?"Tensión sostenida":stage==="warning"?"Advertencia local":"Sin advertencias recientes",extraMinutes:stage==="pressure"?5:0};
+ }
+ function recordPressure(g,d,source,points){
+  if(!g?.embraced||!PRESSURE_PLACES.includes(d)||!source||!(points>0))return false;
+  const s=state(g),p=s.repression,c=p.cells[d],n=g.clock.night,key=n+":"+d+":"+source;
+  if(p.sources[key])return false;
+  p.sources[key]=true;c.points=cap(c.points+points,0,8);c.lastIncident=n;
+  if(c.points>=2&&c.stage==="quiet"){
+   c.stage="warning";c.warningNight=n;
+   push(s,"pressure:warning:"+d+":"+n,n,"Advertencia en "+d+": la tensión nocturna aumenta. No hay una identidad confirmada ni una condena.");
+  }
+  return true;
+ }
+ function recordHunt(g,result,roll,domainCase){
+  if(!result||typeof roll?.success!=="boolean")return false;
+  // El riesgo político es adicional y local. El uso de permisos no es prueba
+  // de inocencia ni elimina otros incidentes. Una caza prudente correcta no suma.
+  const d=pressurePlace(g);
+  const points=(roll.success?(result.approach==="reckless"?2:0):(result.approach==="reckless"?3:2))+(domainCase?1:0);
+  return recordPressure(g,d,"hunt",points);
+ }
+ function pressureTick(g,s,notes){
+  const n=g.clock.night,p=s.repression;
+  for(const d of PRESSURE_PLACES){
+   const c=p.cells[d];
+   if(n>c.lastTick){
+    const quiet=Math.max(0,n-Math.max(c.lastTick,c.lastIncident+1));
+    if(quiet>0)c.points=cap(c.points-quiet,0,8);
+    c.lastTick=n;
+   }
+   if(c.points<2){c.stage="quiet";c.warningNight=0;continue;}
+   if(c.stage==="pressure"&&c.points<4)c.stage="warning";
+   if(c.stage==="warning"&&c.points>=4&&n>c.warningNight){
+    c.stage="pressure";
+    const msg="La tensión en "+d+" se consolidó: los vínculos piden una explicación y los asuntos nocturnos requieren más tiempo. No se ha confirmado quién vigila.";
+    if(push(s,"pressure:stage:"+d+":"+n,n,msg))notes.push(msg);
+   }
+  }
+ }
+ function communityResolution(g,d,source){
+  if(!PRESSURE_PLACES.includes(d)||!g?.embraced||!source)return false;
+  const s=state(g),p=s.repression,key="community:"+d+":"+source;
+  if(p.sources[key])return false;p.sources[key]=true;
+  const c=p.cells[d];c.points=Math.max(0,c.points-2);
+  if(c.points<4)c.stage=c.points<2?"quiet":"warning";
+  push(s,key,g.clock.night,"La escucha posterior al encargo redujo la inquietud en "+d+", sin cambiar las causas de Corte.");return true;
+ }
+ function pressureChoices(g){
+  const d=pressurePlace(g),s=state(g),n=g.clock.night,c=s.repression.cells[d];
+  if(!g.embraced||!c||c.points<2||c.lastAction===n||g.combat?.active||!(g.mechanics?.health>0)||window.VTM_STORY?.initialDisciplinesPending?.(g))return[];
+  const options=[{id:"duty",label:"Aceptar una tarea de responsabilidad local · 30 min · 1 Voluntad",attr:"Carisma",skill:"Etiqueta",difficulty:7,will:1,minutes:30,reduce:2}];
+  const contact=LINKS[d],trust=contact?window.VTM_POLITICS?.trust?.(g,contact)||0:0;
+  if(trust>=1&&g.scene==="venue"&&(window.VTM_ARCS?.presence?.(contact,g.clock)??true))
+   options.push({id:"audience",label:"Dar una explicación ante tu vínculo local · 25 min · Carisma + Etiqueta",attr:"Carisma",skill:"Etiqueta",difficulty:6,minutes:25,reduce:3});
+  if((g.character?.disciplines?.Auspex||0)>=1)
+   options.push({id:"auspex",label:"Auspex · percibir la inquietud antes de una mediación · 20 min · 1 Vitae",attr:"Percepción",skill:"Alerta",difficulty:7,blood:1,minutes:20,reduce:2});
+  if((g.character?.disciplines?.Presencia||0)>=1)
+   options.push({id:"presence",label:"Presencia · asumir responsabilidad ante el barrio · 20 min · 1 Vitae",attr:"Carisma",skill:"Empatía",difficulty:7,blood:1,minutes:20,reduce:3});
+  return options.filter(o=>(Number(g.mechanics?.will)||0)>=(o.will||0)&&(Number(g.mechanics?.blood)||0)>=(o.blood||0));
+ }
+ function addressPressure(g,id,place,night){
+  if(pressurePlace(g)!==place||g.clock.night!==night)return null;
+  const o=pressureChoices(g).find(o=>o.id===id);if(!o)return null;
+  const s=state(g),c=s.repression.cells[place],m=g.mechanics;
+  c.lastAction=night;m.will=Math.max(0,(Number(m.will)||0)-(o.will||0));m.blood=Math.max(0,(Number(m.blood)||0)-(o.blood||0));
+  const roll=bridge?.roll?.(o.attr,o.skill,o.difficulty)||{success:false,dice:[]};
+  if(roll.success){c.points=cap(c.points-o.reduce,0,8);if(c.points<4)c.stage=c.points<2?"quiet":"warning";}
+  const msg=roll.success?"Tu intervención redujo la tensión ficticia del lugar en "+o.reduce+" puntos. Los testimonios, infracciones y hechos previos permanecen registrados.":"La tensión no se ha resuelto. El coste de la intervención permanece; podrás volver a intentar otra noche.";
+  push(s,"pressure:address:"+place+":"+night,night,msg);bridge?.log?.(msg);bridge?.advance?.(o.minutes);bridge?.refresh?.();bridge?.save?.();
+  bridge?.ask?.("Responsabilidad nocturna",msg+"\\nDados: "+(roll.dice||[]).join(", "),[{label:"Continuar",action:()=>{}}],"CONSECUENCIAS · "+place.toUpperCase());
+  return {success:roll.success,place,points:c.points,cost:{blood:o.blood||0,will:o.will||0,minutes:o.minutes}};
  }
  function init(g){return state(g);}
  function push(s,id,night,text){
@@ -157,6 +257,7 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
     if(push(s,"court:"+s.courtSerial,night,msg))notes.push(msg);
    }
   }
+  pressureTick(g,s,notes);
   return notes;
  }
  function witnessSupport(g,record){
@@ -233,7 +334,9 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
  function interact(g){const p=near(g);if(!p)return false;reactTo(g,p);return true;}
  function options(g){
   const d=district(g),s=state(g);
-  if(!d)return[];
+  const place=pressurePlace(g),night=g.clock.night,scene=g.scene;
+  const pressure=pressureChoices(g).map(o=>({label:o.label,action:()=>{if((!bridge?.getGame||bridge.getGame()===g)&&g.scene===scene)return addressPressure(g,o.id,place,night);}}));
+  if(!d)return pressure;
   const key=g.clock.night+":"+d+":",out=[];
   if(heat(g,d)>0&&!s.attempts[key+"rumor"])
    out.push({label:"Aclarar los rumores del barrio · Manipulación + Subterfugio (dif. 7)",
@@ -243,7 +346,7 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   if(heat(g,d)>=12&&(trust||ally)&&!s.attempts[key+"contact"])
    out.push({label:"Consultar un contacto discreto · Inteligencia + Investigación (dif. 7)",
      action:()=>attempt(g,"contact","Inteligencia","Investigación",7,d)});
-  return out;
+  return [...out,...pressure];
  }
  function summary(g){
   const s=state(g),d=district(g),total=DISTRICTS.reduce((n,id)=>n+s.heat[id],0);
@@ -259,6 +362,7 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   return "LA CIUDAD RECUERDA\n\n"+DISTRICTS.map(d=>d+": vigilancia "+s.heat[d]+"/100").join("\n")+
    "\n\nTestimonios: "+Object.keys(s.witnesses).length+
    " · avisos pendientes: "+s.reports.filter(r=>!r.processed).length+" · testimonios de casos: "+Object.keys(s.courtCases).filter(source=>witnessSupport(g,{source,tradition:"mascarada"})).length+
+   "\n\nTensión nocturna:\n"+PRESSURE_PLACES.map(d=>{const p=repressionStatus(g,d);return d+": "+p.label+" · "+p.points+"/8";}).join("\n")+
    "\n\nÚltimas novedades:\n"+(s.history.slice(-8).reverse().map(x=>"• "+x.text).join("\n")||"Sin incidentes registrados.")+
    "\n\nLos rumores no equivalen a una infracción probada de la Mascarada.";
  }
@@ -277,5 +381,5 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
    c.fillStyle=police?"#a1c1d7":"#cbb697";c.fillRect(x-7,y-28+Math.sin(time*2),14,5);
   }
  }
- return Object.freeze({DISTRICTS,bind,init,state,district,report,exposure,power,syncCases,tick,witnessSupport,heat,visible,near,interact,options,summary,bulletin,menu,draw,version:"18.0"});
+ return Object.freeze({DISTRICTS,bind,init,state,district,report,exposure,power,recordPressure,recordHunt,repressionStatus,communityResolution,pressureChoices,addressPressure,syncCases,tick,witnessSupport,heat,visible,near,interact,options,summary,bulletin,menu,draw,version:"18.0"});
 })();

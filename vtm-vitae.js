@@ -142,6 +142,8 @@ window.VTM_VITAE=(()=>{
     warnings.push("Dominio de "+context.domain+": no tenés permiso de caza vigente. Un éxito puede abrir una investigación, no una condena automática.");
     if(context.hospitality)warnings.push("La Corte aún no te reconoce: también puede verificar tu presentación ante el dominio.");
    }else if(context.permit)warnings.push("Tenés permiso de caza vigente en este dominio. La Mascarada sigue importando.");
+   const tension=window.VTM_CITY_CONSEQUENCES?.repressionStatus?.(g);
+   if(tension?.stage==="pressure")warnings.push("Tensión sostenida en este lugar: cada intento consume "+tension.extraMinutes+" minutos adicionales. Podés abordar la tensión en La ciudad recuerda, sin alterar permisos ni expedientes.");
    costs.push("Cada enfoque consume el único intento de caza del lugar por esta noche.");
    costs.push("El riesgo de exposición se aplica al motor de testigos, vigilancia y Corte; la cobertura disponible puede reducirlo.");
    if(g.elizabeth?.hunters===true)warnings.push("Ya investigaste vigilancia humana: si aumenta la exposición, las señales de seguimiento pueden intensificarse. No prueba identidades.");

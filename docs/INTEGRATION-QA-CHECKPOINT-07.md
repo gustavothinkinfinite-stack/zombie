@@ -1,0 +1,5 @@
+# C07 validado 26/12/2026 14:10 UTC
+
+Integración privada 1c9bddea→71f420c02926153c6471077cdbfd353aafef7f01, readback protegido. Quality77/77 run51958824264 y Chromium exacto run51958824241. Atlas pictórico, ruta click y menú destino, fade visual sin bloqueo, fallback SVG, negativa Elíseo persiste y reintento noche siguiente, Guardiana espera misma noche; 74 regresiones previas conservadas. Lab CPU4×/1.6Mbps: frío 12.692s, 2,270,130 bytes/68, p95 33.4ms ~51.79FPS (primera pasada p95 16.7, ~60FPS), pausa background. No hardware real. ZIP152 archivos 8,826,312 bytes, SHA256 10a482afe5a8b2fb642a027d655f896c32c829ca30d3330251e4ad4cf982f466, artifact17916004401, diagnóstico17915869834.
+
+C08: siete salones y Domitores, verificar welcome sin precarga de salón, clan activo lazy, tamaño/tiempo, regreso a salón reutiliza recursos; recorrido a estudio/cuarto por click real y fallback legacy. Lucien dos rutas crédito/deuda + epílogo posterior sin doble XP/favor. Excluir prototipos de avatar no referenciados en ZIP, conservar repo. No producción.
