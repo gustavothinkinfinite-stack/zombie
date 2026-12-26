@@ -82,7 +82,7 @@ window.VTM_CITY_LIFE=(()=>{
  }
  function recent(g,city=null,limit=6){
   const s=init(g);if(!s)return[];
-  return s.feed.filter(e=>(!city||e.district===city)).slice(-limit).reverse();
+  return s.feed.filter(e=>(!city||e.district===city)).sort((a,b)=>b.night-a.night||b.minute-a.minute||String(a.id).localeCompare(String(b.id))).slice(0,limit);
  }
  function active(g,city=g?.district){
   const s=init(g);if(!s||!byId[city])return[];
@@ -233,13 +233,13 @@ window.VTM_CITY_LIFE=(()=>{
  }
  function interactShop(g,time=0){
   const visitor=nearShopVisitor(g,time);if(!visitor)return false;
-  const state=init(g),key=g.clock.night+":"+visitor.id;
+  const state=init(g),key=g.clock.night+":"+visitor.id,night=g.clock.night,place=g.sidevenue;
   const shop=window.VTM_SHOPS?.byId[g.sidevenue],already=!!state.talked[key];
   const reaction=shopperReaction(g,shop);
   const body=already?"La persona continúa comprando y no tiene más novedades esta noche.":
    "Un cliente examina los artículos y comenta que la actividad del establecimiento cambia notablemente después de medianoche. No conoce los secretos de los Vástagos.";
   const choices=[{label:already?"Despedirte":"Escuchar y tomar nota",action:()=>{
-   if(!already){state.talked[key]=true;api?.log?.("Hablaste con un cliente nocturno de "+shop.name+".");}
+   if(!state.talked[key]){state.talked[key]=true;api?.log?.("Hablaste con un cliente nocturno de "+shop.name+".");}
    api?.refresh?.();api?.save?.();
   }}];
   if(reaction)choices.push({label:"Preguntar qué se comenta sobre vos",action:()=>{
@@ -254,15 +254,15 @@ window.VTM_CITY_LIFE=(()=>{
    api?.refresh?.();
   }});
   api?.ask?.("Cliente de "+shop.name,body+(reaction?"\n\n"+reaction:"")+"\n\n"+shopReport(g,shop),
-   choices,"COMERCIO · VIDA COTIDIANA");
+   choices.map(choice=>({...choice,action:()=>{if(g.scene==="sidevenue"&&g.sidevenue===place&&g.clock.night===night)choice.action();}})),"COMERCIO · VIDA COTIDIANA");
   return true;
  }
  function bulletin(g){
-  const rows=recent(g,null,7);
+  const rows=recent(g,null,7),seen=init(g).seen;
   const district=g.district||g.venue||(window.VTM_SHOPS?.byId[g.sidevenue]?.district)||"passy";
   return "Noche "+g.clock.night+" · "+hhmm(g.clock.minutes)+"\n"+
    "Barrio de referencia: "+(byId[district]?.id||"París")+
-   "\n\nAcontecimientos ocurridos:\n"+(rows.map(x=>"- "+hhmm(x.minute)+" · "+byId[x.district].id+": "+x.title).join("\n")||"Sin informes registrados.")+
+   "\n\nAcontecimientos ocurridos:\n"+(rows.map(x=>"- Noche "+x.night+" · "+hhmm(x.minute)+" · "+byId[x.district].id+": "+x.title+(seen[x.id]?" (observado)":"")+(x.night===g.clock.night&&active(g,x.district).some(e=>e.id===x.id)?" · en curso":"")).join("\n")||"Sin informes registrados.")+
    "\n\nNo todas las noticias representan amenazas sobrenaturales.";
  }
  function interactEvent(g,e){
@@ -270,6 +270,7 @@ window.VTM_CITY_LIFE=(()=>{
   if(!e||!active(g).some(x=>x.id===e.id))return false;
   api?.ask?.(e.title,e.detail+"\n\nOcurre de forma autónoma, con independencia de dónde estuvieras cuando comenzó.",
    [{label:state.seen[e.id]?"Ya observado · continuar":"Registrar la observación",action:()=>{
+     if(g.scene!=="district"||g.district!==e.district||g.clock.night!==e.night||!active(g).some(x=>x.id===e.id))return;
      if(!state.seen[e.id]){state.seen[e.id]=true;api?.log?.("Registraste un acontecimiento en "+byId[e.district].id+": "+e.title+".");}
      api?.refresh?.();api?.save?.();
    }},{label:"Alejarte",action:()=>{}}],"PARÍS · ACONTECIMIENTO NOCTURNO");
@@ -412,7 +413,7 @@ window.VTM_CITY_LIFE=(()=>{
   return record;
  }
  function interactWalker(g,w){
-  const state=init(g),key=g.clock.night+":"+w.id,remembered=!!state.talked[key];
+  const state=init(g),key=g.clock.night+":"+w.id,remembered=!!state.talked[key],night=g.clock.night,place=g.district;
   const rumor=streetRumor(g,w),lead=rumorLead(rumor),reaction=neighborhoodReaction(g),
    commerce=streetCommerceReputation(g),warning=hunterWarning(g),aftermath=surveillanceAftermath(g);
   const text=remembered?
@@ -422,7 +423,7 @@ window.VTM_CITY_LIFE=(()=>{
    "Se comenta en este barrio, sin pruebas verificadas: "+rumor.text+"\nEl comentario no constituye evidencia de una investigación.":
    (active(g).length?"En el barrio se comenta: "+active(g)[0].title+".":"La noche continúa con actividad cotidiana.");
   const choices=[{label:remembered?"Despedirte":"Preguntar por lo sucedido en el barrio",action:()=>{
-   if(!remembered){
+   if(!state.talked[key]){
     state.talked[key]=true;
     api?.log?.("Conversaste con "+w.name+" en "+g.district+"."+(rumor?" Rumor sin verificar: "+rumor.text:""));
    }
@@ -486,13 +487,18 @@ window.VTM_CITY_LIFE=(()=>{
     [{label:"Seguir explorando",action:()=>{}}],"PARÍS · RUMOR SIN VERIFICAR");
    api?.refresh?.();
   }});
-  api?.ask?.(w.name,text+"\n\n"+streetNews+(reaction?"\n\n"+reaction:"")+(commerce?"\n\n"+commerce:"")+(warning?"\n\n"+warning:"")+(aftermath?"\n\n"+aftermath:""),choices,"PARÍS · TRANSEÚNTE");
+  api?.ask?.(w.name,text+"\n\n"+streetNews+(reaction?"\n\n"+reaction:"")+(commerce?"\n\n"+commerce:"")+(warning?"\n\n"+warning:"")+(aftermath?"\n\n"+aftermath:""),choices.map(choice=>({...choice,action:()=>{if(g.scene==="district"&&g.district===place&&g.clock.night===night)choice.action();}})),"PARÍS · TRANSEÚNTE");
   return true;
  }
  function interact(g,time=0){
-  const event=nearEvent(g,27);
+  const event=nearEvent(g,27),npc=nearWalker(g,time,21);
+  if(event&&npc){const night=g.clock.night,place=g.district,still=()=>g.scene==="district"&&g.district===place&&g.clock.night===night;
+   api?.ask?.("Explorar el barrio","Hay un acontecimiento y un transeúnte al alcance. Podés observar o conversar sin intervenir físicamente.",[
+    {label:"Observar · "+event.title,action:()=>{if(still())interactEvent(g,event);}},
+    {label:"Hablar con "+npc.name,action:()=>{if(still())interactWalker(g,npc);}},
+    {label:"Seguir recorriendo",action:()=>{}}],"PARÍS · INTERACCIÓN");return true;
+  }
   if(event)return interactEvent(g,event);
-  const npc=nearWalker(g,time,21);
   if(npc)return interactWalker(g,npc);
   return false;
  }

@@ -566,12 +566,14 @@ function cartoSymbol(c,id,x,y,accent){
 /* Cartografía editorial: los edificios están ilustrados dentro del SVG.
    El Canvas dibuja sólo puntos de interacción y rótulos ligeros, sin
    carteles cuadrados ni edificios duplicados. */
-function mapLabel(c,label,x,y,active=false,locked=false){
+function mapLabel(c,label,x,y,active=false,locked=false,compact=false){
  c.save();
- c.font="600 9.5px Georgia, serif";
+ c.font="600 "+(compact?"11":"9.5")+"px Georgia, serif";
  c.textAlign="center";
  c.textBaseline="middle";
- c.lineWidth=3.8;
+ const w=(typeof c.measureText==="function"?c.measureText(label).width:label.length*4.7)+9,hh=compact?14.5:12.8;
+ if(c.fillRect&&c.strokeRect){c.fillStyle=active?"#292127db":"#0c121bdc";c.fillRect(x-w/2,y-hh/2,w,hh);c.strokeStyle=active?"#c7a67b88":"#a18d714a";c.lineWidth=.55;c.strokeRect(x-w/2,y-hh/2,w,hh);}
+ c.lineWidth=1.7;
  c.lineJoin="round";
  c.strokeStyle="#111923";
  if(typeof c.strokeText==="function")c.strokeText(label,x,y);
@@ -579,10 +581,10 @@ function mapLabel(c,label,x,y,active=false,locked=false){
  c.fillText(label,x,y);
  c.restore();
 }
-function mapDestination(c,loc,active,color,locked,time){
+function mapDestination(c,loc,active,color,locked,time,compact=false){
  const x=Math.round((loc.x+loc.w/2)/2.1);
  const y=Math.round((loc.y+loc.h/2)/2);
- const label=mapNames[loc.id]||loc.name;
+ const label=compact?(({passy:"Passy",policia:"Archivo"}[loc.id])||mapNames[loc.id]||loc.name):mapNames[loc.id]||loc.name;
  // El anillo activo se conserva, pero el hito nunca tapa la arquitectura.
  if(active){
   glow(c,x,y-1,22,"231,184,120",.15+.035*Math.sin(time*2.5+x));
@@ -591,51 +593,54 @@ function mapDestination(c,loc,active,color,locked,time){
    c.strokeStyle="#d8ad78ab";c.lineWidth=.85;c.stroke();
   }
  }
- cartoCircle(c,x,y,active?3.2:2.2,active?"#ffe0aa":"#d8c3a2","#101b24",1.1);
+ const glyph={Investigación:"investigate",Favores:"favor",Política:"policy",Combate:"combat"}[loc.kind]||"note";
+ if(!window.VTM_NOIR_GLYPHS?.marker(c,x,y,glyph,active,compact?6.8:active?6.2:5.8))cartoCircle(c,x,y,active?3.2:2.2,active?"#ffe0aa":"#d8c3a2","#101b24",1.1);
  const upper=loc.id==="passy";
- const ly=upper?y-27:y+27;
+ const ly=upper?y-26:y+(loc.id==="bastilla"?23:25);
  const lineY=upper?y-15:y+16;
  if(typeof c.beginPath==="function"){
   c.beginPath();c.moveTo(x,y+(upper?-4:5));c.lineTo(x,lineY);
   c.strokeStyle=active?"#d5ae80a8":"#c6b39b69";
   c.lineWidth=.75;c.stroke();
  }
- mapLabel(c,label,x,ly,active,locked);
+ mapLabel(c,label,x,ly,active,locked,compact);
  if(locked){
   if(!window.VTM_NOIR_GLYPHS?.marker(c,x+11,y-11,"lock",false,4.8))cartoCircle(c,x+11,y-11,3.5,"#51303e","#b7968f",.65);
  }
- if(active){
+ if(active&&!locked){
   if(!window.VTM_NOIR_GLYPHS?.marker(c,x+9,y-13,"!",true,4.8)){cartoCircle(c,x+9,y-13,3.5,"#edc38a","#f9ddae",.8);c.save();c.font="bold 7px Georgia,serif";c.textAlign="center";c.fillStyle="#30252e";c.fillText("!",x+9,y-10.4);c.restore();}
  }
 }
-function mapResidence(c){
+function mapResidence(c,compact=false){
  const x=43,y=257;
  if(typeof c.beginPath==="function"){
   c.beginPath();c.arc(x,y,11,0,Math.PI*2);
   c.strokeStyle="#d6b58c86";c.lineWidth=1;c.stroke();
  }
- cartoCircle(c,x,y,2.7,"#e7c99d","#1a2330",1);
+ if(!window.VTM_NOIR_GLYPHS?.marker(c,x,y,"home",false,6))cartoCircle(c,x,y,2.7,"#e7c99d","#1a2330",1);
  if(typeof c.beginPath==="function"){
   c.beginPath();c.moveTo(x+4,y+6);c.lineTo(x+20,y+12);
   c.strokeStyle="#c5b29570";c.lineWidth=.8;c.stroke();
  }
- mapLabel(c,"RESIDENCIA",92,276,false,false);
+ mapLabel(c,compact?"CASA":"RESIDENCIA",compact?86:92,276,false,false,compact);
 }
-function drawCity(c,game,D,N,time){
+function drawCity(c,game,D,N,time,travel=null){
  // El fondo vectorial independiente conserva nitidez al ampliar el mapa.
  // En la primera carga se muestra papel oscuro en vez de la vieja retícula.
- if(!renderBackplate(c,"map:paris")){
+ const noir=window.VTM_NOIR_CITY_MAP?.draw(c)===true;
+ if(!noir&&!renderBackplate(c,"map:paris")){
   if(typeof Image==="function")rect(c,0,0,W,H,"#1c2833");
   else drawCached(c,"paris",cityBackground);
  }
+ window.VTM_NOIR_CITY_MAP?.route(c,game,travel);if(noir){c.save();c.font="italic 8px Georgia";c.fillStyle="#dfdcc9a8";c.textAlign="center";c.fillText("LA SEINE",39,198);c.strokeStyle="#d1b9937a";c.lineWidth=.55;c.beginPath();c.moveTo(464,8);c.lineTo(464,26);c.moveTo(455,17);c.lineTo(473,17);c.stroke();c.fillStyle="#e7d4b6";c.font="6px Georgia";c.fillText("N",464,6);c.restore();}
  for(const loc of D.locations){
   const active=D.quests.some(q=>q.id===game.activeQuest&&q.place===loc.id)||
    (game.activeQuest==="archivos"&&["policia","stjuly","hemeroteca"].includes(loc.id))||
    Object.values(game.sideQuests||{}).some(q=>q.status==="active"&&window.VTM_ARCS.personal[q.id]?.target===loc.id);
   const color=N.environments[loc.id]?.accent||"#806b74";
-  mapDestination(c,loc,active,color,loc.id==="elysee"&&!game.access?.elysee,time);
+  mapDestination(c,loc,active,color,loc.id==="elysee"&&!game.access?.elysee,time,!!travel?.compact);
  }
- mapResidence(c);
+ mapResidence(c,!!travel?.compact);
 }
 
 function residenceBase(c,room,clan,data){
@@ -736,6 +741,7 @@ function drawVenue(c,id,N,game,time,fx=true){
 
 function character(c,x,y,opts={}){
  // Use the same character family in every scene. Original atlas stays as compatibility fallback.
+ if(opts.mapScale&&!opts.npc&&!opts.master&&window.VTM_NOIR_CITY_MAP?.token(c,x,y,opts))return;
  const scale=opts.mapScale?.40:opts.districtScale?.60:opts.seated?.98:.83;
  const art=window.VTM_NOIR_CHARACTER_ART?.draw(c,x,y,{...opts,scale});
  if(art||window.VTM_NOIR_ACTORS?.draw(c,x,y,{...opts,appearance:opts.appearance||(!opts.npc&&!opts.master?window.VTM_APPEARANCE?.defaults:null),scale})){

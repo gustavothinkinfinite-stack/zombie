@@ -24,6 +24,8 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
     for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}
     out.push({kind:"interior",id,state});
    }
+   if(window.VTM_NOIR_CITY_MAP){let state=window.VTM_NOIR_CITY_MAP.status();for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=window.VTM_NOIR_CITY_MAP.status();}out.push({kind:"atlas",id:"paris",state});}
+   for(const id of ["domitor-toreador","isabelle"]){const obj=window.VTM_NOIR_CHARACTER_ART;if(!obj)break;let state=obj.status(id);for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}out.push({kind:"character",id,state});}
    return out;
   });
   assert.ok(pictures.every(p=>["ready","unavailable"].includes(p.state)),JSON.stringify(pictures));

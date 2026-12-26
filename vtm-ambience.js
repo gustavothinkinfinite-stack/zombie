@@ -211,6 +211,7 @@ window.VTM_AMBIENCE=(()=>{
   for(const spot of hotspots){
    const viewed=!!game?.flags?.["street:"+spot.id];
    const pulse=enabled ? 0.12*Math.sin(time*2+spot.x) : 0;
+   if(window.VTM_NOIR_CITY_MAP?.active()&&window.VTM_NOIR_GLYPHS?.marker(c,spot.x,spot.y-2,viewed?"✓":"note",viewed,4.1))continue;
    rect(c,spot.x-7,spot.y-8,14,13,"#191925e0");
    rect(c,spot.x-5,spot.y-7,10,10,viewed?"#6a877a":"#ba9d80");
    rect(c,spot.x-2,spot.y-4,4,4,viewed?"#d3e4d6":"#f1e0b7");

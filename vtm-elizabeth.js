@@ -156,10 +156,30 @@ window.VTM_ELIZABETH=(()=>{
   s.history.push("Noche "+g.clock.night+": "+message);s.history=s.history.slice(-20);
   return {choice,message};
  }
+ function hearingReason(g){
+  const s=init(g);if(s.status!=="reported"||s.court)return "No hay una petición pendiente de este expediente.";
+  if(g.scene!=="venue"||g.venue!=="elysee"||!g.access?.elysee||g.combat?.active)return "Necesitás entrar al Elíseo con permiso, fuera de combate.";
+  if(!(window.VTM_ARCS?.presence?.("guardiana",g.clock)??true))return "La Guardiana no atiende en este horario.";
+  return null;
+ }
+ function nextObjective(g){
+  const s=init(g);
+  if(s.status==="dormant")return "Buscá el encargo en Passy; podés investigar como ghoul o Vástago.";
+  if(s.status==="active"){
+   if(canReport(g))return "Tenés suficientes referencias: informá en Passy. Confrontar a Bapthiste es opcional y no equivale a capturarlo.";
+   if(!has(s,"garage"))return dGarageHint(s);
+   return "Reuní "+Math.max(0,4-s.evidence.length)+" fuente(s) más antes de entregar el informe en Passy.";
+  }
+  const options=[];
+  if(!s.court){const meeting=window.VTM_ARCS?.waitPlan?.("guardiana",g.clock);options.push("Presentá tu petición en el Elíseo con permiso"+(meeting&&!meeting.present?" (Guardiana: noche "+meeting.night+" a las "+String(Math.floor(meeting.target/60)).padStart(2,"0")+":00)":""));}
+  if(!s.hunters)options.push("Visitá los túneles para examinar indicios de vigilancia humana");else options.push("Abrí Caso 03 para contrastar la vigilancia, sin identificar responsables por una sola pista");
+  return options.join(". ")+". También podés consultar las diligencias EP/47 y el expediente documental independiente.";
+ }
+ function dGarageHint(s){return ["mathieu","lucien","erebos"].some(id=>has(s,id))?"Visitá el garaje de Vasseur en Saint-Denis y contrastá los registros. Necesitás cuatro pruebas en total.":"Primero localizá una referencia al garaje: Mathieu (Saint-Denis), Lucien (Bastilla) o la red de Erebos (túneles).";}
  function summary(g){
   const s=init(g);
   const next=scenes.filter(d=>!has(s,d.id)).filter(d=>!d.any||d.any.some(k=>has(s,k))).map(d=>d.place+" — "+d.label);
-  return {status:s.status,count:s.evidence.length,total:scenes.length,alert:s.alert,outcome:s.outcome,bapthisteOutcome:s.bapthisteOutcome||null,clues:s.evidence.map(id=>byId[id].label),next:next.slice(0,4),court:s.court,hunters:s.hunters,mediationChoice:s.mediationChoice,history:[...s.history]};
+  return {status:s.status,objective:nextObjective(g),count:s.evidence.length,total:scenes.length,alert:s.alert,outcome:s.outcome,bapthisteOutcome:s.bapthisteOutcome||null,clues:s.evidence.map(id=>byId[id].label),next:next.slice(0,4),court:s.court,hunters:s.hunters,mediationChoice:s.mediationChoice,history:[...s.history]};
  }
  function refresh(message){
   if(message)api?.log?.(message);
@@ -169,9 +189,9 @@ window.VTM_ELIZABETH=(()=>{
   const s=init(g),d=summary(g);
   if(s.status==="dormant")return "Lord Thomas Wyndham puede encargar una investigación sobre Elizabeth Parker. Buscá a su gente en Passy. No se han abierto todavía las diligencias.";
   return "Pruebas: "+d.count+"/"+d.total+" · Alerta de Bapthiste: "+d.alert+"/6 · "+
-   (s.status==="reported"?"Informe entregado a "+({sheriff:"Wyndham",lucien:"Lucien",etienne:"Etienne Moreau"})[s.outcome]+".":"Investigación activa.")+
+   (s.status==="reported"?"Informe entregado a "+(({sheriff:"Wyndham",lucien:"Lucien",etienne:"Etienne Moreau"})[s.outcome]||"un interlocutor no identificado en el guardado")+".":"Investigación activa.")+
    "\n\nPruebas verificadas:\n"+(d.clues.map(x=>"• "+x).join("\n")||"Todavía ninguna.")+
-   "\n\nSiguientes vías:\n"+(d.next.map(x=>"• "+x).join("\n")||"Sin nuevas pistas por ahora.")+
+   "\n\nSiguiente objetivo: "+d.objective+"\n\nOtras fuentes:\n"+(d.next.map(x=>"• "+x).join("\n")||"Sin nuevas pistas por ahora.")+
    (canReport(g)?"\n\nYa podés presentar el informe desde Passy.":"")+
    (s.status==="reported"?"\n\nRevisá EP/47 para preparar la audiencia documental; si descubriste vigilancia en los túneles, podés continuar con el Caso 03. El expediente de coincidencias del Principado es una pesquisa independiente.":"")+
    (s.mediationChoice?"\nMediación: "+(s.mediationChoice==="summary"?"compartiste un resumen limitado.":"conservaste las pruebas bajo tu control."):"")+
@@ -248,7 +268,8 @@ window.VTM_ELIZABETH=(()=>{
     {label:"Seguir reuniendo pruebas",action:menu}],"CONFRONTACIÓN BRUJAH");
  }
  function handleConfront(method,attr,skill,diff){
-  const g=get(),roll=api.roll(attr,skill,diff),result=confront(g,roll.success,method);if(!result)return;
+  const g=get();if(canConfront(g)||localPlace(g)!=="bastilla"||g.combat?.active)return;
+  const roll=api.roll(attr,skill,diff),result=confront(g,roll.success,method);if(!result)return;
   if(!result.success)api.exposure(5,"La conversación con Bapthiste pone en riesgo la discreción.");
   api.advance(30);refresh(result.success?"Bapthiste no consigue sostener su versión.":"Bapthiste queda advertido de la investigación.");
   api.ask("La respuesta de Bapthiste",result.success?
@@ -258,11 +279,11 @@ window.VTM_ELIZABETH=(()=>{
  }
  function submit(){
   const g=get();
-  if(!canReport(g))return;
+  if(!canReport(g)||localPlace(g)!=="passy"||g.combat?.active)return;
   api.ask("¿A quién entregar las pruebas?",
-   "Reuniste suficientes indicios para formalizar la acusación. Elegir quién recibirá el caso altera las relaciones políticas, pero no modifica quién organizó el crimen.",
+   "Reuniste suficientes indicios para presentar el informe. Elegir quién recibirá el caso altera las relaciones políticas, pero no modifica quién organizó el crimen.",
    Object.entries(endings).map(([key,e])=>({label:e.label,action:()=>{
-    if(!report(g,key))return;
+    if(localPlace(g)!=="passy"||g.combat?.active||!report(g,key))return;
     if(key==="sheriff")api.faction("camarilla",5,"Informe documentado sobre Elizabeth.");
     if(key==="lucien")api.faction("brujah",5,"Acuerdo de colaboración con Lucien.");
     api.advance(25);refresh("Expediente Elizabeth Parker: informe presentado.");
@@ -271,8 +292,7 @@ window.VTM_ELIZABETH=(()=>{
    }})).concat([{label:"Conservar las pruebas por ahora",action:menu}]),"DECISIÓN IRREVERSIBLE");
  }
  function hearing(){
-  const g=get(),s=init(g);
-  if(s.status!=="reported"||s.court)return;
+  const g=get();if(hearingReason(g))return;
   api.ask("Audiencia ante Pierre Duvalier",
    "El Príncipe escucha el informe. Wyndham tiene un conflicto de intereses por John, Lucien defiende la responsabilidad individual y Etienne pide prudencia. El Príncipe conserva la autoridad para decidir.",
    [{label:"Solicitar custodia formal de Bapthiste",action:()=>finishCourt("custody")},
@@ -281,7 +301,7 @@ window.VTM_ELIZABETH=(()=>{
     {label:"Pedir aplazamiento",action:menu}],"CORTE DEL PRINCIPADO");
  }
  function finishCourt(choice){
-  const g=get();if(!court(g,choice))return;
+  const g=get();if(hearingReason(g)||!court(g,choice))return;
   api.advance(20);refresh("La corte recibió una petición sobre el caso Elizabeth.");
   const consequence=({custody:"La custodia exige detener y entregar al sospechoso conforme a la autoridad; no autoriza una ejecución.",inquiry:"La corte debe valorar las contradicciones documentales. Podés preparar la impugnación mediante EP/47.",witness:"La solicitud no protege por sí sola a los mortales. Podés elegir garantías de custodia mediante EP/47 y después ratificarlas."})[choice];
   api.ask("La decisión queda en manos del Príncipe",
@@ -289,7 +309,7 @@ window.VTM_ELIZABETH=(()=>{
    [{label:"Volver al expediente",action:menu}],"CONSECUENCIA POLÍTICA");
  }
  function watchHunters(){
-  const g=get();if(!hunters(g))return;
+  const g=get();if(localPlace(g)!=="tuneles"||g.combat?.active||!hunters(g))return;
   const roll=api.roll("Percepción","Alerta",7);
   api.advance(15);refresh("Indicios de vigilancia humana cerca del refugio.");
   api.ask("Los hombres que cazan monstruos",roll.success?
@@ -338,7 +358,7 @@ window.VTM_ELIZABETH=(()=>{
    if(place==="stjuly"&&s.evidence.length>=2&&!s.interviewedEtienne)options.push({label:"Hablar con Etienne Moreau",action:meeting});
    if(place==="bastilla"&&s.status!=="dormant")options.push({label:"Confrontar a Bapthiste"+(canConfront(g)?" · "+canConfront(g):""),disabled:!!canConfront(g),action:confrontation});
    if(place==="passy"&&s.status==="active")options.push({label:"Presentar el informe al Principado"+(canReport(g)?"":" · Requiere cuatro pruebas y el garaje"),disabled:!canReport(g),action:submit});
-   if(place==="elysee"&&s.status==="reported"&&!s.court)options.push({label:"Intervenir en la audiencia ante Pierre Duvalier",action:hearing});
+   if(place==="elysee"&&s.status==="reported"&&!s.court){const reason=hearingReason(g);options.push({label:"Intervenir en la audiencia ante Pierre Duvalier"+(reason?" · "+reason:""),disabled:!!reason,action:hearing});}
    if(place==="tuneles"&&s.status==="reported"&&!s.hunters)options.push({label:"Investigar la vigilancia humana",action:watchHunters});
   }
   if(s.status==="reported"){
@@ -364,5 +384,5 @@ window.VTM_ELIZABETH=(()=>{
    (id==="tuneles"&&s.status==="reported"&&!s.hunters)||
    (s.status==="reported"&&!!window.VTM_PARKER_POLITICS?.next?.(g)?.some(path=>path.place===id&&!path.done));
  }
- return Object.freeze({bind,init,summary,start,canAttempt,attempt,interiorRoutes,interiorRouteReason,interiorAttempt,interiorChoices,canConfront,confront,canReport,report,court,hunters,mediation,followupParker,atPlace,menu,scenes,endings,investigate,confrontation});
+ return Object.freeze({bind,init,summary,nextObjective,hearingReason,start,canAttempt,attempt,interiorRoutes,interiorRouteReason,interiorAttempt,interiorChoices,canConfront,confront,canReport,report,court,hunters,mediation,followupParker,atPlace,menu,scenes,endings,investigate,confrontation});
 })();
