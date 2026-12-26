@@ -19,13 +19,13 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
     for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}
     out.push({kind:"district",id,state});
    }
-   for(const id of ["Toreador:house","Ventrue:house","Ventrue:study","Tremere:house","Nosferatu:house","Brujah:house","Gangrel:house","Malkavian:house","Toreador:study","Toreador:quarters","venue:stjuly","venue:hemeroteca","case-apartment","case-garage","case-hideout","venue:elysee"]){
+   for(const id of ["Toreador:house","Ventrue:house","Ventrue:study","Tremere:house","Nosferatu:house","Brujah:house","Gangrel:house","Malkavian:house","Toreador:study","Toreador:quarters","venue:stjuly","venue:hemeroteca","sidevenue:hemeroteca-libreria","case-apartment","case-garage","case-hideout","venue:elysee"]){
     const obj=window.VTM_NOIR_INTERIORS;if(!obj)break;let state=obj.status(id);
     for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}
     out.push({kind:"interior",id,state});
    }
    if(window.VTM_NOIR_CITY_MAP){let state=window.VTM_NOIR_CITY_MAP.status();for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=window.VTM_NOIR_CITY_MAP.status();}out.push({kind:"atlas",id:"paris",state});}
-   for(const id of ["domitor-toreador","domitor-ventrue","domitor-tremere","domitor-nosferatu","domitor-brujah","domitor-gangrel","domitor-malkavian","isabelle","dupont"]){const obj=window.VTM_NOIR_CHARACTER_ART;if(!obj)break;let state=obj.status(id);for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}out.push({kind:"character",id,state});}
+   for(const id of ["domitor-toreador","domitor-ventrue","domitor-tremere","domitor-nosferatu","domitor-brujah","domitor-gangrel","domitor-malkavian","isabelle","dupont","keeper-hemeroteca-libreria"]){const obj=window.VTM_NOIR_CHARACTER_ART;if(!obj)break;let state=obj.status(id);for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}out.push({kind:"character",id,state});}
    for(const id of ["corto","largo","recogido"]){const obj=window.VTM_PAINTED_AVATAR;if(!obj)break;let state=obj.status({hairstyle:id});for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status({hairstyle:id});}out.push({kind:"avatar",id,state});}
    const cars=window.VTM_URBAN_CARS;if(cars){const c=document.createElement("canvas").getContext("2d");cars.draw(c,"compact");let state=cars.status();for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=cars.status();}out.push({kind:"urbanVehicles",id:"hemeroteca",state});}
    return out;

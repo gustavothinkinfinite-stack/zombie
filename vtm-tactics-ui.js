@@ -170,12 +170,13 @@ window.VTM_TACTICS_UI=(()=>{
    choices,"PODERES POR NIVEL");
  }
  function powersOf(name){
-  const game=g(),available=E.catalog(game,name),night=game.clock.night,encounter=game.combat?.active?.encounterId||null,round=game.combat?.active?.round||null;
+  const game=g(),available=E.catalog(game,name),night=game.clock.night,encounter=game.combat?.active?.encounterId||null,round=game.combat?.active?.round||null,scene=game.scene,venue=game.venue;
   const options=available.map((p,i)=>{
    const opposed=!!game.combat?.active&&(["command","terror","social","read","calm"].includes(p.effect)||name==="Taumaturgia"&&p.level===4);
    const reason=p.passive?null:p.used?"Ya utilizado en su período":!p.available?(p.reason||"Reserva de Vitae insuficiente"):null;
    const baseRisk=name==="Taumaturgia"&&p.level>=4?8:p.effect==="terror"?6:0;
-   return {label:S.decisionLabel?.({label:"Nivel "+p.level+" · "+p.label,blood:p.cost,passive:p.passive,resisted:opposed,blocked:reason,note:opposed?"tirada enfrentada · exposición base +"+baseRisk+"/+4":p.passive?null:"activación directa"+(baseRisk?" · exposición base +"+baseRisk:"")})||p.label+" · "+p.cost+" Sangre"+(reason?" · "+reason:""),disabled:p.used||!p.available,action:()=>{const now=g();if(now===game&&now.clock.night===night&&(now.combat?.active?.encounterId||null)===encounter&&(now.combat?.active?.round||null)===round)cast(name,i);}};
+   const inv=p.invocation?.npc?p.invocation:null,forecast=inv?{dice:inv.dice,chance:Math.round(M.huntForecast(inv.dice,inv.difficulty,3).success*100)}:null;
+   return {label:S.decisionLabel?.({label:"Nivel "+p.level+" · "+p.label+(inv?" · "+inv.npc.name:""),blood:p.cost,passive:p.passive,resisted:opposed,blocked:reason,attr:inv?"Carisma":null,skill:inv?"Expresión":null,difficulty:inv?.difficulty,forecast,minutes:inv?.minutes,note:inv?"audiencia voluntaria; éxito habilita una solicitud; fallo gasta Vitae sin audiencia":opposed?"tirada enfrentada · exposición base +"+baseRisk+"/+4":p.passive?null:"activación directa"+(baseRisk?" · exposición base +"+baseRisk:"")})||p.label+" · "+p.cost+" Sangre"+(reason?" · "+reason:""),disabled:p.used||!p.available,action:()=>{const now=g();if(now===game&&now.clock.night===night&&now.scene===scene&&now.venue===venue&&(now.combat?.active?.encounterId||null)===encounter&&(now.combat?.active?.round||null)===round)cast(name,i);}};
   });
   options.push({label:"Regresar",action:powersMenu});
   detail("Disciplina: "+name,
@@ -192,8 +193,9 @@ window.VTM_TACTICS_UI=(()=>{
   if(res.changed.exposure)bridge.exposure(res.changed.exposure,"La Ofuscación oculta rastros.");
   if(res.resisted)bridge.log(res.label+": el adversario superó la tirada enfrentada.");
   bridge.log("Disciplina "+name+" · "+res.label+" nivel "+res.level+" (−"+res.cost+" Sangre).");
+  if(res.minutes)bridge.advance(res.minutes);
   bridge.refresh();bridge.save();
-  detail(res.label,res.description+(res.opposed?"\n\nTirada enfrentada: "+res.opposed.attribute+" + "+res.opposed.ability+" ["+res.opposed.attacker.dice.join(", ")+"] = "+res.opposed.attacker.net+" éxitos; defensa de Voluntad + Astucia ["+res.opposed.defender.dice.join(", ")+"] = "+res.opposed.defender.net+" éxitos. "+(res.opposed.success?"El efecto se impuso.":"El adversario resistió."):"")+"\n\nPoder utilizado: "+name+" "+res.level+
+  detail(res.label,res.description+(res.roll?"\n\nTirada: ["+res.roll.dice.join(", ")+"] · "+res.roll.net+" éxitos. Tiempo "+res.minutes+" min.":"")+(res.opposed?"\n\nTirada enfrentada: "+res.opposed.attribute+" + "+res.opposed.ability+" ["+res.opposed.attacker.dice.join(", ")+"] = "+res.opposed.attacker.net+" éxitos; defensa de Voluntad + Astucia ["+res.opposed.defender.dice.join(", ")+"] = "+res.opposed.defender.net+" éxitos. "+(res.opposed.success?"El efecto se impuso.":"El adversario resistió."):"")+"\n\nPoder utilizado: "+name+" "+res.level+
    " · coste "+res.cost+" Sangre.\n"+body(),
    [{label:game.combat?.active?"Regresar al combate":"Elegir otro poder",action:()=>game.combat?.active?battleMenu():powersOf(name)},
     {label:"Cerrar",action:()=>{}}],"PODER SOBRENATURAL");

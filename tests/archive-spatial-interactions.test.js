@@ -22,7 +22,7 @@ function reach(scene,target,center,radius){scene=P.sceneFor(ctx.game)||scene;
  }
  assert.fail("No approach to semantic interaction");
 }
-function walkShelf(){reach("sidevenue",p=>K.nearest(p)?.type==="shelf",{x:350,y:146},50);ctx.shopInteract();}
+function walkShelf(){reach("sidevenue",p=>K.nearest(p)?.type==="shelf",window.VTM_URBAN_LAYOUT.rooms["sidevenue:hemeroteca-libreria"].anchors.shelf,50);ctx.shopInteract();}
 function enterVenue(){ctx.game.scene="venue";ctx.game.venue="hemeroteca";ctx.game.sidevenue=null;ctx.game.x=240;ctx.game.y=237;}
 function walkRole(role,center,r=50){reach("venue",p=>N.nearby(p)?.role===role,center,r);ctx.venueInteract();}
 function choose(prefix){const o=ctx.dialog.options.find(x=>x.label.startsWith(prefix));assert.ok(o,prefix);o.action();}
