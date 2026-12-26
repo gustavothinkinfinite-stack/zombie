@@ -1,0 +1,123 @@
+{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "actorScale": 0.83,
+  "bounds": {
+    "x": 17,
+    "y": 42,
+    "w": 446,
+    "h": 243
+  },
+  "obstacles": [
+    {
+      "x": 38,
+      "y": 49,
+      "w": 108,
+      "h": 24,
+      "id": "archive-rear-west"
+    },
+    {
+      "x": 166,
+      "y": 49,
+      "w": 148,
+      "h": 24,
+      "id": "archive-rear-center"
+    },
+    {
+      "x": 334,
+      "y": 49,
+      "w": 108,
+      "h": 24,
+      "id": "archive-rear-east"
+    },
+    {
+      "x": 38,
+      "y": 105,
+      "w": 30,
+      "h": 86,
+      "id": "filing-west"
+    },
+    {
+      "x": 410,
+      "y": 102,
+      "w": 32,
+      "h": 60,
+      "id": "filing-east"
+    },
+    {
+      "x": 183,
+      "y": 97,
+      "w": 96,
+      "h": 34,
+      "id": "service-counter"
+    },
+    {
+      "x": 94,
+      "y": 158,
+      "w": 92,
+      "h": 34,
+      "id": "workfield"
+    },
+    {
+      "x": 98,
+      "y": 202,
+      "w": 23,
+      "h": 22,
+      "id": "reading-chair"
+    },
+    {
+      "x": 363,
+      "y": 176,
+      "w": 79,
+      "h": 27,
+      "id": "display"
+    },
+    {
+      "x": 53,
+      "y": 237,
+      "w": 84,
+      "h": 25,
+      "id": "waiting-bench"
+    }
+  ],
+  "anchors": {
+    "workfield": {
+      "x": 142,
+      "y": 204,
+      "range": 29,
+      "marker": {
+        "x": 166,
+        "y": 164
+      }
+    },
+    "display": {
+      "x": 397,
+      "y": 215,
+      "range": 29,
+      "marker": {
+        "x": 432,
+        "y": 178
+      }
+    },
+    "npc": {
+      "x": 302,
+      "y": 137,
+      "range": 31
+    }
+  },
+  "npc": {
+    "x": 302,
+    "y": 137
+  },
+  "spawn": {
+    "x": 240,
+    "y": 242
+  },
+  "door": {
+    "x": 240,
+    "y": 278,
+    "width": 40,
+    "range": 24
+  }
+}

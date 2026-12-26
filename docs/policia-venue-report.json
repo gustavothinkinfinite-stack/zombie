@@ -1,0 +1,15 @@
+{
+  "paths": 30,
+  "samples": 10898,
+  "roleCount": 4,
+  "actualPointerTalk": {
+    "x": 281.6746502847517,
+    "y": 145.41903551203197
+  },
+  "spawnNeutral": true,
+  "npcSchedule": "18–05",
+  "paintedArchivista": true,
+  "paintedAvatar": true,
+  "exactFallback": true,
+  "mode": "NAPI preactivation real modules"
+}
