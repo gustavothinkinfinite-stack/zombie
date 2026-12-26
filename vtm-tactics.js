@@ -318,6 +318,7 @@ window.VTM_TACTICS=(()=>{
   const N=window.VTM_NPCS,A=window.VTM_ARCS,npc=N?.byLocation?.[g?.venue];
   const deny=reason=>({reason,npc:null});
   if(!g?.embraced||g.initialDisciplines?.status==="pending"||power(g,"Presencia")<4)return deny("Requiere Presencia 4 después del Abrazo.");
+  if(window.VTM_CITY_CONSEQUENCES?.activeInvitation?.(g))return deny("Ya acordaste una audiencia de responsabilidad mediante Encantamiento. No se acumulan convocatorias.");
   if(g.mechanics?.health===0)return deny("Estás incapacitado.");
   if(g?.combat?.active)return deny("Invocación requiere una audiencia, no un adversario en combate.");
   if(g?.scene!=="venue"||!npc||!invocationFactions[npc.id])return deny("Entrá en un lugar con un contacto elegible (Isabelle, Ingrid, Lucien, John o Marcus).");
@@ -389,6 +390,7 @@ window.VTM_TACTICS=(()=>{
   return true;
  }
  function powerDescription(g,name,index,description){
+  if(name==="Presencia"&&index===2)return "Pedí una audiencia para la próxima noche a un contacto reconocido neutral (Lucien o Isabelle) ante tensión local. 1 Vitae, Carisma + Empatía, dif. 7, 10 min. La respuesta puede ser negativa; no concede confianza ni reduce la tensión. Usá Mascarada y vigilancia.";
   if(name==="Auspex"&&index===1)return "Una lectura enfrentada te prepara para el próximo ataque de este encuentro (+1 dado); no revela identidad ni prueba.";
   if(name==="Auspex"&&index===3)return "Una lectura enfrentada permite anticipar el próximo ataque del adversario (−1 dado en ese ataque); no extrae secretos.";
   if(name==="Ofuscación"&&(index===1||index===3))return "Preparás una retirada sobrenatural de este encuentro: +"+(index===1?1:2)+" dado(s) en el próximo intento de retirada. No borra exposición ni garantiza el resultado.";
@@ -410,6 +412,7 @@ window.VTM_TACTICS=(()=>{
  }
  function powerContextReason(g,name,index){
   const effect=POWERS[name]?.[index]?.[1],fight=g.combat?.active;
+  if(name==="Presencia"&&index===2)return "Encantamiento requiere un contacto reconocido en su horario y un asunto de responsabilidad local. Usá Mascarada y vigilancia en Bastilla o St. July.";
   if(effect==="invocation")return invocationContext(g).reason;
   if(name==="Taumaturgia"&&index===2){
    if(fight)return "La concentración personal requiere estar fuera de combate.";

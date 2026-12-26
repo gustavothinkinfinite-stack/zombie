@@ -1,0 +1,1 @@
+"use strict";const cp=require("node:child_process");for(const path of ["tools/qa-c25c-enchantment-tactics.cjs","tools/qa-c25c-enchantment.cjs"])cp.execFileSync(process.execPath,[path],{stdio:"inherit"});

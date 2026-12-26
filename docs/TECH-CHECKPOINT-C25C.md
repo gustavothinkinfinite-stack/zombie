@@ -1,0 +1,2 @@
+# C25C — Encantamiento con cita voluntaria
+Base exacta df4fe6e02d6113356233563cfab4b33c55ec3ed9; RPG aislado 198ab516214a57c0514b3b8f7de263b20a3826ed. 9 hunks CIV/TACT, preservan C25A/B, C24/O2 y P1. Cita contextual NPC local conocido neutral, rango III, 1V/10min, efecto no inmediato, audiencia próxima noche 25min y consecuencia sólo por tirada normal. No nuevo acceso/confianza/permiso/XP; no acumulación Invocación IV. Pruebas dos scripts Node reales y Chromium UI 3 fixtures sintéticos de contexto/control oposición, recarga y descanso real. No publicar desde candidato.
