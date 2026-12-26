@@ -3,7 +3,7 @@
  * No hidden NPC/case state; no per-frame canvas allocation or random texture.
  */
 window.VTM_NOIR_ATMOSPHERE=(()=>{
- const colors={paris:["113,146,168",.035],passy:["218,185,145",.08],stjuly:["190,88,137",.09],elysee:["221,198,153",.07],hemeroteca:["206,159,111",.08],bastilla:["216,126,89",.09],saintdenis:["145,177,201",.07],policia:["131,174,207",.08],tuneles:["90,159,142",.09],Toreador:["211,137,111",.06],Ventrue:["145,171,196",.055],Tremere:["151,115,194",.07],Nosferatu:["87,157,142",.07],Brujah:["202,117,90",.065],Gangrel:["134,157,112",.055],Malkavian:["174,143,200",.065],"case-apartment":["147,174,203",.06],"case-garage":["124,169,194",.06],"case-hideout":["150,177,201",.07]};
+ const colors={"sidevenue:hemeroteca-libreria":["229,172,109",.07],paris:["113,146,168",.035],passy:["218,185,145",.08],stjuly:["190,88,137",.09],elysee:["221,198,153",.07],hemeroteca:["206,159,111",.08],bastilla:["216,126,89",.09],saintdenis:["145,177,201",.07],policia:["131,174,207",.08],tuneles:["90,159,142",.09],Toreador:["211,137,111",.06],Ventrue:["145,171,196",.055],Tremere:["151,115,194",.07],Nosferatu:["87,157,142",.07],Brujah:["202,117,90",.065],Gangrel:["134,157,112",.055],Malkavian:["174,143,200",.065],"case-apartment":["147,174,203",.06],"case-garage":["124,169,194",.06],"case-hideout":["150,177,201",.07]};
  const districtLight={
  passy:{pools:[[70,139,35],[399,137,31],[240,119,28]],rgb:"237,198,149",surface:"garden"},
  stjuly:{pools:[[67,139,29],[390,139,34],[240,121,38]],rgb:"220,106,174",surface:"neon"},
@@ -32,13 +32,14 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
   if(g.scene==="house")return [[58,142,57],[364,138,50],[240,86,41]];
   if(g.scene==="study")return g.character?.clan==="Ventrue"&&window.VTM_URBAN_LAYOUT?.rooms?.["Ventrue:study"]?[[92,70,40],[388,70,40],[260,190,42],[240,65,55]]:[[132,113,55],[220,198,43],[344,120,45]];
   if(g.scene==="quarters")return [[240,79,65],[420,111,47]];
+  if(g.scene==="sidevenue"&&g.sidevenue==="hemeroteca-libreria")return [[87,76,38],[391,76,38],[235,80,40],[155,155,32]];
   if(g.scene==="venue"&&g.venue==="hemeroteca"&&window.VTM_URBAN_LAYOUT?.rooms?.["venue:hemeroteca"])return [[102,132,43],[240,143,45],[378,132,43],[240,65,50]];
   if(g.scene==="venue")return g.venue==="elysee"?[[65,156,56],[240,72,72],[423,154,55]]:[[82,163,47],[374,168,45],[239,110,70]];
   if(g.scene==="case-apartment")return [[240,80,65],[95,110,35],[360,190,38]];
   if(g.scene==="case-garage")return [[35,44,48],[240,43,60],[405,83,48]];
   if(g.scene==="case-hideout")return [[125,62,52],[240,70,60],[420,68,49],[195,196,32]];
   return [[240,95,68]];};
- function key(g){return g.scene==="paris"?"paris":g.scene==="district"?g.district:g.scene==="venue"?g.venue:g.scene.startsWith("case-")?g.scene:g.character?.clan||"Toreador";}
+ function key(g){return g.scene==="sidevenue"&&g.sidevenue==="hemeroteca-libreria"?"sidevenue:hemeroteca-libreria":g.scene==="paris"?"paris":g.scene==="district"?g.district:g.scene==="venue"?g.venue:g.scene.startsWith("case-")?g.scene:g.character?.clan||"Toreador";}
  function layer(g){
   const p=profile(g),id=g.scene+":"+key(g)+":"+p.phase+":"+p.stage;if(fixed.has(id))return fixed.get(id);
   if(typeof document==="undefined"||!document.createElement)return null;

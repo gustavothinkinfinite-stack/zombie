@@ -196,12 +196,15 @@ window.VTM_CITY_LIFE=(()=>{
   if(g?.scene!=="sidevenue")return;
   const shop=window.VTM_SHOPS?.byId[g.sidevenue],info=shopState(g,shop);
   if(!shop||!info)return;
-  rect(c,238,57,4,4,info.open?"#83a584":"#a56a74");
+  const layout=window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:"+shop.id];
+  if(!layout)rect(c,238,57,4,4,info.open?"#83a584":"#a56a74");
   // Clientela distinta del encargado; itinerarios modestos entre dos vitrinas.
   for(let i=0;i<info.customers;i++){
    const p=time*(3+i*.8)+i*37+g.clock.night*11,x=[151,180,311,342][i]+Math.sin(p*.14)*8;
    const y=247+Math.sin(p*.2+i)*4;
-   human(c,x,y,["#69556d","#63717b","#77635a","#637064"][i],undefined,time);
+   const coat=["#69556d","#63717b","#77635a","#637064"][i];
+   if(layout&&window.VTM_NOIR_ACTORS?.draw(c,x,y,{coat,skin:["#c8a68e","#b89176","#99745e","#c2a58d"][i],scale:.76,groundAnchor:true,walking:true,facing:Math.cos(p*.14)>0?"right":"left",cycle:time*.7+i,time,hair:["#382e2c","#655d57","#262529","#584232"][i],hairstyle:["corto","recogido","largo","corto"][i]}))continue;
+   human(c,x,y,coat,undefined,time);
   }
  }
  function nearShopVisitor(g,time=0,range=22){
