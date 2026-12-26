@@ -162,13 +162,13 @@ window.VTM_CONTACTS=(()=>{
   return {helped,pressured,campaignDifficulty:campaign.difficulty||0,
     label:campaign.text||(pressured?"Aquí también escucharon que intimidaste a otro comerciante.":helped?"Aquí recuerdan que colaboraste con un negocio vecino.":"")};
  }
- function inquiryDifficulty(game,shop){
+ function inquiryDifficulty(game,shop,options={}){
   const {helped,pressured,campaignDifficulty}=districtContext(game,shop);
   const introduction=!!game.contactIntroductions?.[shop.id];
   const lead=(game.contactLeads||[]).some(s=>typeof s==="string"&&s.endsWith("->"+shop.id));
   // Los efectos locales se acumulan con las referencias, pero nunca garantizan
   // automáticamente una pista ni bloquean el acceso a las misiones principales.
-  const supernatural=window.VTM_WORLD_POWERS?.socialPressure?.(game,shop.id)||0;
+  const supernatural=window.VTM_WORLD_POWERS?.socialPressure?.(game,shop.id,options)||0;
   return clamp(7+pressured-helped+(campaignDifficulty||0)-(introduction?1:0)-(lead?1:0)+supernatural,5,9);
  }
  function nightNews(game,shop){

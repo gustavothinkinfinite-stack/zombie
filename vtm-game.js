@@ -1132,6 +1132,11 @@
  function localAction(shop,choice){
    const st=shopStatus(shop);
    if(st.decision)return;
+   // El modificador de memoria se consulta sin gastar en preview; sólo se
+   // consume al ejecutar esta consulta nueva, antes de la tirada ordinaria.
+   const memory=choice==="inquire"&&!!WORLD?.memoryReady?.(game,shop.id);
+   const inquiryDifficulty=choice==="inquire"?(H?.inquiryDifficulty(game,shop,{memory})||7):null;
+   if(memory)WORLD.consumeMemory(game,shop.id);
    st.decision=choice;
    if(choice==="help"){
      const payment=ECON.creditOnce(game,"help:"+shop.id,14,"Trabajo para "+shop.name);if(payment)log("Trabajo local remunerado: +"+payment+" €.");
@@ -1141,7 +1146,7 @@
      askMenu("Una colaboración discreta",shop.keeper+" agradece la ayuda. Has ganado una pequeña referencia local, aunque todavía no conocés todo lo que ocurre en este negocio.",
       [{label:"Continuar",action:()=>{}}],"CONSECUENCIAS DEL BARRIO");
    }else if(choice==="inquire"){
-     const difficulty=H?.inquiryDifficulty(game,shop)||7;
+     const difficulty=inquiryDifficulty;
      const roll=dicePool("Percepción","Investigación",difficulty);
      const success=!!roll.success;
      H?.remember(game,shop,choice,success);
@@ -1296,12 +1301,13 @@
         opts,"CONTACTO · "+mood.toUpperCase());return;
      }
      const localContext=H?.districtContext(game,shop).label||"";
-     const difficulty=H?.inquiryDifficulty(game,shop)||7;
+     const inquiryOwner=game,inquiryNight=game.clock.night;
+     const difficulty=H?.inquiryDifficulty(game,shop,{memory:true})||7;
      askMenu(shop.keeper,shop.description+"\n\n"+(CITY?CITY.shopReport(game,shop)+"\n\n":"")+shop.keeper+" atiende tras el mostrador. Podés ofrecer ayuda, investigar discretamente o intentar obtener respuestas bajo presión."+
        (localContext?"\n\n"+localContext:"")+
        (game.contactIntroductions?.[shop.id]?"\n\nTraés una presentación personal.":(game.contactLeads||[]).some(item=>item.endsWith("->"+shop.id))?"\n\nConocés una referencia comercial.":""),
        [{label:"Ofrecer ayuda y ganar confianza",action:()=>localAction(shop,"help")},
-        {label:"Preguntar con discreción (Percepción + Investigación · dificultad "+difficulty+")",action:()=>localAction(shop,"inquire")},
+        {label:"Preguntar con discreción (Percepción + Investigación · dificultad "+difficulty+")",action:()=>{if(game===inquiryOwner&&game.clock.night===inquiryNight&&game.scene==="sidevenue"&&game.sidevenue===shop.id&&K.nearest(game)?.type==="clerk"&&!game.combat?.active&&game.mechanics?.health!==0)localAction(shop,"inquire");}},
         {label:"Presionar al encargado (riesgo para la Mascarada)",action:()=>localAction(shop,"pressure")},
         {label:"Comprar o vender artículos",action:()=>ECONUI.market(shop)},
         ...(game.embraced?[{label:"Utilizar una Disciplina sobre este lugar",action:WORLDUI.menu}]:[]),
