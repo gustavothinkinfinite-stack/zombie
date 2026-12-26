@@ -51,6 +51,9 @@ jobs:
           node tools/browser-clan-residences-probe.cjs
           node tools/browser-lucien-arc-probe.cjs
           node tools/browser-bapthiste-probe.cjs
+          node tools/browser-development-probe.cjs
+          node tools/browser-prologue-nights-probe.cjs
+          node tools/browser-atmosphere-probe.cjs
           node tools/browser-budget-probe.cjs
       - name: Empaquetar y probar demo privada extraída
         shell: bash
@@ -105,6 +108,9 @@ jobs:
             browser-clan-residences-probe.json
             browser-lucien-arc-probe.json
             browser-bapthiste-probe.json
+            browser-development-probe.json
+            browser-prologue-nights-probe.json
+            browser-atmosphere-probe.json
             browser-budget-probe.json
             rework-*.png
           if-no-files-found: warn
