@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="vtm-audio-ui.css?v=sha256-df9ec06b1788">
 <link rel="stylesheet" href="vtm-mobile-controls.css?v=sha256-20854252cbe3">
 <link rel="stylesheet" href="vtm-notebook.css?v=sha256-17bda792738c">
+<link rel="stylesheet" href="vtm-noir-rumbo.css?v=sha256-75542a6a60b6">
 </head>
 <body>
 <div class="page">
@@ -47,6 +48,7 @@
        <div class="stage-identity"><span class="stage-character-mark">V</span><div><strong id="stageName">SUPERVIVIENTE</strong><small id="stageState">GHOUL · SIN CLAN</small></div></div>
        <div class="stage-clock"><span class="stage-moon" aria-hidden="true">☾</span><span id="stageClock">NOCHE 1 · 20:15</span></div>
      </div>
+     <div id="noirRumbo" aria-label="Rumbo nocturno" hidden><strong id="noirRumboNext" aria-hidden="true"></strong><span id="noirRumboProgress" aria-hidden="true" hidden></span><span id="noirRumboAccessible" role="status" aria-live="polite" aria-atomic="true"></span></div>
      <button id="stageMapExit" class="stage-map-exit hidden" type="button" aria-label="Volver al mapa general de París (atajo)" title="Atajo: regresar al mapa general de París desde el barrio actual">
        <span class="stage-map-exit-icon" aria-hidden="true">←</span>
        <span>Mapa de París · atajo</span>
@@ -68,7 +70,7 @@
   <aside class="status status-modern">
    <section class="domitor-panel"><div class="panel-crest" aria-hidden="true">✧</div><div class="eyebrow">TU DOMITOR</div><h3 id="masterLabel">—</h3><p id="masterRole"></p><div class="bar-label"><span>APRECIO</span><b id="appreciationText">0 / 100</b></div><div class="bar"><div id="appreciationBar"></div></div><p class="caption" id="embraceHint">Su aprobación todavía está lejos.</p></section>
    <section class="character-panel"><div class="eyebrow">TU EXISTENCIA</div><div class="kv"><span>Nombre</span><b id="playName">—</b></div><div class="kv"><span>Condición</span><b id="playState">Ghoul</b></div><div class="kv"><span>Clan del maestro</span><b id="playClan">—</b></div><div class="kv"><span>Humanidad</span><b id="playHumanity">—</b></div><div class="kv"><span>Voluntad</span><b id="playWill">—</b></div></section>
-   <section class="quest-panel"><div class="eyebrow">MISIÓN PRINCIPAL <span class="eyebrow-dot">●</span></div><h3 id="questTitle">—</h3><p id="questDetail">Acercate a tu maestro.</p><div id="questPhase" class="quest-phase">POR COMENZAR</div></section>
+   <section class="quest-panel"><div class="eyebrow">MISIÓN PRINCIPAL <span class="eyebrow-dot">●</span></div><h3 id="questTitle">—</h3><p id="questDetail">Acercate a tu maestro.</p><p id="noirRumboDetail" class="caption"></p><div id="questPhase" class="quest-phase">POR COMENZAR</div></section>
    <section class="mask-panel"><div class="eyebrow">EL PRECIO DEL SILENCIO</div><div class="bar-label"><span>EXPOSICIÓN</span><b id="exposureText">0 / 100</b></div><div class="bar"><div id="exposureBar" class="exposure-bar"></div></div><p class="caption" id="leadsStatus">Todavía no reuniste pruebas.</p><div class="kv"><span>Pierre Dupont</span><b id="dupontRelation">Desconocido</b></div>
    <div class="kv"><span>Contactos conocidos</span><b id="knownNpcs">0 / 8</b></div>
    <div class="kv"><span>Acceso al Elíseo</span><b id="elyseeStatus">Pendiente</b></div>
@@ -194,6 +196,7 @@
 <script src="vtm-ambient-audio.js?v=sha256-8a2e8da81730"></script>
 <script src="vtm-audio-ui.js?v=sha256-56717608384e"></script>
 <script src="vtm-notebook.js?v=sha256-a79fed7b13c3"></script>
-<script src="vtm-game.js?v=sha256-71617ef8cc21"></script>
+<script src="vtm-noir-rumbo.js?v=sha256-a477ab47dea4"></script>
+<script src="vtm-game.js?v=sha256-aafbd71d4e75"></script>
 </body>
 </html>
