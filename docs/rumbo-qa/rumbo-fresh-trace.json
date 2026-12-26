@@ -1,0 +1,204 @@
+{
+  "trace": [
+    {
+      "name": "first-quest",
+      "scene": "house",
+      "venue": null,
+      "night": 1,
+      "minutes": 1215,
+      "quest": "archivos",
+      "clues": [],
+      "appreciation": 2,
+      "exposure": 0,
+      "xp": 0,
+      "totalXp": 0,
+      "rumbo": {
+        "phase": "referencias",
+        "label": "Reuní referencias. Referencias reunidas 0 de 2; contrastadas 0; parciales 0; sin contraste confirmado 0. Fuentes pendientes: Archivo policial, Club St. July, Hemeroteca de París. Salí a París y elegí Destinos."
+      }
+    },
+    {
+      "name": "journal-at-spawn",
+      "sourceButtonVisible": false
+    },
+    {
+      "name": "partial",
+      "scene": "venue",
+      "venue": "policia",
+      "night": 1,
+      "minutes": 1239,
+      "quest": "archivos",
+      "clues": [
+        "policia"
+      ],
+      "appreciation": 2,
+      "exposure": 9,
+      "xp": 0,
+      "totalXp": 0,
+      "rumbo": {
+        "phase": "referencias",
+        "label": "Reuní referencias. Referencias reunidas 1 de 2; contrastadas 0; parciales 1; sin contraste confirmado 0. Fuentes pendientes: Club St. July, Hemeroteca de París. Regresá a las calles o al mapa. La referencia de Archivo policial podrá contrastarse otra noche."
+      }
+    },
+    {
+      "name": "retry",
+      "scene": "venue",
+      "venue": "policia",
+      "night": 2,
+      "minutes": 1242,
+      "quest": "archivos",
+      "clues": [
+        "policia"
+      ],
+      "appreciation": 2,
+      "exposure": 9,
+      "xp": 0,
+      "totalXp": 0,
+      "rumbo": {
+        "phase": "referencias",
+        "label": "Reuní referencias. Referencias reunidas 1 de 2; contrastadas 1; parciales 0; sin contraste confirmado 0. Fuentes pendientes: Club St. July, Hemeroteca de París. Regresá a las calles o al mapa."
+      }
+    },
+    {
+      "name": "confront",
+      "scene": "venue",
+      "venue": "hemeroteca",
+      "night": 2,
+      "minutes": 1311,
+      "quest": "archivos",
+      "clues": [
+        "policia",
+        "stjuly"
+      ],
+      "appreciation": 2,
+      "exposure": 6,
+      "xp": 0,
+      "totalXp": 0,
+      "rumbo": {
+        "phase": "informe",
+        "label": "Informá al Domitor. Referencias reunidas 2 de 2; contrastadas 2; parciales 0; sin contraste confirmado 0. Regresá a las calles y volvé a la residencia. No repitas las pruebas."
+      }
+    },
+    {
+      "name": "report",
+      "scene": "house",
+      "venue": null,
+      "night": 2,
+      "minutes": 1316,
+      "quest": null,
+      "clues": [
+        "policia",
+        "stjuly"
+      ],
+      "appreciation": 36,
+      "exposure": 6,
+      "xp": 2,
+      "totalXp": 2,
+      "rumbo": {
+        "phase": "encargo",
+        "label": "Pedí otro encargo. Acercate al Domitor e interactuá. También podés explorar sin aceptarlo."
+      }
+    },
+    {
+      "name": "case02-as-ghoul",
+      "scene": "venue",
+      "venue": "passy",
+      "night": 2,
+      "minutes": 1338,
+      "quest": null,
+      "clues": [
+        "policia",
+        "stjuly"
+      ],
+      "appreciation": 36,
+      "exposure": 6,
+      "xp": 2,
+      "totalXp": 2,
+      "rumbo": {
+        "phase": "encargo",
+        "label": "Pedí otro encargo. Regresá a las calles y volvé a la residencia. También podés explorar sin aceptarlo."
+      }
+    },
+    {
+      "name": "report-club",
+      "scene": "house",
+      "venue": null,
+      "night": 2,
+      "minutes": 1381,
+      "quest": null,
+      "clues": [
+        "policia",
+        "stjuly"
+      ],
+      "appreciation": 60,
+      "exposure": 6,
+      "xp": 3,
+      "totalXp": 3,
+      "rumbo": {
+        "phase": "encargo",
+        "label": "Pedí otro encargo. Acercate al Domitor e interactuá. También podés explorar sin aceptarlo."
+      }
+    },
+    {
+      "name": "report-audiencia",
+      "scene": "house",
+      "venue": null,
+      "night": 2,
+      "minutes": 1426,
+      "quest": null,
+      "clues": [
+        "policia",
+        "stjuly"
+      ],
+      "appreciation": 92,
+      "exposure": 6,
+      "xp": 4,
+      "totalXp": 4,
+      "rumbo": {
+        "phase": "encargo",
+        "label": "Pedí otro encargo. Acercate al Domitor e interactuá. También podés explorar sin aceptarlo."
+      }
+    },
+    {
+      "name": "report-pasadizos",
+      "scene": "house",
+      "venue": null,
+      "night": 2,
+      "minutes": 24,
+      "quest": null,
+      "clues": [
+        "policia",
+        "stjuly"
+      ],
+      "appreciation": 100,
+      "exposure": 6,
+      "xp": 5,
+      "totalXp": 5,
+      "rumbo": {
+        "phase": "abrazo-disponible",
+        "label": "Abrazo opcional. Acercate al Domitor e interactuá. Podés solicitar el Abrazo o seguir como ghoul; no es obligatorio."
+      }
+    },
+    {
+      "name": "rank2-fresh",
+      "scene": "house",
+      "venue": null,
+      "night": 3,
+      "minutes": 1230,
+      "quest": null,
+      "clues": [
+        "policia",
+        "stjuly"
+      ],
+      "appreciation": 100,
+      "exposure": 6,
+      "xp": 0,
+      "totalXp": 5,
+      "rumbo": {
+        "phase": "explorar",
+        "label": "Explorá París. Elegí tu próximo paso en el Diario."
+      }
+    }
+  ],
+  "errors": []
+}

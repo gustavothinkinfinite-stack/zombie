@@ -1,0 +1,25 @@
+"use strict";
+const assert=require("node:assert/strict"),R=require("../vtm-noir-rumbo.js");
+const locations={policia:"Archivo policial",hemeroteca:"Hemeroteca",stjuly:"St. July"},facts={locations};
+const game={scene:"house",character:{},hasSpoken:false,embraced:false,questIndex:0,clock:{night:1,minutes:1215},arc:{clues:[],findings:{}}};
+function inspect(g,f={}){const before=JSON.stringify(g);const out=R.derive(g,{...facts,...f});assert.equal(JSON.stringify(g),before);return out;}
+assert.equal(inspect(game).phase,"introduccion");
+game.hasSpoken=true;game.activeQuest="archivos";
+assert.equal(inspect(game).progressText,"0/2 ref. · 0 contr.");
+game.scene="venue";game.venue="policia";
+assert.equal(inspect(game,{role:"exit"}).next,"Buscá el archivo");
+assert.equal(inspect(game,{role:"workfield"}).next,"Consultá la fuente");
+game.arc.clues=["policia","policia"];game.arc.findings.policia={quality:"partial",night:1};
+let partial=inspect(game,{role:"workfield"});assert.deepEqual(partial.progress,{collected:1,required:2,verified:0,partial:1,unclassified:0});assert.match(partial.detail,/otra noche/);
+game.clock.night=2;assert.equal(inspect(game,{role:"workfield"}).next,"Consultá la fuente");assert.match(inspect(game).detail,/contrastar nuevamente/);
+game.arc.findings.policia.quality="verified";game.arc.clues.push("stjuly");game.arc.findings.stjuly={quality:"legacy",night:1};
+let two=inspect(game);assert.equal(two.progress.verified,1);assert.equal(two.progress.unclassified,1);assert.equal(two.next,"Hablá con Dupont");
+assert.equal(inspect(game,{wait:{present:false,night:3,target:1140}}).next,"Dupont · 19:00");
+game.venue="hemeroteca";assert.equal(inspect(game,{role:"npc"}).next,"Conversá con Dupont");
+game.readyReport={id:"archivos"};assert.equal(inspect(game).phase,"informe");
+assert.equal(inspect(game,{incapacitated:true}).phase,"recuperar");assert.equal(inspect(game,{combat:true}).phase,"combate");assert.equal(inspect(game,{ceremony:true}).phase,"ceremonia");
+game.readyReport=null;game.activeQuest=null;game.appreciation=100;assert.equal(inspect(game).phase,"abrazo-disponible");
+game.embraced=true;assert.equal(inspect(game,{training:{dueNight:3,name:"Auspex"}}).next,"Aprendizaje pendiente");game.clock.night=3;assert.equal(inspect(game,{training:{dueNight:3,name:"Auspex"}}).next,"Consolidá el círculo");
+game.activeQuest="club";assert.match(inspect(game,{questPlace:"stjuly"}).detail,/St. July/);
+assert(!JSON.stringify(inspect(game)).includes("Erebos"));
+console.log("OK O1 pure model: partial/legacy/verified, physical roles, wait, report, embrace, training, no mutation");
