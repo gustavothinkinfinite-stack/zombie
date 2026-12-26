@@ -1,0 +1,12 @@
+/* Independent sound preferences. Modal is opt-in, keyboard-visible and bounded. */
+.audio-settings{color:#e8d9c2;background:#121923;border:1px solid #ae8f66;max-width:min(430px,92vw);max-height:90dvh;width:100%;padding:16px;box-shadow:0 12px 64px #000a;overflow:auto}
+.audio-settings::backdrop{background:#05080ec9}
+.audio-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.audio-head h2{font:normal 22px Georgia,serif;margin:0;color:#e3c79a}
+.audio-settings button{min-height:44px}
+.audio-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.audio-settings label{display:flex;justify-content:space-between;margin-top:11px;font-weight:600}
+.audio-settings input[type=range]{width:100%;min-height:44px;accent-color:#d8ba86}
+.audio-settings button:focus-visible,.audio-settings input:focus-visible{outline:3px solid #e4c993;outline-offset:2px}
+.audio-note{font-size:12px;color:#b9ad9d;margin:8px 0 0}
+@media(max-height:400px){.audio-settings{padding:10px;max-height:94dvh}.audio-settings label{margin-top:4px}.audio-settings p{margin:4px 0}.audio-head h2{font-size:19px}.audio-buttons{margin:5px 0}}
