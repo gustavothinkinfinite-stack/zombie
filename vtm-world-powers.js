@@ -19,9 +19,9 @@ window.VTM_WORLD_POWERS=(()=>{
   Fortaleza:{rank:1,label:"Resistencia física siempre activa",attr:null,skill:null,cost:0,mode:"passive",
    text:"Fortaleza mejora la absorción del daño sin necesitar una activación social."},
   Ofuscación:{rank:1,label:"Ocultar tu paso entre las sombras",attr:"Destreza",skill:"Sigilo",difficulty:7,
-   cost:1,mode:"cover",text:"Los testigos dejan de prestar atención a tu presencia durante un instante."},
-  Potencia:{rank:1,label:"Apartar una barrera pesada",attr:"Fuerza",skill:"Atletismo",difficulty:7,
-   cost:0,mode:"strength",text:"Apartás un obstáculo físico sin necesitar ayuda mortal."},
+   cost:1,mode:"cover",text:"Preparás cobertura sobrenatural. En la calle se forma un velo local temporal; no borra registros ni exposición pasada."},
+  Potencia:{rank:1,label:"Preparar un esfuerzo de fuerza sobrenatural",attr:"Fuerza",skill:"Atletismo",difficulty:7,
+   cost:0,mode:"strength",text:"Preparás un esfuerzo físico sobrenatural. No se modifica una barrera por esta preparación."},
   Presencia:{rank:1,label:"Atraer la simpatía del encargado",attr:"Carisma",skill:"Expresión",difficulty:6,
    cost:1,mode:"charm",resist:true,kind:"social",text:"La persona te concede su atención y podría tratarte con más generosidad."},
   Protean:{rank:1,label:"Examinar la oscuridad con ojos de depredador",attr:"Percepción",skill:"Alerta",difficulty:6,
@@ -40,7 +40,7 @@ window.VTM_WORLD_POWERS=(()=>{
   if(!g||!g.character)return null;
   if(g.scene==="sidevenue"&&K?.byId?.[g.sidevenue])return {id:g.sidevenue,shop:K.byId[g.sidevenue],label:K.byId[g.sidevenue].name,kind:"shop"};
   if(g.scene==="venue"&&D.locations.some(x=>x.id===g.venue))return {id:g.venue,shop:null,label:D.locations.find(x=>x.id===g.venue).name,kind:"venue"};
-  if(g.scene==="district"&&g.district)return {id:g.district,shop:null,label:"Barrio de "+g.district,kind:"district"};
+  if(g.scene==="district"&&g.district&&D.locations.some(x=>x.id===g.district))return {id:g.district,shop:null,label:"Barrio de "+g.district,kind:"district"};
   return null;
  }
  const nightMinutes=g=>{const n=Number(g?.clock?.minutes);return Number.isFinite(n)?(n<360?n+1440:n):null;};
@@ -67,18 +67,24 @@ window.VTM_WORLD_POWERS=(()=>{
   if((g.character.disciplines?.[name]||0)<rule.rank)return "Disciplina no adquirida";
   if(g.combat?.active)return "No disponible durante el combate";
   if(rule.mode==="passive")return "Ya está activa de forma permanente";
+  const role=ctx.kind==="shop"?K?.nearest?.(g)?.type:ctx.kind==="venue"?window.VTM_NPCS?.nearby?.(g)?.role:null;
   if(rule.resist&&ctx.kind!=="shop")return "Requiere un interlocutor mortal";
-  if(rule.resist&&Number.isFinite(g.x)&&Number.isFinite(g.y)&&(K?.nearest?K.nearest(g)?.type!=="clerk":Math.hypot(g.x-240,g.y-104)>75))return "Acercate primero al encargado";
+  if(rule.resist&&role!=="clerk")return "Acercate primero al encargado";
+  if(["intel","ritual","strength"].includes(rule.mode)){
+   if(rule.mode==="ritual"&&ctx.kind==="district")return "Necesitás una fuente de consulta ritual en un recinto, no la calle vacía.";
+   if(ctx.kind==="venue"&&!["workfield","display"].includes(role))return "Acercate a una fuente de consulta u objeto del lugar.";
+   if(ctx.kind==="shop"&&!["clue","shelf","clerk"].includes(role))return "Acercate a una zona de consulta o al encargado.";
+  }
   if(rule.mode==="strength"&&!(ctx.kind==="venue"&&["tuneles","passy","saintdenis"].includes(ctx.id))&&!(ctx.kind==="shop"&&["almacen","taller"].includes(ctx.shop.kind)))return "No hay una barrera física que apartar aquí";
-  if(rule.mode==="speed"&&init(g).sprintNight===g.clock.night)return "Ya activaste Celeridad esta noche";
-  if(init(g).used[key(g,ctx,name)])return "Ya lo intentaste aquí esta noche";
+  if(rule.mode==="speed"&&g.worldPowers?.sprintNight===g.clock.night)return "Ya activaste Celeridad esta noche";
+  if(g.worldPowers?.used?.[key(g,ctx,name)])return "Ya lo intentaste aquí esta noche";
   if((g.mechanics?.blood||0)<rule.cost)return "Reserva de Sangre insuficiente";
   return null;
  }
  // Riesgos base de la misma acción; la cobertura posterior puede reducirlos.
  function riskPreview(g,name){
   const r=RULES[name];if(!r)return null;
-  const success=r.mode==="cover"?-Math.min(10,5+(g.character?.disciplines?.[name]||1)):({strength:7,mental:5,command:8,charm:2,ritual:4}[r.mode]||0);
+  const success=r.mode==="cover"?0:({strength:7,mental:5,command:8,charm:2,ritual:4}[r.mode]||0);
   return {successRisk:success,failureRisk:r.resist?9:6,moral:!!r.moral};
  }
  function catalog(g){
@@ -110,7 +116,7 @@ window.VTM_WORLD_POWERS=(()=>{
      g.localClues=Array.isArray(g.localClues)?g.localClues:[];
      if(!g.localClues.includes(ctx.id))g.localClues.push(ctx.id);
      clue=ctx.shop.clue;
-    }else if(g.activeQuest==="archivos"&&["policia","stjuly","hemeroteca"].includes(ctx.id)&&!g.readyReport){
+    }else if(ctx.kind==="venue"&&g.activeQuest==="archivos"&&["policia","stjuly","hemeroteca"].includes(ctx.id)&&!g.readyReport){
      if(!g.arc)g.arc={clues:[],visited:[]};
      if(!g.arc.clues.includes(ctx.id)){
       g.arc.clues.push(ctx.id);g.arc.findings=g.arc.findings||{};
@@ -122,7 +128,7 @@ window.VTM_WORLD_POWERS=(()=>{
     }
    }
    if(rule.mode==="cover"){
-    M.reward(g,"cobertura",1);exposure=-Math.min(10,5+(g.character.disciplines[name]||1));
+    M.reward(g,"cobertura",1);exposure=0;
     if(ctx.kind==="district"&&nightMinutes(g)!==null){
      w.veil={night:g.clock.night,district:ctx.id,until:nightMinutes(g)+12+2*Math.min(5,g.character.disciplines[name]||1)};
     }
