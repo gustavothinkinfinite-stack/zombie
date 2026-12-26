@@ -3,9 +3,9 @@
  * No hidden NPC/case state; no per-frame canvas allocation or random texture.
  */
 window.VTM_NOIR_ATMOSPHERE=(()=>{
- const colors={passy:["218,185,145",.08],stjuly:["190,88,137",.09],elysee:["221,198,153",.07],hemeroteca:["206,159,111",.08],bastilla:["216,126,89",.09],saintdenis:["145,177,201",.07],policia:["131,174,207",.08],tuneles:["90,159,142",.09],Toreador:["211,137,111",.06],"case-apartment":["147,174,203",.06],"case-garage":["124,169,194",.06],"case-hideout":["150,177,201",.07]};
+ const colors={paris:["113,146,168",.035],passy:["218,185,145",.08],stjuly:["190,88,137",.09],elysee:["221,198,153",.07],hemeroteca:["206,159,111",.08],bastilla:["216,126,89",.09],saintdenis:["145,177,201",.07],policia:["131,174,207",.08],tuneles:["90,159,142",.09],Toreador:["211,137,111",.06],"case-apartment":["147,174,203",.06],"case-garage":["124,169,194",.06],"case-hideout":["150,177,201",.07]};
  const fixed=new Map(),circle=(c,x,y,r,rgb,strength)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"rgba("+rgb+","+strength+")");g.addColorStop(1,"rgba("+rgb+",0)");c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
- const locations=(g)=>{if(g.scene==="district")return [[28,114,32],[449,114,32],[186,132,32],[292,182,40],[240,115,40]];
+ const locations=(g)=>{if(g.scene==="paris")return [[103,181,38],[238,181,42],[376,181,38]];if(g.scene==="district")return [[28,114,32],[449,114,32],[186,132,32],[292,182,40],[240,115,40]];
   if(g.scene==="house")return [[58,142,57],[364,138,50],[240,86,41]];
   if(g.scene==="study")return [[132,113,55],[220,198,43],[344,120,45]];
   if(g.scene==="quarters")return [[240,79,65],[420,111,47]];
@@ -14,7 +14,7 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
   if(g.scene==="case-garage")return [[35,44,48],[240,43,60],[405,83,48]];
   if(g.scene==="case-hideout")return [[125,62,52],[240,70,60],[420,68,49],[195,196,32]];
   return [[240,95,68]];};
- function key(g){return g.scene==="district"?g.district:g.scene==="venue"?g.venue:g.scene.startsWith("case-")?g.scene:g.character?.clan||"Toreador";}
+ function key(g){return g.scene==="paris"?"paris":g.scene==="district"?g.district:g.scene==="venue"?g.venue:g.scene.startsWith("case-")?g.scene:g.character?.clan||"Toreador";}
  function layer(g){
   const id=g.scene+":"+key(g);if(fixed.has(id))return fixed.get(id);
   if(typeof document==="undefined"||!document.createElement)return null;
@@ -25,7 +25,7 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
   const edge=c.createRadialGradient(240,150,115,240,150,285);edge.addColorStop(0,"rgba(6,9,15,0)");edge.addColorStop(1,"rgba(6,9,15,.24)");c.fillStyle=edge;c.fillRect(0,0,480,300);
   fixed.set(id,cv);return cv;
  }
- function rain(c,time){
+ function rain(c,time,atlas=false){
   // Two batched paths. Far mist/rain and nearby longer streaks, no strobe.
   for(let layer=0;layer<2;layer++){
    c.beginPath();const n=layer?16:30;const v=layer?84:55;
@@ -34,12 +34,12 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
   }
   // A few reflection rings only in the two broad streets.
   c.lineWidth=.45;c.strokeStyle="rgba(192,203,212,.16)";
-  for(let i=0;i<6;i++){const phase=(time*.55+i*.193)%1,x=35+(i*83)%420,y=135+(i*31)%44;c.beginPath();c.ellipse(x,y,phase*5+.25,phase*1.5+.15,0,0,Math.PI*2);c.stroke();}
+  for(let i=0;i<6;i++){const phase=(time*.55+i*.193)%1,x=35+(i*83)%420,y=atlas?180+(i*17)%24:135+(i*31)%44;c.beginPath();c.ellipse(x,y,phase*5+.25,phase*1.5+.15,0,0,Math.PI*2);c.stroke();}
  }
  function draw(c,g,time,enabled=true){
   if(!enabled||!g?.scene||!c?.createRadialGradient||!c.ellipse)return false;
   c.save();const cv=layer(g),strength=.86+.07*Math.sin(time*.77);if(cv){c.globalAlpha=strength;c.drawImage(cv,0,0,480,300);c.globalAlpha=1;}
-  if(g.scene==="district")rain(c,time);
+  if(g.scene==="district"||g.scene==="paris"){rain(c,time,g.scene==="paris");if(g.scene==="paris"){c.beginPath();for(let i=0;i<12;i++){const x=15+(i*37)%450,y=179+(i*13)%29;if([102,238,376].some(v=>Math.abs(x-v)<16))continue;const wobble=.6*Math.sin(time*.7+i);c.moveTo(x+wobble,y);c.lineTo(x+4+i%4+wobble,y);}c.strokeStyle="rgba(163,207,221,.13)";c.lineWidth=.4;c.stroke();}}
   else{const points=locations(g);for(let i=0;i<points.length;i++){const [x,y,r]=points[i];const [rgb]=colors[key(g)]||["209,181,148"];circle(c,x,y,r*.58,rgb,.014+.008*Math.sin(time*.65+i*1.8));}}
   c.restore();return true;
  }

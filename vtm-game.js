@@ -524,7 +524,7 @@
   if(!game)return;
   // La salida flotante sólo existe visualmente en barrios; se esconde en
   // interiores y en el mapa general. Nunca mueve ni guarda al personaje.
-  $("stageMapExit").classList.toggle("hidden",game.scene!=="district");
+  $("stageMapExit").classList.toggle("hidden",game.scene!=="district");$("stageDestinations")?.classList.toggle("hidden",game.scene!=="paris");
   // Detectar sospechas nuevas incluso cuando otro subsistema modifica directamente la exposición.
   const inquiry=COURT.exposureReview(game);
   if(inquiry)log("La corte abre una comprobación preliminar por rumores sobre la Mascarada.");
@@ -2064,7 +2064,7 @@
  }
  function drawParis(){
   if(G){
-    G.drawCity(g,game,D,N,visualTime);
+    G.drawCity(g,game,D,N,visualTime,{target:walkTarget,route:walkRoute,compact:!!canvas.clientWidth&&canvas.clientWidth<450});
     // En el plano ilustrado, los taxis del atlas anterior cruzaban edificios y ríos.
     // Los rincones investigables siguen activos; sólo se omite tráfico decorativo.
     if(B)B.landmarkMarkers(g,game,visualTime,effectsEnabled);
@@ -2166,10 +2166,12 @@
   if(typeof g.setTransform==="function"){
    g.setTransform(canvas.width/480,0,0,canvas.height/300,0,0);
   }
+  const visualReady=game.scene==="paris"?window.VTM_NOIR_CITY_MAP?.status()==="ready":game.scene==="district"?window.VTM_NOIR_BACKPLATE?.status(game.district)==="ready":game.scene==="venue"?window.VTM_NOIR_INTERIORS?.status("venue:"+game.venue)==="ready":["house","study","quarters"].includes(game.scene)?window.VTM_NOIR_INTERIORS?.status(game.character.clan+":"+game.scene)==="ready":!!CI?.byId(game.scene)&&window.VTM_NOIR_INTERIORS?.status(game.scene)==="ready";
+  window.VTM_NOIR_TRANSITIONS?.begin(canvas,game,visualTime,effectsEnabled,visualReady);
   canvas.classList.toggle("map-illustrated",game.scene==="paris");
   g.imageSmoothingEnabled=game.scene==="paris";
   if(["house","study","quarters"].includes(game.scene))drawHouse();else if(game.scene==="venue")drawVenue();else if(game.scene==="sidevenue")drawShop();else if(game.scene==="district")drawDistrict();else if(CI?.byId(game.scene))drawCaseInterior();else{drawParis();if(!G&&effectsEnabled)rainOverlay();}
-  const noirScene=game.scene==="district"?window.VTM_NOIR_BACKPLATE?.status(game.district)==="ready":(["house","study","quarters","venue"].includes(game.scene)||CI?.byId(game.scene))&&window.VTM_NOIR_INTERIORS?.active();
+  const noirScene=game.scene==="paris"?window.VTM_NOIR_CITY_MAP?.active():game.scene==="district"?window.VTM_NOIR_BACKPLATE?.status(game.district)==="ready":(["house","study","quarters","venue"].includes(game.scene)||CI?.byId(game.scene))&&window.VTM_NOIR_INTERIORS?.active();
   if(G&&effectsEnabled){const handled=noirScene&&window.VTM_NOIR_ATMOSPHERE?.draw(g,game,visualTime,true);if(!handled)G.effects(g,(game.scene==="paris"||game.scene==="district")?"paris":"interior",visualTime,game.scene==="venue"?game.venue:game.character.clan,game.scene);}
   if(G&&effectsEnabled&&visualTime<embraceFxUntil)G.transformation(g,game.x,game.y,visualTime,embraceFxUntil-visualTime,game.character.clan);
 
@@ -2177,6 +2179,7 @@
   // Legacy decoration is omitted over the original pictorial art. Exposure comes only from game state.
   if(noirScene)window.VTM_NOIR_TENSION?.draw(g,game,visualTime,effectsEnabled);
   else{pixel(0,0,480,3,"#b69581");pixel(0,297,480,3,"#b69581");}
+  window.VTM_NOIR_TRANSITIONS?.end(g,visualTime,effectsEnabled);
   if(dialogOpen){pixel(0,0,480,300,"#15101b25");}
  }
 
@@ -2582,6 +2585,15 @@
   $("dialogClose").addEventListener("click",closeDialog);
   $("characterBtn").addEventListener("click",sheetModal);
   $("districtMapBtn").addEventListener("click",()=>{if(game?.scene==="district")leaveDistrict();});
+  $("stageDestinations")?.addEventListener("click",()=>{
+   if(!game||game.scene!=="paris"||overlayOpen()||game.combat?.active)return;
+   const go=(x,y)=>{if(game.scene!=="paris"||game.combat?.active)return;stopWalking();walkTarget={x:clamp(x,12,469),y:clamp(y,25,285)};walkRoute=[];};
+   askMenu("Destinos de París","Marcá el lugar hacia el que querés caminar. El trayecto se realiza en el mapa, sin teletransportarte.",[
+    {label:"Volver a la residencia",action:()=>go(46,269)},
+    ...D.locations.map(l=>({label:l.name,action:()=>go((l.x+l.w/2)/2.1,(l.y+l.h/2)/2)})),
+    {label:"Cancelar",action:()=>{}}
+   ],"MAPA NOCTURNO");
+  });
   $("stageMapExit").addEventListener("click",()=>{
    if(game?.scene!=="district"||overlayOpen()||game.combat?.active)return;
    leaveDistrict(); // La misma salida ya existente: tiempo, guardado y escena.
