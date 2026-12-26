@@ -117,7 +117,10 @@ window.VTM_TACTICS=(()=>{
   m.guard=clamp(Number(m.guard)||0,0,4);
   m.battleSpeed=clamp(Number(m.battleSpeed)||0,0,6);
   m.claws=!!m.claws;
-  g.mechanics=m;return g.combat;
+  g.mechanics=m;
+  // Sólo estos estados nuevos se depuran; las intenciones legacy no se reescriben.
+  if(active?.powerIntents)for(const key of ["beastRestraint","sensoryDistraction"]){if(Object.prototype.hasOwnProperty.call(active.powerIntents,key)&&!specialRemaining(g,key))delete active.powerIntents[key];}
+  return g.combat;
  }
  function wounds(g){
   const hp=init(g)&&g.mechanics.health;
@@ -129,6 +132,8 @@ window.VTM_TACTICS=(()=>{
    " · letal "+m.damage.letal+" · agravado "+m.damage.agravado+
    (g.embraced?" · Sangre "+m.blood+"/10":"")+
    (g.combat.active?" · enemigo "+g.combat.active.enemy.health+"/"+g.combat.active.enemy.max:"")+
+   (specialRemaining(g,"beastRestraint")?" · Bestia contenida: "+specialRemaining(g,"beastRestraint")+" ataques especiales pendientes":"")+
+   (specialRemaining(g,"sensoryDistraction")?" · percepción perturbada: una evasión especial pendiente":"")+
    (EQ?" · "+EQ.summary(g):"");
  }
  function deal(g,damage,type){
@@ -223,7 +228,10 @@ window.VTM_TACTICS=(()=>{
    const dmg=dice(choice==="disparo"?(weapon?.bonus||3)+1+Math.max(0,p.net-1):rank(g,"Fuerza")+Math.max(0,p.net-1)+extra,6,rng);
    const potency=g.embraced&&choice!=="disparo"?power(g,"Potencia"):0;
    const raw=Math.max(0,dmg.net+potency);
-   if(e.style==="evasivo"&&e.health<=Math.ceil(e.max/2)&&dice(e.dex+2,7,rng).net>=p.net){log.push("El adversario esquivó el ataque.");return;}
+   if(e.style==="evasivo"&&e.health<=Math.ceil(e.max/2)){
+    if(consumeSpecial(g,"sensoryDistraction"))log.push("La percepción sobrenaturalmente perturbada anuló la evasión adicional de este intercambio. La absorción normal sigue vigente.");
+    else if(dice(e.dex+2,7,rng).net>=p.net){log.push("El adversario esquivó el ataque.");return;}
+   }
    const armor=type==="agravado"?0:e.stamina+(e.armor||0);
    const absorbed=dice(armor,6,rng);
    const net=Math.max(0,raw-absorbed.net);
@@ -241,7 +249,9 @@ window.VTM_TACTICS=(()=>{
    if(e.skipAttack){e.skipAttack=false;log.push("El adversario pierde su acción por un poder sobrenatural.");return;}
    if(ADV?.enemyMove(g,e,log))return;
    const anticipated=takeIntent(g,"readDefense");if(anticipated)log.push("Anticipación del ataque: −"+anticipated+" dado del adversario, consumida.");
-   const attack=dice(Math.max(1,e.dex+e.skill+(e.style==="agresivo"&&e.health<=3?1:0)-(ADV?.incoming(g,choice)||0)-anticipated),6,rng);outcome.enemyRoll=attack;
+   const aggressive=e.style==="agresivo"&&e.health<=3,restrained=aggressive&&consumeSpecial(g,"beastRestraint");
+   if(restrained)log.push("La Bestia contenida no concede su dado de agresión adicional; el adversario realiza su ataque normal.");
+   const attack=dice(Math.max(1,e.dex+e.skill+(aggressive&&!restrained?1:0)-(ADV?.incoming(g,choice)||0)-anticipated),6,rng);outcome.enemyRoll=attack;
    if(e.style==="armado"&&e.ammo>0){e.ammo--;log.push("El custodio disparó ("+e.ammo+" cartuchos restantes).");}
    else if(e.style==="armado"&&e.ammo<=0){e.damage="contundente";log.push("El custodio agotó su munición y combate a golpes.");}
    if(!attack.success){log.push("El adversario falló su ataque.");return;}
@@ -330,14 +340,45 @@ window.VTM_TACTICS=(()=>{
  }
  function takeIntent(g,key){const n=intent(g,key),pending=g.combat.active?.powerIntents;if(pending&&Object.prototype.hasOwnProperty.call(pending,key))delete pending[key];return n;}
  function retreatIntent(g){return Math.max(intent(g,"retreat2"),intent(g,"retreat4"));}
- function powerDescription(name,index,description){
+ // Los dos contextos representan efectos concretos de este combate ficticio.
+ const SPECIAL=Object.freeze({beastRestraint:{discipline:"Animalismo",rank:3,place:"bapthiste",max:2},sensoryDistraction:{discipline:"Dementación",rank:2,place:"bastilla",max:1}});
+ function specialTarget(g,key){
+  const spec=SPECIAL[key],f=g?.combat?.active,e=f?.enemy;
+  if(!spec||!activeEnemy(g)||f.place!==spec.place||e.name!==ENEMIES[spec.place]?.name||!Number.isFinite(e.max)||e.health>e.max)return false;
+  return key==="beastRestraint"?e.style==="agresivo"&&e.health<=3:e.style==="evasivo"&&Number.isFinite(e.max)&&e.health<=Math.ceil(e.max/2);
+ }
+ function specialKey(g,name,index){
+  if(name==="Animalismo"&&index===2&&specialTarget(g,"beastRestraint"))return "beastRestraint";
+  if(name==="Dementación"&&index===1&&specialTarget(g,"sensoryDistraction"))return "sensoryDistraction";
+  return null;
+ }
+ function specialRemaining(g,key){
+  const spec=SPECIAL[key],f=g?.combat?.active,v=f?.powerIntents?.[key];
+  return spec&&specialTarget(g,key)&&known(g,spec.discipline)&&power(g,spec.discipline)>=spec.rank&&
+   Number.isInteger(v?.remaining)&&v.remaining>=1&&v.remaining<=spec.max&&v?.night===g.clock?.night&&v.encounter===f.encounterId&&v.place===spec.place?v.remaining:0;
+ }
+ function markSpecial(g,key){
+  markIntent(g,key);const f=g.combat.active;f.powerIntents[key].remaining=SPECIAL[key].max;f.powerIntents[key].place=f.place;
+ }
+ function consumeSpecial(g,key){
+  const remaining=specialRemaining(g,key);if(!remaining)return false;
+  const state=g.combat.active.powerIntents[key];if(remaining===1)delete g.combat.active.powerIntents[key];else state.remaining=remaining-1;
+  return true;
+ }
+ function powerDescription(g,name,index,description){
   if(name==="Auspex"&&index===1)return "Una lectura enfrentada te prepara para el próximo ataque de este encuentro (+1 dado); no revela identidad ni prueba.";
   if(name==="Auspex"&&index===3)return "Una lectura enfrentada permite anticipar el próximo ataque del adversario (−1 dado en ese ataque); no extrae secretos.";
   if(name==="Ofuscación"&&(index===1||index===3))return "Preparás una retirada sobrenatural de este encuentro: +"+(index===1?1:2)+" dado(s) en el próximo intento de retirada. No borra exposición ni garantiza el resultado.";
   if(name==="Dominación"&&index===4)return "En esta adaptación de combate sólo interrumpe la próxima acción de un adversario que no resista. No representa posesión de su cuerpo.";
   if(name==="Dominación"&&index===3)return "En combate se limita a una interrupción resistida. No crea obediencia permanente ni modifica relaciones.";
   if(name==="Protean"&&index===3)return "En este encuentro se representa como una manifestación parcial de garras; no hay transformación corporal independiente.";
-  if(name==="Animalismo"&&[2,4].includes(index))return "Una intervención enfrentada puede interrumpir la próxima acción del adversario; no transfiere la Bestia ni altera un estado permanente.";
+  if(name==="Animalismo"&&index===2)return specialKey(g,name,index)?
+   "Contra el adversario de esta escena, una intervención enfrentada elimina el dado de agresión adicional en sus próximas dos tiradas de ataque. No cancela su acción ni altera tu Bestia.":
+   "Sólo disponible cuando un adversario ficticio confirmado manifiesta su agresión especial de Bestia. No actúa sobre mortales ni desconocidos y no transfiere la Bestia.";
+  if(name==="Animalismo"&&index===4)return "Una intervención enfrentada puede interrumpir la próxima acción del adversario; no transfiere la Bestia ni altera un estado permanente.";
+  if(name==="Dementación"&&index===1)return specialKey(g,name,index)?
+   "Contra este adversario evasivo, una intervención enfrentada anula una sola evasión adicional tras un ataque exitoso. No garantiza el impacto ni elimina la absorción.":
+   "Requiere al adversario de esta escena con su evasión especial activa. No provoca una interrupción genérica ni altera una mente de forma permanente.";
   if(name==="Dementación"&&index>=3)return "Provoca una interrupción enfrentada del adversario presente. No crea un episodio persistente ni influencia fuera del encuentro.";
   if(name==="Taumaturgia"&&[1,4].includes(index))return "Manifestación enfrentada que puede interrumpir al adversario presente; no extrae Vitae ni modifica su reserva.";
   if(name==="Taumaturgia"&&index===2)return "Concentración personal: 1 Vitae, 8 minutos en el refugio o una zona de trabajo. Potencia dos tiradas compatibles, sin producir una prueba ni borrar exposición.";
@@ -356,9 +397,15 @@ window.VTM_TACTICS=(()=>{
   if(name==="Dominación"&&index===2)return "Necesitás un testigo concreto y una escena de memoria; no se genera cobertura sin ese contexto.";
   if(name==="Protean"&&[2,4].includes(index))return index===2?"Requiere un terreno y reposo apropiados; todavía no hay transición de Fusión en esta escena.":"Todavía no hay una transición de Forma de Niebla en esta escena.";
   if(!activeEnemy(g))return "Necesitás un adversario activo en combate. Para conversaciones y escenarios, usá las acciones contextuales disponibles.";
+  if(name==="Animalismo"&&index===2&&!specialKey(g,name,index))return "El adversario de esta escena no presenta la agresión especial de Bestia requerida.";
+  if(name==="Dementación"&&index===1&&!specialKey(g,name,index))return "No hay una evasión especial activa de un adversario elegible."
   if(name==="Ofuscación"&&[1,3].includes(index)&&retreatIntent(g))return "Ya preparaste una retirada sobrenatural en este encuentro.";
   if(name==="Auspex"&&index===1&&intent(g,"readAttack")||name==="Auspex"&&index===3&&intent(g,"readDefense"))return "La lectura anterior sigue preparada para este encuentro.";
   if(name==="Taumaturgia"&&index===3&&fight?.enemy?.vitaeTransferUsed)return "Este objetivo ya fue afectado por una transferencia de Vitae.";
+  const special=specialKey(g,name,index),beast=specialRemaining(g,"beastRestraint"),distraction=specialRemaining(g,"sensoryDistraction");
+  const interrupts=["calm","social","terror","command"].includes(effect)||name==="Taumaturgia"&&index===3;
+  if(special&&(fight.enemy.skipAttack||beast||distraction||special==="beastRestraint"&&intent(g,"readDefense")||special==="sensoryDistraction"&&intent(g,"readAttack")))return "Ya hay un efecto incompatible preparado para este encuentro. Resolvé primero el intercambio correspondiente.";
+  if(!special&&((beast||distraction)&&interrupts||beast&&name==="Auspex"&&index===3||distraction&&name==="Auspex"&&index===1))return "La intervención especial pendiente no se acumula con otra interrupción o lectura de la misma acción.";
   return null;
  }
  function catalog(g,name){
@@ -375,7 +422,7 @@ window.VTM_TACTICS=(()=>{
       used:!!g.mechanics?.powerHistory?.[k]}];
   }
   return POWERS[name].slice(0,Math.min(5,power(g,name))).map(([label,effect,cost,description],i)=>({
-   name,level:i+1,label,effect,cost,description:powerDescription(name,i,description),minutes:name==="Taumaturgia"&&i===2?8:null,invocation:effect==="invocation"?invocationContext(g):null,
+   name,level:i+1,label,effect,cost,description:powerDescription(g,name,i,description),minutes:name==="Taumaturgia"&&i===2?8:null,invocation:effect==="invocation"?invocationContext(g):null,
    available:g.mechanics.health>0&&(g.mechanics?.blood||0)>=cost&&!powerContextReason(g,name,i),
    reason:g.mechanics.health<=0?"Estás incapacitado.":powerContextReason(g,name,i),
    used:!!g.mechanics?.powerHistory?.[g.clock.night+"|"+name+"|"+(i+1)]
@@ -428,7 +475,8 @@ window.VTM_TACTICS=(()=>{
     changed:{},resisted:true,opposed};
   }
   const magnitude=index+1,risk=(name==="Taumaturgia"&&index>=3?8:effect==="terror"?6:0);
-  let message=powerDescription(name,index,description),changed={};
+  const special=specialKey(g,name,index);
+  let message=powerDescription(g,name,index,description),changed={};
   const addToken=(kind,n=1)=>{m.tokens=m.tokens||{};m.tokens[kind]=clamp((m.tokens[kind]||0)+n,0,3);};
   if(effect==="claws"){m.claws=true;changed.claws=true;}
   if(name==="Ofuscación"&&[1,3].includes(index)){
@@ -451,8 +499,11 @@ window.VTM_TACTICS=(()=>{
    message="La resistencia adversaria cede: recuperás "+restored+" puntos de Vitae y el adversario pierde su próxima acción. La transferencia no puede repetirse sobre este objetivo.";
   }
   if(effect==="command"&&fight){fight.enemy.skipAttack=true;changed.command=true;}
-  if(effect==="social"&&fight){fight.enemy.skipAttack=true;changed.social=true;}
-  if(effect==="calm"&&fight){fight.enemy.skipAttack=true;changed.calm=true;}
+  if(special){markSpecial(g,special);changed[special]=SPECIAL[special].max;}
+  else{
+   if(effect==="social"&&fight){fight.enemy.skipAttack=true;changed.social=true;}
+   if(effect==="calm"&&fight){fight.enemy.skipAttack=true;changed.calm=true;}
+  }
   if(effect==="terror"&&fight){fight.enemy.skipAttack=true;changed.terror=true;}
   return {name,label,level:magnitude,cost,effect,risk,minutes:name==="Taumaturgia"&&index===2?8:null,description:message,changed,opposed};
  }
