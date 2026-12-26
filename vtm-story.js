@@ -108,11 +108,75 @@ window.VTM_STORY=(()=>{
   g.character.humanity=clamp(Number.isFinite(g.character.humanity)?g.character.humanity:7,0,10);
   return g.story;
  }
+ // Migración de progreso v1: conserva datos observados, no deduce pruebas ni recompensa.
+ function migrateProgress(g,data=window.VTM_DATA,content=window.VTM_CONTENT){
+  if(!g?.character||!data)return g;
+  const record=x=>x&&typeof x==="object"&&!Array.isArray(x);
+  const c=g.character;
+  for(const [name,defs,base] of [["attr",Object.values(data.attributes||{}).flat(),1],["skills",Object.values(data.abilities||{}).flat(),0],["backgrounds",data.backgrounds||[],0],["virtues",data.virtues||[],1]]){
+   if(!record(c[name]))c[name]={};
+   for(const key of defs)if(!Number.isInteger(c[name][key])||c[name][key]<base)c[name][key]=base;
+  }
+  if(!record(c.disciplines))c.disciplines={};
+  for(const [name,rank] of Object.entries(c.disciplines))if(!Number.isInteger(rank)||rank<0){if(!record(g.progressMigration))g.progressMigration={};if(!record(g.progressMigration.invalidDisciplines))g.progressMigration.invalidDisciplines={};g.progressMigration.invalidDisciplines[name]=rank;delete c.disciplines[name];}
+  if(!Number.isFinite(c.willpower)||c.willpower<1)c.willpower=Math.max(1,c.virtues.Coraje||1);
+  if(!Number.isFinite(c.humanity))c.humanity=7;
+  if(typeof c.name!=="string"||!c.name.trim())c.name="Protagonista";
+  for(const [name,value] of [["concept","Investigador"],["nature","Superviviente"],["demeanor","Protector"]])if(typeof c[name]!=="string"||!c[name])c[name]=value;
+  if(!record(g.relations))g.relations={};if(!Number.isFinite(g.relations.dupont))g.relations.dupont=0;
+  if(!record(g.clock))g.clock={night:1,minutes:1215};
+  g.clock.night=Math.max(1,Math.floor(Number.isFinite(Number(g.clock.night))?Number(g.clock.night):1));
+  g.clock.minutes=clamp(Math.floor(Number.isFinite(Number(g.clock.minutes))?Number(g.clock.minutes):1215),0,1439);
+  g.history=Array.isArray(g.history)?g.history.filter(x=>typeof x==="string").slice(0,35):[];
+  g.questIndex=Math.max(0,Math.floor(Number.isFinite(Number(g.questIndex))?Number(g.questIndex):0));g.appreciation=clamp(Number(g.appreciation)||0,0,100);
+  if(!record(g.arc))g.arc={clues:[],outcome:null,visited:[]};
+  const arc=g.arc,valid=new Set(Object.keys(content?.investigation?.sources||{}));
+  const old=Array.isArray(arc.clues)?arc.clues:[];
+  if(valid.size){
+   const unknown=old.filter(id=>typeof id==="string"&&!valid.has(id));
+   if(unknown.length)arc.legacyClues=[...new Set([...(Array.isArray(arc.legacyClues)?arc.legacyClues:[]),...unknown])];
+   arc.clues=[...new Set(old.filter(id=>valid.has(id)))];
+  }else arc.clues=[...new Set(old.filter(id=>typeof id==="string"))];
+  arc.visited=Array.isArray(arc.visited)?arc.visited:[];
+  if(!record(arc.findings))arc.findings={};
+  const quests=new Map((data.quests||[]).map(q=>[q.id,q]));
+  const remember=(key,value)=>{if(!record(g.progressMigration))g.progressMigration={};if(g.progressMigration[key]===undefined)g.progressMigration[key]=value;};
+  if(g.activeQuest!==null&&g.activeQuest!==undefined&&!quests.has(g.activeQuest)){remember("unknownQuest",g.activeQuest);g.activeQuest=null;}
+  if(g.activeQuest===undefined&&record(g.readyReport)&&quests.has(g.readyReport.id))g.activeQuest=g.readyReport.id;
+  if(g.activeQuest===null&&g.questIndex===0&&g.readyReport?.id==="archivos"&&record(arc.outcome)&&!g.economy?.rewards?.["main:0:archivos"])g.activeQuest="archivos";
+  if(g.activeQuest===undefined)g.activeQuest=null;
+  if(record(g.readyReport)&&(!quests.has(g.readyReport.id)||g.readyReport.id!==g.activeQuest)){
+   remember("detachedReport",g.readyReport);g.readyReport=null;
+  }
+  if(!record(g.readyReport))g.readyReport=null;
+  if(g.readyReport){
+   const q=quests.get(g.readyReport.id),r=g.readyReport;
+   if(!Number.isFinite(r.praise))r.praise=typeof r.success==="boolean"?(r.success?q.praise:-q.penalty):0;
+   if(typeof r.detail!=="string")r.detail="El informe anterior está registrado, sin detalle adicional conservado.";
+  }
+  if(g.activeQuest==="archivos"&&!g.readyReport&&arc.outcome){
+   const outcome=arc.outcome,approach=record(outcome)?content?.investigation?.approaches?.[outcome.approach]:null;
+   const favors={persuade:[34,-14],steal:[39,-17],threaten:[24,-27]};
+   if(approach&&favors[outcome.approach]&&typeof outcome.success==="boolean"){
+    const dice=Array.isArray(outcome.dice)?outcome.dice.filter(Number.isFinite):[];
+    g.readyReport={id:"archivos",success:outcome.success,praise:favors[outcome.approach][outcome.success?0:1],
+     detail:typeof outcome.detail==="string"?outcome.detail:(outcome.success?approach.success:approach.failure),
+     dice,net:Number.isFinite(outcome.net)?outcome.net:null,
+     skill:approach.skill,attribute:approach.attr,difficulty:Number.isFinite(outcome.difficulty)?outcome.difficulty:null,legacyRestored:true};
+   }else{
+    // Una decisión antigua ilegible no autoriza adjudicar resultado ni aprecio.
+    remember("unresolvedDupontOutcome",arc.outcome);arc.outcome=null;
+   }
+  }
+  if(g.embraced){const learned=Object.values(c.disciplines).reduce((n,v)=>n+(Number.isInteger(v)&&v>=0?v:0),0);if(g.initialDisciplines?.status==="pending"&&learned>=3&&g.disciplineSpent>=3)g.initialDisciplines={status:"complete",clan:c.clan};else if(g.initialDisciplines?.status==="complete"&&learned<3)disciplineDraft(g);}
+  return g;
+ }
  const powerCost=path=>path.power?(Number.isInteger(path.powerCost)&&path.powerCost>=0?path.powerCost:path.power==="Taumaturgia"?2:1):0;
  function qualifications(g,path){
   if(path.min&&((g.character.skills?.[path.skill]||0)<path.min))return "Requiere "+path.skill+" "+path.min;
   if(path.background&&(g.character.backgrounds?.[path.background]||0)<path.minBackground)return "Requiere "+path.background+" "+path.minBackground;
-  if(path.power&&(!g.embraced||(g.character.disciplines?.[path.power]||0)<(path.minPower||1)))return "Requiere "+path.power+" y el Abrazo";
+  if(path.power&&(!g.embraced||g.initialDisciplines?.status==="pending"||(g.character.disciplines?.[path.power]||0)<(path.minPower||1)))return "Requiere "+path.power+" y el Abrazo";
+  if(path.power&&g.mechanics?.health===0)return "Estás incapacitado; necesitás recuperarte.";
   if(powerCost(path)>0&&(g.mechanics?.blood||0)<powerCost(path))return "Sangre insuficiente";
   return null;
  }
@@ -159,28 +223,30 @@ window.VTM_STORY=(()=>{
   const names=clanPowers(g),existing=g.character?.disciplines||{};
   if(!names.length)return null;
   const progress=g.initialDisciplines;
-  if(progress?.status==="complete")return null;
-  if(progress?.status!=="pending"&&Object.values(existing).reduce((n,v)=>n+(Number.isInteger(v)&&v>=0?v:0),0)>=3)return null;
+  const learned=Object.values(existing).reduce((n,v)=>n+(Number.isInteger(v)&&v>=0?v:0),0);
+  if(progress?.status==="complete"&&learned>=3)return null;
+  if(progress?.status!=="pending"&&learned>=3)return null;
+  if(progress?.status==="pending"&&learned>=3&&g.disciplineSpent>=3){g.initialDisciplines={status:"complete",clan:g.character.clan};return null;}
   if(!progress||progress.status!=="pending"){
    const draft={};let remaining=3;
    for(const name of names){const rank=Math.min(remaining,3,Math.max(0,Math.floor(Number(existing[name])||0)));if(rank)draft[name]=rank;remaining-=rank;}
-   g.initialDisciplines={status:"pending",draft};
+   g.initialDisciplines={status:"pending",draft,clan:g.character.clan};
   }
   const draft=g.initialDisciplines.draft&&typeof g.initialDisciplines.draft==="object"?g.initialDisciplines.draft:{};
   const clean={};let remaining=3;
   for(const name of names){const rank=Math.min(remaining,3,Math.max(0,Math.floor(Number(draft[name])||0)));if(rank)clean[name]=rank;remaining-=rank;}
-  g.initialDisciplines.draft=clean;
+  g.initialDisciplines.draft=clean;g.initialDisciplines.clan=g.character.clan;
   return g.initialDisciplines;
  }
  function initialDisciplinesPending(g){
   if(!g?.embraced)return false;
-  if(g.initialDisciplines?.status==="complete")return false;
-  return g.initialDisciplines?.status==="pending"||Object.values(g.character?.disciplines||{}).reduce((n,v)=>n+(Number.isInteger(v)&&v>=0?v:0),0)<3;
+  const learned=Object.values(g.character?.disciplines||{}).reduce((n,v)=>n+(Number.isInteger(v)&&v>=0?v:0),0);
+  if(g.initialDisciplines?.status==="complete")return learned<3;
+  return g.initialDisciplines?.status==="pending"||learned<3;
  }
  function beginInitialDisciplines(g){
-  if(!g?.embraced||g.initialDisciplines?.status==="complete")return false;
+  if(!g?.embraced||g.initialDisciplines?.status==="complete"&&!initialDisciplinesPending(g))return false;
   if(g.initialDisciplines?.status==="pending")return true;
-  g.initialDisciplines={status:"pending",draft:{}};
   return !!disciplineDraft(g);
  }
  function editInitialDiscipline(g,name,delta=1){
@@ -199,7 +265,7 @@ window.VTM_STORY=(()=>{
   // Preserve unrelated learned powers present in a legacy save; never
   // manufacture a new out-of-clan acquisition from an initial draft.
   g.character.disciplines={...Object.fromEntries(Object.entries(existing).filter(([name])=>!names.includes(name))),...state.draft};
-  g.disciplineSpent=3;g.initialDisciplines={status:"complete"};return true;
+  g.disciplineSpent=3;g.initialDisciplines={status:"complete",clan:g.character.clan};return true;
  }
  // Valida el total final de creación, incluso tras volver a un paso anterior.
  // Sólo actúa sobre la ficha nueva, no modifica partidas antiguas.
@@ -303,5 +369,5 @@ window.VTM_STORY=(()=>{
   if(!roll.success)g.mechanics.will=Math.max(0,g.mechanics.will-1);
   return {roll,afraid:!roll.success};
  }
- return {scenes,init,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
+ return {scenes,init,migrateProgress,qualifications,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
 })();

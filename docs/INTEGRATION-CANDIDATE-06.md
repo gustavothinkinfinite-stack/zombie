@@ -1,0 +1,3 @@
+# Candidato 06
+
+Base 77791a97186aad977f22c0babc4f253f113fea17; arte f1f9cb11014154fe97519b55300d248675cb7bc4; RPG 9038783f19e26389148ad572a2822ffac10d6d2a; técnica ff17028f017da0a8a1105fc6f0b1a381e9d4f270. HUD rail fuera del campo, 8 placas directas distintas 960×600 con fallback, controles C05 intactos. Mezcla hunks HUD con protección questTitle legacy y pausa EP; conserva draw de CITY/actores con lógica RPG. Nuevas pruebas importación V1 histórica, testigo causa independiente, layout rail y 8 imágenes directas + fallback bloqueada, presupuesto CPU4×/red1.6Mbps. No promoción a integración hasta Quality+Chromium verdes y aprobación; nunca main/Hostinger.

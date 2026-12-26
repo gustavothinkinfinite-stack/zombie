@@ -37,7 +37,7 @@ window.VTM_NOIR_ACTORS=(()=>{
    const a=o.appearance?window.VTM_APPEARANCE?.normalize?.(o.appearance)||o.appearance:null;
    let skin=valid(get(a,'skin')?.color||o.skin||o.npc?.skin,"#c5a08a");
    if(o.embraced)skin=shade(skin,o.clan==="Nosferatu"?.78:.93);
-   return {skin,hair:valid(get(a,'hair')?.color||o.hair||o.npc?.hair,"#29262b"),coat:valid(get(a,'coat')?.color||o.coat||o.npc?.color,"#45434b"),trim:valid(get(a,'coat')?.trim,"#887f76"),hairStyle:a?.hairstyle||"corto",detail:a?.detail||"ninguno",clan:o.clan,embraced:!!o.embraced};
+   return {skin,hair:valid(get(a,'hair')?.color||o.hair||o.npc?.hair,"#29262b"),coat:valid(get(a,'coat')?.color||o.coat||o.npc?.color,"#45434b"),trim:valid(get(a,'coat')?.trim,"#887f76"),hairStyle:a?.hairstyle||o.hairstyle||"corto",detail:a?.detail||o.detail||"ninguno",clan:o.clan,embraced:!!o.embraced};
  }
  function draw(c,x,y,o={}){
    if(!c?.ellipse||!c?.createLinearGradient||!c?.quadraticCurveTo)return false;
@@ -98,14 +98,30 @@ window.VTM_NOIR_ACTORS=(()=>{
    if(o.embraced&&l.detail!=="broche")oval(c,side?1.8:3.7,-5,.55,.55,clanAcc[l.clan]||"#b3a4a4");
    c.restore();return true;
  }
- function car(c,x,y,direction,color){
+ function car(c,x,y,direction,color,variant="sedan"){
   if(!c?.ellipse||!c?.createLinearGradient||!c?.quadraticCurveTo)return false;
   color=valid(color,"#4c5865");c.save();c.translate(x,y);c.scale(direction<0?-1:1,1);
-  oval(c,0,6,16,4,"#080c17a0");
-  path(c,[['M',-14,-4],['Q',-12,-7,0,-7],['Q',11,-7,15,-4],['L',15,4],['Q',11,7,0,7],['Q',-12,7,-14,4],['Z']],grad(c,-8,-7,9,7,shade(color,1.55),shade(color,.58)),"#1d222b",.7);
-  path(c,[['M',-6,-5],['L',5,-5],['L',9,-3],['L',9,3],['L',5,5],['L',-6,5],['L',-8,3],['L',-8,-3],['Z']],grad(c,-6,-5,8,6,"#748391","#202e40"),"#181d28",.6);
-  path(c,[['M',-4,-4],['L',4,-4],['L',4,4],['L',-4,4],['Z']],shade(color,1.08),"#535d66",.4);
-  for(const z of [-3,3]){oval(c,14,z,1.1,1.3,"#efce8c");oval(c,-13,z,.8,1.1,"#a25052");}
+  const L=variant==="compact"?12:variant==="van"?17:variant==="service"?17:variant==="limo"?18:15,W=variant==="van"||variant==="service"?8:variant==="compact"?6.4:7;
+  oval(c,0,W-.2,L+1,3.5,"#080c17a0");
+  path(c,[['M',-L,-W*.53],['Q',-L+1,-W,-L+6,-W],['L',L-5,-W],['Q',L,-W,L,-W*.48],['L',L,W*.48],['Q',L,W,L-5,W],['L',-L+5,W],['Q',-L,W,-L,W*.48],['Z']],grad(c,-L,-W,L,W,shade(color,1.53),shade(color,.55)),"#1c232b",.7);
+  if(variant==="van"){
+   path(c,[['M',-L+3,-W+1.4],['L',L-6,-W+1.4],['L',L-6,W-1.4],['L',-L+3,W-1.4],['Z']],grad(c,-9,-6,12,7,shade(color,1.22),shade(color,.75)),"#303a46",.55);
+   path(c,[['M',L-7,-W+1],['L',L-3,-W+2.5],['L',L-3,W-2.5],['L',L-7,W-1],['Z']],grad(c,7,-4,14,5,"#7893a1","#233244"),"#263648",.4);
+   line(c,-L+4,-W+3,-L+4,W-3,shade(color,.65),.6);
+  }else if(variant==="service"){
+   c.fillStyle="#222b32";c.fillRect(-L+2,-W+1.7,L-1,W*2-3.4);
+   for(let i=0;i<5;i++)line(c,-L+3+i*2.4,-W+2,-L+3+i*2.4,W-2,"#424b50",.4);
+   path(c,[['M',1,-W+1.4],['L',L-6,-W+1.4],['L',L-3,-W+3],['L',L-3,W-3],['L',L-6,W-1.4],['L',1,W-1.4],['Z']],grad(c,1,-5,11,6,shade(color,1.55),"#34495a"),"#26333c",.6);
+  }else{
+   const rear=variant==="limo"?-10:variant==="compact"?-5.5:-6,front=variant==="limo"?10:variant==="compact"?6.7:9;
+   path(c,[['M',rear,-W+2],['L',front-3,-W+2],['L',front,-3],['L',front,3],['L',front-3,W-2],['L',rear,W-2],['L',rear-2,3],['L',rear-2,-3],['Z']],grad(c,-7,-5,9,6,"#8397a2","#23374a"),"#192633",.55);
+   path(c,[['M',rear+1,-W+3],['L',front-4,-W+3],['L',front-4,W-3],['L',rear+1,W-3],['Z']],shade(color,1.13),"#535d66",.4);
+   if(variant==="taxi"){c.fillStyle="#d4bc7b";c.fillRect(-1.6,-2.6,3.2,5.2);line(c,-1.2,-1.5,1,-1.5,"#725a42",.5);}
+   if(variant==="limo")line(c,-2,-W+1,-2,W-1,shade(color,.68),.4);
+  }
+  for(const z of [-W*.48,W*.48]){oval(c,L-.9,z,1.25,1.15,"#e6cf99");oval(c,-L+.8,z,.8,1,"#ae5355");}
+  // Tyres and body seams create different silhouettes without changing vehicle lanes.
+  for(const X of [-L+4,L-4])for(const Z of [-W-.1,W+.1]){c.fillStyle="#161a20";c.fillRect(X-2,Z-.55,4,1.1);}
   c.restore();return true;
  }
  return Object.freeze({draw,car,version:"noir-actors-01"});

@@ -8,6 +8,7 @@ const window={VTM_COURT:{addCase:(g,tradition,source,evidence,description)=>{
  cases.push({tradition,source,evidence,description});
  g.court=g.court||{cases:[]};
  if(!g.court.cases.some(e=>e.source===source))g.court.cases.push({tradition,source,evidence,description});
+ return g.court.cases.find(e=>e.source===source);
 }}};
 vm.runInNewContext(fs.readFileSync(path.join(root,"vtm-city-consequences.js"),"utf8"),{window});
 const C=window.VTM_CITY_CONSEQUENCES;

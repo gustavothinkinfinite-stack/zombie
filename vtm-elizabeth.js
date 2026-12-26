@@ -188,7 +188,8 @@ window.VTM_ELIZABETH=(()=>{
   if(!interiorRoutes.includes(route)||(route.place?localPlace(g)!==route.place:g.scene!==route.room)||!route.spots.includes(spot)||g.combat?.active)return "La fuente no está aquí.";
   const reason=canAttempt(g,route.id);if(reason)return reason;
   if(route.actor&&!g.caseActors?.[route.actor]?.interviewed)return "Primero necesitás hablar con ese testigo.";
-  if(route.discipline&&(!g.embraced||(g.character?.disciplines?.[route.discipline]||0)<route.rank))return "No conocés el poder.";
+  if(route.discipline&&(!g.embraced||g.initialDisciplines?.status==="pending"||(g.character?.disciplines?.[route.discipline]||0)<route.rank))return "No conocés el poder.";
+  if(route.discipline&&g.mechanics?.health===0)return "Estás incapacitado; necesitás recuperarte.";
   if(route.cost&&(g.mechanics?.blood||0)<route.cost)return "No queda Vitae suficiente.";
   return null;
  }

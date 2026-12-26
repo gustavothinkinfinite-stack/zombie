@@ -165,7 +165,8 @@ window.VTM_CASE_ACTORS=(()=>{
   if(!def||!CHECKS[id]||!a||!(definitions[g.scene]||[]).some(x=>x.id===id)||!available(g,def)||g.combat?.active)return "El interlocutor no está disponible aquí.";
   if(a.interviewed||a.attemptNight===night)return "Ya quedó registrada esta conversación o el intento de esta noche.";
   if(method==="ordinary")return null;
-  if(method!=="presence"||!["madeleine","vasseur","watchman"].includes(id)||!g.embraced||(g.character?.disciplines?.Presencia||0)<1)return "No conocés esta posibilidad.";
+  if(method!=="presence"||!["madeleine","vasseur","watchman"].includes(id)||!g.embraced||g.initialDisciplines?.status==="pending"||(g.character?.disciplines?.Presencia||0)<1)return "No conocés esta posibilidad.";
+  if(g.mechanics?.health===0)return "Estás incapacitado; necesitás recuperarte.";
   if((g.mechanics?.blood||0)<1)return "No queda Vitae suficiente.";
   return null;
  }

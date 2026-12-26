@@ -74,9 +74,9 @@ window.VTM_COURT_UI=(()=>{
   if(!c.recognized)buttons.push({label:"Presentarte y solicitar reconocimiento",disabled:!!problem,action:()=>petition("present")});
   else{
    buttons.push({label:"Solicitar una licencia limitada de caza",disabled:!!problem,action:huntingPermit});
-   buttons.push({label:"Solicitar investigación discreta sobre documentos",disabled:!!problem,action:()=>petition("inquiry")});
+   buttons.push({label:c.research.authorized?"Investigación documental · autorización vigente":"Solicitar investigación discreta sobre documentos",disabled:!!problem||c.research.authorized,action:()=>petition("inquiry")});
    if(c.cases.some(x=>["warning","sanctioned"].includes(x.status)))
-    buttons.push({label:"Solicitar que se reconsidere una amonestación",disabled:!!C.canAudience(g,true),action:()=>petition("apology")});
+    buttons.push({label:"Solicitar reconsideración · "+(C.apologyTarget(g)?.description||"medida registrada"),disabled:!!C.canAudience(g,true),action:()=>petition("apology")});
   }
   buttons.push({label:"Consultar los requisitos y regresar",action:page});
   ask("Antes de la audiencia",
@@ -87,9 +87,8 @@ window.VTM_COURT_UI=(()=>{
  }
  function petition(type,place){
   const g=game(),r=C.PETITIONS[type];if(!r)return;
-  const legal=C.canAudience(g,type==="apology");
-  if(legal)return;
-  if(type!=="present"&&!C.init(g).recognized)return;
+  const legal=C.petitionReason(g,type,{place});
+  if(legal){ask("Petición no disponible",legal,[{label:"Regresar",action:petitions}],"PROTOCOLO");return;}
   if(type==="inquiry"&&C.init(g).research.fragments.length<2){
    ask("Requisitos de la petición","El príncipe pide al menos dos anomalías documentales contrastadas de diferentes lugares de París antes de aceptar una pesquisa formal.",
     [{label:"Regresar",action:petitions}],"SOLICITUD INCOMPLETA");return;
@@ -137,18 +136,19 @@ window.VTM_COURT_UI=(()=>{
   ];
   ask(C.TRADITIONS[record.tradition].name,
    record.description+"\n\nGrado de prueba inicial: "+record.evidence+"/3. Una cifra baja puede indicar únicamente que alguien hizo circular un rumor.\n\n"+
-   "El príncipe no dictará la pena máxima automáticamente: la declaración y los documentos pueden desmentir una acusación.",
+   "Descargo documental: "+C.documentSupport(g)+" referencias de apoyo. Testimonio local contrastado de esta causa: "+(window.VTM_CITY_CONSEQUENCES?.witnessSupport?.(g,record)||0)+" de apoyo. Ninguno reemplaza la prueba. Para archivar por descargo o testimonio se requieren "+(2+record.evidence)+" puntos de valoración (éxitos netos más respaldo aplicable). La reparación cuesta 35 € y no equivale a admitir culpabilidad.",
    actions,"TRÁMITE DISCIPLINARIO");
  }
  function hear(id,mode,attr,skill,difficulty){
   const g=game();let roll=null;
+  const reason=C.trialReason(g,id,mode);if(reason){ask("Defensa no disponible",reason,[{label:"Regresar",action:casebook}],"PROTOCOLO");return;}
   if(attr)roll=api.roll(attr,skill,difficulty);
   const result=C.trial(g,id,mode,roll);
   if(result.error)return;
   save("Audiencia disciplinaria: "+result.verdict+".",20);
   ask(result.verdict==="dismissed"?"Expediente archivado":result.verdict==="warning"?"Amonestación de la corte":"Censura política",
    result.description+"\n\nResolución: "+result.verdict+" · reputación Camarilla "+(result.delta>=0?"+":"")+result.delta+
-    (roll?"\nTirada ["+roll.dice.join(", ")+"] · "+roll.net+" éxitos netos.":"\nCosto de reparación: "+result.cost+" €.")+
+    (roll?"\nTirada ["+roll.dice.join(", ")+"] · "+roll.net+" éxitos netos"+(result.support?" +"+result.support+" respaldo aplicable":"")+".":"\nCosto de reparación: "+result.cost+" €.")+
     "\n\nLas medidas afectan tus relaciones y el reconocimiento de la corte. No son una condena automática por un rumor.",
    [{label:"Volver al registro",action:casebook}],"FALLO DE DUVALIER");
  }

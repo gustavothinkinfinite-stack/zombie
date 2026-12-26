@@ -46,12 +46,13 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
     await page.evaluate(()=>scrollTo(0,0));
     mobileFit=await page.evaluate(()=>{
      const section=id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height,visible:getComputedStyle(e).display!=="none"};};
-     return {viewport:{width:innerWidth,height:innerHeight},canvas:section("world"),touch:section("touchPanel"),
+     return {viewport:{width:innerWidth,height:innerHeight},canvas:section("world"),touch:section("touchPanel"),rail:document.querySelector(".stage-rail")?(()=>{const r=document.querySelector(".stage-rail").getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};})():null,mapExit:section("stageMapExit"),risk:document.getElementById("stageRiskValue")?.textContent||null,
       targets:[...document.querySelectorAll("#touchPanel button")].map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height})),toolbar:[...document.querySelectorAll(".game-buttons button")].map(e=>{const r=e.getBoundingClientRect();return {id:e.id,label:e.getAttribute("aria-label"),left:r.left,top:r.top,right:r.right,bottom:r.bottom,w:r.width,h:r.height};}),sceneHeading:(()=>{const e=document.getElementById("sceneTitle"),r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth};})()};
     });
     for(const k of ["canvas","touch"]){const r=mobileFit[k];assert.ok(r.visible&&r.left>=-3&&r.top>=-3&&r.right<=v.width+3&&r.bottom<=v.height+3,"Zona crítica fuera del viewport móvil: "+k+" "+JSON.stringify(mobileFit));}
     assert.ok(mobileFit.targets.every(t=>t.width>=44&&t.height>=44),"Controles táctiles menores de 44px");
     assert.equal(mobileFit.toolbar.length,8);for(const t of mobileFit.toolbar)assert.ok(t.label&&t.w>=44&&t.h>=44&&t.left>=-3&&t.right<=v.width+3&&t.top>=-3&&t.bottom<=v.height+3,"Toolbar recortada: "+JSON.stringify(t));
+    if(mobileFit.rail){const r=mobileFit.rail,c=mobileFit.canvas,t=mobileFit.touch;assert.ok(r.left>=-3&&r.top>=-3&&r.right<=v.width+3&&r.bottom<=v.height+3,"HUD rail escapes viewport");const overlap=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;assert.ok(!overlap(r,c)&&!overlap(r,t),"HUD rail overlaps field or touch controls");assert.ok(mobileFit.mapExit.visible&&mobileFit.mapExit.height>=44&&mobileFit.mapExit.width>=44,"Exit touch target inaccessible");assert.ok(mobileFit.risk&&/\d/.test(mobileFit.risk),"Risk not numerically visible");}
     assert.ok(mobileFit.sceneHeading.left>=-3&&mobileFit.sceneHeading.right<=v.width+3&&mobileFit.sceneHeading.scrollWidth<=mobileFit.sceneHeading.clientWidth+1,"Título de escena recortado");
    }
 
@@ -116,6 +117,8 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
     const pending=sessionStorage.getItem("__noir_probe_pending");
     if(pending){localStorage.setItem(saveKey,pending);sessionStorage.removeItem("__noir_probe_pending");}
    },key);
+   await page.addInitScript(()=>{const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage;window.__qaDistrictAssets={};proto.drawImage=function(source,...args){if(source?.src&&source.src.includes("/art-prototype/")){const name=source.src.split("/").at(-1);window.__qaDistrictAssets[name]={width:source.naturalWidth,height:source.naturalHeight,count:(window.__qaDistrictAssets[name]?.count||0)+1};}return draw.call(this,source,...args);};});
+   const finalPlate={passy:"passy-estates.webp",stjuly:"stjuly-nocturne.webp",elysee:"elysee-square.webp",hemeroteca:"hemeroteca-literary.webp",bastilla:"bastilla-courtyards.webp",saintdenis:"saintdenis-railyard.webp",policia:"policia-civic.webp",tuneles:"tuneles-waterworks.webp"};
    const art=[];
    const districts=await page.evaluate(()=>window.VTM_DISTRICTS.defs.map(x=>x.id));
    for(const id of districts){
@@ -130,6 +133,7 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
     const state=await page.waitForFunction(id=>{const s=window.VTM_NOIR_BACKPLATE?.status(id);return s&&s!=="loading"?s:false;},id,{timeout:12000}).then(x=>x.jsonValue());
     const expected=await page.evaluate(()=>!!window.VTM_NOIR_SCENES)||["stjuly","passy","bastilla","hemeroteca","policia"].includes(id);
     assert.ok(state==="ready"||(!expected&&state==="unavailable"),"Backplate inválida "+id+":"+state);
+    if(await page.evaluate(()=>!!document.querySelector(".stage-rail"))){const name=finalPlate[id];if(name)await page.waitForFunction(name=>{const a=window.__qaDistrictAssets[name];return a&&a.width===960&&a.height===600&&a.count>0;},name,{timeout:12000});}
     const entered=await read();assert.equal(entered.scene,"district");assert.equal(entered.district,id);
     assert.equal(await page.evaluate(()=>window.VTM_NOIR_BACKPLATE.active()),state==="ready");
     await page.locator("#manualSaveBtn").click();await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();
@@ -137,7 +141,14 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
     const restored=await read();assert.equal(restored.district,id);assert.deepEqual(restored.character.appearance,entered.character.appearance);
     await page.locator("#world").screenshot({path:"rework-district-"+id+".png"});
     await page.locator("#stageMapExit").click();assert.equal((await read()).scene,"paris");
-    art.push({id,actualEntry:true,backplate:state,appearancePersisted:true,exit:true});
+    art.push({id,actualEntry:true,backplate:state,appearancePersisted:true,exit:true,finalPlate:finalPlate[id]});
+   }
+   if(await page.evaluate(()=>!!document.querySelector(".stage-rail"))){
+    await page.route("**/passy-estates.webp",route=>route.abort());
+    await page.evaluate(key=>{const g=JSON.parse(localStorage.getItem(key)),loc=window.VTM_DATA.locations.find(x=>x.id==="passy");g.scene="paris";g.district=null;g.x=(loc.x+loc.w/2)/2.1;g.y=(loc.y+loc.h/2)/2;g.cityPos={x:g.x,y:g.y};sessionStorage.setItem("__noir_probe_pending",JSON.stringify(g));},key);
+    await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();await page.locator("#world").focus();await page.keyboard.press("e");await page.locator("#dialogOptions button").filter({hasText:"Explorar las calles de"}).click();
+    await page.waitForFunction(()=>window.__qaDistrictAssets["passy-backplate.webp"]?.count>0,null,{timeout:12000});assert.equal((await read()).district,"passy");
+    await page.locator("#stageMapExit").click();await page.unroute("**/passy-estates.webp");art.push({district:"passy",directAssetBlocked:true,legacyFallbackDrawn:true});
    }
    for(const [from,dir,to] of [["passy","east","stjuly"],["stjuly","west","passy"]]){
     await page.evaluate(({key,from,dir})=>{

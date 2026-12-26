@@ -178,7 +178,7 @@ window.VTM_TACTICS_UI=(()=>{
   options.push({label:"Regresar",action:powersMenu});
   detail("Disciplina: "+name,
    "Nivel adquirido: "+(game.character.disciplines[name]||0)+
-   ". Cada poder posee un efecto contextual y un límite de uso por noche.\n\n"+body(),options,"DISCIPLINAS");
+   ". "+(name==="Celeridad"?"Podés activarla una vez por turno de cada encuentro; sus acciones adicionales sólo se aplican a una acción física de ataque.":"Cada poder posee un efecto contextual y un límite de uso por noche.")+"\n\n"+body(),options,"DISCIPLINAS");
  }
  function cast(name,index){
   const game=g(),res=E.cast(game,name,index);

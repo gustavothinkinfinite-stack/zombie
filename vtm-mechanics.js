@@ -160,7 +160,7 @@ window.VTM_MECHANICS=(()=>{
  function powerResult(game,name){
   const m=init(game),level=game.character.disciplines?.[name]||0,p=POWERS[name];
   const cost=p?.cost||1;
-  if(!game.embraced||!level||!p||m.blood<cost||used(game,"power:"+name))return null;
+  if(!game.embraced||game.initialDisciplines?.status==="pending"||m.health<=0||!level||!p||m.blood<cost||used(game,"power:"+name))return null;
   mark(game,"power:"+name);m.blood-=cost;
   m.power={name,bonus:Math.min(3,level),charges:Math.max(1,level)};
   reward(game,p.reward,Math.min(2,level));

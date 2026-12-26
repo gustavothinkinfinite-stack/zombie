@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="style.css?v=sha256-e24f97612ac8">
 <link rel="stylesheet" href="visual-2.css?v=sha256-b9d0126f12df">
 <link rel="stylesheet" href="vtm-parker-dossier.css?v=sha256-2c3525a30ff0">
-<link rel="stylesheet" href="noir-rework.css?v=sha256-b606a57b834f">
+<link rel="stylesheet" href="noir-rework.css?v=sha256-c2cbb5a79321">
 <link rel="stylesheet" href="vtm-mobile-controls.css?v=sha256-14e56519d489">
 </head>
 <body>
@@ -40,9 +40,7 @@
  </div>
  <div class="game-layout">
   <section class="gamepane">
-   <div class="canvas-wrap">
-     <canvas id="world" tabindex="0" width="960" height="600" aria-label="Mapa ilustrado de Crónicas de París"></canvas>
-     <div class="stage-vignette" aria-hidden="true"></div>
+   <div class="stage-rail" aria-label="Estado y acciones de la escena">
      <div class="stage-status" aria-hidden="true">
        <div class="stage-identity"><span class="stage-character-mark">V</span><div><strong id="stageName">SUPERVIVIENTE</strong><small id="stageState">GHOUL · SIN CLAN</small></div></div>
        <div class="stage-clock"><span class="stage-moon" aria-hidden="true">☾</span><span id="stageClock">NOCHE 1 · 20:15</span></div>
@@ -53,8 +51,12 @@
      </button>
      <div class="stage-bottom">
        <div id="floatingHint">WASD para moverte · E para interactuar</div>
-       <div class="stage-threat" aria-label="Exposición de la Mascarada"><span>LA MASCARADA</span><div class="stage-threat-track"><i id="stageRiskBar"></i></div></div>
+       <div class="stage-threat" aria-label="Exposición de la Mascarada"><span>MASCARADA <b id="stageRiskValue">0</b></span><div class="stage-threat-track"><i id="stageRiskBar"></i></div></div>
      </div>
+   </div>
+   <div class="canvas-wrap">
+     <canvas id="world" tabindex="0" width="960" height="600" aria-label="Mapa ilustrado de Crónicas de París"></canvas>
+     <div class="stage-vignette" aria-hidden="true"></div>
      <div id="notice" class="notice hidden" role="status"></div>
    </div>
    <div class="controls"><span><kbd>WASD</kbd> Mover</span><span><kbd>E</kbd> Hablar / entrar</span><span><kbd>ESPACIO</kbd> Interactuar</span><span><kbd>C</kbd> Sigilo</span><span><kbd>SHIFT</kbd> Correr</span><span>También podés tocar sobre el mapa para caminar</span></div>
@@ -126,50 +128,50 @@
 <script src="vtm-arcs.js?v=sha256-862a3d5eaa13"></script>
 <script src="vtm-appearance.js?v=sha256-7ab6d0b181cc"></script>
 <script src="vtm-art-polish.js?v=sha256-dd82479aa8db"></script>
-<script src="vtm-noir-actors.js?v=sha256-739185ab8cba"></script>
+<script src="vtm-noir-actors.js?v=sha256-f28447f5b9d2"></script>
 <script src="vtm-noir-glyphs.js?v=sha256-f45fec77e1c9"></script>
 <script src="vtm-noir-character-art.js?v=sha256-c372dfe5161f"></script>
 <script src="vtm-noir-interiors.js?v=sha256-c72351d511cf"></script>
 <script src="vtm-graphics.js?v=sha256-8863d5e9a898"></script>
 <script src="vtm-physics.js?v=sha256-4b6f9d5b8034"></script>
-<script src="vtm-mechanics.js?v=sha256-6b6e754a8b25"></script>
+<script src="vtm-mechanics.js?v=sha256-ece119faff1e"></script>
 <script src="vtm-ambience.js?v=sha256-faf1df7b0cb2"></script>
 <script src="vtm-shops.js?v=sha256-66d02ca6575e"></script>
 <script src="vtm-contacts.js?v=sha256-b37d31f7db2b"></script>
-<script src="vtm-local-cases.js?v=sha256-24e9bb5ccefa"></script>
-<script src="vtm-noir-backplate.js?v=sha256-0a70d5c29dc5"></script>
+<script src="vtm-local-cases.js?v=sha256-9f11d0f127e7"></script>
+<script src="vtm-noir-backplate.js?v=sha256-b094fa08e798"></script>
 <script src="vtm-districts.js?v=sha256-95d71c3063ae"></script>
-<script src="vtm-story.js?v=sha256-38109dbe89bc"></script>
+<script src="vtm-story.js?v=sha256-117b747540e5"></script>
 <script src="vtm-story-ui.js?v=sha256-dd01abbd02ed"></script>
 <script src="vtm-equipment.js?v=sha256-a19762ae0e78"></script>
 <script src="vtm-advanced-tactics.js?v=sha256-9c181bfa2cd3"></script>
-<script src="vtm-tactics.js?v=sha256-95cc2af42c5b"></script>
-<script src="vtm-tactics-ui.js?v=sha256-5e61478bc413"></script>
+<script src="vtm-tactics.js?v=sha256-2e8fd3813246"></script>
+<script src="vtm-tactics-ui.js?v=sha256-494ffa3b8231"></script>
 <script src="vtm-economy.js?v=sha256-e4878ce2bc03"></script>
 <script src="vtm-economy-ui.js?v=sha256-b6bd32fee867"></script>
-<script src="vtm-world-powers.js?v=sha256-2762a6249824"></script>
+<script src="vtm-world-powers.js?v=sha256-16cefeb93d0e"></script>
 <script src="vtm-world-powers-ui.js?v=sha256-5e6f2f697717"></script>
 <script src="vtm-case-interiors.js?v=sha256-951f7591876c"></script>
 <script src="vtm-case-visuals.js?v=sha256-d5992c683489"></script>
-<script src="vtm-case-actors.js?v=sha256-cbd260e688d5"></script>
-<script src="vtm-city-life.js?v=sha256-29b3f2d9dccf"></script>
+<script src="vtm-case-actors.js?v=sha256-21954a1a02e5"></script>
+<script src="vtm-city-life.js?v=sha256-39bc3fc9c946"></script>
 <script src="vtm-reactive-city.js?v=sha256-263a2bbb0cdb"></script>
-<script src="vtm-reactive-districts.js?v=sha256-cdd77cef9f64"></script>
-<script src="vtm-elizabeth.js?v=sha256-e444b690c993"></script>
+<script src="vtm-reactive-districts.js?v=sha256-70577a1dfade"></script>
+<script src="vtm-elizabeth.js?v=sha256-e662a0f7c256"></script>
 <script src="vtm-save.js?v=sha256-973c652eb0ed"></script>
 <script src="vtm-politics.js?v=sha256-c6286602b958"></script>
 <script src="vtm-politics-ui.js?v=sha256-6c7d46bc02d3"></script>
-<script src="vtm-court.js?v=sha256-a1d9d98d7966"></script>
-<script src="vtm-court-ui.js?v=sha256-9a0d41f51e09"></script>
+<script src="vtm-court.js?v=sha256-2e45e678880c"></script>
+<script src="vtm-court-ui.js?v=sha256-0d70b41f3025"></script>
 <script src="vtm-vitae.js?v=sha256-579dc4d99cc5"></script>
 <script src="vtm-principado.js?v=sha256-b5a8631a3e6a"></script>
-<script src="vtm-conspiracy.js?v=sha256-b5b096d00b39"></script>
-<script src="vtm-city-consequences.js?v=sha256-cb6be4979962"></script>
+<script src="vtm-conspiracy.js?v=sha256-59f24c7323cb"></script>
+<script src="vtm-city-consequences.js?v=sha256-0aecdb32a95c"></script>
 <script src="vtm-stealth-chase.js?v=sha256-6a5559695b36"></script>
 <script src="vtm-parker-politics.js?v=sha256-e28f4d4c26c1"></script>
 <script src="vtm-parker-dossier.js?v=sha256-650bba28aabd"></script>
 <script src="vtm-hunters.js?v=sha256-0326c697b6e1"></script>
-<script src="vtm-hunters-case.js?v=sha256-83c372f9d5ef"></script>
+<script src="vtm-hunters-case.js?v=sha256-ae9968e3b510"></script>
 <script src="vtm-portable-save.js?v=sha256-74f354f6559a"></script>
 <script src="vtm-portable-ui.js?v=sha256-fe6d19456f35"></script>
 <script src="vtm-noir-portraits.js?v=sha256-134cc70220b4"></script>
@@ -177,6 +179,6 @@
 <script src="vtm-noir-scenes.js?v=sha256-39d270726b5d"></script>
 <script src="vtm-noir-atmosphere.js?v=sha256-0069a83aeeb3"></script>
 <script src="vtm-dialog-access.js?v=sha256-853d770ee3c1"></script>
-<script src="vtm-game.js?v=sha256-7f83cd4397b1"></script>
+<script src="vtm-game.js?v=sha256-d581da5e1eed"></script>
 </body>
 </html>

@@ -86,6 +86,13 @@ window.VTM_HUNTERS_CASE=(()=>{
    [...new Set(s.operationalEvidence.filter(id=>leads.some(d=>d.id===id)))]:[];
   if(!s.operationalAttempts||typeof s.operationalAttempts!=="object"||Array.isArray(s.operationalAttempts))s.operationalAttempts={};
   if(!["secure","alert"].includes(s.operationalDecision))s.operationalDecision=null;
+  const knownNights=[s.decisionNight,s.followupNight,s.operationalNight,...Object.values(s.attempts),...Object.values(s.correlationAttempts),...Object.values(s.operationalAttempts)].filter(n=>Number.isInteger(n)&&n>=1);
+  if(!Number.isInteger(s.startedNight)||s.startedNight<1)s.startedNight=knownNights.length?Math.min(...knownNights):night(g);
+  // Los hitos sin las fuentes de su etapa no deben bloquear las pesquisas antiguas.
+  const preserve=(key)=>{if(!s.legacyPhases||typeof s.legacyPhases!=="object")s.legacyPhases={};if(!s.legacyPhases[key])s.legacyPhases[key]=s[key];s[key]=null;};
+  if(s.decision&&s.evidence.length<scenes.length)preserve("decision");
+  if(s.followupDecision&&(!s.decision||s.correlations.length<checks.length))preserve("followupDecision");
+  if(s.operationalDecision&&(!s.followupDecision||s.operationalEvidence.length<leads.length))preserve("operationalDecision");
   return s;
  }
  function progress(g){
@@ -271,7 +278,8 @@ window.VTM_HUNTERS_CASE=(()=>{
   {stage:"operational",id:"itinerario",discipline:"Animalismo",rank:1,cost:1,attr:"Carisma",skill:"Trato con Animales",diff:7,label:"Consultar la fauna para contrastar el itinerario"}
  ]);
  function alternativeReason(g,d){
-  if(!disciplineAlternatives.includes(d)||!g?.embraced||!(g.character?.disciplines?.[d.discipline]>=d.rank))return "Disciplina o rango no adquirido.";
+  if(!disciplineAlternatives.includes(d)||!g?.embraced||g.initialDisciplines?.status==="pending"||!(g.character?.disciplines?.[d.discipline]>=d.rank))return "Disciplina o rango no adquirido.";
+  if(g.mechanics?.health===0)return "Estás incapacitado; necesitás recuperarte.";
   if(!Number.isFinite(g.mechanics?.blood)||g.mechanics.blood<d.cost)return "Sangre insuficiente.";
   return d.stage==="initial"?canAttempt(g,d.id):canOperational(g,d.id);
  }
