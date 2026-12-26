@@ -92,23 +92,23 @@ window.VTM_TACTICS_UI=(()=>{
     if(result.defeat){
      E.recover(game,2,"contundente");
      bridge.exposure(12,"El altercado callejero atrajo a testigos.");
-     extra+="\\nRecibiste ayuda tras quedar incapacitado; recuperás dos niveles de Salud.";
+     extra+="\nRecibiste ayuda tras quedar incapacitado; recuperás dos niveles de Salud.";
     }
     if(result.victory&&(move==="arma"||move==="disparo")){
      const moral=S.moralTest(game,1);
-     extra+="\\nConciencia ["+moral.roll.dice.join(", ")+"]: "+
+     extra+="\nConciencia ["+moral.roll.dice.join(", ")+"]: "+
       (moral.degeneration?"la violencia deterioró tu Humanidad.":"no perdiste Humanidad.");
     }
     const endings=window.VTM_HUNTERS?.finishFight(game,result.place)||[];
     for(const event of endings)bridge.log(event.text);
-    if(endings.length)extra+="\\n"+endings[0].text;
+    if(endings.length)extra+="\n"+endings[0].text;
    }
    if(result.victory&&!street){
     // PX sólo por primera victoria, sin recompensas infinitas.
     const info=E.ENEMIES[result.place];
     const score=S.init(game);
     if(!game.combat.rewards)game.combat.rewards={};
-    if(result.place==="bapthiste"&&window.VTM_ELIZABETH?.encounterReward){const earned=window.VTM_ELIZABETH.encounterReward(game);if(earned)extra+="\\nExperiencia del encuentro +"+earned+" PX.";}
+    if(result.place==="bapthiste"&&window.VTM_ELIZABETH?.encounterReward){const earned=window.VTM_ELIZABETH.encounterReward(game);if(earned)extra+="\nExperiencia del encuentro +"+earned+" PX.";}
     else if(!game.combat.rewards[result.place]){
      score.xp+=info.reward;score.totalXp+=info.reward;
      game.combat.rewards[result.place]=true;extra+="\nExperiencia de combate +"+info.reward+" PX.";
@@ -160,7 +160,7 @@ window.VTM_TACTICS_UI=(()=>{
   if(!game?.embraced){
    detail("Dones de la Sangre","Todavía no recibiste el Abrazo.",[{label:"Regresar",action:()=>{}}],"DISCIPLINAS");return;
   }
-  const list=window.VTM_DATA.clans[game.character.clan].disciplines;
+  const list=[...new Set([...window.VTM_DATA.clans[game.character.clan].disciplines,...Object.keys(game.character.disciplines||{}).filter(name=>E.POWERS[name]&&game.character.disciplines[name]>0)])];
   const choices=list.map(name=>({label:name+" · "+(game.character.disciplines?.[name]||0)+" círculos",
    disabled:!(game.character.disciplines?.[name]>0),action:()=>powersOf(name)}));
   choices.push({label:"Regresar",action:()=>game.combat?.active?battleMenu():bridge.actions()});
@@ -170,16 +170,17 @@ window.VTM_TACTICS_UI=(()=>{
    choices,"PODERES POR NIVEL");
  }
  function powersOf(name){
-  const game=g(),available=E.catalog(game,name);
-  const options=available.map((p,i)=>({
-    label:"Nivel "+p.level+" · "+p.label+(p.passive?" · pasivo siempre activo":" · "+p.cost+" Sangre")+(p.used&&!p.passive?" · usado":"")+
-      (!p.available&&!p.passive?" · "+(p.reason||"sin Sangre"):""),
-    disabled:p.used||!p.available,action:()=>cast(name,i)
-  }));
+  const game=g(),available=E.catalog(game,name),night=game.clock.night,encounter=game.combat?.active?.encounterId||null,round=game.combat?.active?.round||null;
+  const options=available.map((p,i)=>{
+   const opposed=!!game.combat?.active&&(["command","terror","social","read","calm"].includes(p.effect)||name==="Taumaturgia"&&p.level===4);
+   const reason=p.passive?null:p.used?"Ya utilizado en su período":!p.available?(p.reason||"Reserva de Vitae insuficiente"):null;
+   const baseRisk=name==="Taumaturgia"&&p.level>=4?8:p.effect==="terror"?6:0;
+   return {label:S.decisionLabel?.({label:"Nivel "+p.level+" · "+p.label,blood:p.cost,passive:p.passive,resisted:opposed,blocked:reason,note:opposed?"tirada enfrentada · exposición base +"+baseRisk+"/+4":p.passive?null:"activación directa"+(baseRisk?" · exposición base +"+baseRisk:"")})||p.label+" · "+p.cost+" Sangre"+(reason?" · "+reason:""),disabled:p.used||!p.available,action:()=>{const now=g();if(now===game&&now.clock.night===night&&(now.combat?.active?.encounterId||null)===encounter&&(now.combat?.active?.round||null)===round)cast(name,i);}};
+  });
   options.push({label:"Regresar",action:powersMenu});
   detail("Disciplina: "+name,
    "Nivel adquirido: "+(game.character.disciplines[name]||0)+
-   ". "+(name==="Celeridad"?"Podés activarla una vez por turno de cada encuentro; sus acciones adicionales sólo se aplican a una acción física de ataque.":"Cada poder posee un efecto contextual y un límite de uso por noche.")+"\n\n"+body(),options,"DISCIPLINAS");
+   ". "+(name==="Celeridad"?"Podés activarla una vez por turno de cada encuentro; sus acciones adicionales sólo se aplican a una acción física de ataque.":"Cada activación tiene un coste y límite nocturno. Los efectos enfrentados dependen de tu rival, no de una probabilidad fija.")+"\n\n"+available.map(p=>p.label+": "+p.description).join("\n")+"\n\n"+body(),options,"DISCIPLINAS");
  }
  function cast(name,index){
   const game=g(),res=E.cast(game,name,index);

@@ -19,7 +19,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
     for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}
     out.push({kind:"district",id,state});
    }
-   for(const id of ["Toreador:house","Ventrue:house","Tremere:house","Nosferatu:house","Brujah:house","Gangrel:house","Malkavian:house","Toreador:study","Toreador:quarters","venue:stjuly","case-apartment","case-garage","case-hideout","venue:elysee"]){
+   for(const id of ["Toreador:house","Ventrue:house","Ventrue:study","Tremere:house","Nosferatu:house","Brujah:house","Gangrel:house","Malkavian:house","Toreador:study","Toreador:quarters","venue:stjuly","case-apartment","case-garage","case-hideout","venue:elysee"]){
     const obj=window.VTM_NOIR_INTERIORS;if(!obj)break;let state=obj.status(id);
     for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}
     out.push({kind:"interior",id,state});

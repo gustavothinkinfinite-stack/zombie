@@ -143,7 +143,7 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   if(roll.success){c.points=cap(c.points-o.reduce,0,8);if(c.points<4)c.stage=c.points<2?"quiet":"warning";}
   const msg=roll.success?"Tu intervención redujo la tensión ficticia del lugar en "+o.reduce+" puntos. Los testimonios, infracciones y hechos previos permanecen registrados.":"La tensión no se ha resuelto. El coste de la intervención permanece; podrás volver a intentar otra noche.";
   push(s,"pressure:address:"+place+":"+night,night,msg);bridge?.log?.(msg);bridge?.advance?.(o.minutes);bridge?.refresh?.();bridge?.save?.();
-  bridge?.ask?.("Responsabilidad nocturna",msg+"\\nDados: "+(roll.dice||[]).join(", "),[{label:"Continuar",action:()=>{}}],"CONSECUENCIAS · "+place.toUpperCase());
+  bridge?.ask?.("Responsabilidad nocturna",msg+"\nDados: "+(roll.dice||[]).join(", "),[{label:"Continuar",action:()=>{}}],"CONSECUENCIAS · "+place.toUpperCase());
   return {success:roll.success,place,points:c.points,cost:{blood:o.blood||0,will:o.will||0,minutes:o.minutes}};
  }
  function init(g){return state(g);}

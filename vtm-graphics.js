@@ -687,10 +687,11 @@ function residenceBase(c,room,clan,data){
 }
 function drawResidence(c,room,clan,C,game,time,fx=true){
  const d=C.residences[clan];if(!d)return;
- const noir=window.VTM_NOIR_INTERIORS?.draw(c,clan+":"+room)===true;
+ const key=clan+":"+room,spatial=window.VTM_URBAN_LAYOUT?.rooms?.[key];let noir=window.VTM_NOIR_INTERIORS?.draw(c,key)===true;
+ if(!noir&&spatial)noir=window.VTM_URBAN_LAYOUT.drawRoomFallback(c,key);
  if(!noir){if(!renderBackplate(c,room==="house"?"residence:"+clan:"room:"+clan+":"+room))drawCached(c,"res:"+clan+":"+room,ctx=>residenceBase(ctx,room,clan,d));window.VTM_ART_POLISH?.residence(c,room,clan,time,fx);}
  if(noir){const A=window.VTM_NOIR_INTERIORS;if(room==="house"){A.door(c,38,253,"DESPACHO");A.door(c,443,253,"HABITACIONES");A.door(c,240,278,"PARÍS");}else A.door(c,240,278,"SALÓN");}
- for(const obj of C.residenceObjects[room]||[]){
+ for(const obj of (window.VTM_URBAN_LAYOUT?.roomObjects(room,clan,C.residenceObjects[room]||[])||C.residenceObjects[room]||[])){
   const seen=!!game.observed[obj.id],pulse=.55+.25*Math.sin(time*3+obj.x);
   if(noir){window.VTM_NOIR_INTERIORS.marker(c,obj.x,obj.y-30,seen?"✓":"?",seen);continue;}
   rect(c,obj.x-7,obj.y-38,14,14,"#111420d0");rect(c,obj.x-5,obj.y-36,10,10,seen?"#5e8276":"#c3a17f");

@@ -14,6 +14,7 @@ function section(begin,end){
  return source.slice(a,b);
 }
 const logic=[
+ section(" function pilotRoom("," function pilotStreet(){"),
  section(" function stopWalking(){","\n let effectsEnabled"),
  section(" function interact(){","\n function changeRoom("),
  section(" function changeRoom(name){","\n function observeObject(")
@@ -32,7 +33,7 @@ const transitions=[
 for(const t of transitions){
  const game={scene:t.from,x:t.x,y:t.y,walking:true,character:{clan:"Toreador"}};
  const keys=new Set(["w","e"]);
- const context={game,keys,touchMove:"up",touchSprint:true,updateTouchSprint:()=>{},walkTarget:{x:333,y:200},
+ const context={game,window,P,physicsScene:()=>P.sceneFor(game),keys,touchMove:"up",touchSprint:true,updateTouchSprint:()=>{},walkTarget:{x:333,y:200},
   walkRoute:[{x:333,y:200},{x:300,y:150}],dialogOpen:false,CI:null,ST:{initialDisciplinesPending:()=>false},
   overlayOpen:()=>false,notice:()=>{},hud:()=>{},save:()=>{},
   C:{residences:{Toreador:{study:"Galería privada",quarters:"Habitaciones de servicio"}},
@@ -52,7 +53,7 @@ for(const t of transitions){
 {
  const game={scene:"house",x:240,y:269,character:{clan:"Toreador"}};
  let opened=0;
- const context={game,overlayOpen:()=>false,ST:{initialDisciplinesPending:()=>true},disciplineCeremony:()=>{opened++;}};
+ const context={game,window,P,overlayOpen:()=>false,ST:{initialDisciplinesPending:()=>true},disciplineCeremony:()=>{opened++;}};
  vm.runInNewContext(logic+"\ninteract()",context);
  assert.equal(opened,1);assert.equal(game.scene,"house");
  assert.deepEqual([game.x,game.y],[240,269]);

@@ -1,7 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,".."),read=f=>fs.readFileSync(path.join(root,f),"utf8"),source=read("vtm-game.js");
-const window={};for(const f of ["vtm-mechanics.js","vtm-vitae.js","vtm-story.js"])vm.runInNewContext(read(f),{window});
+const window={};for(const f of ["vtm-mechanics.js","vtm-vitae.js","vtm-story.js","vtm-npcs.js"])vm.runInNewContext(read(f),{window});
 const M=window.VTM_MECHANICS,VITAE=window.VTM_VITAE,ST=window.VTM_STORY;
 const exact=M.huntForecast(1,7,3);assert.ok(Math.abs(exact.success-.4)<1e-10);assert.ok(Math.abs(exact.expectedBlood-.4)<1e-10);
 assert.ok(Math.abs(M.huntForecast(2,7,3).expectedBlood-.72)<1e-10);
@@ -13,7 +13,7 @@ const code=section(" function diceProfile(","\n function ")
  + "\n"+section(" function traitsHunt(","\n function ");
 const clans=["Brujah","Gangrel","Malkavian","Nosferatu","Toreador","Tremere","Ventrue"];
 function fixture(clan,n=3){return {embraced:true,clock:{night:2,minutes:1215},scene:"venue",venue:"stjuly",character:{clan,attr:{Percepción:2,Inteligencia:2},skills:{Callejeo:n-2,Investigación:2},virtues:{Autocontrol:3,Conciencia:3,Coraje:3},willpower:4,humanity:6,backgrounds:{Recursos:1},disciplines:{}},factions:{},access:{},mechanics:{blood:0,health:7,will:3},vitae:{taste:"stjuly"}};}
-let g=fixture("Ventrue");M.init(g);VITAE.init(g);
+let g=fixture("Ventrue");g.x=350;g.y=146;g.character.disciplines={Dominación:1,Fortaleza:1,Presencia:1};g.initialDisciplines={status:"complete"};M.init(g);VITAE.init(g);
 let choices=[],output="",minutes=0,roll=null,exposure=0,illustration=null,huntRecords=0;
 const ctx={game:g,M,VITAE,ST,window:{VTM_NOIR_SCENES:{present:key=>illustration=key}},COURT:{hunting:()=>null},CIV:{repressionStatus:()=>({extraMinutes:3}),recordHunt:()=>huntRecords++},Math:Object.create(Math),askMenu:(_t,b,o)=>{output=b;choices=o;},notice:()=>{},traitsMenu:()=>{},log:()=>{},exposure:n=>exposure+=n,advanceClock:n=>minutes+=n,hud:()=>{},save:()=>{},traitsResult:(_t,_r,d)=>roll=d};
 ctx.Math.random=()=>.91;

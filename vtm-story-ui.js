@@ -116,8 +116,8 @@ window.VTM_STORY_UI=(()=>{
   const own=S.clanPowers(g).includes(name);
   api.ask("Aprender "+name+" "+rank,
    (own?"Tu Domitor te orientará en este don de tu clan.":"Practicás un don previamente aprendido, sin adquirir una Disciplina externa nueva.")+
-   "\\nSesión: "+(g.story?.mentorBond?.guidance&&own?"20":"25")+" minutos y 1 Vitae. Comprometés "+price+" PX ahora; el círculo se consolida en el refugio desde la noche siguiente. No hay PX nuevos por practicar."+
-   (power?"\\nPróximo don: "+power[0]+". "+power[3]:""),
+   "\nSesión: "+(g.story?.mentorBond?.guidance&&own?"20":"25")+" minutos y 1 Vitae. Comprometés "+price+" PX ahora; el círculo se consolida en el refugio desde la noche siguiente. No hay PX nuevos por practicar."+
+   (power?"\nPróximo don: "+power[0]+". "+power[3]:""),
    [{label:"Comenzar sesión de aprendizaje",action:()=>{if(game()!==g||g.clock.night!==night)return;const t=S.startDisciplineTraining(g,name);if(!t)return;api.log("Iniciaste el aprendizaje de "+name+(t.guidance?" con la orientación ganada de tu Domitor.":"."));api.advance(t.minutes);api.refresh();api.save();disciplineProgress();}},{label:"Volver",action:()=>trainingCategory("Disciplina")}],"DESARROLLO DE LA SANGRE");
  }
  function disciplineProgress(){
@@ -133,7 +133,7 @@ window.VTM_STORY_UI=(()=>{
    if(game()!==g)return;const out=S.cancelDisciplineTraining(g);if(!out)return;api.log("Cancelaste el aprendizaje; recuperaste "+out.refund+" PX.");api.refresh();api.save();training();
   }});
   opts.push({label:"Volver al juego",action:()=>{}});
-  api.ask("Aprendizaje en curso",S.developmentGuidance(g)+"\\nLos dones actuales no cambian hasta consolidar el círculo. La Vitae utilizada no se devuelve.",opts,"PROGRESIÓN · DISCIPLINAS");
+  api.ask("Aprendizaje en curso",S.developmentGuidance(g)+"\nLos dones actuales no cambian hasta consolidar el círculo. La Vitae utilizada no se devuelve.",opts,"PROGRESIÓN · DISCIPLINAS");
  }
  function improve(category,name){
   const g=game(),result=S.improve(g,category,name);

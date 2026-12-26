@@ -30,7 +30,7 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
  const fixed=new Map(),circle=(c,x,y,r,rgb,strength)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"rgba("+rgb+","+strength+")");g.addColorStop(1,"rgba("+rgb+",0)");c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
  const locations=(g)=>{if(g.scene==="paris")return [[103,181,38],[238,181,42],[376,181,38]];if(g.scene==="district")return districtLight[g.district]?.pools||[[186,132,32],[292,182,40]];
   if(g.scene==="house")return [[58,142,57],[364,138,50],[240,86,41]];
-  if(g.scene==="study")return [[132,113,55],[220,198,43],[344,120,45]];
+  if(g.scene==="study")return g.character?.clan==="Ventrue"&&window.VTM_URBAN_LAYOUT?.rooms?.["Ventrue:study"]?[[92,70,40],[388,70,40],[260,190,42],[240,65,55]]:[[132,113,55],[220,198,43],[344,120,45]];
   if(g.scene==="quarters")return [[240,79,65],[420,111,47]];
   if(g.scene==="venue")return g.venue==="elysee"?[[65,156,56],[240,72,72],[423,154,55]]:[[82,163,47],[374,168,45],[239,110,70]];
   if(g.scene==="case-apartment")return [[240,80,65],[95,110,35],[360,190,38]];

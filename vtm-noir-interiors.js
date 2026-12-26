@@ -4,6 +4,7 @@
  */
 window.VTM_NOIR_INTERIORS=(()=>{
  const maps={
+  "Ventrue:study":{file:"ventrue-study-pilot",direct:true},
   "Ventrue:house":{"file":"ventrue-house","sx":[0,45,120,531,594,1006,1076,1498,1545,1586],"dx":[0,17,24,153,180,300,329,456,463,480],"sy":[0,171,418,915,992],"dy":[0,68,137,285,300],"columns":[{"end":4,"sy":[0,256,379,733,915,992],"dy":[0,42,143,210,285,300]},{"end":5,"sy":[0,171,418,915,992],"dy":[0,68,137,285,300]},{"end":9,"sy":[0,256,445,733,915,992],"dy":[0,42,130,211,285,300]}]},
   "Tremere:house":{"file":"tremere-house","sx":[0,50,108,535,582,1023,1092,1490,1548,1586],"dx":[0,17,24,153,180,300,329,456,463,480],"sy":[0,143,404,866,992],"dy":[0,68,137,285,300],"columns":[{"end":4,"sy":[0,282,365,693,866,992],"dy":[0,42,143,210,285,300]},{"end":5,"sy":[0,143,404,866,992],"dy":[0,68,137,285,300]},{"end":9,"sy":[0,282,369,700,866,992],"dy":[0,42,130,211,285,300]}]},
   "Nosferatu:house":{"file":"nosferatu-house","sx":[0,45,122,553,571,1016,1064,1476,1545,1586],"dx":[0,17,24,153,180,300,329,456,463,480],"sy":[0,187,409,883,992],"dy":[0,68,137,285,300],"columns":[{"end":4,"sy":[0,256,460,697,883,992],"dy":[0,42,143,210,285,300]},{"end":5,"sy":[0,187,409,883,992],"dy":[0,68,137,285,300]},{"end":9,"sy":[0,256,445,690,883,992],"dy":[0,42,130,211,285,300]}]},
@@ -23,12 +24,13 @@ window.VTM_NOIR_INTERIORS=(()=>{
  function ensure(key){
   if(!maps[key])return null;if(entries.has(key))return entries.get(key);
   const a={state:"unavailable",img:null,rectified:null};entries.set(key,a);
-  if(typeof Image==="function"){const img=new Image();a.img=img;a.state="loading";img.onload=()=>{a.state=img.naturalWidth===1586&&img.naturalHeight===992?"ready":"invalid"};img.onerror=()=>{a.state="failed"};img.src="art-prototype/interiors/"+maps[key].file+".webp";}
+  if(typeof Image==="function"){const img=new Image();a.img=img;a.state="loading";img.onload=()=>{a.state=img.naturalWidth===(maps[key].direct?960:1586)&&img.naturalHeight===(maps[key].direct?600:992)?"ready":"invalid"};img.onerror=()=>{a.state="failed"};img.src="art-prototype/interiors/"+maps[key].file+".webp";}
   return a;
  }
  function tiles(c,a,m,scale=1){for(let i=0;i<m.sx.length-1;i++){const band=m.columns?.find(b=>i<b.end)||m;for(let j=0;j<band.sy.length-1;j++)c.drawImage(a.img,m.sx[i],band.sy[j],m.sx[i+1]-m.sx[i],band.sy[j+1]-band.sy[j],m.dx[i]*scale,band.dy[j]*scale,(m.dx[i+1]-m.dx[i])*scale,(band.dy[j+1]-band.dy[j])*scale);}}
  function draw(c,key){
   current=key;ready=false;const a=ensure(key),m=maps[key];if(!a||a.state!=="ready"||!c.drawImage)return false;
+  if(m.direct){const old=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;c.drawImage(a.img,0,0,960,600,0,0,480,300);c.imageSmoothingEnabled=old;ready=true;return true;}
   if(!a.rectified&&typeof document!=="undefined"&&document.createElement){const cv=document.createElement("canvas");cv.width=960;cv.height=600;const ctx=cv.getContext("2d");if(ctx){ctx.imageSmoothingEnabled=true;tiles(ctx,a,m,2);a.rectified=cv;}}
   const old=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;
   if(a.rectified)c.drawImage(a.rectified,0,0,480,300);else tiles(c,a,m);

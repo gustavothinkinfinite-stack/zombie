@@ -383,7 +383,7 @@ window.VTM_CITY_LIFE=(()=>{
   const e=init(g)?.surveillanceEpisodes.filter(x=>x.district===g.district&&
    n>=x.night+1&&n<=x.night+2).slice(-1)[0];
   if(!e)return "";
-  if(e.outcome==="avoided")return "Desde que elegiste otra ruta, la calle parece más tranquila. No conocés a quienes la vigilaban.";
+  if(e.outcome==="avoided")return "Desde que decidiste no intervenir, la calle parece más tranquila. No conocés a quienes la vigilaban.";
   if(e.outcome==="noticed")return "La noche siguiente hay miradas más cautelosas. Tal vez tu investigación llamó la atención.";
   return "Al volver a este barrio reconocés fotografías y anotaciones similares, pero ignorás quién las hizo.";
  }
@@ -391,7 +391,7 @@ window.VTM_CITY_LIFE=(()=>{
  function surveillanceJournal(g){
   const episodes=g?.cityLife?.surveillanceEpisodes;
   if(!Array.isArray(episodes))return [];
-  const labels={avoided:"cambiaste de ruta para evitar miradas desconocidas",
+  const labels={avoided:"decidiste no intervenir ante miradas desconocidas",
    unconfirmed:"observaste indicios sin identificar a nadie",
    noticed:"alguien pudo advertir tu investigación; no hay identificación"};
   return episodes.filter(e=>e&&Number.isInteger(e.night)&&e.night>=1&&
@@ -406,7 +406,7 @@ window.VTM_CITY_LIFE=(()=>{
   let outcome,summary;
   if(choice==="avoid"){
    outcome="avoided";
-   summary="Cambiaste de recorrido para no ofrecer más información a los desconocidos.";
+   summary="Decidiste no intervenir ante la señal desconocida. No conocés su origen ni sus intenciones.";
   }else{
    const roll=api?.roll?.("Percepción","Investigación",7);
    outcome=roll?.success?"unconfirmed":"noticed";
@@ -419,6 +419,7 @@ window.VTM_CITY_LIFE=(()=>{
   state.surveillanceEpisodes=state.surveillanceEpisodes.slice(-16);
   if(outcome==="noticed"){api?.exposure?.(5,"Una investigación de vigilancia desconocida llamó la atención.");window.VTM_CITY_CONSEQUENCES?.recordPressure?.(g,g.district,"surveillance",1);}
   api?.log?.("Vigilancia sin verificar en "+g.district+": "+summary);
+  api?.advance?.(choice==="observe"?8:5);
   api?.save?.();api?.refresh?.();
   return record;
  }
@@ -478,7 +479,7 @@ window.VTM_CITY_LIFE=(()=>{
     if(result)api?.ask?.("Vigilancia desconocida",result.summary+"\n\nNo constituye una prueba y no identifica a los desconocidos.",
      [{label:"Seguir explorando",action:()=>{}}],"PARÍS · OBSERVACIÓN NO VERIFICADA");
    }});
-   choices.push({label:"Cambiar de ruta y evitar la vigilancia",action:()=>{
+   choices.push({label:"Retirarte sin intervenir",action:()=>{
     const result=resolveSurveillance(g,"avoid");
     if(result)api?.ask?.("Retirada prudente",result.summary+"\n\nPodrás observar las consecuencias en las noches siguientes.",
      [{label:"Seguir explorando",action:()=>{}}],"PARÍS · VIGILANCIA EVITADA");
