@@ -40,11 +40,11 @@
  function sprinting(){return pilotStreet()?!!((keys.has("shift")||touchSprint)&&!game.stealthChase?.crouched):keys.has("shift");}
  function updateTouchSprint(){const b=$("touchSprint");if(!b)return;const available=pilotStreet();if(!available)touchSprint=false;b.classList.toggle("hidden",!available);b.setAttribute("aria-pressed",String(available&&touchSprint));}
  function overlayOpen(){
-  return dialogOpen||$( "ep-modal" )?.classList.contains("hidden")===false||["appearanceModal","sheetModal","journalModal"].some(id=>!$(id).classList.contains("hidden"));
+  return !!window.VTM_AUDIO_UI?.isOpen()||dialogOpen||$( "ep-modal" )?.classList.contains("hidden")===false||["appearanceModal","sheetModal","journalModal"].some(id=>!$(id).classList.contains("hidden"));
  }
  function stopWalking(){
   keys.clear();touchMove=null;touchSprint=false;updateTouchSprint();walkTarget=null;walkRoute=[];
-  if(game)game.walking=false;
+  if(game)game.walking=false;window.VTM_AMBIENT_AUDIO?.resetMotion();
  }
  let effectsEnabled=true;
  let loadedFromBackup=false;
@@ -786,7 +786,7 @@
  function traitsResult(title,result,roll){
    const text=result.description+(roll?"\n\nTirada: ["+roll.dice.join(", ")+"] · Éxitos netos "+roll.net+
      " · Modificadores: "+roll.modifiers+".":"")+"\n\n"+M.summary(game);
-   askMenu(title,text,[{label:"Volver a acciones",action:traitsMenu},{label:"Terminar",action:()=>{}}],"FICHA EN ACCIÓN");
+   askMenu(title,text,[{label:"Volver a acciones",action:traitsMenu},{label:"Terminar",action:()=>{}}],"FICHA EN ACCIÓN");if(roll?.dice)window.VTM_AMBIENT_AUDIO?.event("dice",{intentional:true});
  }
  function traitsCategory(group){
    const list=M.actions.filter(a=>D.abilities[group].includes(a.skill));
@@ -922,6 +922,7 @@
    if(game.combat?.active){TACTUI.battleMenu();return;}
    const m=M.init(game),choices=[
      {label:"Prioridades de esta noche",action:nightPlanMenu},
+     ...(window.VTM_AUDIO_UI?[{label:"Sonido ambiental · volumen y silencio",action:()=>window.VTM_AUDIO_UI.open()}]:[]),
      ...(ELI?[{label:"Expediente Elizabeth Parker · investigación principal",action:ELI.menu}]:[]),
      ...(HCASE?.unlocked(game)?[{label:"Caso 03 · Los cazadores de la noche · investigación",action:HCASE.menu}]:[]),
      ...(CITY?[{label:"París nocturno · sucesos, tránsito y horarios comerciales",action:()=>askMenu("Pulso de la ciudad",CITY.bulletin(game),[{label:"Continuar",action:()=>{}}],"ACTIVIDAD NOCTURNA")}]:[]),
@@ -1826,7 +1827,7 @@
   askMenu(result.first?"Una nueva pista":"Contraste de una referencia",description+"\n\n"+extra+"\n\nFuentes reunidas: "+arc.clues.length+" de 2 necesarias. "+(result.verified?"Esta fuente quedó contrastada.":"Retuviste una pista parcial; podés contrastarla otra noche.")+
     (arc.clues.length>=2?" Ahora podés hablar con Pierre Dupont en la hemeroteca o buscar otra fuente.":" Investigá otra fuente."),
     [{label:"Guardar esta información",action:()=>{}}],"INVESTIGACIÓN");
-  hud();save();
+  if(result.first&&result.verified)window.VTM_AMBIENT_AUDIO?.event("evidence",{intentional:true});hud();save();
  }
  function researchLead(location){
   const reason=ST.earlySourceReason(game,location.id),source=C.investigation.sources[location.id];if(!source)return;
@@ -2596,7 +2597,7 @@
      x:clamp(game.x+mx,["house","study","quarters","venue"].includes(game.scene)?22:11,["house","study","quarters","venue"].includes(game.scene)?458:470),
      y:clamp(game.y+my,["house","study","quarters","venue"].includes(game.scene)?48:13,["house","study","quarters","venue"].includes(game.scene)?280:290),
      moved:true};
-   const walked=Math.hypot(pos.x-game.x,pos.y-game.y);game.x=pos.x;game.y=pos.y;game.walking=pos.moved;
+   const walked=Math.hypot(pos.x-game.x,pos.y-game.y);game.x=pos.x;game.y=pos.y;game.walking=pos.moved;if(pos.moved)audioMotion(physicsScene(),walked,dt);
    if(pos.moved)game.walkCycle=(game.walkCycle||0)+(pilot?walked*4/(14*1.55):dt*5.1);
    if(!pos.moved&&walkTarget){walkTarget=null;walkRoute=[];}
   }
@@ -2605,8 +2606,31 @@
   const use=$("touchUse");if(use){const label=near?String(near).replace(/^E\s*[·:–-]\s*/i,""):"INTERACTUAR";if(use.textContent!==label){use.textContent=label;use.setAttribute("aria-label",label);}}
  }
  let caseSaveSeconds=0,cityRealSeconds=0,chaseSaveSeconds=0;
+  let audioView={screen:null,menu:null,owner:null,sceneKey:null};
+ function syncAudio(){
+   const a=window.VTM_AMBIENT_AUDIO;if(!a)return;
+   const playing=!!game&&!document.hidden&&!$("play").classList.contains("hidden"),menu=playing&&(overlayOpen()||!!game.combat?.active);
+   if(audioView.screen!==!playing){a.setPaused("screen",!playing);audioView.screen=!playing;}
+   if(audioView.menu!==!!menu){a.setPaused("menu",!!menu);audioView.menu=!!menu;}
+   const key=playing?[game.scene,game.district||"",game.venue||"",game.sidevenue||"",game.character?.clan||""].join(":"):null;
+   if(audioView.owner!==game||audioView.sceneKey!==key){
+     const old=audioView.sceneKey,transition=!!old&&!!key&&audioView.owner===game&&!menu;
+     const district=playing&&game.scene==="district",underground=district&&game.district==="tuneles",refuge=playing&&["house","study","quarters"].includes(game.scene),interior=playing&&(["venue","sidevenue"].includes(game.scene)||!!CI?.byId(game.scene));
+     a.sceneChange({kind:refuge?"refuge":district&&!underground?"street":interior||underground?"interior":"silent",surface:refuge||interior?"wood":underground?"stone":"asphalt",rain:district&&!underground?0.7:0});
+     const prior=old?.split(":")[0],next=key?.split(":")[0];if(transition&&prior!=="paris"&&next!=="paris"&&(prior!=="district"||next!=="district"))a.event("door");
+     audioView={...audioView,owner:game,sceneKey:key};
+   }
+ }
+ function audioMotion(scene,walked,dt){
+   const a=window.VTM_AMBIENT_AUDIO,units=P?.sceneInfo?.(scene)?.unitsPerMeter;if(!a||!units||!Number.isFinite(walked)||!dt)return;
+   const layout=game.scene==="district"?window.VTM_URBAN_LAYOUT?.byId?.[game.district]:null;
+   const onRoad=layout?.roads?.some(r=>game.x>=r.x&&game.x<=r.x+r.w&&game.y>=r.y&&game.y<=r.y+r.h);
+   const surface=game.scene==="district"?(onRoad?"asphalt":"stone"):"wood";
+   a.step(walked/units,walked/units/dt,surface);
+ }
+
  function frame(time){
-  const dt=Math.max(0,Math.min(.045,(time-lastTime)/1000||0));lastTime=time;
+  const dt=Math.max(0,Math.min(.045,(time-lastTime)/1000||0));lastTime=time;syncAudio();
   // Suspend the entire simulation and renderer in menus or background tabs.
   // Keep lastTime current; on resume no accumulated movement, clock or encounter.
   if(!game||document.hidden||$("play").classList.contains("hidden")){
@@ -2956,6 +2980,7 @@
    ["pointerup","pointercancel","lostpointercapture"].forEach(evt=>b.addEventListener(evt,()=>{if(touchMove===dir)touchMove=null;}));
   }
   window.addEventListener("keydown",e=>{
+   if(window.VTM_AUDIO_UI?.isOpen())return;
    const k=e.key.toLowerCase();
    if(k==="escape"&&game&&!$("play").classList.contains("hidden")&&overlayOpen()){
     if(!$("dialog").classList.contains("hidden"))closeDialog();

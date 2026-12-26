@@ -8,7 +8,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
   page.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url());});
   await page.goto("http://127.0.0.1:4174/",{waitUntil:"load"});
   assert.match(await page.title(),/Crónicas de París/);
-  assert.equal(await page.locator("#continueGame").isDisabled(),true,"Demo inicia sin guardados de jugador");
+  assert.equal(await page.locator("#continueGame").isDisabled(),true,"Demo inicia sin guardados de jugador");assert.equal(await page.evaluate(()=>VTM_AMBIENT_AUDIO.state().unlocked),false,"Demo sin autoplay");assert.equal(await page.evaluate(()=>VTM_AMBIENT_AUDIO.state().contextState),"none");
   await page.waitForFunction(()=>getComputedStyle(document.getElementById("welcome")).backgroundImage.includes("title-seine.webp"));
   await page.locator("#startNew").click();await page.locator("#creator-name").fill("QA demo privada");await page.locator("#nextStep").click();
   assert.match(await page.locator("#stepMark").innerText(),/PASO 2 \/ 6/);

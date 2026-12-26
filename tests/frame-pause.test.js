@@ -3,7 +3,7 @@ const assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("nod
 const source=fs.readFileSync(path.join(__dirname,"..","vtm-game.js"),"utf8");
 const start=source.indexOf(" function frame(time){"),end=source.indexOf("\n function sheetModal(){",start);
 assert.ok(start>=0&&end>start);
-const frame=source.slice(source.indexOf(" function physicsScene("),source.indexOf(" function overlayOpen(){"))+"\n"+source.slice(start,end);
+const frame=source.slice(source.indexOf(" function physicsScene("),source.indexOf(" function overlayOpen(){"))+"\n"+source.slice(source.indexOf(" let audioView="),end);
 const calls={move:0,draw:0,save:0,raf:0,chase:0,hunters:0,actors:0};
 const ctx=vm.createContext({
  game:{scene:"district",walking:false},lastTime:0,visualTime:0,document:{hidden:false},

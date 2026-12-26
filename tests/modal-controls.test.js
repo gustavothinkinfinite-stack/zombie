@@ -29,7 +29,7 @@ function environment(){
  open.add("play");
  const game={x:240,y:220,scene:"house",walking:true,character:{attr:{Destreza:2}},
   embraced:false,clock:{night:1},mechanics:null};
- const ctx={game,keys,touchMove:"up",touchSprint:true,walkTarget:{x:300,y:220},walkRoute:[{x:310,y:220}],
+ const ctx={game,window:{},keys,touchMove:"up",touchSprint:true,walkTarget:{x:300,y:220},walkRoute:[{x:310,y:220}],
   dialogOpen:false,ST:{initialDisciplinesPending:g=>!!g.disciplinesPending},$:id=>nodes[id],P:null,clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),
   nearInteractive:()=>"",Math};
  vm.runInNewContext(helpers,ctx);

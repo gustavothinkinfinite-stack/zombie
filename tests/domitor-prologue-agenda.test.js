@@ -7,7 +7,7 @@ const functions=snippets.map(([a,b])=>source.slice(source.indexOf(" function "+a
 const D=window.VTM_DATA,C=window.VTM_CONTENT,owner={character:{clan:"Toreador",name:"Test",disciplines:{},backgrounds:{Contactos:2}},clock:{night:1,minutes:1230},hasSpoken:true,questIndex:0,embraced:false,appreciation:0,activeQuest:null,readyReport:null,arc:{clues:[],outcome:null},relations:{dupont:0},npcRelations:{},exposure:0,scene:"house"};
 let dialog,credits=0,rolls=0,award=0,lastDifficulty=0,nextSuccess=true;
 const api=vm.runInNewContext(functions+"\n({domitorObjective,requestQuest,researchLead,confrontDupont,reportQuest,offerEmbrace})",{
- game:owner,D,C,ST:window.VTM_STORY,askMenu:(title,body,options)=>{dialog={title,body,options}},notice:()=>{},log:()=>{},hud:()=>{},save:()=>{},
+ game:owner,D,C,window,ST:window.VTM_STORY,askMenu:(title,body,options)=>{dialog={title,body,options}},notice:()=>{},log:()=>{},hud:()=>{},save:()=>{},
  addAppreciation:n=>{owner.appreciation+=n;award+=n},dicePool:(_a,_s,d)=>{rolls++;lastDifficulty=d;return{success:nextSuccess,dice:nextSuccess?[10]:[1],net:nextSuccess?1:0}},
  clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),exposure:n=>owner.exposure+=n,ECON:{creditOnce:()=>{credits++;return 30}},
  advanceClock:n=>owner.clock.minutes+=n,diceProfile:()=>({count:3}),npcIsPresent:id=>window.VTM_ARCS.presence(id,owner.clock),

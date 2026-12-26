@@ -1,0 +1,18 @@
+"use strict";
+/* Opt-in audio preferences, not game state. No global gesture or autoplay. */
+window.VTM_AUDIO_UI=(()=>{
+ let dialog=null,returnFocus=null;
+ function audio(){return window.VTM_AMBIENT_AUDIO;}
+ function refresh(){if(!dialog)return;const a=audio(),s=a.state(),enable=dialog.querySelector("#audio-enable"),mute=dialog.querySelector("#audio-mute"),status=dialog.querySelector("#audio-status");enable.disabled=!s.supported;enable.textContent=s.enabled&&s.unlocked&&s.contextState==="running"?"Desactivar sonido":"Activar sonido";enable.setAttribute("aria-pressed",String(s.enabled&&s.unlocked&&s.contextState==="running"));mute.disabled=!s.supported||!s.enabled||!s.unlocked;mute.textContent=s.muted?"Quitar silencio":"Silenciar";mute.setAttribute("aria-pressed",String(s.muted));status.textContent=!s.supported?"Este navegador no admite sonido ambiental. Podés jugar normalmente.":s.enabled&&s.unlocked&&s.contextState==="running"?(s.muted?"Silencio activo. Podés quitarlo cuando quieras.":"Sonido habilitado. El ambiente vuelve al cerrar este panel."):s.enabled?"Activá el sonido nuevamente en este dispositivo.":"El sonido está desactivado por defecto.";for(const id of ["ambient","effects"]){const input=dialog.querySelector("#audio-"+id);input.value=String(Math.round(s[id]*100));input.disabled=!s.supported;dialog.querySelector("#audio-"+id+"-value").textContent=Math.round(s[id]*100)+" %";}}
+ function create(){if(dialog)return dialog;dialog=document.createElement("dialog");dialog.id="audio-settings-dialog";dialog.setAttribute("aria-labelledby","audio-settings-title");dialog.className="audio-settings";
+ dialog.innerHTML='<div class="audio-head"><h2 id="audio-settings-title">Sonido ambiental</h2><button type="button" id="audio-close" aria-label="Cerrar sonido">Cerrar</button></div><p id="audio-status" role="status" aria-live="polite"></p><div class="audio-buttons"><button type="button" id="audio-enable" class="primary"></button><button type="button" id="audio-mute"></button></div><label for="audio-ambient">Ambiente <output id="audio-ambient-value"></output></label><input type="range" id="audio-ambient" min="0" max="100" step="1" aria-label="Volumen ambiente"><label for="audio-effects">Efectos <output id="audio-effects-value"></output></label><input type="range" id="audio-effects" min="0" max="100" step="1" aria-label="Volumen efectos"><p class="audio-note">No hay música; el espacio y tus pasos suenan sólo mientras jugás. Preferencias locales, independientes de los efectos visuales.</p>';
+ document.body.appendChild(dialog);
+ dialog.querySelector("#audio-enable").addEventListener("click",async event=>{const a=audio(),s=a.state();if(s.enabled&&s.unlocked&&s.contextState==="running")a.disable();else await a.activate(event);refresh();});
+ dialog.querySelector("#audio-mute").addEventListener("click",()=>{const a=audio();a.setMuted(!a.state().muted);refresh();});
+ for(const id of ["ambient","effects"])dialog.querySelector("#audio-"+id).addEventListener("input",e=>{audio().volume(id,Number(e.target.value)/100);refresh();});
+ dialog.querySelector("#audio-close").addEventListener("click",()=>dialog.close());
+ dialog.addEventListener("close",()=>{const target=returnFocus?.isConnected&&!returnFocus.disabled&&returnFocus.getClientRects().length?returnFocus:document.getElementById("actionsBtn");target?.focus();returnFocus=null;});
+ return dialog;}
+ function open(){if(!audio())return false;returnFocus=document.activeElement;const d=create();refresh();audio().setPaused("menu",true);if(!d.open)d.showModal();d.querySelector("#audio-enable").focus();return true;}
+ return Object.freeze({open,isOpen:()=>!!dialog?.open,refresh});
+})();

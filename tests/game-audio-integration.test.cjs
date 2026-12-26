@@ -1,0 +1,15 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const source=fs.readFileSync(path.join(__dirname,"..","vtm-game.js"),"utf8"),start=source.indexOf(" let audioView="),end=source.indexOf(" function frame(time){",start);assert.ok(start>0&&end>start);
+const events=[],g={scene:"district",district:"passy",x:170,y:198,character:{clan:"Toreador"},clock:{night:1,minutes:1250}},layout={roads:[{x:130,y:136,w:350,h:68}]};
+let screen=false,overlay=false;const audio={activate:()=>{throw Error("autoplay forbidden")},setPaused:(...x)=>events.push(["pause",...x]),sceneChange:v=>events.push(["scene",v]),event:(...x)=>events.push(["event",...x]),step:(...x)=>events.push(["step",...x])},ctx={window:{VTM_AMBIENT_AUDIO:audio,VTM_URBAN_LAYOUT:{byId:{passy:layout}}},game:g,document:{hidden:false},$:()=>({classList:{contains:()=>screen}}),overlayOpen:()=>overlay,CI:null,P:{sceneInfo:id=>({unitsPerMeter:id==="district:passy"?10:id==="room:venue:passy"?36:null})}};
+vm.createContext(ctx);vm.runInContext(source.slice(start,end),ctx);const run=code=>vm.runInContext(code,ctx),before=JSON.stringify(g);
+run("syncAudio()");assert.equal(events.filter(v=>v[0]==="scene").length,1);assert.equal(events.at(-1)[1].kind,"street");
+const n=events.length;run("syncAudio()");assert.equal(events.length,n,"Unchanged frame must not reconcile audio graph");
+run('audioMotion("district:passy",22,1)');assert.deepEqual(events.at(-1).slice(1),[2.2,2.2,"asphalt"]);run('audioMotion("district",80,1)');assert.deepEqual(events.at(-1).slice(1),[2.2,2.2,"asphalt"],"Legacy distance not guessed");
+assert.equal(JSON.stringify(g),before,"Audio reads state; never mutates it");
+overlay=true;run("syncAudio()");assert.deepEqual(events.at(-1),["pause","menu",true]);overlay=false;run("syncAudio()");assert.deepEqual(events.at(-1),["pause","menu",false]);
+g.scene="venue";g.venue="passy";run("syncAudio()");assert.deepEqual(events.at(-1),["event","door"]);run('audioMotion("room:venue:passy",79.2,1)');assert.ok(Math.abs(events.at(-1)[1]-2.2)<1e-9);assert.equal(events.at(-1)[3],"wood");
+screen=true;run("syncAudio()");assert.ok(events.some(e=>e[0]==="pause"&&e[1]==="screen"&&e[2]===true));assert.equal(events.at(-1)[1].kind,"silent");
+ctx.document.hidden=true;screen=false;run("syncAudio()");assert.equal(events.at(-1)[1].kind,"silent");
+console.log("OK: game audio sync caches presentation, metric motion, menu/screen stop, door and no game mutation/autoplay");
