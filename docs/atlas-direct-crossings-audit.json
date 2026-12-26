@@ -1,0 +1,142 @@
+[
+  {
+    "from": "hemeroteca",
+    "to": "saintdenis",
+    "x173": 320.8,
+    "x208": 388,
+    "bridge": false
+  },
+  {
+    "from": "hemeroteca",
+    "to": "tuneles",
+    "x173": 217,
+    "x208": 243.4,
+    "bridge": false
+  },
+  {
+    "from": "hemeroteca",
+    "to": "policia",
+    "x173": 136.5,
+    "x208": 131.4,
+    "bridge": false
+  },
+  {
+    "from": "hemeroteca",
+    "to": "residencia",
+    "x173": 99.6,
+    "x208": 80.1,
+    "bridge": false
+  },
+  {
+    "from": "stjuly",
+    "to": "tuneles",
+    "x173": 274.1,
+    "x208": 270.6,
+    "bridge": false
+  },
+  {
+    "from": "elysee",
+    "to": "saintdenis",
+    "x173": 423.4,
+    "x208": 425.9,
+    "bridge": false
+  },
+  {
+    "from": "elysee",
+    "to": "tuneles",
+    "x173": 336.7,
+    "x208": 300.3,
+    "bridge": false
+  },
+  {
+    "from": "elysee",
+    "to": "policia",
+    "x173": 253.1,
+    "x208": 179.4,
+    "bridge": false
+  },
+  {
+    "from": "elysee",
+    "to": "residencia",
+    "x173": 250.9,
+    "x208": 176.2,
+    "bridge": false
+  },
+  {
+    "from": "saintdenis",
+    "to": "stjuly",
+    "x173": 371.5,
+    "x208": 406.7,
+    "bridge": false
+  },
+  {
+    "from": "policia",
+    "to": "stjuly",
+    "x173": 190.4,
+    "x208": 153.6,
+    "bridge": false
+  },
+  {
+    "from": "passy",
+    "to": "saintdenis",
+    "x173": 371.5,
+    "x208": 406.7,
+    "bridge": false
+  },
+  {
+    "from": "passy",
+    "to": "tuneles",
+    "x173": 349.2,
+    "x208": 306.3,
+    "bridge": false
+  },
+  {
+    "from": "passy",
+    "to": "policia",
+    "x173": 327.8,
+    "x208": 210.2,
+    "bridge": false
+  },
+  {
+    "from": "passy",
+    "to": "residencia",
+    "x173": 331.7,
+    "x208": 227.5,
+    "bridge": false
+  },
+  {
+    "from": "bastilla",
+    "to": "saintdenis",
+    "x173": 247.5,
+    "x208": 360.9,
+    "bridge": false
+  },
+  {
+    "from": "bastilla",
+    "to": "tuneles",
+    "x173": 205.3,
+    "x208": 237.9,
+    "bridge": false
+  },
+  {
+    "from": "bastilla",
+    "to": "policia",
+    "x173": 174.1,
+    "x208": 146.9,
+    "bridge": false
+  },
+  {
+    "from": "bastilla",
+    "to": "residencia",
+    "x173": 165.6,
+    "x208": 122,
+    "bridge": false
+  },
+  {
+    "from": "residencia",
+    "to": "stjuly",
+    "x173": 169.6,
+    "x208": 124.5,
+    "bridge": false
+  }
+]

@@ -8,7 +8,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
  await page.addInitScript(()=>{
   const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage,dash=proto.setLineDash;
   window.__atlasDraws=0;window.__svgDraws=0;window.__routeDraws=0;
-  proto.drawImage=function(source,...args){if(source?.src?.includes("paris-atlas.webp"))window.__atlasDraws++;if(source?.src?.includes("paris-nocturno.svg"))window.__svgDraws++;return draw.call(this,source,...args);};
+  proto.drawImage=function(source,...args){if(source?.src?.includes("paris-atlas.webp"))window.__atlasDraws++;if(source?.src?.includes("paris-nocturno-bridge-fallback.svg"))window.__svgDraws++;return draw.call(this,source,...args);};
   proto.setLineDash=function(values){if(this.canvas?.id==="world"&&values?.[0]===3&&values?.[1]===3)window.__routeDraws++;return dash.call(this,values);};
  });
  await page.goto("http://127.0.0.1:4173/",{waitUntil:"load"});

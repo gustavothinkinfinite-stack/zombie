@@ -337,7 +337,9 @@
   game.arc.visited=Array.isArray(game.arc.visited)?game.arc.visited:[];
   game.relations=game.relations||{dupont:0};
   game.exposure=Number.isFinite(game.exposure)?clamp(game.exposure,0,100):0;
-  game.cityPos=game.cityPos||{x:46,y:267};
+  game.cityPos=atlasSafePoint(game.cityPos);
+  if(game.cityDistrict&&!T?.byId?.[game.cityDistrict])game.cityDistrict=null;
+  if(game.scene==="district"&&T?.byId?.[game.district])repairAtlasReturn(game.district);
   game.districtVisited=Array.isArray(game.districtVisited)?[...new Set(game.districtVisited.filter(id=>T?.byId[id]))]:[];
   game.districtNotes=(game.districtNotes&&typeof game.districtNotes==="object"&&!Array.isArray(game.districtNotes))?game.districtNotes:{};
   if(K)K.normalize(game);
@@ -1016,9 +1018,27 @@
   askMenu(rolled.success?"Objetivo cumplido":"La misión se complicó",desc,[{label:"Volver a informar",action:()=>{}}],rolled.success?"ÉXITO":"FRACASO");
   hud();save();
  }
+ function atlasDestination(id){
+  const known=window.VTM_ATLAS_NAV?.destination(id);if(known)return {x:known.x,y:known.y};
+  const l=D.locations.find(l=>l.id===id);return l?{x:(l.x+l.w/2)/2.1,y:(l.y+l.h/2)/2}:null;
+ }
+ function atlasSafePoint(pos,fallback={x:46,y:267}){
+  const point=Number.isFinite(pos?.x)&&Number.isFinite(pos?.y)?{x:pos.x,y:pos.y}:{...fallback};
+  if(!P?.canStand||P.canStand("paris",point.x,point.y))return point;
+  return P.nearestFree("paris",point.x,point.y);
+ }
+ function rememberAtlasReturn(id,fromAtlas){
+  const target=atlasDestination(id);if(!target)return;
+  game.cityPos=atlasSafePoint(fromAtlas?{x:game.x,y:game.y}:target,target);game.cityDistrict=id;
+ }
+ function repairAtlasReturn(id){
+  const target=atlasDestination(id);if(!target){game.cityPos=atlasSafePoint(game.cityPos);return;}
+  const point=game.cityPos,known=!game.cityDistrict||game.cityDistrict===id,near=Number.isFinite(point?.x)&&Number.isFinite(point?.y)&&Math.hypot(point.x-target.x,point.y-target.y)<44;
+  game.cityPos=atlasSafePoint(known&&near?point:target,target);game.cityDistrict=id;
+ }
  function enterDistrict(id,position=null,fromMap=false){
    if(!T||!T.byId[id]){notice("El barrio todavía no está disponible.");return;}
-   if(game.scene==="paris")game.cityPos={x:game.x,y:game.y};
+   rememberAtlasReturn(id,game.scene==="paris");
    game.scene="district";game.district=id;game.venue=null;game.venueReturn=null;
    const spawn=window.VTM_URBAN_LAYOUT?.byId?.[id]?.spawn;
    game.x=position?.x??spawn?.x??240;game.y=position?.y??spawn?.y??195;
@@ -1034,7 +1054,7 @@
    notice(first?"Explorás "+T.byId[id].name+". Acercate a las puertas y observá la ciudad.":"Recorrés "+T.byId[id].name+".");
  }
  function leaveDistrict(){
-   game.scene="paris";game.x=game.cityPos.x;game.y=game.cityPos.y;
+   repairAtlasReturn(game.district);game.scene="paris";game.x=game.cityPos.x;game.y=game.cityPos.y;
    walkTarget=null;walkRoute=[];keys.clear();game.walking=false;
    advanceClock(3);hud();save();notice("Regresaste al mapa general de París.");
  }
@@ -2578,8 +2598,8 @@
   if(keys.has("d")||keys.has("arrowright")||touchMove==="right")dx++;
   if((dx||dy)&&walkTarget){walkTarget=null;walkRoute=[];}
   if(!dx&&!dy&&walkTarget){
-   const dd=Math.hypot(walkTarget.x-game.x,walkTarget.y-game.y);
-   if(dd<5){
+   const dd=Math.hypot(walkTarget.x-game.x,walkTarget.y-game.y),reach=game.scene==="paris"&&window.VTM_ATLAS_NAV?0.75:5;
+   if(dd<reach){
     walkTarget=walkRoute.shift()||null;
     if(walkTarget){dx=walkTarget.x-game.x;dy=walkTarget.y-game.y;}
    }else{dx=walkTarget.x-game.x;dy=walkTarget.y-game.y;}
@@ -2934,8 +2954,8 @@
   $("districtMapBtn").addEventListener("click",()=>{if(game?.scene==="district")leaveDistrict();});
   $("stageDestinations")?.addEventListener("click",()=>{
    if(!game||game.scene!=="paris"||overlayOpen()||game.combat?.active)return;
-   const go=(x,y)=>{if(game.scene!=="paris"||game.combat?.active)return;stopWalking();walkTarget={x:clamp(x,12,469),y:clamp(y,25,285)};walkRoute=[];};
-   askMenu("Destinos de París","Marcá el lugar hacia el que querés caminar. El trayecto se realiza en el mapa, sin teletransportarte.",[
+   const go=(x,y)=>{if(game.scene!=="paris"||game.combat?.active)return;stopWalking();const target={x:clamp(x,12,469),y:clamp(y,25,285)},route=P?P.path("paris",{x:game.x,y:game.y},target):[target];walkTarget=route.shift()||null;walkRoute=route;};
+   askMenu("Destinos de París","Marcá el destino y caminá por el atlas simbólico. El Sena se cruza por los puentes; no hay teletransporte.",[
     {label:"Volver a la residencia",action:()=>go(46,269)},
     ...D.locations.map(l=>({label:l.name,action:()=>go((l.x+l.w/2)/2.1,(l.y+l.h/2)/2)})),
     {label:"Cancelar",action:()=>{}}
@@ -3001,6 +3021,7 @@
    if(!game||overlayOpen())return;
    const r=canvas.getBoundingClientRect();
    const x=(e.clientX-r.left)/r.width*480,y=(e.clientY-r.top)/r.height*300;
+   if(game.scene==="paris"&&window.VTM_ATLAS_NAV&&!window.VTM_ATLAS_NAV.canStand(x,y))notice("El Sena sólo se cruza por puentes. Marcamos un punto accesible.");
    if(P){
       const route=routeToInteraction({x,y});
       walkTarget=route.shift()||null;walkRoute=route;

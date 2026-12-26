@@ -78,6 +78,7 @@ function obstacles(scene){return furniture[sceneKey(scene)]||[];}
 function canStand(scene,x,y,r=radius(scene)){
  if(!Number.isFinite(x)||!Number.isFinite(y))return false;
  if(x<r+16||x>W-r-16||y<r+42||y>H-r-7)return false;
+ if(sceneKey(scene)==="paris"&&window.VTM_ATLAS_NAV&&!window.VTM_ATLAS_NAV.canStand(x,y))return false;
  return !obstacles(scene).some(b=>{
   const cx=Math.max(b.x,Math.min(x,b.x+b.w));
   const cy=Math.max(b.y,Math.min(y,b.y+b.h));
@@ -89,6 +90,7 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function nearestFree(scene,x,y,r=districtGeometry[sceneKey(scene)]?clearanceFor(scene):radius(scene)){
  const withinX=clamp(x,r+16,W-r-16),withinY=clamp(y,r+42,H-r-7);
  if(canStand(scene,withinX,withinY,r))return{x:withinX,y:withinY};
+ if(sceneKey(scene)==="paris"&&window.VTM_ATLAS_NAV){const safe=window.VTM_ATLAS_NAV.nearest({x:withinX,y:withinY});if(canStand(scene,safe.x,safe.y,r))return safe;}
  let best=null,dMin=Infinity;
  // Espiral determinista para partidas antiguas guardadas en muebles.
  for(let dist=STEP;dist<Math.max(W,H);dist+=STEP){
@@ -114,7 +116,7 @@ function slide(scene,x,y,dx,dy){
 function path(scene,start,end){
  const clearance=clearanceFor(scene);
  const origin=nearestFree(scene,start.x,start.y,clearance),goal=nearestFree(scene,end.x,end.y,clearance);
- if(sceneKey(scene)==="paris")return [goal];
+ if(sceneKey(scene)==="paris")return window.VTM_ATLAS_NAV?.path(origin,goal)||[goal];
  const cols=Math.floor(W/STEP),rows=Math.floor(H/STEP);
  const encode=(x,y)=>y*cols+x;
  const cell=(x,y)=>({x:clamp(Math.floor(x/STEP),0,cols-1),y:clamp(Math.floor(y/STEP),0,rows-1)});
