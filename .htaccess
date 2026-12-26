@@ -4,6 +4,8 @@ RewriteEngine On
 RewriteRule ^(?:docs|tests|tools|\.github|\.git)(?:/|$) - [F,L,NC]
 RewriteRule ^art-prototype/characters/(?:avatar-prototype|avatar-rig-source)(?:/|$) - [F,L,NC]
 RewriteRule ^art-prototype/civilian-source(?:/|$) - [F,L,NC]
+RewriteRule ^art-prototype/(?:urban-source|interiors/venue-source)(?:/|$) - [F,L,NC]
+RewriteRule ^art-prototype/characters/marcus-standing\.png$ - [F,L,NC]
 RewriteRule (?:^|/)\.[^/]+ - [F,L]
 RewriteRule \.(?:md|cjs)$ - [F,L,NC]
 </IfModule>

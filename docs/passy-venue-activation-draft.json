@@ -1,0 +1,23 @@
+{
+  "notice": "PREACTIVATION ONLY; do not apply before C16+ gate approved. Do not replace current merged modules.",
+  "layoutSource": "docs/passy-venue-precontract.json",
+  "interiorsAdd": "\"venue:passy\":{file:\"passy-venue-pilot\",direct:true}",
+  "characterArtAdd": {
+    "files": "marcus:\"marcus-standing.webp\"",
+    "scope": "if(o?.npc?.id===\"marcus\"&&o?.groundAnchor&&!o?.master)return \"marcus\";"
+  },
+  "graphicsMarkerHunk": {
+    "old": "if(p)A.marker(c,p.x,p.y-24,\"?\")",
+    "new": "if(p)A.marker(c,p.marker?.x??p.x,p.marker?.y??p.y-24,\"?\")"
+  },
+  "atmosphereOptional": {
+    "insert": "if(g.scene===\"venue\"&&g.venue===\"passy\"&&window.VTM_URBAN_LAYOUT?.rooms?.[\"venue:passy\"])return [[260,102,39],[101,156,39],[383,146,34],[112,232,26],[139,36,36],[341,36,36]];",
+    "note": "Insert before generic venue pools. Presentation only."
+  },
+  "technical": [
+    "Extend current pilot room capability for venue:passy (physics scene, room positions, exact NPC role, save/return migration). Existing venue helpers shared with Hemeroteca; preserve existing John workfield logic, public timing 22–04; no hidden identity revealed or static John actor.",
+    "Use layout.npc position 240,144; N.nearby x/y/range semantic IDs workfield/display/npc/exit; marker metadata optional only for G draw.",
+    "Keep Marcus existing portrait and Tremere domitor seated art; exact fixed standing cutout only on actual Marcus groundAnchor.",
+    "Actual P.path preflight already passed all 30 directed pairs, clearance11 sampled; verify entry from actual Passy street after pilot, workfield special interaction, display, Marcus, exit and return, fallback on asset blocked, mobile UI + performance, save migration."
+  ]
+}

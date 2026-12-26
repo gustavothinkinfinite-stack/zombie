@@ -1,0 +1,7 @@
+"use strict";
+const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict");
+const window={};for(const file of ["vtm-urban-layout.js","vtm-physics.js","vtm-npcs.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),{window});
+const {VTM_URBAN_LAYOUT:U,VTM_PHYSICS:P,VTM_NPCS:N}=window,l=U.rooms["venue:passy"],g={scene:"venue",venue:"passy"},scene=P.sceneFor(g);
+assert.equal(scene,"room:venue:passy");assert.equal(P.sceneInfo(scene).unitsPerMeter,36);const points={spawn:l.spawn,exit:{x:240,y:267},...l.anchors,conversation:{x:240,y:166}};let count=0;
+for(const [a,p] of Object.entries(points)){assert.ok(P.canStand(scene,p.x,p.y,11),a);if(a!=="spawn")assert.equal(N.nearby({...g,...p})?.role,a==="conversation"?"npc":a);for(const [b,q] of Object.entries(points)){if(a===b)continue;const route=P.path(scene,p,q);assert.ok(route.length,a+" -> "+b);let from=p;for(const t of route){for(let s=0;s<=1.00001;s+=.01)assert.ok(P.canStand(scene,from.x+(t.x-from.x)*Math.min(s,1),from.y+(t.y-from.y)*Math.min(s,1),11),a+" -> "+b);from=t;}assert.equal(from.x,q.x);assert.equal(from.y,q.y);count++;}}
+assert.equal(count,30);assert.equal(N.nearby({...g,...l.anchors.workfield}).role,"workfield");assert.equal(N.nearby({...g,...l.npc}).role,"npc");assert.ok(!P.canStand(scene,240,110));const old=P.nearestFree(scene,240,110);assert.ok(P.canStand(scene,old.x,old.y,11));console.log("P2: 30 physical routes, four semantic roles, conversation separation and migration");

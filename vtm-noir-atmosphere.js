@@ -35,6 +35,7 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
   if(g.scene==="quarters")return [[240,79,65],[420,111,47]];
   if(g.scene==="sidevenue"&&g.sidevenue==="hemeroteca-libreria")return [[87,76,38],[391,76,38],[235,80,40],[155,155,32]];
   if(g.scene==="venue"&&g.venue==="hemeroteca"&&window.VTM_URBAN_LAYOUT?.rooms?.["venue:hemeroteca"])return [[102,132,43],[240,143,45],[378,132,43],[240,65,50]];
+  if(g.scene==="venue"&&g.venue==="passy"&&window.VTM_URBAN_LAYOUT?.rooms?.["venue:passy"])return [[260,102,39],[101,156,39],[383,146,34],[112,232,26],[139,36,36],[341,36,36]];
   if(g.scene==="venue")return g.venue==="elysee"?[[65,156,56],[240,72,72],[423,154,55]]:[[82,163,47],[374,168,45],[239,110,70]];
   if(g.scene==="case-apartment")return [[240,80,65],[95,110,35],[360,190,38]];
   if(g.scene==="case-garage")return [[35,44,48],[240,43,60],[405,83,48]];
