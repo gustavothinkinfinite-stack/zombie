@@ -1,13 +1,13 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const base=path.resolve(__dirname,".."),source=fs.readFileSync(path.join(base,"vtm-game.js"),"utf8");
-const window={};for(const f of ["vtm-data.js","vtm-content.js","vtm-politics.js"])vm.runInNewContext(fs.readFileSync(path.join(base,f),"utf8"),{window});
+const window={};for(const f of ["vtm-data.js","vtm-content.js","vtm-politics.js","vtm-story.js"])vm.runInNewContext(fs.readFileSync(path.join(base,f),"utf8"),{window});
 const snippets=[["domitorObjective","hud"],["requestQuest","traitsResult"],["rememberClue","researchLead"],["researchLead","confrontDupont"],["confrontDupont","enterCaseInterior"],["reportQuest","endQuest"],["endQuest","offerEmbrace"],["offerEmbrace","disciplineCeremony"]];
 const functions=snippets.map(([a,b])=>source.slice(source.indexOf(" function "+a+"("),source.indexOf(" function "+b+"("))).join("\n");
 const D=window.VTM_DATA,C=window.VTM_CONTENT,owner={character:{clan:"Toreador",name:"Test",disciplines:{},backgrounds:{Contactos:2}},clock:{night:1},questIndex:0,embraced:false,appreciation:0,activeQuest:null,readyReport:null,arc:{clues:[],outcome:null},relations:{dupont:0},npcRelations:{},exposure:0,scene:"house"};
 let dialog,credits=0,rolls=0,award=0,lastDifficulty=0,nextSuccess=true;
 const api=vm.runInNewContext(functions+"\n({domitorObjective,requestQuest,researchLead,confrontDupont,reportQuest,offerEmbrace})",{
- game:owner,D,C,askMenu:(title,body,options)=>{dialog={title,body,options}},notice:()=>{},log:()=>{},hud:()=>{},save:()=>{},
+ game:owner,D,C,ST:window.VTM_STORY,askMenu:(title,body,options)=>{dialog={title,body,options}},notice:()=>{},log:()=>{},hud:()=>{},save:()=>{},
  addAppreciation:n=>{owner.appreciation+=n;award+=n},dicePool:(_a,_s,d)=>{rolls++;lastDifficulty=d;return{success:nextSuccess,dice:nextSuccess?[10]:[1],net:nextSuccess?1:0}},
  clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),exposure:n=>owner.exposure+=n,ECON:{creditOnce:()=>{credits++;return 30}},
  visualTime:0,embraceFxUntil:0,M:{init:()=>owner.mechanics||(owner.mechanics={})},VITAE:{init:()=>{}},disciplineCeremony:()=>{}
