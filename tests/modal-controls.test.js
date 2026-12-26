@@ -12,7 +12,7 @@ function section(start,end){
  assert.ok(a>=0&&b>a,"No se encontró la sección: "+start);
  return source.slice(a,b);
 }
-const helpers=section(" function overlayOpen(){","\n let effectsEnabled=");
+const helpers=section(" function physicsScene(","\n let effectsEnabled=");
 const move=section(" function moveStep(dt){","\n function frame(time){");
 const keyboard=section('  window.addEventListener("keydown",e=>{','\n  window.addEventListener("keyup",');
 const ids=["appearanceModal","sheetModal","journalModal"];
@@ -29,7 +29,7 @@ function environment(){
  open.add("play");
  const game={x:240,y:220,scene:"house",walking:true,character:{attr:{Destreza:2}},
   embraced:false,clock:{night:1},mechanics:null};
- const ctx={game,keys,touchMove:"up",walkTarget:{x:300,y:220},walkRoute:[{x:310,y:220}],
+ const ctx={game,keys,touchMove:"up",touchSprint:true,walkTarget:{x:300,y:220},walkRoute:[{x:310,y:220}],
   dialogOpen:false,ST:{initialDisciplinesPending:g=>!!g.disciplinesPending},$:id=>nodes[id],P:null,clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),
   nearInteractive:()=>"",Math};
  vm.runInNewContext(helpers,ctx);
@@ -50,7 +50,7 @@ function environment(){
  t.ctx.dialogOpen=false;
  vm.runInNewContext("stopWalking()",t.ctx);
  assert.equal(t.keys.size,0);
- assert.equal(t.ctx.touchMove,null);
+ assert.equal(t.ctx.touchMove,null);assert.equal(t.ctx.touchSprint,false);
  assert.equal(t.ctx.walkTarget,null);
  assert.equal(t.ctx.walkRoute.length,0);
  assert.equal(t.game.walking,false);

@@ -54,9 +54,11 @@ window.VTM_STEALTH_CHASE=(()=>{
   return p&&(!physics||physics.canStand(physicalScene(g,physics),p.x,p.y))?{x:p.x,y:p.y}:null;
  }
  function sight(physics,scene,x1,y1,x2,y2){
+  // Preserve public legacy 5-argument helper; runtime passes explicit district geometry.
+  if(typeof scene!=="string"){y2=x2;x2=y1;y1=x1;x1=scene;scene="district";}
   const distance=Math.hypot(x2-x1,y2-y1);
-  if(distance<18)return true;
-  for(let dist=9;dist<distance;dist+=7){
+  if(scene==="district"&&distance<18)return true;
+  for(let dist=scene==="district"?9:2;dist<distance;dist+=scene==="district"?7:3){
    const f=dist/distance;
    if(!physics.canStand(scene,x1+(x2-x1)*f,y1+(y2-y1)*f,3))return false;
   }

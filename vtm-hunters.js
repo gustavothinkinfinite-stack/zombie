@@ -40,6 +40,8 @@ window.VTM_HUNTERS=(()=>{
  }
  function physicalScene(g,physics){return physics.sceneFor?.(g)||"district";}
  function sight(physics,scene,x1,y1,x2,y2){
+  // Preserve public legacy 5-argument helper; runtime passes explicit district geometry.
+  if(typeof scene!=="string"){y2=x2;x2=y1;y1=x1;x1=scene;scene="district";}
   const length=Math.hypot(x2-x1,y2-y1);
   for(let d=2;d<length;d+=3){
    const t=d/length;

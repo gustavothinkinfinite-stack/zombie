@@ -1,7 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,".."),read=f=>fs.readFileSync(path.join(root,f),"utf8"),window={};
-for(const f of ["vtm-data.js","vtm-npcs.js","vtm-arcs.js","vtm-mechanics.js","vtm-politics.js","vtm-conspiracy.js","vtm-city-life.js"])vm.runInNewContext(read(f),{window});
+for(const f of ["vtm-data.js","vtm-npcs.js","vtm-arcs.js","vtm-mechanics.js","vtm-politics.js","vtm-conspiracy.js","vtm-city-life.js","vtm-story.js"])vm.runInNewContext(read(f),{window});
 const A=window.VTM_ARCS,N=window.VTM_NPCS,D=window.VTM_DATA,POL=window.VTM_POLITICS,C=window.VTM_CONSPIRACY,L=window.VTM_CITY_LIFE;
 assert.equal(A.presence("isabelle",{night:1,minutes:1250}),false);assert.equal(A.waitPlan("isabelle",{night:1,minutes:1250}).minutes,10);
 assert.equal(A.presence("isabelle",{night:1,minutes:120}),true);assert.equal(A.waitPlan("isabelle",{night:1,minutes:120}).minutes,0);
@@ -10,7 +10,7 @@ const source=read("vtm-game.js");
 function section(name){const start=source.indexOf(" function "+name+"("),end=source.indexOf("\n function ",start+10);assert.ok(start>=0&&end>start);return source.slice(start,end);}
 let g={scene:"venue",venue:"stjuly",clock:{night:1,minutes:1215},character:{clan:"Toreador",willpower:4,backgrounds:{}},sideQuests:{},npcRelations:{isabelle:2},factions:{tremere:0,camarilla:0},access:{},exposure:0,appreciation:0};
 let dialogs=[],calls={next:0,income:0,roll:0,minutes:0,meet:0,exp:0};
-const ctx={A,N,D,game:g,CITY:{tick:()=>{}},processReactiveNight:()=>{},M:{nextNight:()=>calls.next++},ECON:{nextNight:()=>{calls.income++;return 0;},creditOnce:()=>42},POL:{personal:()=>1},processContactNight:()=>{},processPoliticalNight:()=>{},log:()=>{},hud:()=>{},save:()=>{},meetNPC:()=>calls.meet++,notice:()=>{},askMenu:(title,body,options)=>dialogs.push({title,body,options}),advanceClock:m=>calls.minutes+=m,dicePool:()=>{calls.roll++;return {success:true,dice:[9],net:1};},exposure:n=>calls.exp+=n,increaseFaction:(id,n)=>g.factions[id]=(g.factions[id]||0)+n,addAppreciation:n=>g.appreciation+=n,clamp:(n,a,b)=>Math.max(a,Math.min(b,n))};
+const ctx={A,N,D,ST:window.VTM_STORY,game:g,CITY:{tick:()=>{}},processReactiveNight:()=>{},M:{nextNight:()=>calls.next++},ECON:{nextNight:()=>{calls.income++;return 0;},creditOnce:()=>42},POL:{personal:()=>1},processContactNight:()=>{},processPoliticalNight:()=>{},log:()=>{},hud:()=>{},save:()=>{},meetNPC:()=>calls.meet++,notice:()=>{},askMenu:(title,body,options)=>dialogs.push({title,body,options}),advanceClock:m=>calls.minutes+=m,dicePool:()=>{calls.roll++;return {success:true,dice:[9],net:1};},exposure:n=>calls.exp+=n,increaseFaction:(id,n)=>g.factions[id]=(g.factions[id]||0)+n,addAppreciation:n=>g.appreciation+=n,clamp:(n,a,b)=>Math.max(a,Math.min(b,n))};
 const code=["npcIsPresent","npcAtVenue","waitForNPC","offerPersonalQuest","resolvePersonalAtTarget","reportPersonal","completePersonal"].map(section).join("\n");
 vm.runInNewContext(code,ctx);const npc=N.byLocation.stjuly;
 ctx.npc=npc;vm.runInNewContext("waitForNPC(npc)",ctx);assert.equal(g.clock.minutes,1260);assert.equal(g.clock.night,1);assert.equal(calls.next,0);
