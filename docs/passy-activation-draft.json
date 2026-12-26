@@ -1,0 +1,41 @@
+{
+  "notice": "NOT RUNTIME. Do not activate until C14 and subsequent critical QA gates approved. Apply hunks to current candidate; do not replace RPG state modules wholesale.",
+  "layoutSource": "docs/passy-layout-precontract.json",
+  "fallbackConditional": "  if(id===\"passy\"){rect(c,0,0,480,300,\"#333a43\");rect(c,12,32,456,258,\"#6b6a65\");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,\"#303844\");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,\"#55634a\");rect(c,83,180,25,14,\"#95856d\");for(const o of l.obstacles){const color=o.id.startsWith(\"fence\")?\"#27332b\":o.id.startsWith(\"hedge\")?\"#415541\":o.id===\"fountain\"?\"#536c6d\":\"#302b2e\";rect(c,o.x,o.y,o.w,o.h,color);if(!o.id.startsWith(\"fence\")){c.strokeStyle=\"#9f8f78\";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}}for(const [x,y,w,h]of [[130,134,350,2],[202,204,278,2],[128,136,2,68],[130,204,8,2],[136,206,2,94],[202,206,2,94]])rect(c,x,y,w,h,\"#b7a48b\");c.save();c.textAlign=\"center\";c.font=\"bold 8px Georgia\";c.fillStyle=\"#e4d2af\";c.fillText(\"RÉSIDENCE\",145,91);c.fillText(\"ANTIQUITÉS\",345,91);c.fillText(\"CONCIERGERIE\",353,260);c.restore();return true;}",
+  "backplateReplace": {
+    "old": "load(\"direct\",directFiles[id]);",
+    "new": "load(\"direct\",id===\"passy\"&&window.VTM_URBAN_LAYOUT?.byId?.passy?\"passy-urban.webp\":directFiles[id]);"
+  },
+  "carsModule": "\"use strict\";\n/* Original pilot vehicle cutouts. Decorative movement remains in the shared\n * ground plan. Separate fleets load only when their district is visited. */\nwindow.VTM_URBAN_CARS=(()=>{\n const assets=new Map(),files={hemeroteca:\"hemeroteca-vehicles.webp\",passy:\"passy-vehicles.webp\"};\n function get(district=\"hemeroteca\"){if(!files[district]||typeof Image!==\"function\")return null;if(assets.has(district))return assets.get(district);const a={img:new Image(),state:\"loading\"};assets.set(district,a);\n  a.img.onload=()=>{a.state=a.img.naturalWidth===384&&a.img.naturalHeight===96?\"ready\":\"failed\";};a.img.onerror=()=>{a.state=\"failed\";};a.img.src=\"art-prototype/\"+files[district];return a;}\n function draw(c,variant,district=\"hemeroteca\"){const a=get(district);if(a?.state!==\"ready\"||!c?.drawImage||!c.ellipse)return false;\n  const isPassy=district===\"passy\",i=isPassy?(variant===\"limo\"?1:0):(variant===\"van\"?1:0),L=isPassy?(i?26:23.5)/1.35:(i?17:12),W=isPassy?(i?9.5:9)/1.35:(i?8:6.4);\n  c.save();c.imageSmoothingEnabled=true;c.beginPath();c.ellipse(0,W-.1,L+.5,1.6,0,0,Math.PI*2);c.fillStyle=\"#050c1488\";c.fill();\n  c.drawImage(a.img,i*192,0,192,96,-L,-W,L*2,W*2);c.restore();return true;}\n return Object.freeze({draw,status:(district=\"hemeroteca\")=>get(district)?.state||\"unavailable\"});\n})();",
+  "cityDrawHunks": [
+    {
+      "old": "const variant=fleet[i%fleet.length]",
+      "new": "const variant=fleet[(i+(g.district==='passy'&&layout?g.clock.night:0))%fleet.length]"
+    },
+    {
+      "old": "VTM_URBAN_CARS?.draw(c,variant)",
+      "new": "VTM_URBAN_CARS?.draw(c,variant,g.district)"
+    }
+  ],
+  "atmosphereHunks": [
+    {
+      "old": " const fixed=new Map()",
+      "new": " const districtSpec=g=>g?.district===\"passy\"&&window.VTM_URBAN_LAYOUT?.byId?.passy?{pools:[[145,122,34],[92,122,25],[345,122,30],[353,218,34],[106,185,18]],rgb:\"237,190,129\",surface:\"garden\"}:districtLight[g?.district];\n const fixed=new Map()"
+    },
+    {
+      "old": "districtLight[g.district]?.pools",
+      "new": "districtSpec(g)?.pools"
+    },
+    {
+      "old": "const d=districtLight[g.district],p=profile(g)",
+      "new": "const d=districtSpec(g),p=profile(g)"
+    }
+  ],
+  "technical": [
+    "P.sceneFor / T.arrival / district spawn and saved return migration must support measured Passy and Hemeroteca as capabilities; legacy unchanged.",
+    "All 272 directed measured Passy path pairs (17 anchors) verified by technical preflight, but actual integration must replay.",
+    "CIV/REGIONAL/CHASE/HUNTERS all resolve layout by district, no hardcode Hemeroteca; preserve public roles, names and interactions.",
+    "T.note/venue/shop markers and glyphs; actual garden route only via e gate; forbid fence crossing.",
+    "Actual browser: enter Passy, walk continuous route to garden from street, return via gate, north/west not available, both E/S transitions and inverse, save migration; same movement scale as Hemeroteca. P fallback must be same footprint, no legacy cross. Asset failure branch actual, mobile and performance QA. Avatar painted C10 and C14A civil actual atlas + vehicles variant."
+  ]
+}
