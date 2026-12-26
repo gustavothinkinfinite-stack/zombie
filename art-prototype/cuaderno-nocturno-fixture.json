@@ -1,0 +1,542 @@
+{
+  "notice": "Muestra no conectada · partida sintética C19",
+  "player": {
+    "name": "QA dos crónicas",
+    "concept": "Investigador",
+    "nature": "Superviviente",
+    "demeanor": "Protector",
+    "clan": "Toreador",
+    "condition": "Ghoul",
+    "night": 4,
+    "time": "20:50",
+    "domitor": "Pierre Duvalier",
+    "appreciation": 30,
+    "quests": 1,
+    "exposure": 8,
+    "health": 7,
+    "humanity": 7,
+    "will": 5,
+    "blood": 0,
+    "xp": 12,
+    "totalXp": 16
+  },
+  "priority": "Hablá con tu Domitor para recibir un encargo. Tu Domitor ofrece encargos, pero explorar y ayudar a otros personajes también tiene consecuencias. Atributo + Habilidad determina tus tiradas.",
+  "agenda": "Sin preparación elegida",
+  "cases": [
+    {
+      "id": "parker",
+      "name": "Elizabeth Parker",
+      "kind": "Investigación · EP/47",
+      "state": "active",
+      "stateLabel": "Informe entregado",
+      "count": 4,
+      "target": 8,
+      "unit": "pistas",
+      "objective": "Presentá tu petición en el Elíseo con permiso. Visitá los túneles para examinar indicios de vigilancia humana. También podés consultar las diligencias EP/47 y el expediente documental independiente.",
+      "facts": [
+        "Bapthiste: capturado con vida",
+        "Alerta 0/6"
+      ],
+      "sources": [
+        {
+          "name": "Examinar el apartamento de Elizabeth",
+          "verified": true
+        },
+        {
+          "name": "Contrastar el informe con Claire Renaud",
+          "verified": true
+        },
+        {
+          "name": "Registrar el garaje de Adrien Vasseur",
+          "verified": true
+        },
+        {
+          "name": "Reconstruir el altercado con John Winthrop",
+          "verified": true
+        }
+      ],
+      "action": "Consultar expediente EP/47"
+    },
+    {
+      "id": "entregas",
+      "name": "Entregas sin destinatario",
+      "kind": "Expediente local",
+      "state": "active",
+      "stateLabel": "Por descubrir",
+      "count": 0,
+      "target": 4,
+      "unit": "fuentes",
+      "objective": "Siguiente: Conserjería nocturna (Passy)."
+    },
+    {
+      "id": "papeles",
+      "name": "Las páginas extraviadas",
+      "kind": "Expediente local",
+      "state": "active",
+      "stateLabel": "Por descubrir",
+      "count": 0,
+      "target": 4,
+      "unit": "fuentes",
+      "objective": "Siguiente: Librería de la Rue des Archives (Barrio de la Hemeroteca)."
+    },
+    {
+      "id": "vehiculos",
+      "name": "La ruta de los coches",
+      "kind": "Expediente local",
+      "state": "active",
+      "stateLabel": "Por descubrir",
+      "count": 0,
+      "target": 4,
+      "unit": "fuentes",
+      "objective": "Siguiente: Café des Lanternes (Barrio del St. July)."
+    },
+    {
+      "id": "objetos",
+      "name": "Objetos fuera de lugar",
+      "kind": "Expediente local",
+      "state": "active",
+      "stateLabel": "Por descubrir",
+      "count": 0,
+      "target": 4,
+      "unit": "fuentes",
+      "objective": "Siguiente: Anticuario de Passy (Passy)."
+    },
+    {
+      "id": "revolution",
+      "name": "Las cenizas de la Revolución",
+      "kind": "Crónica",
+      "state": "closed",
+      "stateLabel": "Cerrado",
+      "count": 2,
+      "target": 2,
+      "unit": "referencias necesarias",
+      "optional": 1,
+      "closure": "Proponer mediación limitada con Lucien",
+      "objective": "Lucien reconoce el alcance acordado y acepta una mediación limitada. No habla en nombre de otras personas ni modifica el veredicto anterior.",
+      "sources": [
+        {
+          "name": "Alcance de la declaración · Bastilla",
+          "verified": true,
+          "scope": "Consentimiento explícito",
+          "note": "«Eso sí podés decir que lo dije. Lo demás preguntáselo a otro». Lucien consiente citar únicamente el alcance de su declaración."
+        },
+        {
+          "name": "Versiones del comunicado · Hemeroteca",
+          "verified": true,
+          "scope": "Documento",
+          "note": "Los textos coinciden en el asunto, pero no en el alcance de la declaración. La diferencia no demuestra autoría."
+        },
+        {
+          "name": "Constancia de reunión · St. July",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "id": "tunnels",
+      "name": "Los secretos bajo París",
+      "kind": "Crónica",
+      "state": "closed",
+      "stateLabel": "Cerrado",
+      "count": 2,
+      "target": 2,
+      "unit": "referencias necesarias",
+      "optional": 1,
+      "closure": "Conservar los fragmentos en tu archivo privado",
+      "objective": "Conservaste las referencias y sus restricciones de consulta. No asignaste nombres a una responsabilidad ni trasladás documentos privados.",
+      "sources": [
+        {
+          "name": "Alcance del fragmento · Túneles",
+          "verified": false
+        },
+        {
+          "name": "Constancia administrativa · Archivo policial",
+          "verified": true,
+          "scope": "Documento",
+          "note": "La referencia administrativa quedó corroborada sin abrir material reservado ni atribuir responsabilidad."
+        },
+        {
+          "name": "Copia incompleta · Hemeroteca",
+          "verified": true,
+          "scope": "Documento",
+          "note": "Coinciden ciertos rasgos de procedencia; la copia sigue incompleta y no establece identidad ni responsabilidad."
+        }
+      ]
+    }
+  ],
+  "traits": [
+    [
+      "Atributos",
+      [
+        {
+          "name": "Físicos",
+          "items": [
+            {
+              "name": "Fuerza",
+              "value": 4
+            },
+            {
+              "name": "Destreza",
+              "value": 4
+            },
+            {
+              "name": "Resistencia",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "name": "Sociales",
+          "items": [
+            {
+              "name": "Carisma",
+              "value": 4
+            },
+            {
+              "name": "Manipulación",
+              "value": 4
+            },
+            {
+              "name": "Apariencia",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "name": "Mentales",
+          "items": [
+            {
+              "name": "Percepción",
+              "value": 4
+            },
+            {
+              "name": "Inteligencia",
+              "value": 4
+            },
+            {
+              "name": "Astucia",
+              "value": 4
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "Habilidades",
+      [
+        {
+          "name": "Talentos",
+          "items": [
+            {
+              "name": "Alerta",
+              "value": 3
+            },
+            {
+              "name": "Atletismo",
+              "value": 3
+            },
+            {
+              "name": "Callejeo",
+              "value": 3
+            },
+            {
+              "name": "Empatía",
+              "value": 3
+            },
+            {
+              "name": "Esquivar",
+              "value": 3
+            },
+            {
+              "name": "Expresión",
+              "value": 3
+            },
+            {
+              "name": "Intimidación",
+              "value": 3
+            },
+            {
+              "name": "Liderazgo",
+              "value": 3
+            },
+            {
+              "name": "Pelea",
+              "value": 3
+            },
+            {
+              "name": "Subterfugio",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "name": "Técnicas",
+          "items": [
+            {
+              "name": "Armas Cuerpo a Cuerpo",
+              "value": 3
+            },
+            {
+              "name": "Armas de Fuego",
+              "value": 3
+            },
+            {
+              "name": "Conducir",
+              "value": 3
+            },
+            {
+              "name": "Etiqueta",
+              "value": 3
+            },
+            {
+              "name": "Interpretación",
+              "value": 3
+            },
+            {
+              "name": "Pericias",
+              "value": 3
+            },
+            {
+              "name": "Seguridad",
+              "value": 3
+            },
+            {
+              "name": "Sigilo",
+              "value": 3
+            },
+            {
+              "name": "Supervivencia",
+              "value": 3
+            },
+            {
+              "name": "Trato con Animales",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "name": "Conocimientos",
+          "items": [
+            {
+              "name": "Academicismo",
+              "value": 3
+            },
+            {
+              "name": "Ciencias",
+              "value": 3
+            },
+            {
+              "name": "Finanzas",
+              "value": 3
+            },
+            {
+              "name": "Informática",
+              "value": 3
+            },
+            {
+              "name": "Investigación",
+              "value": 3
+            },
+            {
+              "name": "Leyes",
+              "value": 3
+            },
+            {
+              "name": "Lingüística",
+              "value": 3
+            },
+            {
+              "name": "Medicina",
+              "value": 3
+            },
+            {
+              "name": "Ocultismo",
+              "value": 3
+            },
+            {
+              "name": "Política",
+              "value": 3
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "Trasfondos",
+      [
+        {
+          "name": "Trasfondos",
+          "items": [
+            {
+              "name": "Aliados",
+              "value": 0
+            },
+            {
+              "name": "Contactos",
+              "value": 0
+            },
+            {
+              "name": "Criados",
+              "value": 0
+            },
+            {
+              "name": "Fama",
+              "value": 0
+            },
+            {
+              "name": "Influencia",
+              "value": 0
+            },
+            {
+              "name": "Recursos",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "Virtudes",
+      [
+        {
+          "name": "Virtudes",
+          "items": [
+            {
+              "name": "Conciencia",
+              "value": 3
+            },
+            {
+              "name": "Autocontrol",
+              "value": 3
+            },
+            {
+              "name": "Coraje",
+              "value": 3
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "Disciplinas",
+      []
+    ]
+  ],
+  "metrics": [
+    [
+      "Exploración",
+      "Barrios 0/8",
+      "Rincones 0/16",
+      "Objetos revisados: 0"
+    ],
+    [
+      "Red secundaria",
+      "0 contactos conocidos",
+      "0 novedades",
+      "0 presentaciones",
+      "0 referencias comerciales",
+      "0 rumores",
+      "0 cordiales",
+      "0 recelosos"
+    ],
+    [
+      "Establecimientos",
+      "0/16 visitados",
+      "0 decisiones tomadas",
+      "0 informaciones obtenidas"
+    ],
+    [
+      "Política",
+      "Camarilla 0",
+      "Brujah de París 0",
+      "Red Nosferatu 0",
+      "Casa Tremere 0",
+      "Relación con Dupont: 0 (−5 a +5)"
+    ]
+  ],
+  "notes": "La muestra reproduce datos seleccionados del fixture de QA del C19. Las secciones y acciones no incluidas deben migrar sin pérdidas. No guarda ni ejecuta acciones del juego.",
+  "ep": {
+    "docs": [
+      {
+        "id": "EP-03",
+        "title": "Inventario del apartamento",
+        "available": true
+      },
+      {
+        "id": "EP-04",
+        "title": "Declaración oficial de la portera",
+        "available": true
+      },
+      {
+        "id": "EP-05",
+        "title": "Cuaderno original de portería",
+        "available": true
+      },
+      {
+        "id": "EP-06",
+        "title": "Parte del acceso secundario",
+        "available": true
+      },
+      {
+        "id": "EP-09",
+        "title": "Testimonio del conductor",
+        "available": false
+      },
+      {
+        "id": "EP-11",
+        "title": "El mechón del Elíseo",
+        "available": false
+      },
+      {
+        "id": "EP-12",
+        "title": "Coartada de John",
+        "available": true
+      },
+      {
+        "id": "EP-13",
+        "title": "Nota de alteración",
+        "available": true
+      }
+    ],
+    "issues": [
+      {
+        "label": "La declaración oficial contradice a la portera",
+        "ids": [
+          "EP-04",
+          "EP-05"
+        ]
+      },
+      {
+        "label": "La policía omitió una entrada alternativa",
+        "ids": [
+          "EP-05",
+          "EP-06"
+        ]
+      },
+      {
+        "label": "El pañuelo y el cabello no sitúan a John en el crimen",
+        "ids": [
+          "EP-03",
+          "EP-11",
+          "EP-12"
+        ]
+      },
+      {
+        "label": "Hubo una orden para modificar la versión oficial",
+        "ids": [
+          "EP-04",
+          "EP-05",
+          "EP-13"
+        ]
+      },
+      {
+        "label": "La logística vincula a Bapthiste y su entorno",
+        "ids": [
+          "EP-09",
+          "EP-11",
+          "EP-13"
+        ]
+      }
+    ]
+  }
+}
