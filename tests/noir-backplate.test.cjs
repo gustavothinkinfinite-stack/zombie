@@ -8,13 +8,13 @@ const c={imageSmoothingEnabled:false,drawImage(...args){calls.push(args.slice(1)
 assert.equal(loads,0,"no premature load");
 assert.equal(art.draw(c,"elysee"),false);
 assert.equal(loads,0);
-for(const id of ["stjuly","passy","bastilla"]){
+for(const id of ["stjuly","passy","bastilla","hemeroteca","policia"]){
  calls.length=0;assert.equal(art.status(id),"ready");art.markDistrict(id);assert(art.active());
  assert.equal(art.draw(c,id),true);assert.equal(c.imageSmoothingEnabled,false);
- assert.equal(calls.reduce((area,r)=>area+r[6]*r[7],0),480*300);
+ assert.equal(calls.reduce((area,r)=>area+r[6]*r[7],0),480*300+(["hemeroteca","policia"].includes(id)?68*127:0));
  for(const r of calls){assert(r.every(Number.isFinite));assert(r[2]>0&&r[3]>0&&r[6]>0&&r[7]>0);assert(r[4]+r[6]<=480&&r[5]+r[7]<=300);}
 }
-assert.equal(loads,3);art.markDistrict("policia");assert.equal(art.active(),false);assert.equal(loads,3);
+assert.equal(loads,5);art.markDistrict("elysee");assert.equal(art.active(),false);assert.equal(loads,5);
 const missing={window:{}};vm.runInNewContext(read("vtm-noir-backplate.js"),missing);
 assert.equal(missing.window.VTM_NOIR_BACKPLATE.status(),"unavailable");assert.equal(missing.window.VTM_NOIR_BACKPLATE.draw(c,"stjuly"),false);
 vm.runInNewContext(read("vtm-appearance.js"),context);

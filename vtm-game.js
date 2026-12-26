@@ -1180,7 +1180,7 @@
    if(npc)renderNpcPortrait(npc);
  }
  function renderNpcPortrait(npc){
-   const canvas=$("npcPortrait"),ctx=canvas.getContext("2d");
+   const canvas=$("npcPortrait");window.VTM_NOIR_PORTRAITS?.reset(canvas);const ctx=canvas.getContext("2d");
    const w=canvas.width,h=canvas.height;
    ctx.imageSmoothingEnabled=false;
    const p=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
@@ -1262,6 +1262,7 @@
    $("portraitClan").textContent=npc.clan.toUpperCase()+" · "+npc.role;
    $("portraitPanel").classList.remove("hidden");
    document.querySelector(".dialogue-shell")?.classList.add("has-portrait");
+   window.VTM_NOIR_PORTRAITS?.paint(canvas,npc);
  }
 
  function offerPersonalQuest(npc){
@@ -1869,7 +1870,7 @@
     G.character(g,x,y,{master:type==="master",npc,clan:npc?.clan||game.character.clan,
       embraced:!!game.embraced,facing:type==="player"?(game.facing||"down"):"down",
       walking:type==="player"&&!!game.walking,cycle:game.walkCycle||0,time:visualTime,
-      mapScale:game.scene==="paris",districtScale:game.scene==="district",
+      mapScale:game.scene==="paris",districtScale:game.scene==="district",interiorScale:["house","study","quarters","venue"].includes(game.scene),seated:type==="master"&&game.scene==="house"&&game.character.clan==="Toreador",
       appearance:type==="player"?game.character.appearance:null});
     return;
   }
@@ -2169,9 +2170,11 @@
   if(["house","study","quarters"].includes(game.scene))drawHouse();else if(game.scene==="venue")drawVenue();else if(game.scene==="sidevenue")drawShop();else if(game.scene==="district")drawDistrict();else if(CI?.byId(game.scene))drawCaseInterior();else{drawParis();if(!G&&effectsEnabled)rainOverlay();}
   if(G&&effectsEnabled)G.effects(g,(game.scene==="paris"||game.scene==="district")?"paris":"interior",visualTime,game.scene==="venue"?game.venue:game.character.clan,game.scene);
   if(G&&effectsEnabled&&visualTime<embraceFxUntil)G.transformation(g,game.x,game.y,visualTime,embraceFxUntil-visualTime,game.character.clan);
-  if(B&&G)B.foreground(g,game.scene,game.scene==="district"?game.district:game.scene==="venue"?game.venue:game.character.clan,visualTime,effectsEnabled,{x:game.x,y:game.y});
-  // decorative top/bottom pixel bars
-  pixel(0,0,480,3,"#b69581");pixel(0,297,480,3,"#b69581");
+  const noirScene=game.scene==="district"?window.VTM_NOIR_BACKPLATE?.status(game.district)==="ready":["house","study","quarters","venue"].includes(game.scene)&&window.VTM_NOIR_INTERIORS?.active();
+  if(B&&G&&!noirScene)B.foreground(g,game.scene,game.scene==="district"?game.district:game.scene==="venue"?game.venue:game.character.clan,visualTime,effectsEnabled,{x:game.x,y:game.y});
+  // Legacy decoration is omitted over the original pictorial art. Exposure comes only from game state.
+  if(noirScene)window.VTM_NOIR_TENSION?.draw(g,game,visualTime,effectsEnabled);
+  else{pixel(0,0,480,3,"#b69581");pixel(0,297,480,3,"#b69581");}
   if(dialogOpen){pixel(0,0,480,300,"#15101b66");}
  }
 

@@ -684,15 +684,18 @@ function residenceBase(c,room,clan,data){
 }
 function drawResidence(c,room,clan,C,game,time,fx=true){
  const d=C.residences[clan];if(!d)return;
- if(!renderBackplate(c,room==="house"?"residence:"+clan:"room:"+clan+":"+room))drawCached(c,"res:"+clan+":"+room,ctx=>residenceBase(ctx,room,clan,d));
- window.VTM_ART_POLISH?.residence(c,room,clan,time,fx);
+ const noir=window.VTM_NOIR_INTERIORS?.draw(c,clan+":"+room)===true;
+ if(!noir){if(!renderBackplate(c,room==="house"?"residence:"+clan:"room:"+clan+":"+room))drawCached(c,"res:"+clan+":"+room,ctx=>residenceBase(ctx,room,clan,d));window.VTM_ART_POLISH?.residence(c,room,clan,time,fx);}
+ if(noir){const A=window.VTM_NOIR_INTERIORS;if(room==="house"){A.door(c,38,253,"DESPACHO");A.door(c,443,253,"HABITACIONES");A.door(c,240,278,"PARÍS");}else A.door(c,240,278,"SALÓN");}
  for(const obj of C.residenceObjects[room]||[]){
   const seen=!!game.observed[obj.id],pulse=.55+.25*Math.sin(time*3+obj.x);
+  if(noir){window.VTM_NOIR_INTERIORS.marker(c,obj.x,obj.y-30,seen?"✓":"?",seen);continue;}
   rect(c,obj.x-7,obj.y-38,14,14,"#111420d0");rect(c,obj.x-5,obj.y-36,10,10,seen?"#5e8276":"#c3a17f");
   rect(c,obj.x-2,obj.y-33,4,4,seen?"#d2d9c6":"#f1d6a9");
   if(!seen)glow(c,obj.x,obj.y-30,16,"242,184,130",.08*pulse);
  }
- text(c,(room==="house"?d.name:room==="study"?d.study:d.quarters).toUpperCase(),240,23,10,d.metal);
+ const title=(room==="house"?d.name:room==="study"?d.study:d.quarters).toUpperCase();
+ if(noir)window.VTM_NOIR_INTERIORS.title(c,title);else text(c,title,240,23,10,d.metal);
 }
 function venueBase(c,id,env){
  const dark=id==="tuneles",club=id==="stjuly",court=id==="elysee",archive=["hemeroteca","policia"].includes(id);
@@ -724,9 +727,9 @@ function venueBase(c,id,env){
 }
 function drawVenue(c,id,N,game,time,fx=true){
  const env=N.environments[id];if(!env)return;
- if(!renderBackplate(c,"venue:"+id))drawCached(c,"venue:"+id,ctx=>venueBase(ctx,id,env));
- window.VTM_ART_POLISH?.venue(c,id,time,fx);
- text(c,env.label.toUpperCase(),240,24,12);
+ const noir=window.VTM_NOIR_INTERIORS?.draw(c,"venue:"+id)===true;
+ if(!noir){if(!renderBackplate(c,"venue:"+id))drawCached(c,"venue:"+id,ctx=>venueBase(ctx,id,env));window.VTM_ART_POLISH?.venue(c,id,time,fx);text(c,env.label.toUpperCase(),240,24,12);}
+ else{window.VTM_NOIR_INTERIORS.title(c,env.label.toUpperCase());window.VTM_NOIR_INTERIORS.door(c,240,278,"SALIR");}
  if(game.activeQuest||Object.values(game.sideQuests||{}).some(q=>q.status==="active")){
   const pul=.1+.05*Math.sin(time*3);glow(c,130,140,25,"236,183,121",pul);
  }
@@ -734,6 +737,7 @@ function drawVenue(c,id,N,game,time,fx=true){
 
 
 function character(c,x,y,opts={}){
+ if(opts.interiorScale&&window.VTM_NOIR_INTERIORS?.active()&&window.VTM_NOIR_ACTORS?.draw(c,x,y,{...opts,appearance:opts.appearance||(!opts.npc&&!opts.master?window.VTM_APPEARANCE?.defaults:null),scale:.83})){if(opts.npc||opts.master){c.save();c.fillStyle="#e8d2ae";c.font="7px Georgia";c.textAlign="center";c.fillText(opts.npc?.name||"DOMITOR",x,y-24);c.restore();}return;}
  if(opts.districtScale&&window.VTM_NOIR_BACKPLATE?.active()&&window.VTM_NOIR_ACTORS?.draw(c,x,y,{...opts,appearance:opts.appearance||(!opts.npc&&!opts.master?window.VTM_APPEARANCE?.defaults:null),scale:.60}))return;
  // En el mapa general una persona ocupa menos de una manzana. Mantener los
  // sprites a escala normal en interiores y barrios visitables.
