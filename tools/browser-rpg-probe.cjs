@@ -18,8 +18,8 @@ const origin="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
      attr["Percepción"]=5;attr.Destreza=5;skills.Callejeo=5;skills.Sigilo=5;
      const backgrounds=Object.fromEntries(d.backgrounds.map(n=>[n,0]));
      backgrounds.Recursos=2;
-     const hunting=mode==="hunt"||mode==="hunt-fail",embrace=mode==="embrace",clan=embrace?"Toreador":hunting?"Brujah":"Malkavian";
-     const disciplines=embrace?{}:hunting?{Celeridad:1,Potencia:1,Presencia:1}:{Auspex:1,"Ofuscación":1,"Dementación":1};
+     const hunting=mode==="hunt"||mode==="hunt-fail"||mode==="frenzy"||mode==="frenzy-commit",embrace=mode==="embrace",clan=embrace?"Toreador":mode.startsWith("frenzy")?"Gangrel":hunting?"Brujah":"Malkavian";
+     const disciplines=embrace?{}:mode.startsWith("frenzy")?{Animalismo:1,Fortaleza:1,Protean:1}:hunting?{Celeridad:1,Potencia:1,Presencia:1}:{Auspex:1,"Ofuscación":1,"Dementación":1};
      const character={name:"QA "+mode,concept:"Investigador",nature:"Superviviente",demeanor:"Protector",clan,attr,skills,backgrounds,
       virtues:{Conciencia:3,Autocontrol:3,Coraje:3},humanity:7,willpower:5,disciplines,appearance:window.VTM_APPEARANCE.normalize()};
      const game={version:1,character,scene:embrace?"house":hunting?"venue":"district",venue:hunting?"stjuly":null,district:embrace||hunting?null:"stjuly",x:hunting?350:240,y:embrace?155:hunting?146:145,
@@ -27,7 +27,7 @@ const origin="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
       observed:{},arc:{clues:[],outcome:null,visited:[]},relations:{dupont:0},exposure:10,cityPos:{x:46,y:267},districtVisited:[],
       districtNotes:{},venueReturn:null,sidevenue:null,sideReturn:null,localPlaces:{},localClues:[],localCases:{},contactMemory:{},
       contactIntroductions:{},contactLeads:[],flags:{},npcRelations:{},npcFlags:{},knownNpcs:[],access:{},sideQuests:{},
-      factions:{camarilla:0,brujah:0,nosferatu:0,tremere:0},clock:{night:3,minutes:1215},mechanics:{blood:embrace?0:4,will:5,used:{}}};
+      factions:{camarilla:0,brujah:0,nosferatu:0,tremere:0},clock:{night:3,minutes:1215},mechanics:{blood:embrace?0:mode.startsWith("frenzy")?2:4,will:5,used:{}}};
      localStorage.setItem(key,JSON.stringify(game));
     },{key,mode});
     await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();await page.locator("#play").waitFor();
@@ -89,6 +89,17 @@ const origin="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
    await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();assert.equal((await read()).mechanics.huntHistory.at(-1).success,false);
    checks.push({scenario:"Caza fallida",bloodUnchanged:true,willLost:1,reloadPersisted:true});
    console.log("OK: caza fallida, coste Voluntad y desenlace guardado");
+  });
+  await fixture("frenzy",async({page,read,before,action,menu,successfulChoice})=>{
+   await action();await menu("Cazar · reponer Reserva de Sangre").click();await menu("Concentrarte con Voluntad").click();
+   await successfulChoice(menu("Contener la Bestia"),0);assert.match(await page.locator("#dialogTitle").innerText(),/La Bestia reclama su lugar/);const pre=await read();assert.equal(pre.mechanics.will,before.mechanics.will);assert.equal(pre.mechanics.blood,before.mechanics.blood);assert.equal(pre.clock.minutes,before.clock.minutes);assert.equal(pre.vitae.marks,(before.vitae?.marks||0)+1);assert.equal(pre.vitae.frenzy.active,true);assert.equal(pre.mechanics.huntHistory?.length||0,0);assert.equal(await page.locator("#noirSceneIllustration").count(),0);await page.screenshot({path:"rework-hunt-frenzy-choice.png"});
+   await menu("Postergar la caza").click();await page.locator("#dialogClose").click();await page.reload();await page.locator("#continueGame").click();await action();await menu("Cazar · reponer Reserva de Sangre").click();const resumed=await read();assert.equal(resumed.vitae.marks,pre.vitae.marks);assert.equal(resumed.mechanics.will,before.mechanics.will);assert.equal(resumed.mechanics.huntHistory?.length||0,0);
+   await menu("Recuperar el control · 1 Voluntad").click();const calm=await read();assert.equal(calm.vitae.frenzy.active,false);assert.equal(calm.mechanics.will,before.mechanics.will-1);await successfulChoice(menu("Contener la Bestia"),.99);const result=await read();assert.equal(result.mechanics.blood,before.mechanics.blood+2);assert.equal(result.mechanics.will,before.mechanics.will-1);assert.equal(result.clock.minutes,before.clock.minutes+35);assert.equal(result.vitae.marks,pre.vitae.marks);assert.equal(result.mechanics.huntHistory.length,1);assert.equal(result.mechanics.huntHistory[0].success,true);checks.push({scenario:"Frenesí resistido",postponeReload:true,oneMark:true,willCalm:1,huntMinutes:35});
+  });
+  await fixture("frenzy-commit",async({page,read,before,action,menu,successfulChoice})=>{
+   await action();await menu("Cazar · reponer Reserva de Sangre").click();await menu("Concentrarte con Voluntad").click();await successfulChoice(menu("Caza habitual"),0);const pre=await read();assert.equal(pre.vitae.marks,(before.vitae?.marks||0)+1);assert.equal(pre.mechanics.will,before.mechanics.will);assert.equal(pre.mechanics.huntHistory?.length||0,0);
+   await successfulChoice(menu("Continuar con la Bestia · Ceder a la urgencia"),0);const after=await read();assert.equal(after.vitae.marks,pre.vitae.marks);assert.equal(after.mechanics.will,before.mechanics.will-2);assert.equal(after.clock.minutes,before.clock.minutes+15);assert.equal(after.mechanics.huntHistory.length,1);assert.equal(after.mechanics.huntHistory[0].success,false);assert.equal(after.character.humanity,before.character.humanity-1);assert.ok(after.exposure>before.exposure);assert.equal(after.mechanics.blood,before.mechanics.blood);assert.match(await page.locator("#noirSceneIllustration").evaluate(e=>e.src||e.querySelector("img")?.src||""),/hunt-failed/);
+   await page.locator("#dialogClose").click();await page.reload();await page.locator("#continueGame").click();let again=await read();assert.equal(again.vitae.marks,pre.vitae.marks);assert.deepEqual(again.mechanics.huntHistory,after.mechanics.huntHistory);checks.push({scenario:"Frenesí comprometido",oneMark:true,willTotal:2,huntMinutes:15,failed:true,reload:true}); 
   });
   await fixture("discipline",async({page,read,before,action,menu,successfulChoice})=>{
    await action();await menu("Disciplinas aplicadas a personas y lugares").click();
