@@ -1,0 +1,9 @@
+const fs=require("fs"),vm=require("vm"),assert=require("assert"),window={};
+const ctx=vm.createContext({window});for(const f of ["vtm-data.js","vtm-npcs.js","vtm-arcs.js","vtm-mechanics.js","vtm-vitae.js","vtm-story.js","vtm-world-powers.js","vtm-post-verdict.js"])vm.runInContext(fs.readFileSync(f,"utf8"),ctx);
+const M=window.VTM_MECHANICS,W=window.VTM_WORLD_POWERS,V=window.VTM_VITAE,P=window.VTM_POST_VERDICT;
+let g={character:{clan:"Toreador",disciplines:{Auspex:3,"Dementación":3,"Ofuscación":1},backgrounds:{},attr:{Percepción:3},skills:{Callejeo:2},virtues:{Conciencia:3,Autocontrol:3,Coraje:3},willpower:5,humanity:7},embraced:true,clock:{night:4,minutes:1300},scene:"venue",venue:"hemeroteca",x:130,y:143,mechanics:{blood:2,will:5,health:7},conspiracy:{started:true,ending:"silence",endedNight:3},exposure:35,history:[]};
+assert(P.begin(g,"tunnels"));const p=P.plan(g,"tunnels","source","archiveCopy","touch");assert(!p.reason);const r=P.resolve(g,p,{success:true});assert.equal(r.blood,1);assert.equal(g.mechanics.blood,1);assert(V.huntPreview(g).warnings.some(x=>x.includes("Frenesí")));assert.equal(g.exposure,35);assert.equal(M.init(g).tokens.pista,0);
+g.scene="district";g.district="hemeroteca";g.x=200;g.y=145;assert.equal(W.riskPreview(g,"Ofuscación").successRisk,0);
+let veil=W.use(g,"Ofuscación",{dice:[9,9],net:2,success:true});assert(veil.success);assert.equal(veil.exposure,0);assert(W.veilActive(g));assert.equal(g.exposure,35);assert.equal(g.mechanics.blood,0);assert.equal(g.mechanics.tokens.cobertura,1);
+console.log("C21 composition: physical evidence costs1, can deepen hunger; no free intel/heat reduction; local veil costs Vitae.");
+for(const n of [4,5,6])for(const [id,h] of Object.entries(M.HUNT_APPROACHES)){const p=M.huntForecast(n,h.difficulty,h.maxBlood);console.log(n,id,Math.round(p.success*1000)/10,p.expectedBlood.toFixed(2),(p.success*h.successHeat+(1-p.success)*h.failureHeat).toFixed(2),h.minutes);}
