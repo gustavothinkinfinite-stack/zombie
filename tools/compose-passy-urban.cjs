@@ -37,6 +37,9 @@ async function build(args){
  c.save();c.filter="brightness(.83) saturate(.89)";const center=Math.floor(mansion.w*.50);c.drawImage(mansion.im,mansion.x,mansion.y,center,mansion.h,22,35,123,83);c.drawImage(mansion.im,mansion.x+center,mansion.y,mansion.w-center,mansion.h,145,35,127,83);
  const third=Math.floor(antiques.w*.33);c.drawImage(antiques.im,antiques.x,antiques.y,third,antiques.h,292,35,53,83);c.drawImage(antiques.im,antiques.x+third,antiques.y,antiques.w-third,antiques.h,345,35,113,83);
  draw(c,gatehouse,22,230,96,55);draw(c,concierge,222,222,236,63);c.restore();
+ // Real north-facing concierge threshold: portal inside the measured building footprint; only the flat two-unit landing meets the continuous sidewalk. No extra obstacle or moved anchor.
+ rect(c,343,220,20,2,"#9a8a70");line(c,343,220,363,220,"#c8b18b99",.55);line(c,343,222,363,222,"#322b27aa",.65);// The north entry is a roof notch, not a porch pasted onto a continuous roof. A shaded recess and stone coping make the cutaway opening readable from this camera.
+ rect(c,337.8,222,30.4,25.5,"#182027");rect(c,339,222,28,24.5,"#302d28");line(c,337.8,222,337.8,247.5,"#867665aa",1.05);line(c,368.2,222,368.2,247.5,"#867665aa",1.05);line(c,337.8,247.5,368.2,247.5,"#0c131b",1.8);line(c,338.5,246.8,367.5,246.8,"#696356",.75);const portal=cut(I.portal);c.save();c.filter="brightness(.84) saturate(.91)";draw(c,portal,340,222,26,24);c.restore();light(c,353,221,16,"242,180,100",.20,.85,.55);
  // Warm threshold glow touches the sidewalk, but remains beneath live actors.
  for(const [x,y,r]of [[145,117,19],[92,117,13],[345,117,22],[353,222,17],[72,231,11]])light(c,x,y,r,"241,183,101",.16,.88,.5);
  // Original hedge and fountain cutouts fitted to the collision footprint. Wrought-iron fence is exact vector metalwork and never closes the real gate.
@@ -50,7 +53,7 @@ async function build(args){
  for(const [x,y]of [[24,153],[106,153],[24,221],[106,221]]){draw(c,lamp,x-2.1,y-16,4.2,16);light(c,x,y-13,7,"242,204,133",.28);}
  // Flat stone inlay and modest bronze threshold strip at private mansion.
  line(c,134,119,156,119,"#b2a08499",1.1);line(c,135,121,155,121,"#544a40aa",.65);
- label(c,168,107,"RÉSIDENCE",28);label(c,345,110,"ANTIQUITÉS",30);label(c,353,230,"CONCIERGERIE",35);
+ label(c,168,107,"RÉSIDENCE",28);label(c,345,110,"ANTIQUITÉS",30);// The concierge portal is physically visible; no label over its roof.
  const edge=c.createRadialGradient(245,151,165,245,151,293);edge.addColorStop(0,"#07101a00");edge.addColorStop(1,"#07101a63");c.fillStyle=edge;c.fillRect(0,0,W,H);
  const qa=createCanvas(960,600),q=qa.getContext("2d");q.drawImage(cvs,0,0);q.scale(2,2);q.lineWidth=.8;q.strokeStyle="#ffcf9ccc";q.setLineDash([3,2]);for(const r of l.obstacles)q.strokeRect(r.x,r.y,r.w,r.h);q.strokeStyle="#82ccdbcc";for(const r of l.roads)q.strokeRect(r.x,r.y,r.w,r.h);q.setLineDash([]);for(const [k,p]of Object.entries({...l.anchors,...l.exits})){q.fillStyle="#101924";q.beginPath();q.arc(p.x,p.y,3.5,0,Math.PI*2);q.fill();q.strokeStyle="#f4d7a8";q.stroke();q.font="6px Georgia";q.fillStyle="#f4d7a8";q.textAlign="center";q.fillText(k.replace("passy-",""),p.x,p.y-6);}
  return {PLATE:cvs.toBuffer("image/webp",91),QA:cvs.toBuffer("image/jpeg",88),OVERLAY:qa.toBuffer("image/jpeg",86)};
