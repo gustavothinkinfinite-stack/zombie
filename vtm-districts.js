@@ -479,7 +479,7 @@ window.VTM_DISTRICTS=(()=>{
   const observed=game.districtNotes||{};
   for(const spot of d.details){
    const found=!!observed[d.id+":"+spot.id];
-   if(pictorial){noirMarker(c,spot.x,spot.y-14,found?"✓":"?",found);continue;}
+   if(pictorial){const m=l?.anchors?.[spot.id]?.marker;noirMarker(c,m?.x??spot.x,m?m.y+10:spot.y-14,found?"✓":"?",found);continue;}
    rect(c,spot.x-6,spot.y-33,12,10,found?"#537667":"#ad8b6f");
    text(c,found?"✓":"?",spot.x,spot.y-25,9,"#faf0d8");
   }

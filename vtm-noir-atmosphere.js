@@ -27,7 +27,7 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
   return {phase,stage,retained:stage==="pressure"?.58:stage==="warning"?.82:1,
    warmth:evening?1:deep?.77:late?.68:.89,air:late?"126,164,197":deep?"101,132,169":"131,154,178"};
  }
- const districtSpec=g=>g?.district==="passy"&&window.VTM_URBAN_LAYOUT?.byId?.passy?{pools:[[145,122,34],[92,122,25],[345,122,30],[353,218,34],[106,185,18]],rgb:"237,190,129",surface:"garden"}:districtLight[g?.district];
+ const districtSpec=g=>g?.district==="tuneles"&&window.VTM_URBAN_LAYOUT?.byId?.tuneles?{pools:[[102,137,29],[222,137,30],[374,157,35],[310,62,28],[39,160,28],[223,267,25],[272,158,26],[333,100,18],[294,198,20]],rgb:"171,199,174",surface:"underground"}:g?.district==="passy"&&window.VTM_URBAN_LAYOUT?.byId?.passy?{pools:[[145,122,34],[92,122,25],[345,122,30],[353,218,34],[106,185,18]],rgb:"237,190,129",surface:"garden"}:districtLight[g?.district];
  const fixed=new Map(),circle=(c,x,y,r,rgb,strength)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"rgba("+rgb+","+strength+")");g.addColorStop(1,"rgba("+rgb+",0)");c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
  const locations=(g)=>{if(g.scene==="paris")return [[103,181,38],[238,181,42],[376,181,38]];if(g.scene==="district")return districtSpec(g)?.pools||[[186,132,32],[292,182,40]];
   if(g.scene==="house")return [[58,142,57],[364,138,50],[240,86,41]];
@@ -75,7 +75,7 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
    c.save();c.translate(x,y+14);c.scale(1,.29);circle(c,0,0,r*.85,d.rgb,fade);c.restore();}
   if(d.surface==="underground"){
    // Condensation, not rain inside the tunnels; soft, localized vapor near infrastructure.
-   for(let i=0;i<3;i++){const x=[83,241,391][i]+Math.sin(time*.28+i)*8,y=[178,207,145][i];
+   const wet=window.VTM_URBAN_LAYOUT?.byId?.[g.district]?.surface==="underground"?[[294,201],[310,97],[403,183]]:[[83,178],[241,207],[391,145]];for(let i=0;i<3;i++){const x=wet[i][0]+Math.sin(time*.28+i)*8,y=wet[i][1];
     c.save();c.translate(x,y);c.scale(1,.3);circle(c,0,0,33,d.rgb,.042);c.restore();}
   }else if(d.surface==="neon"){
    // Club frontage reflected in the wet paving, with a restrained breathing light.

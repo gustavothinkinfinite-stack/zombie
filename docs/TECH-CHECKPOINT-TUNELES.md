@@ -1,0 +1,5 @@
+# Túneles T1 · piloto de barrio integrado
+
+Base Cuaderno c042709462d9dd3181c846ab3e4cd4c44c547c1b exacta verde Quality128/128 y Chromium51993269388. Arte aislado 4f9edf91b0a2cd7785022fc2eda6e087b090bed6. Sólo cinco hunks de módulos visuales/layout, sin cambios de guión, venue Ingrid, recursos, transición, velocidad ni reglas. Escala 10u/m, clearance8. Capacidad underground/vehiclePolicy:none, sin tráfico o lluvia. Dos salidas físicas N Bastilla/O Archivo, egress al atlas por mapa existente. Placa directa y fallback misma planta, fuentes originales conservadas en rama arte (no integradas a demo/runtime).
+
+Preflight V8 real P: 272 trayectos dirigidos, 110410 muestras a .5u, 1716 walker offsets, ocho roles exactos sin solapamiento, cero car ni rain, fallback y venue legado verificados. Chromium adicional comprobará migración V1 desde muro, nota/actor, venue retorno, ambos vecinos ida/vuelta, escala caminar/correr, móvil y art bloqueado. Regresiones priorizan fresh player/coat/guardado. No gate afirmado hasta finalizar; no producción.

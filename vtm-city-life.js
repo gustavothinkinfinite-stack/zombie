@@ -151,7 +151,7 @@ window.VTM_CITY_LIFE=(()=>{
  }
  function districtDraw(c,g,time=0,fx=true){
   if(g?.scene!=="district"||!byId[g.district])return;
-  const layout=urban(g.district),pictorial=!!layout||window.VTM_NOIR_BACKPLATE?.active(),h=current(g),baseVehicles=h>=27*60?1:h>=24*60?2:3,vehicles=Math.min(baseVehicles,["tuneles","passy"].includes(g.district)?1:["elysee","hemeroteca","policia"].includes(g.district)?2:3),people=walkers(g,time);
+  const layout=urban(g.district),pictorial=!!layout||window.VTM_NOIR_BACKPLATE?.active(),h=current(g),baseVehicles=h>=27*60?1:h>=24*60?2:3,vehicles=layout?.vehiclePolicy==="none"?0:Math.min(baseVehicles,["tuneles","passy"].includes(g.district)?1:["elysee","hemeroteca","policia"].includes(g.district)?2:3),people=walkers(g,time);
   // Carriles visuales: el tráfico no impone colisiones nuevas a partidas viejas.
   for(let i=0;i<vehicles;i++){
    const direction=i%2===0?1:-1,progress=time*(i===0?24:21)+i*179+g.clock.night*13;

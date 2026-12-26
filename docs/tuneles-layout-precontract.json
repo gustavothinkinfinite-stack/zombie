@@ -1,0 +1,233 @@
+{
+  "unitScale": 10,
+  "radius": 5,
+  "clearance": 8,
+  "actorScale": 0.43,
+  "civilianScale": 0.39,
+  "carScale": 1.35,
+  "vehiclePolicy": "none",
+  "surface": "underground",
+  "roads": [],
+  "passages": [
+    {
+      "x": 17,
+      "y": 128,
+      "w": 153,
+      "h": 66,
+      "id": "west-passage"
+    },
+    {
+      "x": 170,
+      "y": 128,
+      "w": 172,
+      "h": 87,
+      "id": "dry-chamber"
+    },
+    {
+      "x": 278,
+      "y": 0,
+      "w": 64,
+      "h": 128,
+      "id": "north-stairs"
+    },
+    {
+      "x": 342,
+      "y": 148,
+      "w": 83,
+      "h": 67,
+      "id": "east-passage"
+    },
+    {
+      "x": 197,
+      "y": 215,
+      "w": 53,
+      "h": 85,
+      "id": "surface-egress"
+    }
+  ],
+  "plaza": {
+    "x": 170,
+    "y": 128,
+    "w": 172,
+    "h": 87
+  },
+  "obstacles": [
+    {
+      "x": 17,
+      "y": 42,
+      "w": 261,
+      "h": 86,
+      "id": "vault-nw"
+    },
+    {
+      "x": 342,
+      "y": 42,
+      "w": 121,
+      "h": 106,
+      "id": "vault-ne"
+    },
+    {
+      "x": 17,
+      "y": 194,
+      "w": 153,
+      "h": 91,
+      "id": "vault-sw"
+    },
+    {
+      "x": 170,
+      "y": 215,
+      "w": 27,
+      "h": 70,
+      "id": "egress-wall-west"
+    },
+    {
+      "x": 250,
+      "y": 215,
+      "w": 213,
+      "h": 70,
+      "id": "vault-se"
+    },
+    {
+      "x": 425,
+      "y": 148,
+      "w": 38,
+      "h": 67,
+      "id": "deadend-east"
+    },
+    {
+      "x": 258,
+      "y": 196,
+      "w": 72,
+      "h": 14,
+      "id": "drain-channel"
+    },
+    {
+      "x": 260,
+      "y": 145,
+      "w": 22,
+      "h": 24,
+      "id": "pump-island"
+    }
+  ],
+  "spawn": {
+    "x": 223,
+    "y": 180
+  },
+  "anchors": {
+    "venue": {
+      "x": 374,
+      "y": 160,
+      "range": 23
+    },
+    "rejilla": {
+      "x": 325,
+      "y": 99,
+      "range": 18,
+      "marker": {
+        "x": 332,
+        "y": 99
+      }
+    },
+    "desague": {
+      "x": 294,
+      "y": 180,
+      "range": 18,
+      "marker": {
+        "x": 294,
+        "y": 188
+      }
+    },
+    "tuneles-almacen": {
+      "x": 102,
+      "y": 140,
+      "range": 18
+    },
+    "tuneles-electronica": {
+      "x": 222,
+      "y": 140,
+      "range": 18
+    },
+    "map": {
+      "x": 223,
+      "y": 267,
+      "range": 20
+    }
+  },
+  "exits": {
+    "north": {
+      "x": 310,
+      "y": 62,
+      "range": 20
+    },
+    "west": {
+      "x": 39,
+      "y": 160,
+      "range": 20
+    }
+  },
+  "walkers": [
+    {
+      "lo": 55,
+      "hi": 164,
+      "y": 177,
+      "vertical": false
+    },
+    {
+      "lo": 55,
+      "hi": 121,
+      "x": 310,
+      "vertical": true
+    },
+    {
+      "lo": 180,
+      "hi": 245,
+      "y": 181,
+      "vertical": false
+    },
+    {
+      "lo": 160,
+      "hi": 204,
+      "x": 405,
+      "vertical": true
+    }
+  ],
+  "events": [
+    {
+      "x": 150,
+      "y": 172
+    },
+    {
+      "x": 330,
+      "y": 170
+    }
+  ],
+  "cars": [],
+  "consequences": {
+    "witness": {
+      "x": 202,
+      "y": 200
+    },
+    "patrol": {
+      "x": 403,
+      "y": 183
+    }
+  },
+  "regional": {
+    "clue": {
+      "x": 188,
+      "y": 154
+    },
+    "witness": {
+      "x": 76,
+      "y": 172
+    },
+    "authority": {
+      "x": 315,
+      "y": 136
+    },
+    "person": {
+      "x": 398,
+      "y": 202
+    }
+  }
+}
