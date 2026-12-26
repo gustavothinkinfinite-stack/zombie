@@ -33,13 +33,19 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
   async function checkpoint(name){const g=await read();trace.push({name,scene:g.scene,venue:g.venue,night:g.clock.night,minutes:g.clock.minutes,quest:g.activeQuest,clues:g.arc.clues,appreciation:g.appreciation,exposure:g.exposure,xp:g.story?.xp,totalXp:g.story?.totalXp});console.log("FRESH CHECKPOINT "+JSON.stringify(trace.at(-1)));}
   async function domitor(){await at(240,132,"Hablar con");await use();}
   async function outside(){await at(240,269,"Salir a París");await use();await arrive("paris");}
-  async function mapTo(id){const l=await page.evaluate(id=>window.VTM_DATA.locations.find(l=>l.id===id),id);await at((l.x+l.w/2)/2.1,(l.y+l.h/2)/2,l.name);await use();await opt("Entrar directamente al lugar").click();if(id==="elysee"&&!(await read()).access.elysee){await opt("Solicitar acceso mediante Carisma + Etiqueta").click();}await arrive("venue",id);}
+  async function walkAtlas(id){
+   const target=await page.evaluate(id=>VTM_ATLAS_NAV.destination(id),id),name=id==="residencia"?"Volver a la residencia":await page.evaluate(id=>VTM_DATA.locations.find(l=>l.id===id).name,id);
+   await page.evaluate(()=>{const P=VTM_PHYSICS;if(!window.__freshMotionInstalled){const old=P.slide;P.slide=function(scene,x,y,dx,dy){const q=old(scene,x,y,dx,dy);if(scene==="paris")window.__freshAtlasPosition=q;return q;};window.__freshMotionInstalled=true;}window.__freshAtlasPosition=null;});
+   const saved=await read();if(Math.hypot(saved.x-target.x,saved.y-target.y)<1.5)return;
+   await page.locator("#stageDestinations").click();await opt(name).click();await page.waitForFunction(t=>window.__freshAtlasPosition&&Math.hypot(window.__freshAtlasPosition.x-t.x,window.__freshAtlasPosition.y-t.y)<1.5,target,{timeout:35000});await page.waitForTimeout(100);
+  }
+  async function mapTo(id){await walkAtlas(id);await use();await opt("Entrar directamente al lugar").click();if(id==="elysee"&&!(await read()).access.elysee){await opt("Solicitar acceso mediante Carisma + Etiqueta").click();}await arrive("venue",id);}
   async function role(r,hint){
    const g=await read(),a=await page.evaluate(({venue,r})=>window.VTM_URBAN_LAYOUT?.rooms?.["venue:"+venue]?.anchors?.[r]||({workfield:{x:130,y:143},npc:{x:240,y:104},exit:{x:240,y:270}}[r]),{venue:g.venue,r});
-   assert(a);await at(a.x,a.y,hint);await use();
+   assert(a);await at(a.x,a.y,r==="npc"?"Hablar con Pierre Dupont|Consultar cuándo regresa Pierre Dupont":hint);await use();if(r==="npc"&&await opt("Esperar hasta su llegada").count())await opt("Esperar hasta su llegada").click();
   }
   async function exitVenue(){await role("exit","Regresar a las calles");await arrive("paris");}
-  async function backHome(){await at(46,269,"Regresar a la residencia");await use();await arrive("house");}
+  async function backHome(){await walkAtlas("residencia");await use();await arrive("house");}
   async function source(){await role("workfield","Investigar el encargo|Examinar archivos");await opt("Investigar el caso Pierre Dupont").click();}
   await random(.99);await domitor();await opt("Solicitar un nuevo encargo").click();await opt("Aceptar con respeto").click();await checkpoint("first-quest");
   await outside();await mapTo("policia");await page.locator("#journalBtn").click();
