@@ -26,10 +26,8 @@ jobs:
         run: npm install --no-save --no-package-lock playwright@1.55.0
       - name: Preparar Chromium
         run: npx playwright install chromium --with-deps
-      - name: Recorrer la versión pública en navegador aislado
-        run: node tests/browser-smoke.cjs
-      - name: Comprobar huellas de archivos servidos por Hostinger
-        if: always()
+      - name: Esperar la revisión publicada y comprobar huellas críticas
+        timeout-minutes: 6
         shell: bash
         run: |
           python3 - <<'PY'
@@ -81,25 +79,25 @@ jobs:
           )
           if not svg_files:
               raise SystemExit("No se encontraron recursos SVG en assets/.")
-          files = ("index.html", *sorted(assets.paths), *svg_files)
+          files = ("/", "index.html", *sorted(assets.paths), *svg_files)
           if len(assets.paths) < 14:
               raise SystemExit("Se esperaban al menos 14 recursos JS/CSS en index.html.")
           expected = {
-              name: hashlib.sha256(Path(name).read_bytes()).hexdigest()
+              name: hashlib.sha256(Path("index.html" if name == "/" else name).read_bytes()).hexdigest()
               for name in files
           }
           results = []
           passed = False
           def check_file(name, attempt):
               item = {"file": name, "expected_sha256": expected[name]}
-              url = base + quote(name) + "?cp_verify=" + revision[:12] + "-" + str(attempt)
+              url = base if name == "/" else base + quote(name) + "?cp_verify=" + revision[:12] + "-" + str(attempt)
               try:
                   request = urllib.request.Request(
                       url, headers={"Cache-Control": "no-cache",
                                     "Pragma": "no-cache",
                                     "User-Agent": "CronicasParis-CI/1.0"}
                   )
-                  with urllib.request.urlopen(request, timeout=12) as response:
+                  with urllib.request.urlopen(request, timeout=8) as response:
                       body = response.read()
                       item["status"] = response.status
                   item["served_sha256"] = hashlib.sha256(body).hexdigest()
@@ -109,8 +107,24 @@ jobs:
                   item["error"] = str(exc)
               return item
 
+          # Let Hostinger finish the deployment before requesting all resources.
+          # Check the exact URL that Chromium will open, without cache-buster.
+          for attempt in range(1, 9):
+              root = check_file("/", attempt)
+              print("Raíz intento", attempt, "—", "coincide" if root["match"] else "pendiente", flush=True)
+              if root["match"]:
+                  break
+              if attempt < 8:
+                  time.sleep(12)
+          if not root["match"]:
+              report = {"commit": revision, "site": base, "result": "deployment_pending",
+                        "scope": "Raíz aún no coincide con main; navegador y demás huellas no ejecutados.",
+                        "files": [root]}
+              Path("hostinger-integrity-report.json").write_text(
+                  json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+              raise SystemExit("Hostinger aún no sirve la revisión esperada en su raíz.")
           for attempt in range(1, 5):
-              with ThreadPoolExecutor(max_workers=6) as executor:
+              with ThreadPoolExecutor(max_workers=10) as executor:
                   results = list(executor.map(lambda name: check_file(name, attempt), files))
               passed = all(item["match"] for item in results)
               print("Intento", attempt, "—", sum(item["match"] for item in results),
@@ -123,7 +137,7 @@ jobs:
               "checked_at": datetime.now(timezone.utc).isoformat(),
               "commit": revision, "site": base, "attempts": attempt,
               "result": "match" if passed else "mismatch", "files": results,
-              "scope": f"{len(files)} recursos publicados (index.html, JS/CSS locales referenciados y todos los SVG de assets/); no demuestra identidad de otros archivos ni del commit completo.",
+              "scope": f"{len(files)} recursos publicados (raíz pública, index.html, JS/CSS locales referenciados y todos los SVG de assets/); no demuestra identidad de otros archivos ni del commit completo.",
           }
           Path("hostinger-integrity-report.json").write_text(
               json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -134,6 +148,8 @@ jobs:
           if not passed:
               raise SystemExit("Hostinger no coincide con los archivos críticos de main.")
           PY
+      - name: Recorrer la versión pública en navegador aislado
+        run: node tests/browser-smoke.cjs
       - name: Guardar diagnóstico de Chromium
         if: always()
         uses: actions/upload-artifact@v4

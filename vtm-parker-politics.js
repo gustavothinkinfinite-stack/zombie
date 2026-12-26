@@ -84,6 +84,71 @@ window.VTM_PARKER_POLITICS=(()=>{
   }
   return paths;
  }
- function summary(g){const s=init(g);return {protection:s.protection,verdict:s.verdict,pressure:s.pressure,paths:next(g),history:s.history};}
- return Object.freeze({init,protect,verdict,summary,choices,next,routes,followupReason,followup,prologueBonus});
+ // Epílogo del EP/47: el dictamen documental precede al cierre de responsabilidad.
+ // Nunca declara inocencia, levanta sanciones o atribuye el homicidio.
+ const closurePlaces={prefectura:"policia",testigos:"tuneles",corte:"elysee"};
+ function closureStatus(g){
+  const s=init(g);if(!s?.processed||g?.elizabeth?.status!=="reported")return null;
+  const completed=Object.keys(closurePlaces).filter(id=>s.followups?.[id]?.done===true);
+  if(!completed.length)return null;
+  const c=s.closure&&typeof s.closure==="object"&&!Array.isArray(s.closure)?s.closure:null;
+  if(c&&(!["john","court","done"].includes(c.stage)||!completed.includes(c.route)||!["document","witness"].includes(c.mode)))return null;
+  const stage=c?.stage||"route",night=g.clock.night,venue=g.scene==="venue"?g.venue:null,free=!g.combat?.active&&g.mechanics?.health!==0&&!window.VTM_STORY?.initialDisciplinesPending?.(g);
+  let place=stage==="route"?null:stage==="john"?"saintdenis":stage==="court"?"elysee":null;
+  if(stage==="route")place=completed.map(id=>closurePlaces[id]).includes(venue)?venue:closurePlaces[completed[0]];
+  const schedule=stage==="john"?"john":stage==="court"||stage==="route"&&place==="elysee"?"guardiana":null;
+  const meeting=schedule?window.VTM_ARCS?.waitPlan?.(schedule,g.clock)||null:null;
+  const present=!schedule||(window.VTM_ARCS?.presence?.(schedule,g.clock)??true);
+  const available=stage!=="done"&&free&&(!c||night>=c.dueNight)&&((stage==="court"&&["house","study","quarters"].includes(g.scene))||(venue===place&&present&&(place!=="elysee"||g.access?.elysee)));
+  return {stage,route:c?.route||null,mode:c?.mode||null,place,meeting,available,completed,attempted:c?.attemptNight===night||s.closureAttemptNight===night,
+   outcome:c?.outcome||null,objective:stage==="route"?"Volvé a una diligencia EP/47 corroborada para abrir el cierre: "+completed.map(id=>routes[id].title).join(", ")+".":stage==="john"?"Desde la noche "+c.dueNight+", hablá con John Winthrop en Saint-Denis.":stage==="court"?"Desde la noche "+c.dueNight+", presentá el cierre limitado ante la Guardiana o conservá tu registro en el refugio.":"Cierre EP/47 registrado: "+(c.outcome==="formal"?"revisión comunicada a la corte.":c.outcome==="witness"?"garantías limitadas comunicadas.":"registro conservado sin nueva presentación.")};
+ }
+ function closureOptions(g){
+  const s=init(g),status=closureStatus(g);if(!status?.available||status.attempted)return[];
+  if(status.stage==="route"){
+   const id=status.completed.find(id=>closurePlaces[id]===g.venue);if(!id)return[];
+   const r=routes[id];
+   return [{id:"document",route:id,label:"Preservar la cadena documental",attr:r.attr,skill:r.skill,difficulty:r.difficulty,minutes:20},
+    {id:"witness",route:id,label:"Dar prioridad a la responsabilidad hacia los testigos",attr:"Carisma",skill:"Empatía",difficulty:7,minutes:20}];
+  }
+  if(status.stage==="john")return [{id:"explain",label:"Explicar los límites de las pruebas",attr:"Carisma",skill:"Empatía",difficulty:6,minutes:18},
+   {id:"listen",label:"Escuchar a John sin prometer una exoneración",minutes:12}];
+  if(status.stage==="court"){
+   if(["house","study","quarters"].includes(g.scene))return [{id:"archive",label:"Conservar el registro sin otra presentación",minutes:10}];
+   const c=s.closure,attr=c.mode==="witness"?"Carisma":"Inteligencia",skill=c.mode==="witness"?"Etiqueta":"Política";
+   return [{id:"submit",label:"Comunicar el cierre limitado a la Guardiana",attr,skill,difficulty:c.john==="explained"?6:7,minutes:20},
+    {id:"archive",label:"No solicitar otra intervención; conservar el registro",minutes:10}];
+  }
+  return [];
+ }
+ function resolveClosure(g,id,roll){
+  const status=closureStatus(g),o=closureOptions(g).find(x=>x.id===id);if(!status||!o||o.attr&&typeof roll?.success!=="boolean")return null;
+  const s=init(g),n=g.clock.night;let message="",success=!o.attr||roll.success;
+  if(status.stage==="route"){
+   s.closureAttemptNight=n;
+   if(success){
+    s.closure={stage:"john",route:o.route,mode:id,dueNight:n+1,attemptNight:n};
+    message=id==="document"?"Conservaste el orden de los documentos ya comprobados. El expediente no añade un nuevo autor ni establece culpabilidad. La próxima noche podés hablar con John.":"Registraste los compromisos de quienes aportaron testimonios. No creás una fuente nueva ni divulgás nombres. La próxima noche podés hablar con John.";
+   }else message="La revisión no permite aún distinguir todas las garantías de la documentación. Podés volver otra noche; no perdés ninguna referencia.";
+  }else if(status.stage==="john"){
+   const c=s.closure;c.attemptNight=n;
+   if(success){
+    c.john=id==="explain"?"explained":"heard";c.stage="court";c.dueNight=n+1;
+    if(id==="explain"){g.npcRelations=g.npcRelations||{};g.npcRelations.john=clamp((Number(g.npcRelations.john)||0)+1,-3,3);}
+    message=id==="explain"?"John reconoce que distinguiste las contradicciones de una absolución automática. Su sanción del Elíseo y la investigación permanecen independientes.":"John cuenta lo que le preocupa. Escuchás sin ofrecer una conclusión que la corte todavía no ha formulado; no cambia su situación.";
+   }else message="John todavía teme que tus palabras cambien según quién escuche. Conservás el expediente; podés volver otra noche o limitarte a escucharlo.";
+  }else{
+   const c=s.closure;c.attemptNight=n;
+   if(success){
+    c.stage="done";c.closedNight=n;c.outcome=id==="archive"?"archive":c.mode==="document"?"formal":"witness";
+    if(c.outcome==="formal"){const court=window.VTM_COURT?.init?.(g);if(court)court.prestige=clamp(court.prestige+1,-30,50);}
+    if(c.outcome==="witness"){s.pressure=clamp(s.pressure-5,0,100);window.VTM_CITY_CONSEQUENCES?.communityResolution?.(g,closurePlaces[c.route],"parker-closure",4);}
+    message=c.outcome==="formal"?"La Guardiana reconoce el cuidado de la presentación. El dictamen anterior, las sanciones y las causas quedan intactos.":c.outcome==="witness"?"La Guardiana registra tus garantías limitadas; disminuye la tensión documental. No concede inmunidad ni modifica una causa.":"Conservaste el registro para futuras consultas. No reclamaste un nuevo dictamen ni una recompensa.";
+    message+=" El cierre no altera la pesquisa independiente del Principado.";
+   }else message="La Guardiana solicita otra formulación de las garantías. No cambia el dictamen anterior; podés volver otra noche o conservar tu registro.";
+  }
+  log(g,message);return {success,message,minutes:o.minutes,state:closureStatus(g)?.stage};
+ }
+ function summary(g){const s=init(g);return {protection:s.protection,verdict:s.verdict,pressure:s.pressure,paths:next(g),closure:closureStatus(g),history:s.history};}
+ return Object.freeze({init,protect,verdict,summary,choices,next,routes,followupReason,followup,prologueBonus,closureStatus,closureOptions,resolveClosure});
 })();

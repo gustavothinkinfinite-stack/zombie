@@ -396,7 +396,7 @@ window.VTM_STORY=(()=>{
   if(report?.choice==="conceal")notes.push("En el último informe elegiste disimular las dificultades. El mentor no conoce por ello hechos que no le hayas contado.");
   if(known)notes.push("Ya tomaste una decisión sobre el caso Dupont. No estás obligado a revelar sus detalles otra vez.");
   if(pressure?.stage==="pressure"||Number(g.exposure)>=60)notes.push("La presión pública acumulada obliga a hablar de responsabilidad, no de identidades sin confirmar.");
-  return notes.join("\\n");
+  return notes.join("\n");
  }
  function recordMentorReport(g,choice,success){
   if(!["honest","conceal"].includes(choice))return;
@@ -435,7 +435,7 @@ window.VTM_STORY=(()=>{
    // Sólo referencias ya estructuradas y vinculadas a los mentores conocidos.
    if(status.config.reference&&!g.access?.[status.config.reference]){g.access=g.access||{};g.access[status.config.reference]=true;reference=status.config.reference;}
    b.guidance=true;
-   message="El Domitor reconoce tu esfuerzo y tu criterio. La relación gana confianza; si faltaba una referencia ya existente de este interlocutor, la obtenés sin asumir un nuevo favor. No equivale a un cargo, permiso de caza ni una sentencia.";
+   message="Tu Domitor sostiene tu mirada. «Has sabido escuchar y responder por tus actos. Eso vale más que una promesa vacía».\n\nLa confianza entre ambos se fortalece. No asumiste otro compromiso.";
   }else{
    b.trust=Math.max(-1,b.trust-1);
    message="El Domitor no considera suficiente tu respuesta. La obligación voluntaria, si existe, sigue abierta; podés volver otra noche o renunciar a ella. No hay pérdida automática de referencias ni deuda formal.";

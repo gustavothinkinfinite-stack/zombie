@@ -112,11 +112,12 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
    }
   }
  }
- function communityResolution(g,d,source){
-  if(!PRESSURE_PLACES.includes(d)||!g?.embraced||!source)return false;
+ function communityResolution(g,d,source,heatRelief=0){
+  if(!PRESSURE_PLACES.includes(d)||!g||!source)return false;
   const s=state(g),p=s.repression,key="community:"+d+":"+source;
   if(p.sources[key])return false;p.sources[key]=true;
-  const c=p.cells[d];c.points=Math.max(0,c.points-2);
+  const c=p.cells[d];if(g.embraced)c.points=Math.max(0,c.points-2);
+  if(valid.has(d)&&heatRelief>0)s.heat[d]=Math.max(0,s.heat[d]-Math.min(4,heatRelief));
   if(c.points<4)c.stage=c.points<2?"quiet":"warning";
   push(s,key,g.clock.night,"La escucha posterior al encargo redujo la inquietud en "+d+", sin cambiar las causas de Corte.");return true;
  }
