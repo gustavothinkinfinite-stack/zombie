@@ -1,0 +1,10 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path"),read=p=>fs.readFileSync(path.join(__dirname,"../"+p),"utf8");
+let imgs=[],draws=[];class Image{naturalWidth=448;naturalHeight=552;set src(v){this.url=v;imgs.push(this);}}const ctx={window:{},Image};vm.runInNewContext(read("vtm-noir-civilians.js"),ctx);const A=ctx.window.VTM_NOIR_CIVILIANS,c={save(){},restore(){},beginPath(){},ellipse(){},fill(){},drawImage(...a){draws.push(a)}};
+assert.equal(imgs.length,0);assert.equal(A.draw(c,100,100,{variant:0}),false);assert.equal(imgs.length,1);imgs[0].onload();const directions=["down","left","right","up"];
+for(let i=0;i<3;i++){if(i){assert.equal(A.draw(c,100,100,{variant:i}),false);imgs.at(-1).onload();}
+ for(let k=0;k<4;k++)for(const [walking,cycle,row]of [[false,0,0],[true,0,1],[true,2/7,2]]){assert(A.draw(c,123,130,{variant:i,facing:directions[k],walking,cycle,scale:.83,groundAnchor:true}));const d=draws.at(-1);assert.equal(d[1],k*112);assert.equal(d[2],row*184);assert.equal(d[3],112);assert.equal(d[4],184);assert(Math.abs(d[6]+d[8]*180/184-130)<1e-9);}
+}
+assert.equal(imgs.length,3);assert.equal(draws.length,36);assert(A.draw(c,123,130,{variant:1,facing:"up",headFacing:"left",walking:true,cycle:1/7,groundAnchor:true}));assert.equal(draws.at(-1)[1],112);assert.equal(draws.at(-1)[2],0);assert.equal(A.draw(c,123,130,{}),false);assert.equal(A.status(99),"unavailable");
+const bad={window:{},Image:class{naturalWidth=0;naturalHeight=0;set src(v){this.onerror();}}};vm.runInNewContext(read("vtm-noir-civilians.js"),bad);assert.equal(bad.window.VTM_NOIR_CIVILIANS.draw(c,1,1,{variant:0}),false);
+console.log("OK: 3 lazy anonymous atlases; all 36 poses, exact foot baseline, idle glance and failed-load fallback; no NPC identity API");

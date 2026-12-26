@@ -36,6 +36,8 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
             sleep 1
           done
+          node tools/browser-title-probe.cjs
+          node tools/browser-painted-civilians-probe.cjs
           node tests/browser-smoke.cjs
           node tools/browser-rework-probe.cjs
           node tools/browser-rpg-probe.cjs
@@ -129,6 +131,8 @@ jobs:
             browser-hemeroteca-shop-probe.json
             browser-invocation-probe.json
             browser-ep47-legacy-audience-probe.json
+            browser-title-probe.json
+            browser-painted-civilians-probe.json
             browser-budget-probe.json
             rework-*.png
           if-no-files-found: warn

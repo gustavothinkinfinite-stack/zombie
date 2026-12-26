@@ -157,3 +157,40 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  #play #touchPanel{padding:0;gap:1px}
  #play #touchPanel .touch-dpad button{margin:0}
 }
+
+/* Original title key art. Only the welcome scene requests the asset. */
+#welcome:not(.hidden){background-color:#090e17;background-image:linear-gradient(90deg,#090e17f8 0%,#0a0f18e8 34%,#0b1018b5 52%,#0a0f1850 78%,#090d14a0 100%),url("art-prototype/title-seine.webp");background-position:center,center right;background-size:cover,cover;background-repeat:no-repeat;min-height:clamp(490px,78vh,790px);padding:clamp(24px,5vw,84px);}
+#welcome .ornament{margin-bottom:14px}
+#welcome h1{font:normal clamp(32px,4.6vw,69px)/1.02 Georgia,serif;letter-spacing:.035em;margin:0 0 10px;max-width:720px;text-shadow:0 2px 16px #000}
+#welcome h1 span,#welcome h1 em{display:block}
+#welcome h1 em{font-size:.67em;letter-spacing:.025em;margin-top:.2em;color:#e7b998}
+#welcome .welcome-motto{color:#e0cbb0;font:italic 17px/1.25 Georgia,serif;margin:0 0 10px}
+#welcome>p{max-width:490px;font-size:clamp(15px,1.4vw,19px);margin-bottom:14px}
+#welcome .welcome-actions{gap:8px;margin:4px 0 15px}
+#welcome .welcome-actions button{min-height:44px;padding:12px 16px;font-size:12px;letter-spacing:.07em}
+#welcome #portable-save-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:520px}
+#welcome #portable-save-status{grid-column:1/-1;min-height:0;margin:0;color:#e7d8c8;font-size:12px}
+#welcome .smallprint{margin-top:10px}
+#welcome button:focus-visible{outline:3px solid #f0ce96;outline-offset:3px}
+@media(max-width:650px){#welcome:not(.hidden){background-image:linear-gradient(90deg,#090e17f5,#090e17cd 60%,#090e1788),url("art-prototype/title-seine.webp");background-position:center,64% center;padding:25px 19px;min-height:calc(100dvh - 72px)}#welcome h1{font-size:clamp(27px,8.1vw,44px)}#welcome #portable-save-actions{grid-template-columns:1fr;align-self:stretch}#welcome .welcome-actions button{white-space:normal}#welcome .welcome-motto{font-size:16px}}
+@media(max-height:550px) and (orientation:landscape){#welcome:not(.hidden){min-height:calc(100dvh - 64px);padding:14px 22px;justify-content:flex-start}#welcome .ornament{font-size:10px;margin-bottom:6px}#welcome h1{font-size:clamp(26px,4.2vw,40px);margin-bottom:5px}#welcome .welcome-motto{font-size:13px;margin-bottom:4px}#welcome>p{font-size:12px;line-height:1.3;max-width:440px;margin-bottom:5px}#welcome .welcome-actions{margin:3px 0 5px;gap:5px;flex-direction:row}#welcome .welcome-actions button{padding:6px 10px;font-size:10px;min-height:44px}#welcome #portable-save-actions{grid-template-columns:repeat(3,minmax(0,1fr));max-width:470px}#welcome .tags{display:none}#welcome .smallprint{font-size:10px;margin-top:3px;line-height:1.2}}
+
+
+/* Landscape title: independent text/control columns, never a tall button stack. */
+@media(max-height:550px) and (orientation:landscape){
+ #welcome:not(.hidden){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto;gap:4px 18px;align-content:start;align-items:start;justify-items:start;padding:12px 16px;min-height:calc(100dvh - 64px)}
+ #welcome .ornament{grid-column:1;grid-row:1;align-self:start;margin:0}
+ #welcome h1{grid-column:1;grid-row:2;font-size:clamp(21px,3.9vw,36px);margin:0;line-height:1.03;max-width:100%}
+ #welcome .welcome-motto{grid-column:1;grid-row:3;font-size:13px;margin:0}
+ #welcome>p{grid-column:1;grid-row:4;font-size:12px;line-height:1.3;margin:0;max-width:100%}
+ #welcome>.welcome-actions:not(#portable-save-actions){grid-column:2;grid-row:1/span 2;align-self:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin:0;gap:5px}
+ #welcome #portable-save-actions{grid-column:2;grid-row:3/span 2;align-self:start;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:5px}
+ #welcome #portable-save-previous{grid-column:1/-1}
+ #welcome .welcome-actions button{min-width:0;width:100%;max-width:100%;min-height:44px;height:auto;padding:5px 6px;font-size:10px;line-height:1.1;white-space:normal;letter-spacing:.035em}
+ #welcome .smallprint{grid-column:1/-1;grid-row:5;max-width:100%;font-size:10px;margin:1px 0 0}
+}
+@media(max-width:650px) and (orientation:portrait){#welcome .welcome-actions button{min-width:0;max-width:100%;width:100%}}
+
+/* Backup grid also shrinks correctly on desktop. */
+#welcome .welcome-actions button{min-width:0;max-width:100%}
+#welcome #portable-save-actions button{min-width:0;width:100%}
