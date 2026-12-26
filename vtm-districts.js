@@ -292,6 +292,8 @@ window.VTM_DISTRICTS=(()=>{
   }
  }
  function base(c,d){
+  const pictorial=window.VTM_NOIR_BACKPLATE?.draw(c,d.id)===true;
+  if(!pictorial){
   rect(c,0,0,W,H,"#242a37");
   // Cuatro manzanas dejan avenidas centrales transitables y aceras laterales.
   paintBlock(c,19,51,151,70,d,1+d.x);
@@ -344,6 +346,7 @@ window.VTM_DISTRICTS=(()=>{
    rect(c,x+2,y+1,6,2,"#555a62");
    rect(c,x+4,y+3,2,1,"#a7a8a0");
   }
+  }
   // Dos locales secundarios tienen entradas propias, separadas de las notas ambientales.
   const local=window.VTM_SHOPS?.byDistrict[d.id]||[];
   for(const shop of local){
@@ -351,7 +354,7 @@ window.VTM_DISTRICTS=(()=>{
    painterDoor(c,x,y,d,shop.side);
   }
   // Arquitectura específica de cada edificio principal.
-  missionFacade(c,d);
+  if(!pictorial)missionFacade(c,d);
   // Puntos de observación al oeste y al este del cruce.
   for(const spot of d.details){
    rect(c,spot.x-10,spot.y-22,20,10,"#171e2b");
@@ -368,6 +371,7 @@ window.VTM_DISTRICTS=(()=>{
    const arrow={north:"^",south:"v",west:"<",east:">"}[dir];
    text(c,arrow,location.x,location.y-2,12,"#f4d8af");
   }
+  if(!pictorial){
   // Mobiliario: marquesinas, papeleras, postes y sombras de los faroles.
   // Se mantienen fuera de la zona de las dos notas interactivas y comercios.
   for(const [x,y] of [[23,146],[455,146],[167,208],[313,208]]){
@@ -417,17 +421,20 @@ window.VTM_DISTRICTS=(()=>{
    rect(c,x-6,y-35,12,6,"#698674");
   }
   architecturalTrim(c,d);
+  }
   rect(c,0,0,480,39,"#151b28d8");
   text(c,districtCaption(d),240,24,8,"#dfc6ab");
  }
  function backplate(c,id){
-  let cached=background.get(id);
+  const quality=id==='stjuly'&&window.VTM_NOIR_BACKPLATE?.status()==='ready'?'pictorial':'legacy';
+  const cacheKey=id+':'+quality;
+  let cached=background.get(cacheKey);
   if(!cached&&typeof document!=="undefined"&&document.createElement){
-   const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+   const canvas=document.createElement("canvas");canvas.width=W*2;canvas.height=H*2;
    const context=canvas.getContext("2d");
-   if(context){context.imageSmoothingEnabled=false;base(context,byId[id]);cached=canvas;background.set(id,canvas);}
+   if(context){context.imageSmoothingEnabled=false;context.setTransform?.(2,0,0,2,0,0);base(context,byId[id]);cached=canvas;background.set(cacheKey,canvas);}
   }
-  if(cached&&typeof c.drawImage==="function")c.drawImage(cached,0,0);
+  if(cached&&typeof c.drawImage==="function")c.drawImage(cached,0,0,W,H);
   else base(c,byId[id]);
  }
  function drawMapExitSign(c,time,fx){
@@ -474,8 +481,8 @@ window.VTM_DISTRICTS=(()=>{
    for(const [x,y] of [[189,112],[295,179],[30,137],[452,181]]){
     light(c,x,y,30,"248,200,141",.09+.03*Math.sin(time*1.3+x));
    }
-   // Personas anónimas, no interactuables: se apartan del centro de la escena.
-   for(let i=0;i<5;i++){
+   // Keep real interactive city actors; ambient legacy block silhouettes not used with pictorial plate.
+   for(let i=0;i<(d.id==='stjuly'&&window.VTM_NOIR_BACKPLATE?.status()==='ready'?0:5);i++){
     const x=18+((time*(4+i)+i*83)%445),y=i%2?182:136;
     if(Math.hypot(x-game.x,y-game.y)<28)continue;
     rect(c,x-4,y+9,10,3,"#10172498");
