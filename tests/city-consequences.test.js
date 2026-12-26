@@ -120,7 +120,7 @@ test("Carga de scripts y enlaces al motor sin alterar la clave del guardado",()=
  assert.ok(html.indexOf("vtm-city-consequences.js?")<html.indexOf("vtm-game.js?"));
  for(const symbol of ["CIV.init(game)","CIV.tick(game)","CIV.exposure(game","CIV.menu","CIV.draw(g,game","CIV?.interact(game)","observedPower:"])
   assert.ok(main.includes(symbol),symbol);
- assert.ok(world.includes("bridge.observedPower?.(name,result)"));
+ assert.ok(world.includes("bridge.observedPower?.(result.name||name,result)"));
  assert.ok(main.includes('SAVE_KEY="cronicas-paris-ghoul-v1"'));
  new Function(main);
 });
