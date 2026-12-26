@@ -22,6 +22,7 @@ const blockedCombat={Animalismo:[1,2,4],Auspex:[1,3,5],"Dementación":[3],"Domin
    delete g.combat.active;g.clock.minutes=1320;const work=window.VTM_URBAN_LAYOUT.rooms["venue:passy"]?.anchors.workfield||{x:130,y:143};g.x=work.x;g.y=work.y;g.knownNpcs=["marcus"];g.npcRelations={marcus:0};g.npcFlags={};g.access={};
    const r=T.cast(g,name,3,rng);assert.equal(r.success,true);assert.equal(r.level,4);assert.equal(r.changed.invocation,true);assert.equal(g.mechanics.invocation.npc,"marcus");assert.equal(g.mechanics.blood,4);assert.ok(T.cast(g,name,3,rng).error);
   }
+  else if(name==="Animalismo"&&rank===3||name==="Dementación"&&rank===2){const i=rank-1,blood=g.mechanics.blood,history=JSON.stringify(g.mechanics.powerHistory||{});assert.equal(cat[i].available,false);assert.ok(T.cast(g,name,i,rng).error);assert.equal(g.mechanics.blood,blood);assert.equal(JSON.stringify(g.mechanics.powerHistory||{}),history);contextRejected++;delete g.combat.active;g.clock.minutes=1200;const place=name==="Animalismo"?"bapthiste":"bastilla";assert(T.start(g,place).started);g.combat.active.enemy.health=3;assert.equal(T.catalog(g,name)[i].available,true);let n=0;const r=T.cast(g,name,i,()=>n++<10?.99:.01);assert.equal(r.opposed.success,true);assert.equal(r.level,rank);assert.equal(r.cost,1);assert.equal(r.changed[name==="Animalismo"?"beastRestraint":"sensoryDistraction"],name==="Animalismo"?2:1);assert.ok(T.cast(g,name,i,rng).error);assert.equal(g.mechanics.blood,blood-1);}
   else if(blockedCombat[name]?.includes(rank)){const i=rank-1,blood=g.mechanics.blood,exposure=g.exposure,history=JSON.stringify(g.mechanics.powerHistory||{});assert.equal(cat[i].available,false,name+" "+rank);assert.ok(cat[i].reason);assert.ok(T.cast(g,name,i,rng).error);assert.equal(g.mechanics.blood,blood);assert.equal(g.exposure,exposure);assert.equal(JSON.stringify(g.mechanics.powerHistory||{}),history);contextRejected++;}
   else{
    const i=name==="Celeridad"?0:rank-1,r=T.cast(g,name,i,rng);
@@ -33,7 +34,7 @@ const blockedCombat={Animalismo:[1,2,4],Auspex:[1,3,5],"Dementación":[3],"Domin
   verified++;
  }
 }
-assert.equal(verified,55);assert.equal(contextRejected,16);
+assert.equal(verified,55);assert.equal(contextRejected,18);
 const focus=sample("Taumaturgia",3);delete focus.combat.active;focus.scene="study";const activated=T.cast(focus,"Taumaturgia",2,rng);assert.ok(activated.changed.focus);assert.equal(focus.mechanics.blood,5);
 M.modifiers(focus,"Inteligencia","Ocultismo");assert.equal(focus.mechanics.power.charges,1);
 M.modifiers(focus,"Inteligencia","Investigación");assert.equal(focus.mechanics.power,null);
