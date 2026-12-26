@@ -11,7 +11,7 @@
 #dialog .noir-roll-botch{display:inline-block;font-size:12px;color:#f0b4ae;border:1px solid #be7c7e;padding:2px 6px;margin-bottom:8px}
 #dialog .noir-roll-result .noir-roll-narrative{color:#f1e2d2;font-size:14px;line-height:1.5;margin:0 0 12px}
 #dialog .noir-roll-result .noir-roll-check{font-weight:700;font-size:13px;color:#e5c9a1;margin:0 0 7px}
-#dialog .noir-roll-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:6px 0 10px}
+#dialog .noir-roll-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:5px;margin:6px 0 10px}
 #dialog .noir-roll-stat{border:1px solid #8b745344;padding:7px 8px;background:#24252e;min-width:0}
 #dialog .noir-roll-stat dt{font-size:11px;color:#e2d0b8;font-weight:600;line-height:1.2}
 #dialog .noir-roll-stat dd{font-size:19px;font-weight:750;color:#f7e8d3;margin:4px 0 0;line-height:1.1}
@@ -54,4 +54,19 @@
  #dialog .noir-roll-die{min-width:26px;height:26px}
  #dialog .noir-roll-choice-line{font-size:11px;line-height:1.25}
  #dialog .noir-roll-choice-title{font-size:12px}
+}
+
+/* Explicit intrinsic option rows: a constrained grid must scroll instead of shrinking
+   a decision below its own text height or stretching one result button. */
+#dialog .dialogue-shell.noir-roll-active .dialog-options{grid-auto-rows:max-content;align-content:start;align-items:start;scrollbar-gutter:stable}
+#dialog .dialogue-shell.noir-roll-active .dialog-options button{min-height:44px;height:auto}
+#dialog .dialogue-shell.noir-roll-active .dialog-options button.noir-roll-choice{min-height:max-content}
+@media(orientation:landscape) and (max-height:550px){
+ #dialog .noir-roll-active:not(.has-portrait) .dialog-main{scrollbar-gutter:stable}
+ #dialog .noir-roll-result{padding:7px 8px}
+ #dialog .noir-roll-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ #dialog .noir-roll-stat{padding:5px}
+ #dialog .noir-roll-stat dt{font-size:10px}
+ #dialog .noir-roll-stat dd{font-size:15px}
+ #dialog .noir-roll-choice-content{gap:2px}
 }
