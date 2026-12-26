@@ -48,6 +48,7 @@ jobs:
           node tests/browser-smoke.cjs
           node tools/browser-rework-probe.cjs
           node tools/browser-rpg-probe.cjs
+          node tools/browser-hunt-pressure-probe.cjs
           node tools/browser-noir-interiors.cjs
           node tools/browser-surveillance-probe.cjs
           node tools/browser-dialog-access-probe.cjs
@@ -114,6 +115,7 @@ jobs:
             paris-map-preview.png
             browser-rework-probe.json
             browser-rpg-probe.json
+            browser-hunt-pressure-probe.json
             browser-noir-interiors.json
             browser-surveillance-probe.json
             browser-dialog-access-probe.json
