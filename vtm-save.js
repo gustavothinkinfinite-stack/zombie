@@ -11,7 +11,8 @@ window.VTM_SAVE=(()=>{
  const strings=x=>Array.isArray(x)&&x.every(v=>typeof v==="string");
  function criticalShape(g){
   return record(g)&&record(g.character)&&
-   ["attributes","skills","disciplines","backgrounds","virtues"].every(k=>optional(g.character,k,record))&&
+   ["attr","attributes","skills","virtues"].every(k=>!Object.prototype.hasOwnProperty.call(g.character,k)||record(g.character[k]))&&
+   ["disciplines","backgrounds"].every(k=>optional(g.character,k,record))&&
    ["story","arc","mechanics","vitae","economy","court","elizabeth","parkerPolitics","clock","cityPos","npcRelations"].every(k=>optional(g,k,record))&&
    optional(g,"history",strings)&&optional(g,"parkerDossier",p=>record(p)&&optional(p,"collected",strings)&&optional(p,"linked",strings)&&optional(p,"verdict",v=>typeof v==="string"));
  }
