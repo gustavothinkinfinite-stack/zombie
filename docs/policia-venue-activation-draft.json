@@ -1,0 +1,37 @@
+{
+  "base": "dd7b560ec674e717d044c31d6286ea41110d1e07",
+  "activated": false,
+  "scene": "venue:policia",
+  "hunks": [
+    {
+      "path": "vtm-urban-layout.js",
+      "from": "const rooms=freeze({\"Ventrue:study\":",
+      "to": "const rooms=freeze({\"venue:policia\":{\n  \"unitScale\": 36,\n  \"radius\": 8,\n  \"clearance\": 11,\n  \"actorScale\": 0.83,\n  \"bounds\": {\n    \"x\": 17,\n    \"y\": 42,\n    \"w\": 446,\n    \"h\": 243\n  },\n  \"obstacles\": [\n    {\n      \"x\": 38,\n      \"y\": 49,\n      \"w\": 108,\n      \"h\": 24,\n      \"id\": \"archive-rear-west\"\n    },\n    {\n      \"x\": 166,\n      \"y\": 49,\n      \"w\": 148,\n      \"h\": 24,\n      \"id\": \"archive-rear-center\"\n    },\n    {\n      \"x\": 334,\n      \"y\": 49,\n      \"w\": 108,\n      \"h\": 24,\n      \"id\": \"archive-rear-east\"\n    },\n    {\n      \"x\": 38,\n      \"y\": 105,\n      \"w\": 30,\n      \"h\": 86,\n      \"id\": \"filing-west\"\n    },\n    {\n      \"x\": 410,\n      \"y\": 102,\n      \"w\": 32,\n      \"h\": 60,\n      \"id\": \"filing-east\"\n    },\n    {\n      \"x\": 183,\n      \"y\": 97,\n      \"w\": 96,\n      \"h\": 34,\n      \"id\": \"service-counter\"\n    },\n    {\n      \"x\": 94,\n      \"y\": 158,\n      \"w\": 92,\n      \"h\": 34,\n      \"id\": \"workfield\"\n    },\n    {\n      \"x\": 98,\n      \"y\": 202,\n      \"w\": 23,\n      \"h\": 22,\n      \"id\": \"reading-chair\"\n    },\n    {\n      \"x\": 363,\n      \"y\": 176,\n      \"w\": 79,\n      \"h\": 27,\n      \"id\": \"display\"\n    },\n    {\n      \"x\": 53,\n      \"y\": 237,\n      \"w\": 84,\n      \"h\": 25,\n      \"id\": \"waiting-bench\"\n    }\n  ],\n  \"anchors\": {\n    \"workfield\": {\n      \"x\": 142,\n      \"y\": 204,\n      \"range\": 29,\n      \"marker\": {\n        \"x\": 166,\n        \"y\": 164\n      }\n    },\n    \"display\": {\n      \"x\": 397,\n      \"y\": 215,\n      \"range\": 29,\n      \"marker\": {\n        \"x\": 432,\n        \"y\": 178\n      }\n    },\n    \"npc\": {\n      \"x\": 302,\n      \"y\": 137,\n      \"range\": 31\n    }\n  },\n  \"npc\": {\n    \"x\": 302,\n    \"y\": 137\n  },\n  \"spawn\": {\n    \"x\": 240,\n    \"y\": 242\n  },\n  \"door\": {\n    \"x\": 240,\n    \"y\": 278,\n    \"width\": 40,\n    \"range\": 24\n  }\n},\"Ventrue:study\":"
+    },
+    {
+      "path": "vtm-urban-layout.js",
+      "from": "function drawRoomFallback(c,key){const l=rooms[key];if(!l)return false;rect(c,0,0,480,300,\"#171a25\");",
+      "to": "function drawPoliceFallback(c,l){rect(c,0,0,480,300,\"#171e28\");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,\"#45494c\");for(let y=l.bounds.y;y<l.bounds.y+l.bounds.h;y+=12)for(let x=l.bounds.x;x<l.bounds.x+l.bounds.w;x+=12){c.strokeStyle=\"#33383d70\";c.strokeRect(x,y,Math.min(12,l.bounds.x+l.bounds.w-x),Math.min(12,l.bounds.y+l.bounds.h-y));}for(const o of l.obstacles){const cabinet=o.id.startsWith(\"archive-\")||o.id.startsWith(\"filing-\")||o.id===\"display\";rect(c,o.x,o.y,o.w,o.h,cabinet?\"#4c5759\":o.id===\"workfield\"?\"#43524c\":\"#574d40\");c.strokeStyle=\"#b0a28b\";c.strokeRect(o.x,o.y,o.w,o.h);if(cabinet){const vertical=o.h>o.w;for(let a=8;a<(vertical?o.h:o.w);a+=10){c.strokeStyle=\"#ada38b99\";if(vertical)c.strokeRect(o.x+3,o.y+a,Math.max(2,o.w-6),.7);else c.strokeRect(o.x+a,o.y+3,.7,Math.max(2,o.h-6));}}}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,\"#a69e8a\");return true;}\n function drawRoomFallback(c,key){const l=rooms[key];if(!l)return false;if(key===\"venue:policia\")return drawPoliceFallback(c,l);rect(c,0,0,480,300,\"#171a25\");"
+    },
+    {
+      "path": "vtm-noir-interiors.js",
+      "from": " const maps={",
+      "to": " const maps={\n  \"venue:policia\":{file:\"policia-venue-pilot\",direct:true},"
+    },
+    {
+      "path": "vtm-noir-character-art.js",
+      "from": "files={marcus:",
+      "to": "files={archivista:\"archivista-standing.webp\",marcus:"
+    },
+    {
+      "path": "vtm-noir-character-art.js",
+      "from": "  if(o?.npc?.id===\"marcus\"",
+      "to": "  if(o?.npc?.id===\"archivista\"&&o?.groundAnchor&&!o?.seated)return \"archivista\";\n  if(o?.npc?.id===\"marcus\""
+    }
+  ],
+  "assets": [
+    "art-prototype/interiors/policia-venue-pilot.webp",
+    "art-prototype/characters/archivista-standing.webp"
+  ],
+  "notes": "Aplicar selectivamente sobre layout vigente; nunca reemplazar fuentes enteras. Si rooms empieza por otros IDs, insertar nuevo key al principio sin borrar entradas. No main."
+}

@@ -1117,7 +1117,129 @@ window.VTM_URBAN_LAYOUT=(()=>{
     }
   }
 }});
- const rooms=freeze({"Ventrue:study":{
+ const rooms=freeze({"venue:policia":{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "actorScale": 0.83,
+  "bounds": {
+    "x": 17,
+    "y": 42,
+    "w": 446,
+    "h": 243
+  },
+  "obstacles": [
+    {
+      "x": 38,
+      "y": 49,
+      "w": 108,
+      "h": 24,
+      "id": "archive-rear-west"
+    },
+    {
+      "x": 166,
+      "y": 49,
+      "w": 148,
+      "h": 24,
+      "id": "archive-rear-center"
+    },
+    {
+      "x": 334,
+      "y": 49,
+      "w": 108,
+      "h": 24,
+      "id": "archive-rear-east"
+    },
+    {
+      "x": 38,
+      "y": 105,
+      "w": 30,
+      "h": 86,
+      "id": "filing-west"
+    },
+    {
+      "x": 410,
+      "y": 102,
+      "w": 32,
+      "h": 60,
+      "id": "filing-east"
+    },
+    {
+      "x": 183,
+      "y": 97,
+      "w": 96,
+      "h": 34,
+      "id": "service-counter"
+    },
+    {
+      "x": 94,
+      "y": 158,
+      "w": 92,
+      "h": 34,
+      "id": "workfield"
+    },
+    {
+      "x": 98,
+      "y": 202,
+      "w": 23,
+      "h": 22,
+      "id": "reading-chair"
+    },
+    {
+      "x": 363,
+      "y": 176,
+      "w": 79,
+      "h": 27,
+      "id": "display"
+    },
+    {
+      "x": 53,
+      "y": 237,
+      "w": 84,
+      "h": 25,
+      "id": "waiting-bench"
+    }
+  ],
+  "anchors": {
+    "workfield": {
+      "x": 142,
+      "y": 204,
+      "range": 29,
+      "marker": {
+        "x": 166,
+        "y": 164
+      }
+    },
+    "display": {
+      "x": 397,
+      "y": 215,
+      "range": 29,
+      "marker": {
+        "x": 432,
+        "y": 178
+      }
+    },
+    "npc": {
+      "x": 302,
+      "y": 137,
+      "range": 31
+    }
+  },
+  "npc": {
+    "x": 302,
+    "y": 137
+  },
+  "spawn": {
+    "x": 240,
+    "y": 242
+  },
+  "door": {
+    "x": 240,
+    "y": 278,
+    "width": 40,
+    "range": 24
+  }
+},"Ventrue:study":{
   "unitScale": 36,
   "radius": 8,
   "clearance": 11,
@@ -1661,6 +1783,7 @@ window.VTM_URBAN_LAYOUT=(()=>{
   for(const [x,y,w,h]of [[112,142,174,2],[350,142,130,2],[112,212,8,2],[184,212,296,2],[284,0,2,144],[350,0,2,144],[118,212,2,88],[184,212,2,88]])rect(c,x,y,w,h,"#b7a48b");
   c.save();c.textAlign="center";c.font="bold 8px Georgia";c.fillStyle="#e4d2af";c.fillText("HEMEROTECA",145,91);c.fillText("ENCUADERNACIÓN",415,91);c.fillText("LIBRERÍA",250,260);c.restore();return true;
  }
- function drawRoomFallback(c,key){const l=rooms[key];if(!l)return false;rect(c,0,0,480,300,"#171a25");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#655346");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#1c2524":"#392b27");c.strokeStyle="#a38a70";c.strokeRect(o.x,o.y,o.w,o.h);}rect(c,240-l.door.width/2,285,l.door.width,13,"#92755a");return true;}
+ function drawPoliceFallback(c,l){rect(c,0,0,480,300,"#171e28");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#45494c");for(let y=l.bounds.y;y<l.bounds.y+l.bounds.h;y+=12)for(let x=l.bounds.x;x<l.bounds.x+l.bounds.w;x+=12){c.strokeStyle="#33383d70";c.strokeRect(x,y,Math.min(12,l.bounds.x+l.bounds.w-x),Math.min(12,l.bounds.y+l.bounds.h-y));}for(const o of l.obstacles){const cabinet=o.id.startsWith("archive-")||o.id.startsWith("filing-")||o.id==="display";rect(c,o.x,o.y,o.w,o.h,cabinet?"#4c5759":o.id==="workfield"?"#43524c":"#574d40");c.strokeStyle="#b0a28b";c.strokeRect(o.x,o.y,o.w,o.h);if(cabinet){const vertical=o.h>o.w;for(let a=8;a<(vertical?o.h:o.w);a+=10){c.strokeStyle="#ada38b99";if(vertical)c.strokeRect(o.x+3,o.y+a,Math.max(2,o.w-6),.7);else c.strokeRect(o.x+a,o.y+3,.7,Math.max(2,o.h-6));}}}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#a69e8a");return true;}
+ function drawRoomFallback(c,key){const l=rooms[key];if(!l)return false;if(key==="venue:policia")return drawPoliceFallback(c,l);rect(c,0,0,480,300,"#171a25");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#655346");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#1c2524":"#392b27");c.strokeStyle="#a38a70";c.strokeRect(o.x,o.y,o.w,o.h);}rect(c,240-l.door.width/2,285,l.door.width,13,"#92755a");return true;}
  return Object.freeze({byId,rooms,roomObjects,pathPosition,drawFallback,drawRoomFallback,version:"urban-pilot-01"});
 })();
