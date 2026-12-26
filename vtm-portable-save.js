@@ -1,0 +1,50 @@
+"use strict";
+/* Portable local save: no network and no writes.
+ * Existing VTM_SAVE remains sole writer. Imported data is never executable.
+ * An explicit UI confirmation and migration preflight are needed before use. */
+window.VTM_PORTABLE_SAVE=(()=>{
+ const format="cronicas-paris-save", envelopeVersion=1, maxBytes=2*1024*1024;
+ const forbidden=new Set(["__proto__","prototype","constructor"]);
+ const plain=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+ function validateTree(root){
+  const stack=[[root,0]];let count=0;
+  while(stack.length){
+   const [value,depth]=stack.pop();
+   if(++count>100000||depth>40)throw Error("Partida demasiado compleja.");
+   if(typeof value==="number"&&!Number.isFinite(value))throw Error("Valor numérico no válido.");
+   if(typeof value==="object"&&value!==null){
+    for(const key of Object.keys(value)){
+     if(forbidden.has(key))throw Error("Clave de datos no permitida.");
+     stack.push([value[key],depth+1]);
+    }
+   }
+  }
+ }
+ function inspect(text,clans){
+  if(typeof text!=="string"||new TextEncoder().encode(text).length>maxBytes)throw Error("Archivo de partida demasiado grande o no válido.");
+  let root;
+  try{root=JSON.parse(text);}catch{throw Error("El archivo no contiene JSON válido.");}
+  validateTree(root);
+  const wrapped=root?.format===format;
+  if(wrapped&&root.envelopeVersion!==envelopeVersion)throw Error("Formato de respaldo incompatible.");
+  const game=wrapped?root.game:root;
+  if(!plain(game)||game.version!==1||!plain(game.character)||!Object.prototype.hasOwnProperty.call(clans||{},game.character.clan))throw Error("Partida incompatible: versión o clan no válido.");
+  const character=game.character;
+  if(typeof character.name!=="string"||!character.name.trim()||character.name.length>200||!plain(character.attr)||!plain(character.skills)||!plain(character.virtues)||!Array.isArray(game.history)||typeof game.scene!=="string"||!Number.isFinite(game.x)||!Number.isFinite(game.y))throw Error("La partida no contiene una ficha y un escenario completos.");
+  if(game.history.some(x=>typeof x!=="string"))throw Error("Historial de partida no válido.");
+  if(game.clock!==undefined&&(!plain(game.clock)||!Number.isFinite(game.clock.night)||!Number.isFinite(game.clock.minutes)))throw Error("Reloj de partida no válido.");
+  // Preview never divulges evidence or narrative secrets.
+  return {game,summary:{name:character.name,clan:character.clan,scene:game.scene,night:game.clock?.night??1,embraced:game.embraced===true},wrapped};
+ }
+ function serialize(game,clans){
+  const text=JSON.stringify({format,envelopeVersion,game},null,2);
+  inspect(text,clans);
+  return text;
+ }
+ function exportStored(storage,key,clans){
+  const result=window.VTM_SAVE?.load(storage,key,clans);
+  if(!result)throw Error("No hay una partida válida para exportar.");
+  return {text:serialize(result.game,clans),fromBackup:result.fromBackup};
+ }
+ return Object.freeze({format,maxBytes,inspect,serialize,exportStored});
+})();

@@ -1,0 +1,20 @@
+"use strict";
+const assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs"),path=require("node:path");
+const context=vm.createContext({window:{},TextEncoder});
+for(const file of ["vtm-save.js","vtm-portable-save.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),context,{filename:file});
+const P=context.window.VTM_PORTABLE_SAVE,S=context.window.VTM_SAVE,clans={Brujah:{}};
+const old={version:1,character:{name:"PJ",clan:"Brujah",attr:{Fuerza:2},skills:{Pelea:1},virtues:{Conciencia:3}},scene:"house",x:240,y:220,history:["Inicio"],clock:{night:2,minutes:1215},conspiracy:{clues:["secreto"]},hunters:{case03:{sources:[1]}},extra:{future:true}};
+const raw=JSON.stringify(old),wrapped=P.serialize(old,clans);
+assert.equal(JSON.stringify(P.inspect(wrapped,clans).game),raw,"roundtrip preserves all unknown and narrative state");
+assert.equal(JSON.stringify(P.inspect(raw,clans).game),raw,"legacy raw v1 supported");
+assert.equal(P.inspect(wrapped,clans).summary.name,"PJ");
+assert.equal(JSON.stringify(P.inspect(wrapped,clans).summary).includes("secreto"),false);
+for(const value of ["{broken",JSON.stringify({...old,version:2}),JSON.stringify({...old,scene:null}),JSON.stringify({...old,history:[1]}),JSON.stringify({...old,character:{clan:"Brujah"}}),JSON.stringify({...old,character:{...old.character,clan:"unknown"}}),raw.replace('"extra":','"__proto__":'),JSON.stringify({format:P.format,envelopeVersion:2,game:old}),"x".repeat(P.maxBytes+1),"["+ "[".repeat(50)+"0"+"]".repeat(50)+"]"]){assert.throws(()=>P.inspect(value,clans));}
+const key="cronicas-paris-ghoul-v1",map=new Map([[key,raw]]),storage={getItem:k=>map.get(k)||null,setItem:()=>{throw Error("unexpected write");}};
+assert.equal(P.exportStored(storage,key,clans).fromBackup,false);
+map.set(S.backupKey(key),raw);map.set(key,"{corrupt");
+assert.equal(P.exportStored(storage,key,clans).fromBackup,true);
+assert.equal(map.get(key),"{corrupt");
+assert.equal(map.get(S.backupKey(key)),raw);
+assert.throws(()=>P.exportStored({getItem:()=>null},key,clans));
+console.log("OK: portable v1 roundtrip, validation, legacy, backup fallback and zero writes");
