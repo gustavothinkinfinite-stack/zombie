@@ -716,13 +716,13 @@
   const owner=game,status=ST.mentorStatus?.(game);if(!status)return;
   if(!status.available){askMenu("Tu vínculo",ST.mentorGuidance(game)||"Regresá a la residencia cuando puedas hablar tras completar los dones iniciales.",[{label:"Continuar",action:()=>{}}],"DOMITOR");return;}
   const n=game.clock.night,c=status.config,opts=[],current=()=>game===owner&&game.clock.night===n&&ST.mentorStatus(game)?.available;
-  const resolve=(result)=>{if(!result)return;log(result.message);advanceClock(result.minutes);hud();save();askMenu("El peso de una promesa",result.message+(result.reference?"\\nReferencia reconocida: "+favorDescription(result.reference):""),[{label:"Continuar",action:()=>{}}],"VÍNCULO PERSONAL");};
+  const resolve=(result)=>{if(!result)return;log(result.message);advanceClock(result.minutes);hud();save();askMenu("El peso de una promesa",result.message+(result.reference?"\n\n"+favorDescription(result.reference):""),[{label:"Continuar",action:()=>{}}],"VÍNCULO PERSONAL");};
   if(status.stage==="first"){
    const labels=c.group==="court"?["Aceptar la responsabilidad del protocolo","Defender mi independencia política"]:c.group==="knowledge"?["Aceptar contrastar mis certezas","Conservar mi criterio sin comprometerme"]:["Aceptar la responsabilidad ante otros","Defender mi autonomía"];
    opts.push({label:labels[0]+" · compromiso voluntario",action:()=>{if(current())resolve(ST.mentorFirst(game,"responsibility"));}});
    opts.push({label:labels[1]+" · sin obligación nueva",action:()=>{if(current())resolve(ST.mentorFirst(game,"independence"));}});
    opts.push({label:"No hablar de esto todavía",action:()=>{}});
-   askMenu(c.theme,c.question+"\\n\\n"+ST.mentorContext(game)+"\\nPodés aceptar o no; esto no modifica tu condición de Vástago ni crea una deuda de la Corte.",opts,"VÍNCULO TRAS EL ABRAZO");return;
+   askMenu(c.theme,c.question+"\n\n"+ST.mentorContext(game)+"\nPodés aceptar o no; esto no modifica tu condición de Vástago ni crea una deuda de la Corte.",opts,"VÍNCULO TRAS EL ABRAZO");return;
   }
   for(const o of ST.mentorSecondOptions(game)){
    let forecast="";
@@ -730,7 +730,7 @@
    opts.push({label:o.label+" · "+o.minutes+" min"+forecast,action:()=>{if(current())resolve(ST.mentorSecond(game,o.id,o.id==="decline"?null:dicePool(o.attr,o.skill,o.difficulty,o.bonus||0)));}});
   }
   opts.push({label:"Posponer hasta otra noche",action:()=>{}});
-  askMenu(c.theme,(status.commitment==="pending"?"Aceptaste una obligación personal. No es un favor formal; podés cumplirla o renunciar.":"Volviste por decisión propia, sin ninguna obligación de favor.")+"\\n"+c.service+" puede reforzar el vínculo. Una acción por noche; sin PX ni favor adicional.",opts,"VÍNCULO TRAS EL ABRAZO");
+  askMenu(c.theme,(status.commitment==="pending"?"Aceptaste una obligación personal. No es un favor formal; podés cumplirla o renunciar.":"Volviste por decisión propia, sin ninguna obligación de favor.")+"\n"+c.service+" puede reforzar el vínculo. Podés volver otra noche si necesitás preparar tu respuesta.",opts,"VÍNCULO TRAS EL ABRAZO");
  }
  function requestQuest(){
   if(!game||game.activeQuest||game.readyReport)return;
@@ -846,7 +846,7 @@
    const profile=diceProfile(JSON.parse(JSON.stringify(game)),"Percepción","Callejeo",focus?1:0);
    const chances=M.huntForecast(profile.count,7,3);
    const choices=preview.approaches.map(a=>({
-    label:a.label+" · "+(a.minutes+(CIV?.repressionStatus?.(game)?.extraMinutes||0))+" min · sangre 1–"+a.maxBlood+" · exposición +"+a.successHeat+"/+"+a.failureHeat+(a.moral?" · Conciencia":""),
+    label:ST.decisionLabel?.({label:a.label,minutes:a.minutes+(CIV?.repressionStatus?.(game)?.extraMinutes||0),will:focus?1:0,gainMax:a.maxBlood,successRisk:a.successHeat,failureRisk:a.failureHeat,moral:a.moral})||a.label+" · "+a.minutes+" min · sangre 1–"+a.maxBlood,
     action:()=>execute(a.id)
    }));
    if(!focus&&preview.will>0)choices.push({label:"Concentrarte con Voluntad · +1 dado (1 punto sólo al cazar)",action:()=>traitsHunt(true)});
@@ -880,7 +880,7 @@
   const remaining=ST.nightMinutesRemaining?.(game)||0;
   const debts=(POL.agenda?.(game)||[]).filter(r=>r.kind==="debt"&&r.remaining<=0).map(r=>r.name);
   const notes=[game.embraced?"Vitae "+m.blood+"/10: el despertar consume 1 si está disponible.":"Ghoul: descansar puede aliviar daño contundente.","Voluntad "+m.will+" · Salud "+m.health+"/7 · "+remaining+" min hasta el alba.",debts.length?"Obligaciones urgentes: "+debts.join(", ")+".":"",current?(current.used?"Preparación utilizada: ":"Preparación elegida: ")+current.label+".":"Desde el refugio podés preparar una acción específica pendiente si disponés de tiempo y Voluntad. No es obligatorio."];
-  askMenu("Prioridades de esta noche",notes.filter(Boolean).join("\\n\\n")+(game.story?.nightReport?"\\n\\nÚltimo despertar: "+game.story.nightReport.message:""),choices,"AGENDA NOCTURNA");
+  askMenu("Prioridades de esta noche",notes.filter(Boolean).join("\n\n")+(game.story?.nightReport?"\n\nÚltimo despertar: "+game.story.nightReport.message:""),choices,"AGENDA NOCTURNA");
  }
  function traitsMenu(){
    if(!game)return;
@@ -940,6 +940,11 @@
   const clan=VITAE?.weakness(subject,attribute,skill)||{bonus:0,description:""};
   const count=Math.max(1,(c.attr[attribute]||1)+(c.skills[skill]||0)+bonus+traits.bonus+clan.bonus)+extraDice;
   return {count,modifiers:[traits.description,clan.description,extraDice?"Voluntad +"+extraDice:""].filter(Boolean).join("; ")};
+ }
+ function decisionForecast(subject,attribute,skill,difficulty,bonus=0){
+  const profile=diceProfile(JSON.parse(JSON.stringify(subject)),attribute,skill,bonus);
+  const p=M.huntForecast(profile.count,difficulty,3);
+  return {dice:profile.count,chance:Math.round(p.success*100)};
  }
  function dicePool(attribute,skill,difficulty,extraDice=0){
   const {count,modifiers}=diceProfile(game,attribute,skill,extraDice);
@@ -1215,7 +1220,7 @@
      for(const event of events)log(event.text);
      advanceClock(4);hud();save();
      askMenu("Una conversación inconclusa",events[0].text+
-      "\\n\\nTirada: ["+roll.dice.join(", ")+"] · "+roll.net+" éxitos netos.",
+      "\n\nTirada: ["+roll.dice.join(", ")+"] · "+roll.net+" éxitos netos.",
       [{label:"Continuar",action:()=>{}}],"SEGUIMIENTO SIN IDENTIFICAR");
     }},
     {label:"Apartarlo y escapar · Fuerza + Pelea (dif. 7) · riesgo de lesión",
@@ -1238,7 +1243,7 @@
      exposure(roll.success?6:8,"Un forcejeo nocturno atrajo a testigos.");
      advanceClock(5);hud();save();
      askMenu("Una retirada violenta",events[0].text+impact+
-      "\\n\\nTirada: ["+roll.dice.join(", ")+"] · "+roll.net+
+      "\n\nTirada: ["+roll.dice.join(", ")+"] · "+roll.net+
       " éxitos netos. El desconocido no quedó identificado.",
       [{label:"Continuar",action:()=>{}}],"CONFRONTACIÓN CIVIL · SIN PRUEBAS");
     }},
@@ -1722,7 +1727,7 @@
   log("Pista "+(result.verified?"contrastada":"parcial")+": "+C.investigation.sources[locationId].name+". "+description);
   const extra="Tirada: "+roll.dice.join(", ")+" · Éxitos netos "+roll.net+". Tiempo: "+result.minutes+" minutos.";
   advanceClock(result.minutes);
-  askMenu(result.first?"Una nueva pista":"Contraste de una referencia",description+"\\n\\n"+extra+"\\n\\nFuentes reunidas: "+arc.clues.length+" de 2 necesarias. "+(result.verified?"Esta fuente quedó contrastada.":"Retuviste una pista parcial; podés contrastarla otra noche.")+
+  askMenu(result.first?"Una nueva pista":"Contraste de una referencia",description+"\n\n"+extra+"\n\nFuentes reunidas: "+arc.clues.length+" de 2 necesarias. "+(result.verified?"Esta fuente quedó contrastada.":"Retuviste una pista parcial; podés contrastarla otra noche.")+
     (arc.clues.length>=2?" Ahora podés hablar con Pierre Dupont en la hemeroteca o buscar otra fuente.":" Investigá otra fuente."),
     [{label:"Guardar esta información",action:()=>{}}],"INVESTIGACIÓN");
   hud();save();
@@ -1735,14 +1740,14 @@
    const intentBonus=ST.nightBonus?.(game,"source:"+location.id)||0;
    const profile=diceProfile(JSON.parse(JSON.stringify(game)),p.attr,p.skill,intentBonus);
    const probability=Math.round(M.huntForecast(profile.count,p.difficulty,3).success*100);
-   choices.push({label:p.label+" · "+p.attr+" + "+p.skill+" (dif. "+p.difficulty+") · "+profile.count+" dados · "+probability+"% · "+p.minutes+" min",action:()=>{
+   choices.push({label:ST.decisionLabel?.({label:p.label,attr:p.attr,skill:p.skill,difficulty:p.difficulty,forecast:{dice:profile.count,chance:probability},minutes:p.minutes,successRisk:0,failureRisk:9})||p.label+" · "+p.attr+" + "+p.skill+" (dif. "+p.difficulty+") · "+profile.count+" dados · "+probability+"% · "+p.minutes+" min",action:()=>{
     if(game!==owner||game.clock.night!==night||!ST.earlySourcePaths(game,location.id).some(x=>x.id===p.id))return;
     const roll=dicePool(p.attr,p.skill,p.difficulty,ST.consumeNightBonus?.(game,"source:"+location.id)||0);
     rememberClue(location.id,roll.success,roll.success?source.success:source.failure,roll,p.id);
    }});
   }
   choices.push({label:"Aún no voy a arriesgarme",action:()=>{}});
-  askMenu(source.name,source.hint+"\\nUn fallo deja una referencia parcial y un rastro; no bloquea el encargo. Podés contrastarla otra noche sin duplicar pruebas.",choices,"BUSCAR EVIDENCIAS");
+  askMenu(source.name,source.hint+"\nSi la consulta sale mal, conservarás una referencia parcial y quedará un rastro. Podés regresar otra noche para intentar aclararla.",choices,"BUSCAR EVIDENCIAS");
  }
  function confrontDupont(){
   if(!game||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome)return;
@@ -2738,10 +2743,10 @@
   COURTUI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,save,refresh:hud,advance:advanceClock});
   POLUI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,save,refresh:hud,advance:advanceClock,actions:traitsMenu});
   ECONUI.bind({getGame:()=>game,ask:askMenu,log,save,refresh:hud,advance:advanceClock,actions:traitsMenu});
-  WORLDUI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,save,refresh:hud,advance:advanceClock,exposure,actions:traitsMenu,observedPower:(name,result)=>{CIV?.power(game,name,result);VITAE?.ritual(game,name);}});
+  WORLDUI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,forecast:(a,s,d)=>decisionForecast(game,a,s,d),log,save,refresh:hud,advance:advanceClock,exposure,actions:traitsMenu,observedPower:(name,result)=>{CIV?.power(game,name,result);VITAE?.ritual(game,name);}});
   TACTUI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,save,refresh:hud,advance:advanceClock,exposure,faction:increaseFaction,scene:id=>id==="bapthiste"?ELI.menu():SU.openScene(D.locations.find(l=>l.id===id)),bapthisteOutcome:caseAfterBattle,actions:traitsMenu,vitaeFrenzy:(reason)=>VITAE?.frenzy(game,reason),vitaeRitual:(name)=>VITAE?.ritual(game,name)});
   SU.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,faction:increaseFaction,advance:advanceClock,refresh:hud,save});
-  if(ELI)ELI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,forecast:(attr,skill,difficulty,bonus)=>{const profile=diceProfile(JSON.parse(JSON.stringify(game)),attr,skill,bonus);const p=M.huntForecast(profile.count,difficulty,3);return profile.count+" dados · "+Math.round(p.success*100)+"% de éxito";},exposure,log,faction:increaseFaction,advance:advanceClock,refresh:hud,save,enterInterior:enterCaseInterior});
+  if(ELI)ELI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,forecast:(attr,skill,difficulty,bonus)=>{const p=decisionForecast(game,attr,skill,difficulty,bonus);return p.dice+" dados · "+p.chance+"% de éxito";},forecastInfo:(a,s,d,b)=>decisionForecast(game,a,s,d,b),exposure,log,faction:increaseFaction,advance:advanceClock,refresh:hud,save,enterInterior:enterCaseInterior});
   if(HCASE)HCASE.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,advance:advanceClock,refresh:hud,save});
   window.VTM_PARKER_DOSSIER?.bind({getGame:()=>game,save,refresh:hud});
   if(ACT)ACT.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,refresh:hud,save,advance:advanceClock,bapthiste:caseBapthisteEncounter});
@@ -2752,7 +2757,7 @@
   if(CHASE)CHASE.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,refresh:hud,save,advance:advanceClock});
   if(VITAE)VITAE.bind({getGame:()=>game,ask:askMenu,log,refresh:hud,save});
   if(PRINC)PRINC.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,refresh:hud,save,advance:advanceClock,exposure});
-  if(CONSP)CONSP.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,refresh:hud,save,advance:advanceClock,exposure,faction:increaseFaction});
+  if(CONSP)CONSP.bind({getGame:()=>game,ask:askMenu,roll:dicePool,forecast:(a,s,d,b)=>decisionForecast(game,a,s,d,b),log,refresh:hud,save,advance:advanceClock,exposure,faction:increaseFaction});
   if(CITY){const line=document.createElement("p");line.id="cityLifeStatus";line.className="caption";
     document.querySelector(".exploration-panel")?.appendChild(line);}
   if(REACT){const line=document.createElement("p");line.id="reactiveStatus";line.className="caption";

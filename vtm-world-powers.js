@@ -68,18 +68,24 @@ window.VTM_WORLD_POWERS=(()=>{
   if(g.combat?.active)return "No disponible durante el combate";
   if(rule.mode==="passive")return "Ya está activa de forma permanente";
   if(rule.resist&&ctx.kind!=="shop")return "Requiere un interlocutor mortal";
-  if(rule.resist&&Number.isFinite(g.x)&&Number.isFinite(g.y)&&Math.hypot(g.x-240,g.y-104)>75)return "Acercate primero al encargado";
+  if(rule.resist&&Number.isFinite(g.x)&&Number.isFinite(g.y)&&(K?.nearest?K.nearest(g)?.type!=="clerk":Math.hypot(g.x-240,g.y-104)>75))return "Acercate primero al encargado";
   if(rule.mode==="strength"&&!(ctx.kind==="venue"&&["tuneles","passy","saintdenis"].includes(ctx.id))&&!(ctx.kind==="shop"&&["almacen","taller"].includes(ctx.shop.kind)))return "No hay una barrera física que apartar aquí";
   if(rule.mode==="speed"&&init(g).sprintNight===g.clock.night)return "Ya activaste Celeridad esta noche";
   if(init(g).used[key(g,ctx,name)])return "Ya lo intentaste aquí esta noche";
   if((g.mechanics?.blood||0)<rule.cost)return "Reserva de Sangre insuficiente";
   return null;
  }
+ // Riesgos base de la misma acción; la cobertura posterior puede reducirlos.
+ function riskPreview(g,name){
+  const r=RULES[name];if(!r)return null;
+  const success=r.mode==="cover"?-Math.min(10,5+(g.character?.disciplines?.[name]||1)):({strength:7,mental:5,command:8,charm:2,ritual:4}[r.mode]||0);
+  return {successRisk:success,failureRisk:r.resist?9:6,moral:!!r.moral};
+ }
  function catalog(g){
   const ctx=context(g);
   if(!ctx||!g.embraced)return [];
   return Object.entries(RULES).filter(([name])=>(g.character.disciplines?.[name]||0)>0)
-   .map(([name,rule])=>({name,...rule,reason:available(g,name)}));
+   .map(([name,rule])=>({name,...rule,...riskPreview(g,name),reason:available(g,name)}));
  }
  function use(g,name,roll,rng=Math.random){
   const ctx=context(g),rule=RULES[name],reason=available(g,name);
@@ -145,5 +151,5 @@ window.VTM_WORLD_POWERS=(()=>{
    description:success?rule.text+(rule.mode==="cover"&&ctx.kind==="district"?" El velo reduce temporalmente la capacidad de los observadores de detectarte; no borra informes.":rule.mode==="charm"?" La fascinación facilita una consulta a este comerciante durante esta noche.":rule.mode==="command"||rule.mode==="mental"?" La próxima noche puede quedar desconfianza en el comercio.":""):"El intento no alcanza su objetivo; la Sangre se gastó igualmente.",
    mode:rule.mode,place:ctx.id};
  }
- return {RULES,init,context,available,catalog,use,veilActive,socialPressure};
+ return {RULES,init,context,available,catalog,riskPreview,use,veilActive,socialPressure};
 })();
