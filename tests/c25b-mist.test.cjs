@@ -1,0 +1,1 @@
+"use strict";const {spawnSync}=require("node:child_process"),assert=require("node:assert/strict"),path=require("node:path");const r=spawnSync(process.execPath,[path.resolve(__dirname,"../tools/qa-c25b-mist.cjs")],{cwd:path.resolve(__dirname,".."),encoding:"utf8"});process.stdout.write(r.stdout||"");if(r.stderr)process.stderr.write(r.stderr);assert.equal(r.status,0);
