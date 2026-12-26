@@ -520,6 +520,17 @@
      line.append(title,desc);target.appendChild(line);
    }
  }
+ function domitorObjective(){
+  if(game.readyReport)return "Regresá a la residencia y presentá el informe.";
+  if(!game.activeQuest)return "Hablá con tu Domitor para recibir un encargo.";
+  if(game.activeQuest==="archivos"){
+   const found=game.arc?.clues||[];
+   if(found.length>=2)return "Hablá con Pierre Dupont en la hemeroteca. Ya reuniste las dos fuentes mínimas.";
+   const pending=["policia","stjuly","hemeroteca"].filter(x=>!found.includes(x)).map(x=>D.locations.find(l=>l.id===x)?.name||x);
+   return "Reuní "+(2-found.length)+" fuente(s) más. Lugares pendientes: "+pending.join(", ")+".";
+  }
+  const q=questObj(game.activeQuest);return q?.summary||"Consultá el encargo con tu Domitor.";
+ }
  function hud(){
   if(!game)return;
   // La salida flotante sólo existe visualmente en barrios; se esconde en
@@ -539,7 +550,7 @@
   $("stageClock").textContent="NOCHE "+game.clock.night+" · "+formatClock();
   $("stageRiskBar").style.width=game.exposure+"%";
   $("questTitle").textContent=game.activeQuest?questObj(game.activeQuest).title:"Sin encargo activo";
-  $("questDetail").textContent=game.readyReport?"Regresá a la casa para informar al Domitor.":game.activeQuest?questObj(game.activeQuest).summary:"Hablá con tu maestro para recibir una misión.";
+  $("questDetail").textContent=domitorObjective();
   $("questPhase").textContent=game.readyReport?"LISTO PARA INFORMAR":game.activeQuest?"MISIÓN EN CURSO":"A LA ESPERA";
   if(H){
     const contacts=H.summary(game);
@@ -610,7 +621,7 @@
   $("knownNpcs").textContent=game.knownNpcs.length+" / 8";
   $("elyseeStatus").textContent=game.access.elysee?"Concedido":game.observed.invitation||game.access.courtReferral?"Con recomendación":"Pendiente";
   updateFactionHud();
-  $("leadsStatus").textContent=game.activeQuest==="archivos"?"Pruebas: "+game.arc.clues.length+"/2 como mínimo. "+(game.readyReport?"Informá al Domitor.":"Investigá tres fuentes en París."):"Los sucesos nocturnos se ocultan entre rumores y silencios.";
+  $("leadsStatus").textContent=game.activeQuest==="archivos"?"Pruebas: "+game.arc.clues.length+"/2 como mínimo. "+(game.readyReport?"Informá al Domitor.":"Investigá al menos dos fuentes en París."):"Los sucesos nocturnos se ocultan entre rumores y silencios.";
  }
  function questObj(id){return D.quests.find(q=>q.id===id);}
  function askMenu(title,text,choices,label="CONVERSACIÓN"){
@@ -676,13 +687,18 @@
   askMenu(name,clan.opening,choices,"TU DOMITOR · "+game.character.clan.toUpperCase());
  }
  function requestQuest(){
+  if(!game||game.activeQuest||game.readyReport)return;
+  const owner=game,expectedIndex=game.questIndex;
   const choices=D.quests.filter(q=>!game.arc.outcome||!["archivos","prensa"].includes(q.id));
   const index=game.arc.outcome?Math.max(0,game.questIndex-1):game.questIndex;
   const q=choices[index%choices.length];
+  if(!q)return;
+  const accept=(delta,reason)=>{if(game!==owner||game.questIndex!==expectedIndex||game.activeQuest||game.readyReport)return;game.activeQuest=q.id;game.readyReport=null;addAppreciation(delta,reason);};
+  const route=q.id==="archivos"?" Primero reuní dos de las tres fuentes (comisaría, St. July, hemeroteca); después hablá con Dupont en la hemeroteca y regresá al Domitor.":" Deberás desplazarte hasta "+D.locations.find(l=>l.id===q.place).name+".";
   askMenu("Un encargo para "+game.character.name,
-   q.summary+" Deberás desplazarte hasta "+D.locations.find(l=>l.id===q.place).name+". Tu forma de actuar determinará cuánto confiaré en vos.",
-   [{label:"Aceptar con respeto (+2 aprecio)",action:()=>{game.activeQuest=q.id;game.readyReport=null;addAppreciation(2,"Aceptaste el encargo con cortesía.");notice("Salí de la residencia y buscá "+q.title+".");}},
-    {label:"Aceptar con arrogancia (−3 aprecio)",action:()=>{game.activeQuest=q.id;game.readyReport=null;addAppreciation(-3,"Tu arrogancia incomodó al Domitor.");}},
+   q.summary+route+" Tu forma de actuar determinará cuánto confiaré en vos.",
+   [{label:"Aceptar con respeto (+2 aprecio)",action:()=>{accept(2,"Aceptaste el encargo con cortesía.");if(game===owner&&game.activeQuest===q.id)notice("Salí de la residencia. "+domitorObjective());}},
+    {label:"Aceptar con arrogancia (−3 aprecio)",action:()=>accept(-3,"Tu arrogancia incomodó al Domitor.")},
     {label:"Todavía no estoy listo",action:()=>{}}],"MISIÓN · "+q.kind.toUpperCase());
  }
 
@@ -840,6 +856,7 @@
   return {dice,success:net>0,net,botch,count,modifiers:[traits.description,clan.description].filter(Boolean).join("; ")};
  }
  function questAction(q,hard){
+  if(!game||game.activeQuest!==q?.id||game.readyReport||game.scene!=="venue"||game.venue!==q.place)return;
   const prepared=!!ST.init(game).locations[q.place]?.success;
   const checks=hard?{skill:"Sigilo",attr:"Astucia",difficulty:q.difficulty+1}:{skill:q.skill,attr:q.attr,difficulty:q.difficulty};
   if(prepared)checks.difficulty=Math.max(4,checks.difficulty-1);
@@ -1570,18 +1587,22 @@
   if(game.exposure>=60)notice("Tu actividad está atrayendo miradas peligrosas.");
   hud();save();
  }
- function rememberClue(locationId,success,description,roll){
+ function rememberClue(locationId,success,description,roll,method="direct"){
+  if(!game||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome||!C.investigation.sources[locationId]||game.arc.clues.includes(locationId))return;
   const arc=game.arc;
-  if(!arc.clues.includes(locationId))arc.clues.push(locationId);
+  arc.findings=arc.findings&&typeof arc.findings==="object"&&!Array.isArray(arc.findings)?arc.findings:{};
+  arc.findings[locationId]={quality:success?"verified":"partial",method:method==="contacts"?"contacts":"direct",night:game.clock.night};
+  arc.clues.push(locationId);
   if(!success)exposure(9,"Tu investigación dejó un rastro.");
-  log("Pista: "+C.investigation.sources[locationId].name+". "+description);
+  log("Pista "+(success?"contrastada":"parcial")+": "+C.investigation.sources[locationId].name+". "+description);
   const extra="Tirada: "+roll.dice.join(", ")+" · Éxitos netos "+roll.net+".";
-  askMenu("Una nueva pista",description+"\n\n"+extra+"\n\nPruebas reunidas: "+arc.clues.length+" de 2 necesarias."+
+  askMenu("Una nueva pista",description+"\n\n"+extra+"\n\nFuentes reunidas: "+arc.clues.length+" de 2 necesarias. "+(success?"Esta fuente quedó contrastada.":"Retuviste una pista parcial.")+
     (arc.clues.length>=2?" Ahora podés enfrentar a Pierre Dupont en la hemeroteca.":" Investigá otra fuente."),
     [{label:"Guardar esta información",action:()=>{}}],"INVESTIGACIÓN");
   hud();save();
  }
  function researchLead(location){
+  if(!game||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome)return;
   const source=C.investigation.sources[location.id];
   if(!source)return;
   if(game.arc.clues.includes(location.id)){
@@ -1590,25 +1611,31 @@
   }
   const bg=game.character.backgrounds.Contactos||0;
   const choices=[{label:"Investigar con "+source.attr+" + "+source.skill+" (dificultad "+source.difficulty+")",action:()=>{
+   if(game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome||game.arc.clues.includes(location.id)||game.scene!=="venue"||game.venue!==location.id)return;
    const roll=dicePool(source.attr,source.skill,source.difficulty);
    rememberClue(location.id,roll.success,roll.success?source.success:source.failure,roll);
   }}];
   if(bg>=2)choices.push({label:"Pedir ayuda a tus Contactos ("+bg+" círculos; dificultad 6)",action:()=>{
+   if(game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome||game.arc.clues.includes(location.id)||game.scene!=="venue"||game.venue!==location.id)return;
    const roll=dicePool("Carisma","Callejeo",6);
-   rememberClue(location.id,roll.success,roll.success?"Un contacto te facilita información: "+source.success:source.failure,roll);
+   rememberClue(location.id,roll.success,roll.success?"Un contacto te facilita información: "+source.success:source.failure,roll,"contacts");
   }});
   choices.push({label:"Aún no voy a arriesgarme",action:()=>{}});
   askMenu(source.name,source.hint,choices,"BUSCAR EVIDENCIAS");
  }
  function confrontDupont(){
+  if(!game||game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome)return;
   if(game.arc.clues.length<2){
     askMenu("Pierre Dupont","El periodista te estudia con cautela. Sin al menos dos pistas, no tenés argumentos suficientes para forzar una conversación útil.",
       [{label:"Seguir reuniendo pistas",action:()=>{}}],"HEMEROTECA");return;
   }
+  const verified=game.arc.clues.filter(id=>game.arc.findings?.[id]?.quality==="verified").length;
+  const difficulty=(key,a)=>Math.max(4,a.difficulty-(key==="persuade"&&verified>=2?1:0));
   const options=Object.entries(C.investigation.approaches).map(([key,a])=>({
-   label:a.label+" · "+a.attr+" + "+a.skill+" (dif. "+a.difficulty+")",
+   label:a.label+" · "+a.attr+" + "+a.skill+" (dif. "+difficulty(key,a)+")",
    action:()=>{
-    const roll=dicePool(a.attr,a.skill,a.difficulty);
+    if(game.activeQuest!=="archivos"||game.readyReport||game.arc.outcome||game.scene!=="venue"||game.venue!=="hemeroteca")return;
+    const actualDifficulty=difficulty(key,a),roll=dicePool(a.attr,a.skill,actualDifficulty);
     const success=roll.success;
     let favor=0,rel=0,risk=0;
     if(key==="persuade"){favor=success?34:-14;rel=success?3:-1;risk=success?-3:4;}
@@ -1619,7 +1646,7 @@
     if(risk)exposure(risk,key==="threaten"?"Amenazaste a un testigo humano.":"Se dejaron rastros durante el encuentro.");
     game.arc.outcome={approach:key,success,dice:roll.dice,detail:success?a.success:a.failure,relationDelta:rel,exposureDelta:risk};
     const detail=(success?a.success:a.failure)+" Dados: ["+roll.dice.join(", ")+"] · éxitos netos: "+roll.net+".";
-    game.readyReport={id:"archivos",success,praise:favor,detail,dice:roll.dice,net:roll.net,skill:a.skill,attribute:a.attr,difficulty:a.difficulty};
+    game.readyReport={id:"archivos",success,praise:favor,detail,dice:roll.dice,net:roll.net,skill:a.skill,attribute:a.attr,difficulty:actualDifficulty};
     log("Confrontación con Pierre Dupont: "+(success?"éxito":"complicaciones")+".");
     hud();save();
     askMenu("El destino de las pruebas",detail+"\n\nAhora debés informar a tu Domitor.",
@@ -1628,7 +1655,7 @@
   }));
   options.push({label:"Aplazar la confrontación",action:()=>{}});
   askMenu("Pierre Dupont","El periodista abre una carpeta repleta de fotografías y testimonios. Tenés "+game.arc.clues.length+
-   " fuentes contrastadas. ¿Qué precio estás dispuesto a pagar para proteger la Mascarada?",options,"DECISIÓN IMPORTANTE");
+   " fuentes reunidas; "+verified+" verificadas en esta investigación. "+(verified>=2?"El respaldo documental facilita negociar. ":"Las pistas parciales o antiguas permiten conversar pero no conceden esa ventaja. ")+"¿Qué precio estás dispuesto a pagar para proteger la Mascarada?",options,"DECISIÓN IMPORTANTE");
  }
  function enterCaseInterior(id){
   const p=CI?.byId(id),caseState=ELI?.summary(game);
@@ -1769,17 +1796,21 @@
   notice("Acercate al personaje, examiná los objetos o regresá por la salida.");
  }
  function reportQuest(){
-  const r=game.readyReport,q=questObj(r.id),master=D.clans[game.character.clan].master;
+  if(!game?.readyReport||game.readyReport.id!==game.activeQuest)return;
+  const r=game.readyReport,owner=game,expectedIndex=game.questIndex,master=D.clans[game.character.clan].master;
+  const current=()=>game===owner&&game.questIndex===expectedIndex&&game.readyReport===r&&game.activeQuest===r.id;
   askMenu("Tu informe al Domitor",r.detail+" ¿Cómo lo presentarás a "+master+"?",
-    [{label:"Informar con honestidad (aprecio "+(r.praise>=0?"+":"")+r.praise+")",action:()=>endQuest(r.praise,"Presentaste un informe veraz.")},
+    [{label:"Informar con honestidad (aprecio "+(r.praise>=0?"+":"")+r.praise+")",action:()=>{if(current())endQuest(r.praise,"Presentaste un informe veraz.");}},
      {label:"Disimular las dificultades (arriesgado)",action:()=>{
+      if(!current())return;
       const test=dicePool("Manipulación","Subterfugio",7),n=test.success?Math.round(r.praise*.7)-2:-19;
       const detail="Tu versión "+(test.success?"resultó convincente.":"fue cuestionada.")+" Dados: "+test.dice.join(", ")+".";
       endQuest(n,detail);
      }}],"INFORME FINAL");
  }
  function endQuest(points,reason){
-  const last=game.readyReport?.id;
+  if(!game?.readyReport||game.readyReport.id!==game.activeQuest)return;
+  const last=game.readyReport.id;
   if(last){const honorarium=ECON.creditOnce(game,"main:"+game.questIndex+":"+last,points>=0?30:10,"Servicio para el Domitor");if(honorarium)log("Compensación por el encargo: +"+honorarium+" €.");}
   game.activeQuest=null;game.readyReport=null;game.questIndex++;addAppreciation(points,reason);
   askMenu("Una sentencia del maestro",reason+(game.appreciation>=100&&!game.embraced?"\n\nHas ganado su favor. El Abrazo es ahora una posibilidad, nunca una obligación.":"\n\nTodavía quedan pruebas por superar."),
@@ -1791,6 +1822,7 @@
   const m=D.clans[game.character.clan].master;
   askMenu("El precio de la eternidad",m+" ha preparado una ceremonia privada. Aceptar significará dejar atrás tu vida mortal y entrar en el clan "+game.character.clan+". La decisión será irreversible para este personaje.",
   [{label:"Acepto el Abrazo y sus consecuencias",action:()=>{
+    if(game.appreciation<100||game.embraced)return;
     game.embraced=true;embraceFxUntil=visualTime+4;game.character.disciplines={};game.character.status="Vástago";
     M.init(game).blood=10;
     VITAE?.init(game);
@@ -2369,9 +2401,11 @@
   if(game.activeQuest==="archivos"||game.arc.outcome){
    const p=document.createElement("p");p.textContent="Caso Dupont: "+game.arc.clues.length+" fuentes investigadas · "+game.arc.clues.map(k=>C.investigation.sources[k]?.name||k).join(", ")+". "+(game.arc.outcome?"Resolución: "+game.arc.outcome.approach+".":"Visitá dos fuentes y hablá con Dupont en la hemeroteca.");
    root.appendChild(p);
+   const record=document.createElement("p");record.textContent="Calidad de las fuentes: "+game.arc.clues.map(id=>C.investigation.sources[id]?.name+": "+(game.arc.findings?.[id]?.quality==="verified"?"contrastada":game.arc.findings?.[id]?.quality==="partial"?"parcial":"sin clasificación")).join(" · ")+". "+domitorObjective();root.appendChild(record);
   }
   const rep=document.createElement("p");rep.textContent="Exposición de la Mascarada: "+game.exposure+"/100 · Relación con Dupont: "+game.relations.dupont+" (−5 a +5) · Objetos examinados en la residencia: "+Object.keys(game.observed).filter(k=>game.observed[k]).length;root.appendChild(rep);
   const f=document.createElement("p");f.textContent="Reputación política: "+Object.keys(A.factions).map(id=>A.factions[id].name+" "+(game.factions[id]>0?"+":"")+(game.factions[id]||0)).join(" · ")+". Noche "+game.clock.night+", "+formatClock()+".";root.appendChild(f);
+  if(game.embraced&&POL.agenda){for(const item of POL.agenda(game)){const row=document.createElement("p");const place=D.locations.find(l=>l.id===item.place)?.name||item.place;row.textContent=item.kind==="debt"?"Obligación política · "+item.name+" · "+item.status+" · noche "+item.dueNight+" · "+place:"Encargo político · "+item.title+" · "+item.status+" · "+place;root.appendChild(row);}}
   for(const quest of Object.values(game.sideQuests)){
     const arc=A.personal[quest.id];if(!arc)continue;
     const row=document.createElement("p");row.textContent="Encargo personal · "+arc.title+": "+(quest.status==="done"?"Finalizado":quest.status==="ready"?"Volvé con "+N.byLocation[arc.origin].name:arc.objective)+".";

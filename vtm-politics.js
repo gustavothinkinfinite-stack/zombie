@@ -235,6 +235,26 @@ window.VTM_POLITICS=(()=>{
   }
   return effects;
  }
+ // Vista de decisiones pendientes, sin importar ni inicializar estados al consultarla.
+ function agenda(g){
+  const n=Number.isInteger(g?.clock?.night)?g.clock.night:0,p=g?.politics||{},rows=[];
+  for(const d of Array.isArray(p.debts)?p.debts:[]){
+   if(!d||d.status!=="open"||!Object.prototype.hasOwnProperty.call(PLAYERS,d.npc)||!Number.isInteger(d.dueNight))continue;
+   const npc=PLAYERS[d.npc],task=p.errands?.[d.npc],credit=Number(p.credits?.[d.npc])||0;
+   const overdue=!!d.overdue||n>d.dueNight;
+   rows.push({kind:"debt",npc:d.npc,name:npc.name,place:npc.place,dueNight:d.dueNight,remaining:d.dueNight-n,overdue,
+    status:overdue?"vencida":d.dueNight===n?"vence esta noche":"pendiente",canSettle:!!g.embraced&&g.scene==="venue"&&g.venue===npc.place&&credit>0,
+    task:task?.status==="ready"?"El encargo está listo para entregar":task?.status==="active"?"Completá el servicio que aceptaste":"Podés cobrar un favor ganado y compensar la obligación."});
+  }
+  for(const [id,q] of Object.entries(p.errands||{})){
+   if(!Object.prototype.hasOwnProperty.call(PLAYERS,id)||!["active","ready"].includes(q?.status))continue;
+   const npc=PLAYERS[id],ready=q.status==="ready",place=ready?npc.place:npc.errand.target;
+   rows.push({kind:"errand",npc:id,name:npc.name,place,ready,title:npc.errand.title,
+    status:ready?"listo para informar":q.attemptNight===n?"ya intentado esta noche":"en curso",canAct:!!g.embraced&&g.scene==="venue"&&g.venue===place&&(ready||q.attemptNight!==n),
+    dueNight:rows.find(r=>r.kind==="debt"&&r.npc===id)?.dueNight??null});
+  }
+  return rows.sort((a,b)=>(a.dueNight??Infinity)-(b.dueNight??Infinity)||(a.kind==="debt"?-1:1)-(b.kind==="debt"?-1:1)||a.name.localeCompare(b.name));
+ }
  function summary(g){
   const p=init(g),pending=p.debts.filter(d=>d.status==="open");
   const credits=Object.values(p.credits).reduce((a,b)=>a+b,0);
@@ -242,5 +262,5 @@ window.VTM_POLITICS=(()=>{
   return "Favores a cobrar "+credits+" · deudas abiertas "+pending.length+" · encargos políticos "+active+" · "+respect(g).rank;
  }
  return {PLAYERS,SERVICES,init,trust,respect,activeDebt,canEarn,accept,tasksAt,investigate,report,
-  availability,request,settle,nextNight,summary,favor,personal};
+  availability,request,settle,nextNight,summary,agenda,favor,personal};
 })();
