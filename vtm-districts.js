@@ -40,13 +40,20 @@ window.VTM_DISTRICTS=(()=>{
     {id:"rejilla",x:115,y:157,title:"La rejilla de ventilación",text:"Una corriente de aire tibio sube desde las profundidades. Bajo el ruido del tránsito se escucha un zumbido mecánico constante."},
     {id:"desague",x:364,y:157,title:"El agua bajo la calle",text:"El agua desciende hacia las cloacas arrastrando hojas y residuos. Un pequeño objeto metálico desaparece en la oscuridad."}]}
  ];
+ const pilot=id=>window.VTM_URBAN_LAYOUT?.byId?.[id];
+ for(const d of defs){const l=pilot(d.id);if(l)for(const p of d.details)if(l.anchors[p.id]){p.x=l.anchors[p.id].x;p.y=l.anchors[p.id].y;}}
  const byId=Object.fromEntries(defs.map(d=>[d.id,d]));
  const grid=new Map(defs.map(d=>[d.x+","+d.y,d.id]));
  const edges={north:[0,-1],south:[0,1],west:[-1,0],east:[1,0]};
  const exits={north:{x:240,y:62},south:{x:240,y:267},west:{x:39,y:155},east:{x:441,y:155}};
  const entrances={north:{x:240,y:249},south:{x:240,y:60},west:{x:428,y:155},east:{x:52,y:155}};
  function neighbour(id,dir){const d=byId[id],step=edges[dir];return d&&step?grid.get((d.x+step[0])+","+(d.y+step[1]))||null:null;}
- function arrival(dir){return {...(entrances[dir]||{x:240,y:195})};}
+ function arrival(dir,dest=null,origin=null){
+  if(!dest)return {...(entrances[dir]||{x:240,y:195})};
+  const opposite={north:"south",south:"north",west:"east",east:"west"}[dir],l=pilot(dest);
+  if(l){const e=l.exits[opposite];return e?{x:e.x,y:e.y}:{...l.spawn};}
+  return {...(entrances[pilot(origin)?dir:opposite]||{x:240,y:195})};
+ }
  function point(id,name){return byId[id]?.details.find(o=>o.id===name)||null;}
  const rect=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.ceil(w)),Math.max(1,Math.ceil(h)));};
  const hash=(a,b,z=0)=>{let n=Math.imul(a+17,374761393)^Math.imul(b+43,668265263)^Math.imul(z+29,2246822519);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295;};
@@ -298,6 +305,7 @@ window.VTM_DISTRICTS=(()=>{
  }
  function base(c,d){
   const pictorial=window.VTM_NOIR_BACKPLATE?.draw(c,d.id)===true;
+  if(pilot(d.id)){if(!pictorial)window.VTM_URBAN_LAYOUT.drawFallback(c,d.id);return;}
   if(!pictorial){
   rect(c,0,0,W,H,"#242a37");
   // Cuatro manzanas dejan avenidas centrales transitables y aceras laterales.
@@ -466,7 +474,7 @@ window.VTM_DISTRICTS=(()=>{
   const d=byId[game.district];if(!d)return;
   window.VTM_NOIR_BACKPLATE?.markDistrict(d.id);
   backplate(c,d.id);
-  const pictorial=window.VTM_NOIR_BACKPLATE?.status(d.id)==="ready";
+  const l=pilot(d.id),pictorial=window.VTM_NOIR_BACKPLATE?.status(d.id)==="ready"||!!l;
   if(pictorial&&fx)window.VTM_NOIR_ATMOSPHERE?.ground(c,game,time,true);
   const observed=game.districtNotes||{};
   for(const spot of d.details){
@@ -503,12 +511,24 @@ window.VTM_DISTRICTS=(()=>{
    }
   }
   // Siempre visible incluso sin efectos, por encima de los transeúntes.
-  if(pictorial){noirMarker(c,83,263,"←");c.save();c.font="7px Georgia";c.fillStyle="#efd8ac";c.textAlign="center";c.fillText("MAPA DE PARÍS",83,270);c.restore();}
+  if(l){
+   noirMarker(c,l.anchors.venue.x,l.anchors.venue.y-6,"↧");
+   for(const [dir,e] of Object.entries(l.exits)){if(!neighbour(d.id,dir))continue;noirMarker(c,e.x,e.y,({north:"↑",south:"↓",east:"→",west:"←"})[dir]);}
+   const m=l.anchors.map;noirMarker(c,m.x,m.y,"←");c.save();c.font="7px Georgia";c.fillStyle="#efd8ac";c.textAlign="center";c.fillText("MAPA",m.x,m.y+12);c.restore();
+  }else if(pictorial){noirMarker(c,83,263,"←");c.save();c.font="7px Georgia";c.fillStyle="#efd8ac";c.textAlign="center";c.fillText("MAPA DE PARÍS",83,270);c.restore();}
   else drawMapExitSign(c,time,fx);
  }
  function nearby(game,range=31){
   const d=byId[game.district];if(!d)return null;
-  const x=game.x,y=game.y;
+  const x=game.x,y=game.y,l=pilot(d.id);
+  if(l){const close=a=>a&&Math.hypot(x-a.x,y-a.y)<a.range;
+   if(close(l.anchors.venue))return{type:"venue",name:d.name};
+   if(close(l.anchors.map))return{type:"map",name:"Mapa de París"};
+   for(const shop of window.VTM_SHOPS?.byDistrict[d.id]||[])if(close(l.anchors[shop.id]))return{type:"shop",shop,name:shop.name};
+   for(const spot of d.details)if(close(l.anchors[spot.id]))return{type:"note",detail:spot,name:spot.title};
+   for(const [dir,e] of Object.entries(l.exits))if(neighbour(d.id,dir)&&close(e))return{type:"neighbour",dir,target:neighbour(d.id,dir),name:byId[neighbour(d.id,dir)].name};
+   return null;
+  }
   // Permite entrar al establecimiento desde la avenida central.
   if(Math.hypot(x-240,y-122)<range+13)return{type:"venue",name:d.name};
   const map={x:83,y:263};

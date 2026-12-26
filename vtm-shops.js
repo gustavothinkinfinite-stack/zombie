@@ -229,6 +229,7 @@ window.VTM_SHOPS=(()=>{
   "y": 187
  }
 ];
+ for(const s of definitions){const a=window.VTM_URBAN_LAYOUT?.byId?.[s.district]?.anchors?.[s.id];if(a){s.x=a.x;s.y=a.y;}}
  const byId=Object.fromEntries(definitions.map(s=>[s.id,s]));
  const byDistrict={};
  for(const s of definitions)(byDistrict[s.district]??=[]).push(s);

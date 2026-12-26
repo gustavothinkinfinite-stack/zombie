@@ -179,12 +179,14 @@ window.VTM_STEALTH_CHASE=(()=>{
  function draw(c,g,time=0){
   if(g?.scene!=="district"||hot(g,g.district)<20)return;
   const p=init(g)?.patrols?.[g.district];if(!p)return;
-  c.fillStyle="#0a1320bb";c.fillRect(p.x-8,p.y+9,16,4);
+  const layout=window.VTM_URBAN_LAYOUT?.byId?.[g.district],painted=layout&&window.VTM_NOIR_ACTORS?.draw(c,p.x,p.y,{npc:{skin:"#c8a596",hair:"#30313a",color:p.mode==="pursuit"?"#b65a52":"#55718d"},scale:layout.actorScale,facing:"down",walking:p.mode==="pursuit",cycle:time,time});
+  if(!painted){c.fillStyle="#0a1320bb";c.fillRect(p.x-8,p.y+9,16,4);
   c.fillStyle=p.mode==="pursuit"?"#b65a52":"#55718d";c.fillRect(p.x-6,p.y-11,12,19);
   c.fillStyle="#c8a596";c.fillRect(p.x-4,p.y-18,8,8);
-  c.fillStyle=p.mode==="pursuit"?"#d58373":"#acc4d4";c.fillRect(p.x-8,p.y-25,16,4);
+  c.fillStyle=p.mode==="pursuit"?"#d58373":"#acc4d4";c.fillRect(p.x-8,p.y-25,16,4);}
+  else window.VTM_NOIR_GLYPHS?.marker(c,p.x,p.y-13,p.mode==="pursuit"?"!":"?",false);
   if(p.mode==="pursuit"){
-   c.fillStyle="#eab9ab";c.fillRect(p.x-5,p.y-33+Math.sin(time*3),10,3);
+   c.fillStyle="#eab9ab";if(!painted)c.fillRect(p.x-5,p.y-33+Math.sin(time*3),10,3);
   }
   if(init(g).crouched){
    c.fillStyle="#9cbab0";c.font="bold 9px monospace";c.textAlign="center";c.fillText("SIGILO",g.x,g.y-32);

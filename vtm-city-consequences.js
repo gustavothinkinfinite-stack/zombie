@@ -248,7 +248,8 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
  function draw(c,g,time=0){
   for(const p of visible(g)){
    if(p.id==="patrol"&&window.VTM_STEALTH_CHASE?.position(g))continue;
-   const x=p.x,y=p.y,police=p.id==="patrol";
+   const x=p.x,y=p.y,police=p.id==="patrol",layout=window.VTM_URBAN_LAYOUT?.byId?.[g.district];
+   if(layout&&window.VTM_NOIR_ACTORS?.draw(c,x,y,{npc:{skin:"#b99b87",hair:"#33343c",color:police?"#3c5b77":"#6b5a69"},scale:layout.actorScale,facing:"down",walking:false,time})){window.VTM_NOIR_GLYPHS?.marker(c,x,y-13,"!");continue;}
    c.fillStyle="#11121c99";c.fillRect(x-8,y+9,16,4);
    c.fillStyle=police?"#3c5b77":"#6b5a69";c.fillRect(x-6,y-7,12,17);
    c.fillStyle="#c3a18e";c.fillRect(x-4,y-14,8,7);

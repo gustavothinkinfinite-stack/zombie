@@ -1,0 +1,260 @@
+"use strict";
+/* Shared planimetric contract. Ground-plane distances, not apparent 2.5D actor height.
+ * Existing logical canvas 480x300; only these two pilot layouts are changed. */
+window.VTM_URBAN_LAYOUT=(()=>{
+ const freeze=o=>{for(const v of Object.values(o))if(v&&typeof v==="object")freeze(v);return Object.freeze(o)};
+ const byId=freeze({hemeroteca:{
+  "unitScale": 10,
+  "radius": 5,
+  "clearance": 8,
+  "actorScale": 0.43,
+  "civilianScale": 0.39,
+  "carScale": 1.35,
+  "roads": [
+    {
+      "x": 112,
+      "y": 144,
+      "w": 368,
+      "h": 68,
+      "id": "main"
+    },
+    {
+      "x": 286,
+      "y": 0,
+      "w": 64,
+      "h": 144,
+      "id": "north"
+    },
+    {
+      "x": 120,
+      "y": 212,
+      "w": 64,
+      "h": 88,
+      "id": "south"
+    }
+  ],
+  "plaza": {
+    "x": 22,
+    "y": 126,
+    "w": 90,
+    "h": 104
+  },
+  "obstacles": [
+    {
+      "x": 22,
+      "y": 44,
+      "w": 246,
+      "h": 82,
+      "id": "archive"
+    },
+    {
+      "x": 370,
+      "y": 44,
+      "w": 90,
+      "h": 82,
+      "id": "bindery"
+    },
+    {
+      "x": 22,
+      "y": 230,
+      "w": 80,
+      "h": 55,
+      "id": "pavilion"
+    },
+    {
+      "x": 204,
+      "y": 230,
+      "w": 256,
+      "h": 55,
+      "id": "south-block"
+    },
+    {
+      "x": 56,
+      "y": 161,
+      "w": 32,
+      "h": 22,
+      "id": "fountain"
+    }
+  ],
+  "spawn": {
+    "x": 152,
+    "y": 195
+  },
+  "anchors": {
+    "venue": {
+      "x": 155,
+      "y": 137,
+      "range": 23
+    },
+    "prensa": {
+      "x": 92,
+      "y": 137,
+      "range": 18
+    },
+    "biblioteca": {
+      "x": 222,
+      "y": 137,
+      "range": 18
+    },
+    "hemeroteca-libreria": {
+      "x": 250,
+      "y": 219,
+      "range": 18
+    },
+    "hemeroteca-encuadernacion": {
+      "x": 415,
+      "y": 137,
+      "range": 18
+    },
+    "map": {
+      "x": 48,
+      "y": 218,
+      "range": 20
+    }
+  },
+  "exits": {
+    "north": {
+      "x": 318,
+      "y": 62,
+      "range": 20
+    },
+    "east": {
+      "x": 441,
+      "y": 178,
+      "range": 20
+    },
+    "south": {
+      "x": 152,
+      "y": 267,
+      "range": 20
+    }
+  },
+  "walkers": [
+    {
+      "lo": 55,
+      "hi": 260,
+      "y": 136,
+      "vertical": false
+    },
+    {
+      "lo": 206,
+      "hi": 446,
+      "y": 219,
+      "vertical": false
+    },
+    {
+      "lo": 60,
+      "hi": 128,
+      "x": 360,
+      "vertical": true
+    },
+    {
+      "lo": 224,
+      "hi": 277,
+      "x": 194,
+      "vertical": true
+    }
+  ],
+  "events": [
+    {
+      "x": 191,
+      "y": 218
+    },
+    {
+      "x": 385,
+      "y": 218
+    }
+  ],
+  "cars": [
+    [
+      [
+        306,
+        -22
+      ],
+      [
+        306,
+        192
+      ],
+      [
+        502,
+        192
+      ]
+    ],
+    [
+      [
+        502,
+        162
+      ],
+      [
+        139,
+        162
+      ],
+      [
+        139,
+        322
+      ]
+    ],
+    [
+      [
+        165,
+        322
+      ],
+      [
+        165,
+        192
+      ],
+      [
+        502,
+        192
+      ]
+    ]
+  ],
+  "consequences": {
+    "witness": {
+      "x": 194,
+      "y": 246
+    },
+    "patrol": {
+      "x": 323,
+      "y": 218
+    }
+  },
+  "regional": {
+    "clue": {
+      "x": 302,
+      "y": 219
+    },
+    "witness": {
+      "x": 40,
+      "y": 154
+    },
+    "authority": {
+      "x": 270,
+      "y": 136
+    },
+    "person": {
+      "x": 360,
+      "y": 102
+    }
+  }
+}});
+ const rooms=freeze({});
+ function roomObjects(room,clan,objects=[]){const l=rooms[clan+":"+room];return l?objects.map(o=>l.anchors[o.id]?{...o,...l.anchors[o.id]}:o):objects;}
+ function pathPosition(points,progress,turn=32){
+  // Quadratic fillets are sampled into short segments; no instantaneous 90-degree turn.
+  let path=[points[0]];for(let i=1;i<points.length-1;i++){const a=points[i-1],b=points[i],d=points[i+1],l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(d[0]-b[0],d[1]-b[1]),r=Math.min(turn,l1*.4,l2*.4),s=[b[0]+(a[0]-b[0])*r/l1,b[1]+(a[1]-b[1])*r/l1],e=[b[0]+(d[0]-b[0])*r/l2,b[1]+(d[1]-b[1])*r/l2];path.push(s);for(let j=1;j<=8;j++){const t=j/8,u=1-t;path.push([u*u*s[0]+2*u*t*b[0]+t*t*e[0],u*u*s[1]+2*u*t*b[1]+t*t*e[1]]);}}path.push(points.at(-1));
+  const len=[];let total=0;for(let i=0;i<path.length-1;i++){const n=Math.hypot(path[i+1][0]-path[i][0],path[i+1][1]-path[i][1]);len.push(n);total+=n;}
+  let p=((progress%total)+total)%total;for(let i=0;i<len.length;i++){if(p<=len[i]||i===len.length-1){const t=Math.max(0,Math.min(1,p/(len[i]||1))),a=path[i],b=path[i+1];return {x:a[0]+t*(b[0]-a[0]),y:a[1]+t*(b[1]-a[1]),angle:Math.atan2(b[1]-a[1],b[0]-a[0]),total};}p-=len[i];}return null;
+ }
+ function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
+ function drawFallback(c,id){
+  const l=byId[id];if(!l)return false;rect(c,0,0,480,300,"#333a43");rect(c,12,32,456,258,"#77716b");
+  for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,"#303844");
+  rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,"#595a58");
+  for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id==="fountain"?"#536c6d":"#242a32");c.strokeStyle="#9f8f78";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}
+  for(const [x,y,w,h]of [[112,142,174,2],[350,142,130,2],[112,212,8,2],[184,212,296,2],[284,0,2,144],[350,0,2,144],[118,212,2,88],[184,212,2,88]])rect(c,x,y,w,h,"#b7a48b");
+  c.save();c.textAlign="center";c.font="bold 8px Georgia";c.fillStyle="#e4d2af";c.fillText("HEMEROTECA",145,91);c.fillText("ENCUADERNACIÓN",415,91);c.fillText("LIBRERÍA",250,260);c.restore();return true;
+ }
+ function drawRoomFallback(c,key){const l=rooms[key];if(!l)return false;rect(c,0,0,480,300,"#171a25");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#655346");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,"#392b27");c.strokeStyle="#a38a70";c.strokeRect(o.x,o.y,o.w,o.h);}rect(c,240-l.door.width/2,285,l.door.width,13,"#92755a");return true;}
+ return Object.freeze({byId,rooms,roomObjects,pathPosition,drawFallback,drawRoomFallback,version:"urban-pilot-01"});
+})();
