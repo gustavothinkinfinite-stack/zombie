@@ -737,7 +737,7 @@ function drawVenue(c,id,N,game,time,fx=true){
 
 
 function character(c,x,y,opts={}){
- if(opts.interiorScale&&window.VTM_NOIR_INTERIORS?.active()&&window.VTM_NOIR_ACTORS?.draw(c,x,y,{...opts,appearance:opts.appearance||(!opts.npc&&!opts.master?window.VTM_APPEARANCE?.defaults:null),scale:.83})){if(opts.npc||opts.master){c.save();c.fillStyle="#e8d2ae";c.font="7px Georgia";c.textAlign="center";c.fillText(opts.npc?.name||"DOMITOR",x,y-24);c.restore();}return;}
+ if(opts.interiorScale&&window.VTM_NOIR_INTERIORS?.active()&&window.VTM_NOIR_ACTORS?.draw(c,x,y,{...opts,appearance:opts.appearance||(!opts.npc&&!opts.master?window.VTM_APPEARANCE?.defaults:null),scale:opts.seated?.98:.83})){if((opts.npc||opts.master)&&!opts.hideNoirName){c.save();c.fillStyle="#e8d2ae";c.font="7px Georgia";c.textAlign="center";c.fillText(opts.npc?.name||"DOMITOR",x,y-24);c.restore();}return;}
  if(opts.districtScale&&window.VTM_NOIR_BACKPLATE?.active()&&window.VTM_NOIR_ACTORS?.draw(c,x,y,{...opts,appearance:opts.appearance||(!opts.npc&&!opts.master?window.VTM_APPEARANCE?.defaults:null),scale:.60}))return;
  // En el mapa general una persona ocupa menos de una manzana. Mantener los
  // sprites a escala normal en interiores y barrios visitables.

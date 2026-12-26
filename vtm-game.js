@@ -614,7 +614,7 @@
  }
  function questObj(id){return D.quests.find(q=>q.id===id);}
  function askMenu(title,text,choices,label="CONVERSACIÓN"){
-  stopWalking();dialogOpen=true;$("dialog").classList.remove("hidden");$("dialogEyebrow").textContent=label;$("dialogTitle").textContent=title;$("dialogText").textContent=text;
+  window.VTM_NOIR_SCENES?.clear();stopWalking();dialogOpen=true;$("dialog").classList.remove("hidden");$("dialogEyebrow").textContent=label;$("dialogTitle").textContent=title;$("dialogText").textContent=text;
   $("portraitPanel").classList.add("hidden");
   document.querySelector(".dialogue-shell")?.classList.remove("has-portrait");
   const target=$("dialogOptions");target.innerHTML="";
@@ -626,7 +626,7 @@
   }
   renderSpeakerPortrait(title);
  }
- function closeDialog(){$("dialog").classList.add("hidden");dialogOpen=false;keys.clear();walkTarget=null;}
+ function closeDialog(){window.VTM_NOIR_SCENES?.clear();$("dialog").classList.add("hidden");dialogOpen=false;keys.clear();walkTarget=null;}
  function addAppreciation(n,why){game.appreciation=clamp(game.appreciation+n,0,100);log((n>=0?"+":"")+n+" aprecio · "+why);hud();save();}
  function speak(){
   if(!game.hasSpoken){game.hasSpoken=true;log("Has hablado con tu Domitor por primera vez.");save();}
@@ -758,7 +758,7 @@
    if(huntingCase)log("La caza en otro dominio quedó anotada para su eventual revisión por la corte.");
    if(result.exposure)exposure(result.exposure,"La caza nocturna puso en riesgo la Mascarada.");
    log(roll.success?"Te alimentaste sin matar.":"La presa escapó.");
-   advanceClock(25);hud();save();traitsResult("La sed de sangre",result,roll);
+   advanceClock(25);hud();save();traitsResult("La sed de sangre",result,roll);window.VTM_NOIR_SCENES?.present(roll.success?"hunt_success":"hunt_failed");
  }
  function traitsWill(){
    const m=M.init(game);
@@ -1870,7 +1870,7 @@
     G.character(g,x,y,{master:type==="master",npc,clan:npc?.clan||game.character.clan,
       embraced:!!game.embraced,facing:type==="player"?(game.facing||"down"):"down",
       walking:type==="player"&&!!game.walking,cycle:game.walkCycle||0,time:visualTime,
-      mapScale:game.scene==="paris",districtScale:game.scene==="district",interiorScale:["house","study","quarters","venue"].includes(game.scene),seated:type==="master"&&game.scene==="house"&&game.character.clan==="Toreador",
+      mapScale:game.scene==="paris",districtScale:game.scene==="district",interiorScale:["house","study","quarters","venue"].includes(game.scene)||!!CI?.byId(game.scene),seated:type==="master"&&game.scene==="house"&&game.character.clan==="Toreador",
       appearance:type==="player"?game.character.appearance:null});
     return;
   }
@@ -2153,7 +2153,7 @@
  function drawCaseInterior(){
   if(!CI?.byId(game.scene))return;
   CI.draw(g,game.scene,visualTime,game);
-  if(VIS)VIS.draw(g,game.scene,visualTime,game,effectsEnabled);
+  if(VIS&&!window.VTM_NOIR_INTERIORS?.active())VIS.draw(g,game.scene,visualTime,game,effectsEnabled);
   if(ACT)ACT.draw(g,game,visualTime,G);
   portrait(game.x,game.y,"player",game.embraced?"#a65164":"#8fa2a0");
  }
@@ -2170,7 +2170,7 @@
   if(["house","study","quarters"].includes(game.scene))drawHouse();else if(game.scene==="venue")drawVenue();else if(game.scene==="sidevenue")drawShop();else if(game.scene==="district")drawDistrict();else if(CI?.byId(game.scene))drawCaseInterior();else{drawParis();if(!G&&effectsEnabled)rainOverlay();}
   if(G&&effectsEnabled)G.effects(g,(game.scene==="paris"||game.scene==="district")?"paris":"interior",visualTime,game.scene==="venue"?game.venue:game.character.clan,game.scene);
   if(G&&effectsEnabled&&visualTime<embraceFxUntil)G.transformation(g,game.x,game.y,visualTime,embraceFxUntil-visualTime,game.character.clan);
-  const noirScene=game.scene==="district"?window.VTM_NOIR_BACKPLATE?.status(game.district)==="ready":["house","study","quarters","venue"].includes(game.scene)&&window.VTM_NOIR_INTERIORS?.active();
+  const noirScene=game.scene==="district"?window.VTM_NOIR_BACKPLATE?.status(game.district)==="ready":(["house","study","quarters","venue"].includes(game.scene)||CI?.byId(game.scene))&&window.VTM_NOIR_INTERIORS?.active();
   if(B&&G&&!noirScene)B.foreground(g,game.scene,game.scene==="district"?game.district:game.scene==="venue"?game.venue:game.character.clan,visualTime,effectsEnabled,{x:game.x,y:game.y});
   // Legacy decoration is omitted over the original pictorial art. Exposure comes only from game state.
   if(noirScene)window.VTM_NOIR_TENSION?.draw(g,game,visualTime,effectsEnabled);
