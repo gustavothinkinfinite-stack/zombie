@@ -4,8 +4,31 @@
  */
 window.VTM_NOIR_ATMOSPHERE=(()=>{
  const colors={paris:["113,146,168",.035],passy:["218,185,145",.08],stjuly:["190,88,137",.09],elysee:["221,198,153",.07],hemeroteca:["206,159,111",.08],bastilla:["216,126,89",.09],saintdenis:["145,177,201",.07],policia:["131,174,207",.08],tuneles:["90,159,142",.09],Toreador:["211,137,111",.06],Ventrue:["145,171,196",.055],Tremere:["151,115,194",.07],Nosferatu:["87,157,142",.07],Brujah:["202,117,90",.065],Gangrel:["134,157,112",.055],Malkavian:["174,143,200",.065],"case-apartment":["147,174,203",.06],"case-garage":["124,169,194",.06],"case-hideout":["150,177,201",.07]};
+ const districtLight={
+ passy:{pools:[[70,139,35],[399,137,31],[240,119,28]],rgb:"237,198,149",surface:"garden"},
+ stjuly:{pools:[[67,139,29],[390,139,34],[240,121,38]],rgb:"220,106,174",surface:"neon"},
+ elysee:{pools:[[103,134,34],[379,134,34],[240,120,38]],rgb:"237,207,156",surface:"court"},
+ hemeroteca:{pools:[[85,139,30],[415,139,32],[238,120,34]],rgb:"222,172,121",surface:"stone"},
+ bastilla:{pools:[[70,139,28],[410,185,33],[238,120,26]],rgb:"230,151,90",surface:"brick"},
+ saintdenis:{pools:[[94,139,30],[380,184,31],[240,119,29]],rgb:"172,186,214",surface:"industry"},
+ policia:{pools:[[87,139,28],[391,139,28],[240,119,34]],rgb:"160,202,218",surface:"stone"},
+ tuneles:{pools:[[105,139,36],[365,184,32],[240,118,28]],rgb:"133,188,169",surface:"underground"}
+ };
+ // Clock is the same player-facing clock used in the HUD. Repression is an
+ // explicitly public neighborhood stage, not evidence of any person's identity.
+ function profile(g){
+  const minutes=Number(g?.clock?.minutes),m=Number.isFinite(minutes)?((minutes%1440)+1440)%1440:1215;
+  const phase=m>=1080?(m<1320?"evening":"night"):(m<120?"night":m<270?"deep":"late");
+  let stage="quiet";if(g?.scene==="district"){
+   const s=window.VTM_CITY_CONSEQUENCES?.repressionStatus?.(g,g.district)?.stage;
+   if(s==="warning"||s==="pressure")stage=s;
+  }
+  const evening=phase==="evening",late=phase==="late",deep=phase==="deep";
+  return {phase,stage,retained:stage==="pressure"?.58:stage==="warning"?.82:1,
+   warmth:evening?1:deep?.77:late?.68:.89,air:late?"126,164,197":deep?"101,132,169":"131,154,178"};
+ }
  const fixed=new Map(),circle=(c,x,y,r,rgb,strength)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"rgba("+rgb+","+strength+")");g.addColorStop(1,"rgba("+rgb+",0)");c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
- const locations=(g)=>{if(g.scene==="paris")return [[103,181,38],[238,181,42],[376,181,38]];if(g.scene==="district")return [[28,114,32],[449,114,32],[186,132,32],[292,182,40],[240,115,40]];
+ const locations=(g)=>{if(g.scene==="paris")return [[103,181,38],[238,181,42],[376,181,38]];if(g.scene==="district")return districtLight[g.district]?.pools||[[186,132,32],[292,182,40]];
   if(g.scene==="house")return [[58,142,57],[364,138,50],[240,86,41]];
   if(g.scene==="study")return [[132,113,55],[220,198,43],[344,120,45]];
   if(g.scene==="quarters")return [[240,79,65],[420,111,47]];
@@ -16,14 +39,18 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
   return [[240,95,68]];};
  function key(g){return g.scene==="paris"?"paris":g.scene==="district"?g.district:g.scene==="venue"?g.venue:g.scene.startsWith("case-")?g.scene:g.character?.clan||"Toreador";}
  function layer(g){
-  const id=g.scene+":"+key(g);if(fixed.has(id))return fixed.get(id);
+  const p=profile(g),id=g.scene+":"+key(g)+":"+p.phase+":"+p.stage;if(fixed.has(id))return fixed.get(id);
   if(typeof document==="undefined"||!document.createElement)return null;
   const cv=document.createElement("canvas");cv.width=480;cv.height=300;const c=cv.getContext("2d");
   if(!c?.createRadialGradient)return null;
-  const [rgb,strength]=colors[key(g)]||["195,170,148",.045];
-  for(const [x,y,r] of locations(g))circle(c,x,y,r,rgb,strength);
-  const edge=c.createRadialGradient(240,150,115,240,150,285);edge.addColorStop(0,"rgba(6,9,15,0)");edge.addColorStop(1,"rgba(6,9,15,.24)");c.fillStyle=edge;c.fillRect(0,0,480,300);
-  fixed.set(id,cv);return cv;
+  const [defaultRgb,strength]=colors[key(g)]||["195,170,148",.045],rgb=g.scene==="district"?(districtLight[g.district]?.rgb||defaultRgb):defaultRgb;
+  for(const [x,y,r] of locations(g))circle(c,x,y,r,rgb,strength*1.5*p.warmth*p.retained);
+  const edge=c.createRadialGradient(240,150,115,240,150,285);edge.addColorStop(0,"rgba(6,9,15,0)");edge.addColorStop(1,g.scene==="district"?"rgba(6,9,15,.10)":"rgba(6,9,15,.20)");c.fillStyle=edge;c.fillRect(0,0,480,300);
+  if(g.scene==="district"){
+   if(p.phase==="late")circle(c,240,10,225,p.air,.115);
+   if(p.stage!=="quiet"){const shadow=p.stage==="pressure"?.095:.045;for(const [x,y,r] of locations(g))circle(c,x,y,r*1.2,"19,30,43",shadow);}
+  }
+  if(fixed.size>=44)fixed.delete(fixed.keys().next().value);fixed.set(id,cv);return cv;
  }
  function rain(c,time,atlas=false){
   // Two batched paths. Far mist/rain and nearby longer streaks, no strobe.
@@ -36,12 +63,41 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
   c.lineWidth=.45;c.strokeStyle="rgba(192,203,212,.16)";
   for(let i=0;i<6;i++){const phase=(time*.55+i*.193)%1,x=35+(i*83)%420,y=atlas?180+(i*17)%24:135+(i*31)%44;c.beginPath();c.ellipse(x,y,phase*5+.25,phase*1.5+.15,0,0,Math.PI*2);c.stroke();}
  }
+ function ground(c,g,time=0,enabled=true){
+  if(!enabled||g?.scene!=="district"||!districtLight[g.district]||!c?.createRadialGradient||!c.ellipse)return false;
+  const d=districtLight[g.district],p=profile(g);c.save();const cv=layer(g);if(cv)c.drawImage(cv,0,0,480,300);
+  // Reflections adhere to street surfaces and their sources, never to actors.
+  for(let i=0;i<d.pools.length;i++){const [x,y,r]=d.pools[i],fade=(.027+.013*Math.sin(time*.8+i*1.23))*p.retained*p.warmth;
+   c.save();c.translate(x,y+14);c.scale(1,.29);circle(c,0,0,r*.85,d.rgb,fade);c.restore();}
+  if(d.surface==="underground"){
+   // Condensation, not rain inside the tunnels; soft, localized vapor near infrastructure.
+   for(let i=0;i<3;i++){const x=[83,241,391][i]+Math.sin(time*.28+i)*8,y=[178,207,145][i];
+    c.save();c.translate(x,y);c.scale(1,.3);circle(c,0,0,33,d.rgb,.042);c.restore();}
+  }else if(d.surface==="neon"){
+   // Club frontage reflected in the wet paving, with a restrained breathing light.
+   for(let i=0;i<4;i++){const x=225+i*9,y=142+i%2*5;c.save();c.translate(x,y);c.scale(.55,1);circle(c,0,0,16,d.rgb,.035+.01*Math.sin(time*.72+i));c.restore();}
+  }
+  c.restore();return true;
+ }
+ // Draw pose only: same pedestrian position, interaction and route. A local
+ // civilian may glance at a nearby protagonist under public tension.
+ function headlight(c,g,x,y,direction){
+  if(g?.scene!=="district"||!c?.createRadialGradient)return false;
+  // Light cast by the already-rendered decorative car. Geometry and actors unchanged.
+  c.save();c.translate(x+direction*21,y);c.scale(1,.27);circle(c,0,0,20,"236,219,176",.13);c.restore();return true;
+ }
+ function civilianPose(g,w,facing,time=0,index=0){
+  const p=profile(g);if(p.stage==="quiet"||!w||!g)return facing;
+  const dx=g.x-w.x,dy=g.y-w.y,r=Math.hypot(dx,dy),range=p.stage==="pressure"?38:25;
+  if(r>range||r<6||Math.sin(time*1.5+index*1.8)<.35)return facing;
+  return Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
+ }
  function draw(c,g,time,enabled=true){
   if(!enabled||!g?.scene||!c?.createRadialGradient||!c.ellipse)return false;
-  c.save();const cv=layer(g),strength=.86+.07*Math.sin(time*.77);if(cv){c.globalAlpha=strength;c.drawImage(cv,0,0,480,300);c.globalAlpha=1;}
-  if(g.scene==="district"||g.scene==="paris"){rain(c,time,g.scene==="paris");if(g.scene==="paris"){c.beginPath();for(let i=0;i<12;i++){const x=15+(i*37)%450,y=179+(i*13)%29;if([102,238,376].some(v=>Math.abs(x-v)<16))continue;const wobble=.6*Math.sin(time*.7+i);c.moveTo(x+wobble,y);c.lineTo(x+4+i%4+wobble,y);}c.strokeStyle="rgba(163,207,221,.13)";c.lineWidth=.4;c.stroke();}}
+  c.save();const cv=g.scene==="district"?null:layer(g),strength=.86+.07*Math.sin(time*.77);if(cv){c.globalAlpha=strength;c.drawImage(cv,0,0,480,300);c.globalAlpha=1;}
+  if(g.scene==="district"||g.scene==="paris"){if(g.district!=="tuneles"||g.scene==="paris")rain(c,time,g.scene==="paris");if(g.scene==="paris"){c.beginPath();for(let i=0;i<12;i++){const x=15+(i*37)%450,y=179+(i*13)%29;if([102,238,376].some(v=>Math.abs(x-v)<16))continue;const wobble=.6*Math.sin(time*.7+i);c.moveTo(x+wobble,y);c.lineTo(x+4+i%4+wobble,y);}c.strokeStyle="rgba(163,207,221,.13)";c.lineWidth=.4;c.stroke();}}
   else{const points=locations(g);for(let i=0;i<points.length;i++){const [x,y,r]=points[i];const [rgb]=colors[key(g)]||["209,181,148"];circle(c,x,y,r*.58,rgb,.014+.008*Math.sin(time*.65+i*1.8));}}
   c.restore();return true;
  }
- return Object.freeze({draw,key,version:"noir-atmosphere-01"});
+ return Object.freeze({draw,ground,key,profile,civilianPose,headlight,version:"noir-atmosphere-02"});
 })();

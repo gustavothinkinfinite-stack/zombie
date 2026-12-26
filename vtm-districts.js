@@ -467,6 +467,7 @@ window.VTM_DISTRICTS=(()=>{
   window.VTM_NOIR_BACKPLATE?.markDistrict(d.id);
   backplate(c,d.id);
   const pictorial=window.VTM_NOIR_BACKPLATE?.status(d.id)==="ready";
+  if(pictorial&&fx)window.VTM_NOIR_ATMOSPHERE?.ground(c,game,time,true);
   const observed=game.districtNotes||{};
   for(const spot of d.details){
    const found=!!observed[d.id+":"+spot.id];

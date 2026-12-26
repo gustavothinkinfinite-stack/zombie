@@ -1,0 +1,3 @@
+# C09 próximos probes
+
+Disciplinas en dos noches: PX y Vitae comprometidos, rango no cambia hasta consolidar, reload y límite. Vínculo voluntario Brujah: compromiso, noche siguiente confianza/referencia sin deuda ni PX, guía de mentor reduce sesión de aprendizaje. Prólogo tres noches: fuente parcial por fallo, retry única después descanso, Contactos, Dupont ausente y espera real, negociación con dos verificadas, informe sin Abrazo automático. Atmósfera viva usa etapa y hora reales de estado RPG, perfil/pose no mutan, lluvia on/off y no lluvia túneles, capturas diferentes. Pendiente integración C09/CI.

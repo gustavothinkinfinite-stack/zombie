@@ -1,0 +1,16 @@
+"use strict";const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");const read=p=>fs.readFileSync(path.join(__dirname,"../"+p),"utf8");
+let stack=0,created=0,strokes=0,draws=0,stage="quiet";
+const grad={addColorStop(){}};const c=new Proxy({}, {get(_,k){if(k==="save")return()=>stack++;if(k==="restore")return()=>stack--;if(k==="drawImage")return()=>draws++;if(k==="stroke")return()=>strokes++;if(k==="createRadialGradient"||k==="createLinearGradient")return()=>grad;return()=>{}},set(){return true}});
+const ctx={window:{VTM_CITY_CONSEQUENCES:{repressionStatus:(g,d)=>{assert.equal(d,g.district);return{stage}}}},document:{createElement(){created++;return{getContext:()=>c}}}};
+vm.runInNewContext(read("vtm-noir-atmosphere.js"),ctx);const a=ctx.window.VTM_NOIR_ATMOSPHERE;
+const g={scene:"district",district:"stjuly",clock:{minutes:1215},x:200,y:170},w={x:218,y:170};const before=JSON.stringify(g);
+assert.equal(a.profile(g).phase,"evening");assert.equal(a.profile({...g,clock:{minutes:1390}}).phase,"night");assert.equal(a.profile({...g,clock:{minutes:180}}).phase,"deep");assert.equal(a.profile({...g,clock:{minutes:330}}).phase,"late");
+assert.equal(a.civilianPose(g,w,"down",1,0),"down");stage="warning";assert.equal(a.civilianPose(g,w,"down",1,0),"left");stage="pressure";assert.equal(a.civilianPose(g,{x:250,y:170},"down",1,0),"down");
+assert(a.ground(c,g,1));assert.equal(created,1);const b=draws;assert(a.ground(c,g,2));assert.equal(created,1);assert(draws>b);stage="quiet";assert(a.ground(c,g,3));assert.equal(created,2);assert(a.ground(c,{...g,clock:{minutes:330}},4));assert.equal(created,3);
+assert.equal(a.ground(c,g,1,false),false);assert.equal(a.draw(c,g,1,false),false);
+let s=strokes;assert(a.draw(c,{...g,district:"tuneles"},1));assert.equal(strokes,s);assert(a.draw(c,g,1));assert(strokes>s);
+for(const district of ["passy","stjuly","elysee","hemeroteca","bastilla","saintdenis","policia","tuneles"])assert(a.ground(c,{...g,district},2));
+assert(a.headlight(c,g,305,180,1));assert.equal(JSON.stringify(g),before);assert.equal(stack,0);
+delete ctx.window.VTM_CITY_CONSEQUENCES;assert.equal(a.profile(g).stage,"quiet");
+ctx.window.VTM_APPEARANCE={};ctx.window.VTM_NOIR_ACTORS=null;vm.runInNewContext(read("vtm-noir-actors.js"),ctx);for(const facing of ["right","left","up","down"])for(const headFacing of ["right","left","up","down"])assert(ctx.window.VTM_NOIR_ACTORS.draw(c,240,160,{facing,headFacing,walking:true,cycle:1,scale:.52}));assert.equal(stack,0);
+console.log("OK: four clock phases, public pressure only, location lighting, FX off, no underground rain, non-mutating pose, caches");
