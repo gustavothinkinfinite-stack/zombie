@@ -1,0 +1,121 @@
+{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "actorScale": 0.83,
+  "bounds": {
+    "x": 17,
+    "y": 42,
+    "w": 446,
+    "h": 243
+  },
+  "obstacles": [
+    {
+      "x": 38,
+      "y": 50,
+      "w": 31,
+      "h": 65,
+      "id": "locker-west"
+    },
+    {
+      "x": 88,
+      "y": 100,
+      "w": 100,
+      "h": 38,
+      "id": "workfield"
+    },
+    {
+      "x": 95,
+      "y": 145,
+      "w": 22,
+      "h": 22,
+      "id": "reading-chair"
+    },
+    {
+      "x": 340,
+      "y": 50,
+      "w": 96,
+      "h": 18,
+      "id": "display"
+    },
+    {
+      "x": 221,
+      "y": 134,
+      "w": 22,
+      "h": 22,
+      "id": "meeting-chair-west"
+    },
+    {
+      "x": 281,
+      "y": 134,
+      "w": 22,
+      "h": 22,
+      "id": "meeting-chair-east"
+    },
+    {
+      "x": 208,
+      "y": 159,
+      "w": 110,
+      "h": 42,
+      "id": "meeting-table"
+    },
+    {
+      "x": 409,
+      "y": 136,
+      "w": 27,
+      "h": 81,
+      "id": "bench-east"
+    },
+    {
+      "x": 40,
+      "y": 222,
+      "w": 104,
+      "h": 33,
+      "id": "settee-west"
+    }
+  ],
+  "anchors": {
+    "workfield": {
+      "x": 138,
+      "y": 151,
+      "range": 29,
+      "marker": {
+        "x": 175,
+        "y": 108
+      }
+    },
+    "display": {
+      "x": 388,
+      "y": 82,
+      "range": 27,
+      "marker": {
+        "x": 420,
+        "y": 49
+      }
+    },
+    "npc": {
+      "x": 252,
+      "y": 98,
+      "range": 32
+    },
+    "exit": {
+      "x": 344,
+      "y": 267,
+      "range": 24
+    }
+  },
+  "npc": {
+    "x": 252,
+    "y": 98
+  },
+  "spawn": {
+    "x": 344,
+    "y": 240
+  },
+  "door": {
+    "x": 344,
+    "y": 278,
+    "width": 42,
+    "range": 24
+  }
+}

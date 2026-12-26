@@ -4,6 +4,7 @@
  */
 window.VTM_NOIR_INTERIORS=(()=>{
  const maps={
+  "venue:bastilla":{file:"bastilla-venue-pilot",direct:true},
   "venue:policia":{file:"policia-venue-pilot",direct:true},
   "venue:passy":{file:"passy-venue-pilot",direct:true},
   "sidevenue:hemeroteca-libreria":{file:"hemeroteca-libreria-pilot",direct:true},
