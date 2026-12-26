@@ -1973,7 +1973,7 @@
    }else if(Math.hypot(game.x-240,game.y-268)<48){changeRoom("house");return;}
    const objects=C.residenceObjects[room]||[];
    const nearby=objects.map(o=>({item:o,d:Math.hypot(game.x-o.x,game.y-o.y)})).sort((a,b)=>a.d-b.d)[0];
-   if(nearby&&nearby.d<52){observeObject(nearby.item);return;}
+   if(nearby&&nearby.d<52){const ep=window.VTM_PARKER_POLITICS?.closureStatus?.(game);if(ep?.stage==="court"&&ep.available&&["journal","dossier"].includes(nearby.item.id)){askMenu(nearby.item.title,"Podés conservar aquí el cierre del EP/47 o continuar examinando el objeto.",[{label:"Registrar el cierre EP/47",action:ELI.parkerClosureMenu},{label:"Examinar el objeto",action:()=>observeObject(nearby.item)}],"REFUGIO");return;}observeObject(nearby.item);return;}
    notice(room==="house"?"Acercate al maestro, una puerta o un objeto señalado.":"Examiná los objetos o volvé al salón por la puerta.");
    return;
   }
@@ -2600,7 +2600,7 @@
     if(report.decision){for(const person of report.suspects){const line=document.createElement("p");line.textContent="• Persona de interés: "+person.name+" · "+person.status+" (sin acusación).";root.appendChild(line);}}
     if(report.followupDecision){const note=document.createElement("p");note.textContent="• Comprobaciones posteriores: "+report.crosschecked+"/"+report.checksTotal+" · "+(report.followupDecision==="protect"?"testigos protegidos":"observación discreta");root.appendChild(note);}
    }
-   if(window.VTM_PARKER_POLITICS){const p=window.VTM_PARKER_POLITICS.summary(game);if(p.verdict||p.protection){const title=document.createElement("p");title.textContent="Consecuencias del expediente Parker: "+(p.verdict||"sin audiencia")+" · custodia de testigos: "+(p.protection||"sin asignar");root.appendChild(title);for(const next of p.paths){const entry=document.createElement("p");entry.textContent="• Nueva línea política: "+next.title+" — "+next.description;root.appendChild(entry);}}}
+   if(window.VTM_PARKER_POLITICS){const p=window.VTM_PARKER_POLITICS.summary(game);if(p.verdict||p.protection){const title=document.createElement("p");title.textContent="Consecuencias del expediente Parker: "+(p.verdict||"sin audiencia")+" · custodia de testigos: "+(p.protection||"sin asignar");root.appendChild(title);if(p.closure){const closing=document.createElement("p");closing.textContent="Cierre EP/47 · "+p.closure.objective;root.appendChild(closing);if(p.closure.available&&p.closure.stage!=="done"){const action=document.createElement("button");action.textContent="Retomar cierre del expediente EP/47";action.addEventListener("click",()=>{$("journalModal").classList.add("hidden");ELI.parkerClosureMenu();});root.appendChild(action);}}for(const next of p.paths){const entry=document.createElement("p");entry.textContent="• Nueva línea política: "+next.title+" — "+next.description;root.appendChild(entry);}}}
   if(CONSP){
    for(const description of CONSP.journal(game)){
     const row=document.createElement("p");row.textContent=description;root.appendChild(row);
