@@ -199,8 +199,10 @@ window.VTM_TACTICS=(()=>{
   let done=false,dodging=choice==="esquiva";
   const player=()=>{
    if(choice==="huida"){
+    const veil=Math.max(takeIntent(g,"retreat2"),takeIntent(g,"retreat4"));
+    if(veil)log.push("Retirada sobrenatural preparada +"+veil+" dado(s), consumida en este intento.");
     const t=dice(rank(g,"Destreza")+skill(g,"Atletismo")+wounds(g)+(ADV?.init(g)?.distance||0)+
-      (g.embraced?power(g,"Celeridad"):0),7,rng);
+      (g.embraced?power(g,"Celeridad"):0)+veil,7,rng);
     outcome.playerRoll=t;log.push(t.success?"Escapaste antes de quedar rodeado.":"Tu intento de retirada fracasó.");
     if(t.success){encounter.ended=true;g.combat.records[encounter.place]="escaped";done=true;outcome.ended=true;}
     return;
@@ -210,8 +212,9 @@ window.VTM_TACTICS=(()=>{
    if(choice==="recargar"){const r=EQ.reload(g);log.push(r.ok?"Recargaste "+r.loaded+" cartucho(s); quedan "+r.reserve+" en reserva.":r.error);return;}
    const st=choice==="golpe"?"Pelea":choice==="arma"?"Armas Cuerpo a Cuerpo":"Armas de Fuego";
    if(choice==="disparo"){if(!EQ?.useAmmo(g)){log.push("No queda munición.");return;}log.push("Disparaste un cartucho.");}
+   const readBonus=takeIntent(g,"readAttack");if(readBonus)log.push("Lectura del adversario +"+readBonus+" dado, consumida.");
    const p=dice(rank(g,"Destreza")+skill(g,st)+wounds(g)+
-    (g.embraced&&g.mechanics.battleSpeed>0?1:0)+(ADV?.outgoing(g,choice)||0),choice==="disparo"?7:6,rng);
+    (g.embraced&&g.mechanics.battleSpeed>0?1:0)+(ADV?.outgoing(g,choice)||0)+readBonus,choice==="disparo"?7:6,rng);
    outcome.playerRoll=p;
    if(!p.success){log.push("Tu ataque falló ("+p.dice.join(", ")+").");return;}
    const weapon=EQ?.ITEMS[EQ.init(g).equipped];
@@ -237,7 +240,8 @@ window.VTM_TACTICS=(()=>{
    if(done)return;
    if(e.skipAttack){e.skipAttack=false;log.push("El adversario pierde su acción por un poder sobrenatural.");return;}
    if(ADV?.enemyMove(g,e,log))return;
-   const attack=dice(Math.max(1,e.dex+e.skill+(e.style==="agresivo"&&e.health<=3?1:0)-(ADV?.incoming(g,choice)||0)),6,rng);outcome.enemyRoll=attack;
+   const anticipated=takeIntent(g,"readDefense");if(anticipated)log.push("Anticipación del ataque: −"+anticipated+" dado del adversario, consumida.");
+   const attack=dice(Math.max(1,e.dex+e.skill+(e.style==="agresivo"&&e.health<=3?1:0)-(ADV?.incoming(g,choice)||0)-anticipated),6,rng);outcome.enemyRoll=attack;
    if(e.style==="armado"&&e.ammo>0){e.ammo--;log.push("El custodio disparó ("+e.ammo+" cartuchos restantes).");}
    else if(e.style==="armado"&&e.ammo<=0){e.damage="contundente";log.push("El custodio agotó su munición y combate a golpes.");}
    if(!attack.success){log.push("El adversario falló su ataque.");return;}
@@ -309,13 +313,51 @@ window.VTM_TACTICS=(()=>{
   return !!(g?.embraced&&g.initialDisciplines?.status!=="pending"&&power(g,"Presencia")>=4&&g.mechanics?.health>0&&!g.combat?.active&&g.scene==="venue"&&ticket?.status==="accepted"&&ticket.night===g.clock.night&&ticket.venue===g.venue&&ticket.npc===id&&npc?.id===id&&N.nearby?.(g)?.role==="npc"&&A?.presence?.(id,g.clock)&&invocationTrust(g,npc)>=0&&!g.npcFlags?.[id]?.aid&&!g.access?.[npc.aidKey]);
  }
  function consumeInvocation(g,id){if(!invocationAudience(g,id))return false;g.mechanics.invocation.status="used";return true;}
+ function activeEnemy(g){
+  const fight=g?.combat?.active;
+  return !!(fight&&!fight.ended&&fight.enemy&&Number.isFinite(fight.enemy.health)&&fight.enemy.health>0);
+ }
+ // Estados sobrenaturales ligados a este encuentro, no ventajas globales.
+ const INTENTS=Object.freeze({readAttack:{discipline:"Auspex",rank:2,bonus:1},readDefense:{discipline:"Auspex",rank:4,bonus:1},
+  retreat2:{discipline:"Ofuscación",rank:2,bonus:1},retreat4:{discipline:"Ofuscación",rank:4,bonus:2}});
+ function intent(g,key){
+  const spec=INTENTS[key],fight=g?.combat?.active,value=fight?.powerIntents?.[key];
+  return spec&&activeEnemy(g)&&g.embraced&&power(g,spec.discipline)>=spec.rank&&value?.night===g.clock.night&&value?.encounter===fight.encounterId?spec.bonus:0;
+ }
+ function markIntent(g,key){
+  const fight=g.combat.active;fight.powerIntents=fight.powerIntents&&typeof fight.powerIntents==="object"&&!Array.isArray(fight.powerIntents)?fight.powerIntents:{};
+  fight.powerIntents[key]={night:g.clock.night,encounter:fight.encounterId};
+ }
+ function takeIntent(g,key){const n=intent(g,key),pending=g.combat.active?.powerIntents;if(pending&&Object.prototype.hasOwnProperty.call(pending,key))delete pending[key];return n;}
+ function retreatIntent(g){return Math.max(intent(g,"retreat2"),intent(g,"retreat4"));}
+ function powerDescription(name,index,description){
+  if(name==="Auspex"&&index===1)return "Una lectura enfrentada te prepara para el próximo ataque de este encuentro (+1 dado); no revela identidad ni prueba.";
+  if(name==="Auspex"&&index===3)return "Una lectura enfrentada permite anticipar el próximo ataque del adversario (−1 dado en ese ataque); no extrae secretos.";
+  if(name==="Ofuscación"&&(index===1||index===3))return "Preparás una retirada sobrenatural de este encuentro: +"+(index===1?1:2)+" dado(s) en el próximo intento de retirada. No borra exposición ni garantiza el resultado.";
+  if(name==="Dominación"&&index===4)return "En esta adaptación de combate sólo interrumpe la próxima acción de un adversario que no resista. No representa posesión de su cuerpo.";
+  if(name==="Dominación"&&index===3)return "En combate se limita a una interrupción resistida. No crea obediencia permanente ni modifica relaciones.";
+  if(name==="Protean"&&index===3)return "En este encuentro se representa como una manifestación parcial de garras; no hay transformación corporal independiente.";
+  if(name==="Animalismo"&&[2,4].includes(index))return "Una intervención enfrentada puede interrumpir la próxima acción del adversario; no transfiere la Bestia ni altera un estado permanente.";
+  if(name==="Dementación"&&index>=3)return "Provoca una interrupción enfrentada del adversario presente. No crea un episodio persistente ni influencia fuera del encuentro.";
+  if(name==="Taumaturgia"&&[1,4].includes(index))return "Manifestación enfrentada que puede interrumpir al adversario presente; no extrae Vitae ni modifica su reserva.";
+  if(name==="Taumaturgia"&&index===2)return "Concentración personal: 1 Vitae, 8 minutos en el refugio o una zona de trabajo. Potencia dos tiradas compatibles, sin producir una prueba ni borrar exposición.";
+  return description;
+ }
  function powerContextReason(g,name,index){
   const effect=POWERS[name]?.[index]?.[1],fight=g.combat?.active;
   if(effect==="invocation")return invocationContext(g).reason;
-  if(effect==="command"&&!fight)return "Necesitás un adversario presente en combate.";
-  if(effect==="claws"&&!fight)return "Las garras sólo se activan ante un enfrentamiento.";
-  if(effect==="strength"&&!fight)return "La proeza de Potencia requiere un desafío físico.";
-  if(name==="Taumaturgia"&&index===3&&(!fight?.enemy||fight.enemy.health<=0))return "Robo de Vitae requiere un adversario activo al que aplicar el poder.";
+  if(name==="Taumaturgia"&&index===2){
+   if(fight)return "La concentración personal requiere estar fuera de combate.";
+   const refuge=["house","study","quarters"].includes(g.scene),work=g.scene==="venue"&&window.VTM_NPCS?.nearby?.(g)?.role==="workfield";
+   return refuge||work?null:"Regresá al refugio o acercate a una zona de trabajo para concentrar la Vitae.";
+  }
+  if(effect==="intel")return "Necesitás una fuente contextual: usá Disciplinas aplicadas a lugares o la acción de investigación pertinente. Este catálogo no crea pistas por sí solo.";
+  if(name==="Ofuscación"&&[0,2,4].includes(index))return index===4?"Necesitás una reunión con acompañantes que hayan aceptado tu amparo; usá la escena de protección cuando esté disponible.":index===2?"La apariencia necesita una escena y un interlocutor apropiados; no se altera la impresión de nadie automáticamente.":"Usá la acción de exploración para preparar un velo local.";
+  if(name==="Dominación"&&index===2)return "Necesitás un testigo concreto y una escena de memoria; no se genera cobertura sin ese contexto.";
+  if(name==="Protean"&&[2,4].includes(index))return index===2?"Requiere un terreno y reposo apropiados; todavía no hay transición de Fusión en esta escena.":"Todavía no hay una transición de Forma de Niebla en esta escena.";
+  if(!activeEnemy(g))return "Necesitás un adversario activo en combate. Para conversaciones y escenarios, usá las acciones contextuales disponibles.";
+  if(name==="Ofuscación"&&[1,3].includes(index)&&retreatIntent(g))return "Ya preparaste una retirada sobrenatural en este encuentro.";
+  if(name==="Auspex"&&index===1&&intent(g,"readAttack")||name==="Auspex"&&index===3&&intent(g,"readDefense"))return "La lectura anterior sigue preparada para este encuentro.";
   if(name==="Taumaturgia"&&index===3&&fight?.enemy?.vitaeTransferUsed)return "Este objetivo ya fue afectado por una transferencia de Vitae.";
   return null;
  }
@@ -329,11 +371,11 @@ window.VTM_TACTICS=(()=>{
   if(name==="Celeridad"){
    const level=Math.min(5,power(g,name)),label="Celeridad "+level,description=POWERS[name][level-1][3];
    const k=g.clock.night+"|celerity|"+(g.combat.active?.encounterId||0)+"|"+(g.combat.active?.round||0);
-   return [{name,level,label,effect:"speed",cost:1,description,available:!!g.combat.active&&(g.mechanics?.blood||0)>0&&g.mechanics.health>0,reason:g.mechanics.health<=0?"Estás incapacitado.":!g.combat.active?"Sólo durante un combate.":null,
+   return [{name,level,label,effect:"speed",cost:1,description,available:activeEnemy(g)&&(g.mechanics?.blood||0)>0&&g.mechanics.health>0,reason:g.mechanics.health<=0?"Estás incapacitado.":!activeEnemy(g)?"Sólo durante un combate con adversario activo.":null,
       used:!!g.mechanics?.powerHistory?.[k]}];
   }
   return POWERS[name].slice(0,Math.min(5,power(g,name))).map(([label,effect,cost,description],i)=>({
-   name,level:i+1,label,effect,cost,description,invocation:effect==="invocation"?invocationContext(g):null,
+   name,level:i+1,label,effect,cost,description:powerDescription(name,i,description),minutes:name==="Taumaturgia"&&i===2?8:null,invocation:effect==="invocation"?invocationContext(g):null,
    available:g.mechanics.health>0&&(g.mechanics?.blood||0)>=cost&&!powerContextReason(g,name,i),
    reason:g.mechanics.health<=0?"Estás incapacitado.":powerContextReason(g,name,i),
    used:!!g.mechanics?.powerHistory?.[g.clock.night+"|"+name+"|"+(i+1)]
@@ -354,12 +396,11 @@ window.VTM_TACTICS=(()=>{
   if(name==="Fortaleza"||name==="Potencia")return {error:"Esta Disciplina es pasiva: sus círculos ya funcionan automáticamente."};
   if(g.mechanics.health<=0)return {error:"Estás incapacitado; necesitás recuperarte antes de activar poderes."};
   if(name==="Celeridad"){
-   if(!g.combat.active)return {error:"Celeridad se activa durante un turno de combate."};
+   if(!activeEnemy(g))return {error:"Celeridad requiere un adversario activo durante un turno de combate."};
    const m=g.mechanics,level=Math.min(5,power(g,name)),day=g.clock.night+"|celerity|"+g.combat.active.encounterId+"|"+g.combat.active.round;
-   m.powerHistory=m.powerHistory||{};
-   if(m.powerHistory[day])return {error:"Ya utilizaste Celeridad este turno."};
+   if(m.powerHistory?.[day])return {error:"Ya utilizaste Celeridad este turno."};
    if((m.blood||0)<1)return {error:"Reserva de Sangre insuficiente."};
-   m.powerHistory[day]=true;m.blood--;m.battleSpeed=level;
+   m.powerHistory=m.powerHistory||{};m.powerHistory[day]=true;m.blood--;m.battleSpeed=level;
    return {name,label:"Celeridad "+level,level,cost:1,effect:"speed",risk:0,
       description:"Preparaste "+level+" acciones físicas adicionales para este turno.",
       changed:{battleSpeed:level}};
@@ -368,13 +409,12 @@ window.VTM_TACTICS=(()=>{
   const [label,effect,cost,description]=POWERS[name][index]||[];
   if(!label||index>=power(g,name))return {error:"No tenés suficientes círculos para ese poder."};
   const m=g.mechanics,day=g.clock.night+"|"+name+"|"+(index+1);
-  m.powerHistory=m.powerHistory||{};
-  if(m.powerHistory[day])return {error:"Ya utilizaste este poder esta noche."};
+  if(m.powerHistory?.[day])return {error:"Ya utilizaste este poder esta noche."};
   if((m.blood||0)<cost)return {error:"Reserva de Sangre insuficiente."};
   const fight=g.combat.active;
   const contextReason=powerContextReason(g,name,index);
   if(contextReason)return {error:contextReason};
-  m.powerHistory[day]=true;m.blood-=cost;
+  m.powerHistory=m.powerHistory||{};m.powerHistory[day]=true;m.blood-=cost;
   if(effect==="invocation"){
    const context=invocationContext(g),roll=dice(context.dice,context.difficulty,rng),accepted=roll.success;
    m.invocation={night:g.clock.night,venue:g.venue,npc:context.npc.id,status:accepted?"accepted":"declined"};
@@ -388,22 +428,20 @@ window.VTM_TACTICS=(()=>{
     changed:{},resisted:true,opposed};
   }
   const magnitude=index+1,risk=(name==="Taumaturgia"&&index>=3?8:effect==="terror"?6:0);
-  let message=description,changed={};
+  let message=powerDescription(name,index,description),changed={};
   const addToken=(kind,n=1)=>{m.tokens=m.tokens||{};m.tokens[kind]=clamp((m.tokens[kind]||0)+n,0,3);};
-  if(effect==="intel"){addToken("pista",Math.min(2,magnitude));changed.pista=true;}
-  if(effect==="read"||effect==="social"){addToken("influencia",Math.min(2,magnitude));changed.influencia=true;}
-  if(effect==="cover"){addToken("cobertura",Math.min(2,magnitude));changed.cobertura=true;}
-  if(effect==="guard"){m.guard=clamp(m.guard+Math.min(3,Math.ceil(magnitude/2)),0,4);changed.guard=m.guard;}
-  if(effect==="speed"){m.battleSpeed=clamp(m.battleSpeed+Math.min(3,magnitude),0,6);changed.battleSpeed=m.battleSpeed;addToken("preparacion",1);}
-  if(effect==="strength"){addToken("preparacion",Math.min(3,magnitude));changed.strength=true;}
   if(effect==="claws"){m.claws=true;changed.claws=true;}
-  if(effect==="escape"){addToken("cobertura",Math.min(3,magnitude));changed.cobertura=true;}
-  if(effect==="calm"){addToken("influencia",1);changed.calm=true;}
+  if(name==="Ofuscación"&&[1,3].includes(index)){
+   const key=index===1?"retreat2":"retreat4";markIntent(g,key);changed.retreatBonus=INTENTS[key].bonus;
+  }
+  if(name==="Auspex"&&[1,3].includes(index)){
+   const key=index===1?"readAttack":"readDefense";markIntent(g,key);changed[key]=INTENTS[key].bonus;
+  }
   if(effect==="blood"&&name==="Taumaturgia"&&index===2){
    // Concentración de vitae: da una ventaja material sin inventar sangre.
    m.power={name:"Taumaturgia",bonus:2,charges:2};
    addToken("pista",1);changed.pista=true;changed.focus=true;
-   message="La concentración de Vitae potencia tus próximas dos tiradas compatibles y te concede una ventaja de pista.";
+   message="La concentración personal de Vitae potencia tus próximas dos tiradas compatibles y te concede una ventaja de pista. No obtuviste una prueba.";
   }
   if(effect==="blood"&&name==="Taumaturgia"&&index===3){
    // Transferencia abstracta, resistida y limitada a un objetivo/encuentro.
@@ -415,11 +453,8 @@ window.VTM_TACTICS=(()=>{
   if(effect==="command"&&fight){fight.enemy.skipAttack=true;changed.command=true;}
   if(effect==="social"&&fight){fight.enemy.skipAttack=true;changed.social=true;}
   if(effect==="calm"&&fight){fight.enemy.skipAttack=true;changed.calm=true;}
-  if(effect==="read"&&fight){addToken("preparacion",1);changed.read=true;}
   if(effect==="terror"&&fight){fight.enemy.skipAttack=true;changed.terror=true;}
-  if(effect==="terror"&&!fight)addToken("influencia",1);
-  if(name==="Ofuscación"&&index>=1)changed.exposure=-Math.min(10,index*2+2);
-  return {name,label,level:magnitude,cost,effect,risk,description:message,changed,opposed};
+  return {name,label,level:magnitude,cost,effect,risk,minutes:name==="Taumaturgia"&&index===2?8:null,description:message,changed,opposed};
  }
- return {ENEMIES,POWERS,init,dice,wounds,status,deal,soak,start,startStreet,action,recover,catalog,cast,resist,invocationContext,invocationAudience,consumeInvocation};
+ return {ENEMIES,POWERS,init,dice,wounds,status,deal,soak,start,startStreet,action,recover,catalog,cast,resist,powerContextReason,invocationContext,invocationAudience,consumeInvocation};
 })();
