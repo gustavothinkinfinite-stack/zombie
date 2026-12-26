@@ -35,7 +35,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
   assert.ok(pictures.every(p=>["ready","unavailable"].includes(p.state)),JSON.stringify(pictures));
   assert.ok(pictures.filter(p=>p.id.includes(":house")||p.id.startsWith("domitor-")).every(p=>p.state==="ready"),"Every clan asset required in C08");
   assert.ok(pictures.filter(p=>p.kind==="civilian").length===3&&pictures.filter(p=>p.kind==="civilian").every(p=>p.state==="ready"),"All three civilian atlases packaged");
-  assert.ok(pictures.filter(p=>p.kind==="urbanVehicles").length===2&&pictures.filter(p=>p.kind==="urbanVehicles").every(p=>p.state==="ready"),"Both measured city fleets packaged");
+  assert.deepEqual(pictures.filter(p=>p.kind==="urbanVehicles").map(p=>p.id).sort(),["bastilla","hemeroteca","passy","policia"],"Every measured city fleet packaged");assert.ok(pictures.filter(p=>p.kind==="urbanVehicles").every(p=>p.state==="ready"),"All four fleets load");
   console.log("DEMO ASSETS "+JSON.stringify(pictures));
   assert.equal(errors.length,0,errors.join("\n"));
   console.log("OK: demo extraída abre en localhost, sin partida previa, creador funcional");
