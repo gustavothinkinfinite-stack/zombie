@@ -50,7 +50,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
   await random(.99);await domitor();await opt("Solicitar un nuevo encargo").click();await opt("Aceptar con respeto").click();await checkpoint("first-quest");
   await outside();await mapTo("policia");await page.locator("#journalBtn").click();
   // Observation only; do not take the shortcut from spawn. Future fix should retain read access but disable execution.
-  trace.push({name:"journal-at-spawn",sourceButtonVisible:await page.locator("#journalDetail button").filter({hasText:"Consultar la fuente de este lugar"}).count()>0});
+  const sourceButtonVisible=await page.locator("#journalDetail button").filter({hasText:"Consultar la fuente de este lugar"}).count()>0;assert.equal(sourceButtonVisible,false);assert.match(await page.locator("#journalDetail").innerText(),/Acercate al punto de investigación/);trace.push({name:"journal-at-spawn",sourceButtonVisible});
   await page.locator("#journalClose").click();await random(0);await source();await opt("Examinar la fuente").click();await opt("Guardar esta información").click();
   let g=await read();assert.deepEqual(g.arc.clues,["policia"]);assert.equal(g.arc.findings.policia.quality,"partial");await checkpoint("partial");
   await exitVenue();await backHome();await page.locator("#restNightBtn").click();await opt("Descansar y avanzar una noche").click();assert.equal((await read()).clock.night,2);

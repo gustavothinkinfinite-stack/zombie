@@ -3,7 +3,7 @@ const fs=require("fs"),vm=require("vm"),assert=require("assert"),path=require("p
 const root=path.resolve(__dirname,".."),read=f=>fs.readFileSync(path.join(root,f),"utf8"),window={};
 const context=vm.createContext({window,rng:.99});
 vm.runInContext("Math.random=()=>rng",context);
-for(const f of ["vtm-data.js","vtm-content.js","vtm-arcs.js","vtm-mechanics.js","vtm-vitae.js","vtm-economy.js","vtm-story.js","vtm-save.js","vtm-main-learning.js"])vm.runInContext(read(f),context);
+for(const f of ["vtm-urban-layout.js","vtm-data.js","vtm-content.js","vtm-npcs.js","vtm-arcs.js","vtm-mechanics.js","vtm-vitae.js","vtm-economy.js","vtm-story.js","vtm-save.js","vtm-main-learning.js"])vm.runInContext(read(f),context);
 const D=window.VTM_DATA,C=window.VTM_CONTENT,A=window.VTM_ARCS,M=window.VTM_MECHANICS,V=window.VTM_VITAE,ST=window.VTM_STORY,ECON=window.VTM_ECONOMY,S=window.VTM_SAVE;
 const store={data:{},getItem(k){return this.data[k]??null},setItem(k,v){this.data[k]=v},removeItem(k){delete this.data[k]}};
 const key="qa-new-player",source=read("vtm-game.js");
@@ -34,6 +34,7 @@ function reload(){save();g=context.game=S.load(store,key,D.clans).game;return g;
 function enter(id){ // Boundary harness, no claim of walking or canvas interaction.
  g.scene="paris";g.venue=null;
  if(id==="elysee"&&!g.access.elysee){call("elyseeGate()");choose("Mostrar el documento");}else call("enterVenue(D.locations.find(x=>x.id==="+JSON.stringify(id)+"))");
+ const role=id==="hemeroteca"?"npc":"workfield",anchor=window.VTM_URBAN_LAYOUT?.rooms?.["venue:"+id]?.anchors?.[role]||(role==="npc"?{x:240,y:104}:{x:130,y:143});g.x=anchor.x;g.y=anchor.y;assert.equal(window.VTM_NPCS.nearby(g)?.role,role);
 }
 function leave(){call("advanceClock(5)");g.scene="house";g.venue=null;}
 function rest(){call("restUntilTomorrow()");choose("Descansar y avanzar");}

@@ -1,0 +1,3 @@
+# C24B · Diario informa, ejecución física en prólogo
+
+Base C24A 9b818f3ed62497cf51b0cfd59fc57c046dc5c53c exacta verde 127/127 Quality, Chromium 51990057616: nueva partida, cuatro informes 5PX, Abrazo y rango2. Snapshot RPG 85f8a6dcfde09e3f49d8b9825c6052f2da611fd0. Game hunks aislados y story helper; preserva XP, física, rutas, C23, lectura total y demás actos. Unit nueva con N y planta real; se adapta fixture de prueba C24A a rol semántico en cada borde, y fresh real exige Diario informativo en spawn sin acción. Browser de noches existente verifica salida/lejos vs ancla legítima, espera y reintento. Gate integrado pendiente hasta finalizar. Sin Cuaderno, sin publicación.
