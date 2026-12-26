@@ -44,6 +44,7 @@ jobs:
           node tools/browser-dialog-access-probe.cjs
           node tools/browser-creation-access-probe.cjs
           node tools/browser-case-route-probe.cjs
+          node tools/browser-court-case-probe.cjs
           node tools/browser-legacy-import-probe.cjs
           node tools/browser-budget-probe.cjs
       - name: Empaquetar y probar demo privada extraída
@@ -92,6 +93,7 @@ jobs:
             browser-dialog-access-probe.json
             browser-creation-access-probe.json
             browser-case-route-probe.json
+            browser-court-case-probe.json
             browser-legacy-import-probe.json
             browser-budget-probe.json
             rework-*.png

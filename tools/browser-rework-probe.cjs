@@ -46,12 +46,13 @@ const viewports=[{name:"desktop",width:1280,height:720},{name:"mobile-horizontal
     await page.evaluate(()=>scrollTo(0,0));
     mobileFit=await page.evaluate(()=>{
      const section=id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height,visible:getComputedStyle(e).display!=="none"};};
-     return {viewport:{width:innerWidth,height:innerHeight},canvas:section("world"),touch:section("touchPanel"),
+     return {viewport:{width:innerWidth,height:innerHeight},canvas:section("world"),touch:section("touchPanel"),rail:document.querySelector(".stage-rail")?(()=>{const r=document.querySelector(".stage-rail").getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};})():null,mapExit:section("stageMapExit"),risk:document.getElementById("stageRiskValue")?.textContent||null,
       targets:[...document.querySelectorAll("#touchPanel button")].map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height})),toolbar:[...document.querySelectorAll(".game-buttons button")].map(e=>{const r=e.getBoundingClientRect();return {id:e.id,label:e.getAttribute("aria-label"),left:r.left,top:r.top,right:r.right,bottom:r.bottom,w:r.width,h:r.height};}),sceneHeading:(()=>{const e=document.getElementById("sceneTitle"),r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth};})()};
     });
     for(const k of ["canvas","touch"]){const r=mobileFit[k];assert.ok(r.visible&&r.left>=-3&&r.top>=-3&&r.right<=v.width+3&&r.bottom<=v.height+3,"Zona crítica fuera del viewport móvil: "+k+" "+JSON.stringify(mobileFit));}
     assert.ok(mobileFit.targets.every(t=>t.width>=44&&t.height>=44),"Controles táctiles menores de 44px");
     assert.equal(mobileFit.toolbar.length,8);for(const t of mobileFit.toolbar)assert.ok(t.label&&t.w>=44&&t.h>=44&&t.left>=-3&&t.right<=v.width+3&&t.top>=-3&&t.bottom<=v.height+3,"Toolbar recortada: "+JSON.stringify(t));
+    if(mobileFit.rail){const r=mobileFit.rail,c=mobileFit.canvas,t=mobileFit.touch;assert.ok(r.left>=-3&&r.top>=-3&&r.right<=v.width+3&&r.bottom<=v.height+3,"HUD rail escapes viewport");const overlap=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;assert.ok(!overlap(r,c)&&!overlap(r,t),"HUD rail overlaps field or touch controls");assert.ok(mobileFit.mapExit.visible&&mobileFit.mapExit.height>=44&&mobileFit.mapExit.width>=44,"Exit touch target inaccessible");assert.ok(mobileFit.risk&&/\d/.test(mobileFit.risk),"Risk not numerically visible");}
     assert.ok(mobileFit.sceneHeading.left>=-3&&mobileFit.sceneHeading.right<=v.width+3&&mobileFit.sceneHeading.scrollWidth<=mobileFit.sceneHeading.clientWidth+1,"Título de escena recortado");
    }
 
