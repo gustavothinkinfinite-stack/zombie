@@ -175,11 +175,19 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   const v=g.mechanics.enchantment,name=window.VTM_NPCS?.byLocation?.[v.place]?.name;
   return name?"\n\nAudiencia acordada con "+name+" en "+v.place+", sólo la noche "+v.validNight+" y en su horario, si persiste la tensión. Aceptar la cita no significa que apruebe tu explicación.":"";
  }
+ // Apoyo narrativo a un seguimiento observado de presión alimentaria.
+ // No es un testimonio sobre la identidad del observador ni otra causa.
+ function watchHelp(g,d){
+  const q=window.VTM_HUNTERS?.concern?.(g,d),id=LINKS[d],N=window.VTM_NPCS,A=window.VTM_ARCS,npc=N?.byLocation?.[d];
+  if(!q||!id||id==="guardiana"||g.scene!=="venue"||g.venue!==d||npc?.id!==id||!g.knownNpcs?.includes(id)||N?.nearby?.(g)?.role!=="npc"||!(window.VTM_POLITICS?.trust?.(g,id)>=1)||!A?.presence?.(id,g.clock)||!A.presence(id,{minutes:(g.clock.minutes+20)%1440}))return null;
+  return {id:"watch-help",source:q.source,label:"Relatar la vigilancia y pedir orientación a "+npc.name+" · Carisma + Empatía (dif. 7) · 20 min",attr:"Carisma",skill:"Empatía",difficulty:7,minutes:20,reduce:2};
+ }
  function pressureChoices(g){
   const d=pressurePlace(g),s=state(g),n=g.clock.night,c=s.repression.cells[d];
   if(!g.embraced||!c||c.points<2||c.lastAction===n||g.combat?.active||!(g.mechanics?.health>0)||window.VTM_STORY?.initialDisciplinesPending?.(g))return[];
   const options=[{id:"duty",label:"Aceptar una tarea de responsabilidad local · 30 min · 1 Voluntad",attr:"Carisma",skill:"Etiqueta",difficulty:7,will:1,minutes:30,reduce:2}];
   const contact=LINKS[d],trust=contact?window.VTM_POLITICS?.trust?.(g,contact)||0:0;
+  const support=watchHelp(g,d);if(support)options.push(support);
   const invited=invitedAudience(g,d);if(invited)options.push(invited);
   if(!invited&&trust>=1&&g.scene==="venue"&&(window.VTM_ARCS?.presence?.(contact,g.clock)??true))
    options.push({id:"audience",label:"Dar una explicación ante tu vínculo local · 25 min · Carisma + Etiqueta",attr:"Carisma",skill:"Etiqueta",difficulty:6,minutes:25,reduce:3});
@@ -193,6 +201,7 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
  function addressPressure(g,id,place,night){
   if(pressurePlace(g)!==place||g.clock.night!==night)return null;
   const o=pressureChoices(g).find(o=>o.id===id);if(!o)return null;
+  if(id==="watch-help"&&bridge?.getGame&&bridge.getGame()!==g)return null;
   const s=state(g),c=s.repression.cells[place],m=g.mechanics;
   if(o.id==="enchantment"){
    if(bridge?.getGame&&bridge.getGame()!==g)return null;
@@ -208,10 +217,13 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
    if(bridge?.getGame&&bridge.getGame()!==g)return null;
    m.enchantment.status="consumed";
   }
+  const previousAction=c.lastAction;
   c.lastAction=night;m.will=Math.max(0,(Number(m.will)||0)-(o.will||0));m.blood=Math.max(0,(Number(m.blood)||0)-(o.blood||0));
   const roll=bridge?.roll?.(o.attr,o.skill,o.difficulty)||{success:false,dice:[]};
+  const supportResult=id==="watch-help"?window.VTM_HUNTERS?.support?.(g,o.source,!!roll.success):null;
+  if(id==="watch-help"&&!supportResult){c.lastAction=previousAction;return null;}
   if(roll.success){c.points=cap(c.points-o.reduce,0,8);if(c.points<4)c.stage=c.points<2?"quiet":"warning";}
-  const msg=roll.success?"Tu intervención redujo la tensión ficticia del lugar en "+o.reduce+" puntos. Los testimonios, infracciones y hechos previos permanecen registrados.":"La tensión no se ha resuelto. El coste de la intervención permanece; podrás volver a intentar otra noche.";
+  const msg=(supportResult?supportResult.message+" ":"")+(roll.success?"Tu intervención redujo la tensión ficticia del lugar en "+o.reduce+" puntos. Los testimonios, infracciones y hechos previos permanecen registrados.":"La tensión no se ha resuelto. El coste de la intervención permanece; podrás volver a intentar otra noche.");
   push(s,"pressure:address:"+place+":"+night,night,msg);bridge?.log?.(msg);bridge?.advance?.(o.minutes);bridge?.refresh?.();bridge?.save?.();
   bridge?.ask?.("Responsabilidad nocturna",msg+"\nDados: "+(roll.dice||[]).join(", "),[{label:"Continuar",action:()=>{}}],"CONSECUENCIAS · "+place.toUpperCase());
   return {success:roll.success,place,points:c.points,cost:{blood:o.blood||0,will:o.will||0,minutes:o.minutes}};
@@ -469,7 +481,7 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
  function options(g){
   const d=district(g),s=state(g);
   const place=pressurePlace(g),night=g.clock.night,scene=g.scene;
-  const pressure=pressureChoices(g).map(o=>({label:o.label,action:()=>{if((!bridge?.getGame||bridge.getGame()===g)&&g.scene===scene)return addressPressure(g,o.id,place,night);}}));
+  const pressure=pressureChoices(g).map(o=>({label:o.label,action:()=>{if((!bridge?.getGame||bridge.getGame()===g)&&g.scene===scene&&(o.id!=="watch-help"||watchHelp(g,place)?.source===o.source))return addressPressure(g,o.id,place,night);}}));
   if(!d)return pressure;
   const key=g.clock.night+":"+d+":",out=[];
   if(heat(g,d)>0&&!s.attempts[key+"rumor"])
@@ -493,12 +505,14 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
  }
  function bulletin(g){
   const s=state(g);
+  const concern=window.VTM_HUNTERS?.concern?.(g,pressurePlace(g));
+  const watchNote=concern?"\n\nSeguimiento sin identificar: podés relatar lo ocurrido a un vínculo local conocido y de confianza, en su horario. No hay una acusación ni identidad confirmadas.":"";
   return "LA CIUDAD RECUERDA\n\n"+DISTRICTS.map(d=>d+": vigilancia "+s.heat[d]+"/100").join("\n")+
    "\n\nTestimonios: "+Object.keys(s.witnesses).length+
    " · avisos pendientes: "+s.reports.filter(r=>!r.processed).length+" · testimonios de casos: "+Object.keys(s.courtCases).filter(source=>witnessSupport(g,{source,tradition:"mascarada"})).length+
    "\n\nTensión nocturna:\n"+PRESSURE_PLACES.map(d=>{const p=repressionStatus(g,d);return d+": "+p.label+" · "+p.points+"/8";}).join("\n")+
    "\n\nÚltimas novedades:\n"+(s.history.slice(-8).reverse().map(x=>"• "+x.text).join("\n")||"Sin incidentes registrados.")+
-   "\n\nLos rumores no equivalen a una infracción probada de la Mascarada."+enchantmentNote(g);
+   "\n\nLos rumores no equivalen a una infracción probada de la Mascarada."+watchNote+enchantmentNote(g);
  }
  function menu(){
   const g=bridge?.getGame?.();if(!g)return;
