@@ -1,0 +1,25 @@
+{
+  "paths": 30,
+  "samples": 11879,
+  "roleCount": 4,
+  "actualPointerTalk": {
+    "x": 279.6746502847517,
+    "y": 110.41903551203198
+  },
+  "spawnNeutral": true,
+  "npcSchedule": "22–04",
+  "paintedJohn": true,
+  "paintedAvatar": true,
+  "exactFallback": true,
+  "door": {
+    "x": 240,
+    "y": 278,
+    "width": 44,
+    "pathExact": true
+  },
+  "migratedOldPoint": {
+    "x": 139,
+    "y": 159
+  },
+  "mode": "NAPI preactivation real modules"
+}

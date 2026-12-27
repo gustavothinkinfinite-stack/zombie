@@ -1,0 +1,34 @@
+{
+  "vtm-urban-layout.js": [
+    [
+      "const rooms=freeze({",
+      "const rooms=freeze({\"venue:saintdenis\":{\n  \"unitScale\": 36,\n  \"radius\": 8,\n  \"clearance\": 11,\n  \"actorScale\": 0.83,\n  \"bounds\": {\n    \"x\": 17,\n    \"y\": 42,\n    \"w\": 446,\n    \"h\": 243\n  },\n  \"spawn\": {\n    \"x\": 240,\n    \"y\": 247\n  },\n  \"door\": {\n    \"x\": 240,\n    \"y\": 278,\n    \"width\": 44,\n    \"range\": 24\n  },\n  \"exitApproach\": {\n    \"x\": 240,\n    \"y\": 267\n  },\n  \"title\": \"Depósito de Saint-Denis\",\n  \"palette\": [\n    \"#303d46\",\n    \"#77776e\",\n    \"#a28161\",\n    \"#626d70\",\n    \"#34454b\"\n  ],\n  \"obstacles\": [\n    {\n      \"id\": \"racks-west\",\n      \"x\": 34,\n      \"y\": 43,\n      \"w\": 27,\n      \"h\": 100\n    },\n    {\n      \"id\": \"ledger-table\",\n      \"x\": 91,\n      \"y\": 103,\n      \"w\": 96,\n      \"h\": 40\n    },\n    {\n      \"id\": \"ledger-chair\",\n      \"x\": 122,\n      \"y\": 79,\n      \"w\": 23,\n      \"h\": 24\n    },\n    {\n      \"id\": \"stack-crates-north\",\n      \"x\": 192,\n      \"y\": 43,\n      \"w\": 66,\n      \"h\": 34\n    },\n    {\n      \"id\": \"racks-east\",\n      \"x\": 400,\n      \"y\": 43,\n      \"w\": 41,\n      \"h\": 99\n    },\n    {\n      \"id\": \"display-bench\",\n      \"x\": 328,\n      \"y\": 159,\n      \"w\": 105,\n      \"h\": 36\n    },\n    {\n      \"id\": \"bench-stool\",\n      \"x\": 369,\n      \"y\": 135,\n      \"w\": 23,\n      \"h\": 24\n    },\n    {\n      \"id\": \"cargo-low\",\n      \"x\": 35,\n      \"y\": 201,\n      \"w\": 70,\n      \"h\": 38\n    },\n    {\n      \"id\": \"cargo-east\",\n      \"x\": 404,\n      \"y\": 229,\n      \"w\": 35,\n      \"h\": 27\n    }\n  ],\n  \"anchors\": {\n    \"workfield\": {\n      \"x\": 139,\n      \"y\": 157,\n      \"range\": 30,\n      \"marker\": {\n        \"x\": 155,\n        \"y\": 123\n      }\n    },\n    \"display\": {\n      \"x\": 380,\n      \"y\": 208,\n      \"range\": 30,\n      \"marker\": {\n        \"x\": 401,\n        \"y\": 179\n      }\n    },\n    \"npc\": {\n      \"x\": 300,\n      \"y\": 102,\n      \"range\": 32\n    }\n  },\n  \"npc\": {\n    \"x\": 300,\n    \"y\": 102\n  }\n},"
+    ],
+    [
+      "if(key===\"venue:policia\")return drawPoliceFallback(c,l);",
+      "if(key===\"venue:policia\")return drawPoliceFallback(c,l);if(key===\"venue:saintdenis\"){rect(c,0,0,480,300,\"#302e2b\");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,\"#68645b\");for(let y=42;y<285;y+=43)for(let x=17;x<463;x+=55){c.strokeStyle=\"#4a4c48a0\";c.strokeRect(x,y,Math.min(55,463-x),Math.min(43,285-y));}for(const o of l.obstacles){const metal=o.id.includes(\"racks\")||o.id.includes(\"table\")||o.id.includes(\"bench\");rect(c,o.x,o.y,o.w,o.h,metal?\"#4a565a\":\"#77644d\");c.strokeStyle=\"#aaa18a\";c.lineWidth=.7;c.strokeRect(o.x+.3,o.y+.3,o.w-.6,o.h-.6);}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,\"#8d9389\");return true;}"
+    ]
+  ],
+  "vtm-noir-interiors.js": [
+    [
+      " const entries=new Map();",
+      " if(window.VTM_URBAN_LAYOUT?.rooms?.[\"venue:saintdenis\"])maps[\"venue:saintdenis\"]={file:\"saintdenis-venue-pilot\",direct:true};\n const entries=new Map();"
+    ]
+  ],
+  "vtm-noir-character-art.js": [
+    [
+      "files={lucien:",
+      "files={john:\"john-standing.webp\",lucien:"
+    ],
+    [
+      "  if(o?.npc?.id===\"lucien\"&&o?.groundAnchor&&!o?.seated)",
+      "  if(o?.npc?.id===\"john\"&&o?.groundAnchor&&!o?.seated)return \"john\";\n  if(o?.npc?.id===\"lucien\"&&o?.groundAnchor&&!o?.seated)"
+    ]
+  ],
+  "vtm-noir-atmosphere.js": [
+    [
+      "  if(g.scene===\"venue\"&&g.venue===\"elysee\"",
+      "  if(g.scene===\"venue\"&&g.venue===\"saintdenis\"&&window.VTM_URBAN_LAYOUT?.rooms?.[\"venue:saintdenis\"])return [[139,123,42],[380,179,35],[300,102,30],[240,278,24]];\n  if(g.scene===\"venue\"&&g.venue===\"elysee\""
+    ]
+  ]
+}
