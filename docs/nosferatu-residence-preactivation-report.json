@@ -1,0 +1,82 @@
+{
+  "study": {
+    "paths": 20,
+    "samples": 8760,
+    "objects": [
+      "dossier",
+      "cabinet",
+      "map"
+    ],
+    "markerClick": {
+      "dossier": {
+        "end": {
+          "x": 355.7766035651432,
+          "y": 110.25966317040633
+        },
+        "role": "dossier"
+      },
+      "cabinet": {
+        "end": {
+          "x": 138,
+          "y": 125
+        },
+        "role": "cabinet"
+      },
+      "map": {
+        "end": {
+          "x": 348.7766035651432,
+          "y": 220.25966317040633
+        },
+        "role": "map"
+      }
+    },
+    "migrated": {
+      "x": 138,
+      "y": 126
+    },
+    "spawnNeutral": true,
+    "doorExact": true
+  },
+  "quarters": {
+    "paths": 20,
+    "samples": 6858,
+    "objects": [
+      "trunk",
+      "journal",
+      "window"
+    ],
+    "markerClick": {
+      "trunk": {
+        "end": {
+          "x": 302,
+          "y": 169
+        },
+        "role": "trunk"
+      },
+      "journal": {
+        "end": {
+          "x": 151,
+          "y": 169
+        },
+        "role": "journal"
+      },
+      "window": {
+        "end": {
+          "x": 240,
+          "y": 53
+        },
+        "role": "window"
+      }
+    },
+    "migrated": {
+      "x": 343.7766035651432,
+      "y": 115.25966317040633
+    },
+    "spawnNeutral": true,
+    "doorExact": true
+  },
+  "avatar": "ready",
+  "fallback": "both exact",
+  "legacy": "both SVG",
+  "mode": "NAPI exact modules"
+}
