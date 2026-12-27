@@ -1,0 +1,30 @@
+{
+  "count": 57,
+  "sharedOutputDependencies": 0,
+  "persistentProfiles": 0,
+  "sourceReadHits": [
+    {
+      "probe": "tools/notebook-runtime-node.cjs",
+      "lines": [
+        "const code=fs.readFileSync(path.resolve(__dirname,\"../vtm-notebook.js\"),\"utf8\");"
+      ]
+    },
+    {
+      "probe": "tools/browser-fresh-roll-probe.cjs",
+      "lines": [
+        "  await page.goto(process.env.QA_BASE||\"http://127.0.0.1:4173/\",{waitUntil:\"load\"});"
+      ]
+    },
+    {
+      "probe": "tests/browser-smoke.cjs",
+      "lines": [
+        "const base=process.env.GAME_URL||\"http://127.0.0.1:4173/\";",
+        "const verifyBrowserAssets=Boolean(process.env.GAME_URL);",
+        " const html=fs.readFileSync(\"index.html\",\"utf8\");",
+        "  assert.ok(fs.existsSync(path),\"Falta recurso de entrada: \"+path);",
+        "  expectedBrowserAssets.set(url.href,createHash(\"sha256\").update(fs.readFileSync(path)).digest(\"hex\"));"
+      ]
+    }
+  ],
+  "head": "f68d66182c176a36f3069d0fdff5bf4eec167d1a"
+}
