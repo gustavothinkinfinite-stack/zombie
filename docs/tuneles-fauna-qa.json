@@ -1,0 +1,52 @@
+{
+  "samplesChecked": 903,
+  "loads": 2,
+  "deltaRest": {
+    "n": 70,
+    "bounds": [
+      521,
+      386,
+      657,
+      413
+    ]
+  },
+  "deltaScatter": {
+    "n": 82,
+    "bounds": [
+      519,
+      390,
+      656,
+      413
+    ]
+  },
+  "deltaReturn": {
+    "n": 86,
+    "bounds": [
+      520,
+      387,
+      655,
+      413
+    ]
+  },
+  "deltaFallback": {
+    "n": 72,
+    "bounds": [
+      520,
+      386,
+      657,
+      413
+    ]
+  },
+  "hiddenNoLoad": true,
+  "hiddenPixelIdentity": true,
+  "ready": true,
+  "failedFallback": true,
+  "reducedMotion": true,
+  "physicalAnchor": [
+    294,
+    180,
+    18
+  ],
+  "noPlayerCollision": true,
+  "sourcePlate": "T1 actual; renderer only, not gameplay integration"
+}
