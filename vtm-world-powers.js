@@ -56,6 +56,27 @@ window.VTM_WORLD_POWERS=(()=>{
  // nunca una denuncia, un hecho registrado o una referencia acreditada.
  const impressionDiscipline={command:"Dominación",mental:"Dementación"};
  const memoryKey=g=>g.clock.night+"|Dominación|3";
+ // One ordinary local consultation using a neutral appearance, not a false identity.
+ const maskKey=g=>g.clock.night+"|Ofuscación|3";
+ function maskPlan(g,id){
+  const ctx=context(g),shop=ctx?.shop,st=g?.localPlaces?.[id],n=g?.clock?.night,m=g?.clock?.minutes;
+  const reason=!g?.embraced||window.VTM_STORY?.initialDisciplinesPending?.(g)||(g.character?.disciplines?.Ofuscación||0)<3?"Requiere Ofuscación III y el Abrazo confirmado.":
+   g.combat?.active||g.mechanics?.health===0?"Primero recuperate y resolvé la situación actual.":
+   ctx?.kind!=="shop"||ctx.id!==id||!shop?.keeper||K?.nearest?.(g)?.type!=="clerk"?"Acercate al encargado real del establecimiento.":
+   !st?.met||st.decision||g.contactMemory?.[id]?.choice||g.localClues?.includes(id)?"La consulta ordinaria ya no está pendiente.":
+   !Number.isInteger(n)||n<1||!Number.isInteger(m)||m<0||m>=1440||!(m>=1080||m<360)||(m<360?360-m:1800-m)<=9?"No quedan nueve minutos completos antes del alba.":
+   !window.VTM_CITY_LIFE?.shopState?.(g,shop)?.open||!window.VTM_CITY_LIFE.shopState({...g,clock:{...g.clock,minutes:(m+9)%1440}},shop)?.open?"El encargado no atiende durante toda la consulta.":
+   g.mechanics?.powerHistory!=null&&(typeof g.mechanics.powerHistory!=="object"||Array.isArray(g.mechanics.powerHistory))?"El registro de poderes requiere revisión; usá la consulta ordinaria.":
+   g.mechanics?.powerHistory?.[maskKey(g)]?"Ya utilizaste este círculo esta noche.":
+   memoryReady(g,id)?"Ya preparaste una intervención de memoria para esta consulta; no se acumulan.":
+   !Number.isFinite(g.mechanics?.blood)||g.mechanics.blood<1?"Reserva de Vitae insuficiente.":null;
+  return {shop:id,night:n,minute:m,reason,blood:1,minutes:9,attr:"Carisma",skill:"Etiqueta"};
+ }
+ function consumeMask(g,id,expected){
+  const p=maskPlan(g,id);
+  if(!expected||p.reason||p.shop!==expected.shop||p.night!==expected.night||p.minute!==expected.minute)return false;
+  const m=g.mechanics;m.powerHistory=m.powerHistory||{};m.powerHistory[maskKey(g)]=true;m.blood-=p.blood;return true;
+ }
  function memoryContact(g,id){
   const ctx=context(g),shop=ctx?.shop,st=g.localPlaces?.[id],n=g.clock?.night;
   if(!g?.embraced||g.initialDisciplines?.status==="pending"||g.mechanics?.health===0||g.combat?.active||(g.character?.disciplines?.Dominación||0)<3||!Number.isInteger(n)||n<2||ctx?.kind!=="shop"||ctx.id!==id||!shop?.keeper||K?.nearest?.(g)?.type!=="clerk"||!st?.met||st.decision||g.contactMemory?.[id]?.choice||g.localClues?.includes(id))return null;
@@ -198,5 +219,5 @@ window.VTM_WORLD_POWERS=(()=>{
    description:rule.mode==="memory"?(success?rule.text+" Una inquietud previa podrá pesar menos en una única consulta ordinaria de esta noche. No obtuviste una pista; tu intervención aún entraña riesgo.":"La intervención es resistida. Gastaste la Vitae; no cambió ninguna impresión ni referencia. Podés conversar normalmente."):success?rule.text+(rule.mode==="cover"&&ctx.kind==="district"?" El velo reduce temporalmente la capacidad de los observadores de detectarte; no borra informes.":rule.mode==="charm"?" La fascinación facilita una consulta a este comerciante durante esta noche.":rule.mode==="command"||rule.mode==="mental"?" La próxima noche puede quedar desconfianza en el comercio.":""):"El intento no alcanza su objetivo; la Sangre se gastó igualmente.",
    mode:rule.mode,place:ctx.id};
  }
- return {RULES,init,context,available,catalog,riskPreview,use,veilActive,socialPressure,memoryReady,consumeMemory};
+ return {RULES,init,context,available,catalog,riskPreview,use,veilActive,socialPressure,memoryReady,consumeMemory,maskPlan,consumeMask};
 })();
