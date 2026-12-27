@@ -3,7 +3,6 @@ name: Prueba de navegador — Crónicas de París
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:

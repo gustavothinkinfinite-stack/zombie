@@ -1,0 +1,209 @@
+name: Prueba de navegador fragmentada — Crónicas de París
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  shards:
+    name: Chromium shard ${{ matrix.group }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [g1, g2, g3]
+    steps:
+      - name: Descargar el juego
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar Playwright para el navegador de pruebas
+        run: npm install --no-save --no-package-lock playwright@1.55.0 jsdom@26.1.0
+      - name: Instalar Chromium y sus bibliotecas
+        run: npx playwright install chromium --with-deps
+      - name: Verify exact full-probe contract
+        run: node tools/run-browser-shard.cjs --check
+      - name: Run independent Chromium shard
+        shell: bash
+        env:
+          DEMO_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/cronicas-paris-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node tools/run-browser-shard.cjs ${{ matrix.group }}
+      - name: Upload exact per-shard execution report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromium-shard-report-${{ matrix.group }}
+          path: shard-result-${{ matrix.group }}.json
+          if-no-files-found: error
+      - name: Guardar diagnóstico de Chromium
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromium-local-diag-shard-${{ matrix.group }}
+          path: |
+            browser-smoke-report.json
+            fresh-prologue-trace.json
+            rumbo-browser-report.json
+            roll-browser-report.json
+            rumbo-*.png
+            roll-*.png
+            notebook-runtime-qa/
+            browser-c26a-guard-probe.json
+            browser-smoke-trace.zip
+            browser-smoke-failure.png
+            paris-map-preview.png
+            browser-rework-probe.json
+            browser-rpg-probe.json
+            browser-hunt-pressure-probe.json
+            browser-c27a-watch-support-probe.json
+            browser-noir-interiors.json
+            browser-surveillance-probe.json
+            browser-dialog-access-probe.json
+            browser-creation-access-probe.json
+            browser-case-route-probe.json
+            browser-court-case-probe.json
+            browser-legacy-import-probe.json
+            browser-atlas-probe.json
+            browser-schedule-probe.json
+            browser-clan-residences-probe.json
+            browser-lucien-arc-probe.json
+            browser-bapthiste-probe.json
+            browser-development-probe.json
+            browser-prologue-nights-probe.json
+            browser-atmosphere-probe.json
+            browser-avatar-probe.json
+            browser-ep47-closure-probe.json
+            browser-geometry-pilot-probe.json
+            browser-metric-study-probe.json
+            browser-hemeroteca-venue-probe.json
+            browser-rpg-availability-probe.json
+            browser-hemeroteca-shop-probe.json
+            browser-invocation-probe.json
+            browser-ep47-legacy-audience-probe.json
+            browser-title-probe.json
+            browser-painted-civilians-probe.json
+            browser-passy-metric-probe.json
+            browser-tuneles-metric-probe.json
+            browser-policia-metric-probe.json
+            browser-bastilla-metric-probe.json
+            browser-passy-venue-probe.json
+            browser-elysee-venue-probe.json
+            browser-policia-venue-probe.json
+            browser-bastilla-venue-probe.json
+            browser-stjuly-venue-probe.json
+            browser-post-verdict-probe.json
+            browser-post-verdict-power-probe.json
+            browser-game-audio-probe.json
+            browser-discipline-context-gates-probe.json
+            browser-c25a-tactical-probe.json
+            browser-c25b-mist-probe.json
+            browser-c25c-enchantment-probe.json
+            browser-c25d-telepathy-probe.json
+            browser-c25e-memory-probe.json
+            browser-atlas-continuity-probe.json
+            browser-budget-probe.json
+            rework-*.png
+          if-no-files-found: warn
+
+  package:
+    needs: shards
+    name: Extract and validate private demo once
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Descargar el juego
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar Playwright para el navegador de pruebas
+        run: npm install --no-save --no-package-lock playwright@1.55.0 jsdom@26.1.0
+      - name: Instalar Chromium y sus bibliotecas
+        run: npx playwright install chromium --with-deps
+      - name: Empaquetar y probar demo privada extraída
+        shell: bash
+        env:
+          DEMO_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          python3 tools/package-private-demo.py --output cronicas-demo.zip --revision "$DEMO_REVISION"
+          python3 tools/package-private-demo.py --output "$RUNNER_TEMP/cronicas-demo-repeat.zip" --revision "$DEMO_REVISION"
+          cmp cronicas-demo.zip "$RUNNER_TEMP/cronicas-demo-repeat.zip"
+          echo "ZIP reproducible byte por byte"
+          mkdir "$RUNNER_TEMP/cronicas-demo"
+          python3 tools/package-private-demo.py --verify cronicas-demo.zip --extract "$RUNNER_TEMP/cronicas-demo"
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$RUNNER_TEMP/cronicas-demo" > /tmp/cronicas-demo-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4174/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node tools/browser-demo-probe.cjs
+      - name: Guardar demo privada verificada
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cronicas-demo-privada-sharded-eval
+          path: |
+            cronicas-demo.zip
+            cronicas-demo.zip.sha256
+          if-no-files-found: error
+      - name: Upload extracted demo diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromium-local-diag-sharded-package
+          path: |
+            browser-demo-probe.json
+            browser-demo-preview.png
+            rework-*.png
+          if-no-files-found: warn
+  gate:
+    if: always()
+    needs: [shards, package]
+    name: Sharded Chromium gate (fail closed)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every shard and extracted demo success
+        env:
+          SHARDS: ${{ needs.shards.result }}
+          PACKAGE: ${{ needs.package.result }}
+        run: |
+          set -euo pipefail
+          test "$SHARDS" = success
+          test "$PACKAGE" = success
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download exact shard reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: chromium-shard-report-*
+          path: shard-reports
+          merge-multiple: false
+      - name: Verify every original probe completed exactly once
+        env:
+          DEMO_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node tools/run-browser-shard.cjs --aggregate shard-reports
+      - name: Upload aggregate diagnostic
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromium-sharded-evaluation-aggregate
+          path: |
+            shard-aggregate.json
+            shard-reports/
+          if-no-files-found: error
