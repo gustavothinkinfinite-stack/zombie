@@ -1,0 +1,258 @@
+{
+  "unitScale": 10,
+  "radius": 5,
+  "clearance": 8,
+  "actorScale": 0.43,
+  "civilianScale": 0.39,
+  "carScale": 1.35,
+  "roads": [
+    {
+      "x": 0,
+      "y": 92,
+      "w": 278,
+      "h": 72,
+      "id": "industrial-avenue"
+    },
+    {
+      "x": 202,
+      "y": 0,
+      "w": 76,
+      "h": 92,
+      "id": "north"
+    }
+  ],
+  "plaza": {
+    "x": 284,
+    "y": 92,
+    "w": 176,
+    "h": 144
+  },
+  "obstacles": [
+    {
+      "x": 22,
+      "y": 22,
+      "w": 150,
+      "h": 47,
+      "id": "closed-workshop"
+    },
+    {
+      "x": 302,
+      "y": 24,
+      "w": 156,
+      "h": 57,
+      "id": "warehouse"
+    },
+    {
+      "x": 22,
+      "y": 236,
+      "w": 125,
+      "h": 49,
+      "id": "laundry"
+    },
+    {
+      "x": 333,
+      "y": 236,
+      "w": 125,
+      "h": 49,
+      "id": "repairs"
+    },
+    {
+      "x": 306,
+      "y": 171,
+      "w": 60,
+      "h": 24,
+      "id": "cargo-truck"
+    },
+    {
+      "x": 428,
+      "y": 175,
+      "w": 23,
+      "h": 15,
+      "id": "loading-pallet"
+    },
+    {
+      "x": 159,
+      "y": 240,
+      "w": 30,
+      "h": 18,
+      "id": "yard-crates"
+    },
+    {
+      "x": 284,
+      "y": 249,
+      "w": 30,
+      "h": 18,
+      "id": "stored-pipes"
+    },
+    {
+      "x": 263,
+      "y": 193,
+      "w": 17,
+      "h": 8,
+      "id": "rail-buffer"
+    },
+    {
+      "x": 285,
+      "y": 100,
+      "w": 4,
+      "h": 4,
+      "id": "signal"
+    }
+  ],
+  "spawn": {
+    "x": 190,
+    "y": 179
+  },
+  "anchors": {
+    "venue": {
+      "x": 380,
+      "y": 93,
+      "range": 23
+    },
+    "taller": {
+      "x": 95,
+      "y": 81,
+      "range": 18,
+      "marker": {
+        "x": 95,
+        "y": 58
+      }
+    },
+    "cruce": {
+      "x": 300,
+      "y": 118,
+      "range": 18,
+      "marker": {
+        "x": 287,
+        "y": 100
+      }
+    },
+    "saintdenis-lavanderia": {
+      "x": 84,
+      "y": 225,
+      "range": 18
+    },
+    "saintdenis-reparaciones": {
+      "x": 395,
+      "y": 225,
+      "range": 18
+    },
+    "map": {
+      "x": 240,
+      "y": 267,
+      "range": 20
+    }
+  },
+  "exits": {
+    "west": {
+      "x": 39,
+      "y": 128,
+      "range": 20
+    },
+    "north": {
+      "x": 240,
+      "y": 62,
+      "range": 20
+    }
+  },
+  "walkers": [
+    {
+      "lo": 35,
+      "hi": 185,
+      "y": 81,
+      "vertical": false
+    },
+    {
+      "lo": 50,
+      "hi": 80,
+      "x": 285,
+      "vertical": true
+    },
+    {
+      "lo": 20,
+      "hi": 265,
+      "y": 177,
+      "vertical": false
+    },
+    {
+      "lo": 104,
+      "hi": 224,
+      "x": 418,
+      "vertical": true
+    },
+    {
+      "lo": 300,
+      "hi": 452,
+      "y": 213,
+      "vertical": false
+    }
+  ],
+  "events": [
+    {
+      "x": 342,
+      "y": 157
+    },
+    {
+      "x": 418,
+      "y": 94
+    }
+  ],
+  "cars": [
+    [
+      [
+        -26,
+        146
+      ],
+      [
+        257,
+        146
+      ],
+      [
+        257,
+        -26
+      ]
+    ],
+    [
+      [
+        223,
+        -26
+      ],
+      [
+        223,
+        111
+      ],
+      [
+        -26,
+        111
+      ]
+    ]
+  ],
+  "consequences": {
+    "witness": {
+      "x": 166,
+      "y": 188
+    },
+    "patrol": {
+      "x": 285,
+      "y": 211
+    }
+  },
+  "regional": {
+    "clue": {
+      "x": 379,
+      "y": 184
+    },
+    "witness": {
+      "x": 306,
+      "y": 158
+    },
+    "authority": {
+      "x": 396,
+      "y": 158
+    },
+    "person": {
+      "x": 369,
+      "y": 160
+    }
+  }
+}

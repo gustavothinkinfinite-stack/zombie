@@ -54,6 +54,7 @@
       "tools/browser-painted-civilians-probe.cjs",
       "tools/browser-policia-metric-probe.cjs",
       "tools/browser-passy-venue-probe.cjs",
+      "tools/browser-saintdenis-metric-probe.cjs",
       "tools/browser-bastilla-venue-probe.cjs",
       "tools/browser-discipline-context-gates-probe.cjs",
       "tools/browser-c25c-enchantment-probe.cjs",
