@@ -12,22 +12,26 @@ jobs:
   hostinger:
     name: Probar Crónicas de París en Hostinger
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 45
     env:
       GAME_URL: https://wheat-chough-542895.hostingersite.com/
     steps:
       - name: Obtener las pruebas del repositorio
+        timeout-minutes: 20
         uses: actions/checkout@v4
       - name: Configurar Node.js
+        timeout-minutes: 5
         uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Instalar Playwright
+        timeout-minutes: 5
         run: npm install --no-save --no-package-lock playwright@1.55.0
       - name: Preparar Chromium
+        timeout-minutes: 10
         run: npx playwright install chromium --with-deps
       - name: Esperar la revisión publicada y comprobar huellas críticas
-        timeout-minutes: 6
+        timeout-minutes: 20
         shell: bash
         run: |
           python3 - <<'PY'
@@ -124,9 +128,14 @@ jobs:
                   json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
               raise SystemExit("Hostinger aún no sirve la revisión esperada en su raíz.")
           for attempt in range(1, 5):
-              with ThreadPoolExecutor(max_workers=10) as executor:
+              with ThreadPoolExecutor(max_workers=5) as executor:
                   results = list(executor.map(lambda name: check_file(name, attempt), files))
               passed = all(item["match"] for item in results)
+              # Preserve the last completed round if the step is interrupted.
+              Path("hostinger-integrity-report.json").write_text(
+                  json.dumps({"commit": revision, "site": base, "result": "pending",
+                              "attempts": attempt, "files": results}, ensure_ascii=False, indent=2) + "\n",
+                  encoding="utf-8")
               print("Intento", attempt, "—", sum(item["match"] for item in results),
                     "/", len(files), "archivos coincidentes", flush=True)
               if passed:
@@ -149,6 +158,7 @@ jobs:
               raise SystemExit("Hostinger no coincide con los archivos críticos de main.")
           PY
       - name: Recorrer la versión pública en navegador aislado
+        timeout-minutes: 5
         run: node tests/browser-smoke.cjs
       - name: Guardar diagnóstico de Chromium
         if: always()
