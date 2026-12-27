@@ -1,0 +1,3 @@
+# R1 Tremere: residencia física
+
+Base C33A cd9281fd1bdfa6a45ad2801ba6acd41e6518c5de, arte 863ea178830a06174e066a3a3828c1b636e0a632. Biblioteca y celda, 36u/m y 1m puertas; seis anclas conservan títulos/IDs/efectos, no acciones nuevas. Retorno al salón, posición segura en recarga; caída a fallback respeta los muebles. Independiente P 40 rutas/15748 muestras clearance11. QA de navegador entra en ambas habitaciones desde salón, observa los seis objetos, confirma persistencia, mismo XP/reloj/mecánica/expediente y arco, migración/fallback y móvil. Otro clan preservado. No cambio de reglas, estado o diálogo. 69 probes en gate; ningún test retirado.

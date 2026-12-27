@@ -78,6 +78,7 @@ jobs:
           node tools/browser-c31a-fauna-probe.cjs
           node tools/browser-c32a-local-pressure-probe.cjs
           node tools/browser-c33a-campaign-guide-probe.cjs
+          node tools/browser-tremere-residence-probe.cjs
           node tools/browser-noir-interiors.cjs
           node tools/browser-surveillance-probe.cjs
           node tools/browser-dialog-access-probe.cjs
@@ -159,6 +160,7 @@ jobs:
             browser-c31a-fauna-probe.json
             browser-c32a-local-pressure-probe.json
             browser-c33a-campaign-guide-probe.json
+            browser-tremere-residence-probe.json
             browser-noir-interiors.json
             browser-surveillance-probe.json
             browser-dialog-access-probe.json

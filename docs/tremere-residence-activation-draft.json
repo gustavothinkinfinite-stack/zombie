@@ -1,0 +1,24 @@
+{
+  "vtm-urban-layout.js": [
+    [
+      "const rooms=freeze({",
+      "const rooms=freeze({\"Tremere:study\":{\n  \"unitScale\": 36,\n  \"radius\": 8,\n  \"clearance\": 11,\n  \"actorScale\": 0.83,\n  \"bounds\": {\n    \"x\": 17,\n    \"y\": 42,\n    \"w\": 446,\n    \"h\": 243\n  },\n  \"spawn\": {\n    \"x\": 240,\n    \"y\": 247\n  },\n  \"door\": {\n    \"x\": 240,\n    \"y\": 278,\n    \"width\": 36\n  },\n  \"exitApproach\": {\n    \"x\": 240,\n    \"y\": 267\n  },\n  \"title\": \"Biblioteca ritual\",\n  \"obstacles\": [\n    {\n      \"id\": \"biblioteca-west\",\n      \"x\": 34,\n      \"y\": 43,\n      \"w\": 30,\n      \"h\": 104\n    },\n    {\n      \"id\": \"lectura-mesa\",\n      \"x\": 94,\n      \"y\": 107,\n      \"w\": 86,\n      \"h\": 35\n    },\n    {\n      \"id\": \"lectura-silla\",\n      \"x\": 126,\n      \"y\": 83,\n      \"w\": 24,\n      \"h\": 24\n    },\n    {\n      \"id\": \"plano-atril\",\n      \"x\": 213,\n      \"y\": 49,\n      \"w\": 62,\n      \"h\": 33\n    },\n    {\n      \"id\": \"armario-sellado\",\n      \"x\": 348,\n      \"y\": 83,\n      \"w\": 83,\n      \"h\": 38\n    },\n    {\n      \"id\": \"biblioteca-east\",\n      \"x\": 412,\n      \"y\": 141,\n      \"w\": 29,\n      \"h\": 88\n    },\n    {\n      \"id\": \"banco\",\n      \"x\": 41,\n      \"y\": 212,\n      \"w\": 72,\n      \"h\": 22\n    }\n  ],\n  \"anchors\": {\n    \"dossier\": {\n      \"x\": 137,\n      \"y\": 155\n    },\n    \"cabinet\": {\n      \"x\": 390,\n      \"y\": 135\n    },\n    \"map\": {\n      \"x\": 244,\n      \"y\": 95\n    }\n  }\n},\"Tremere:quarters\":{\n  \"unitScale\": 36,\n  \"radius\": 8,\n  \"clearance\": 11,\n  \"actorScale\": 0.83,\n  \"bounds\": {\n    \"x\": 17,\n    \"y\": 42,\n    \"w\": 446,\n    \"h\": 243\n  },\n  \"spawn\": {\n    \"x\": 240,\n    \"y\": 247\n  },\n  \"door\": {\n    \"x\": 240,\n    \"y\": 278,\n    \"width\": 36\n  },\n  \"exitApproach\": {\n    \"x\": 240,\n    \"y\": 267\n  },\n  \"title\": \"Celda del aprendiz\",\n  \"obstacles\": [\n    {\n      \"id\": \"wall-west\",\n      \"x\": 17,\n      \"y\": 42,\n      \"w\": 84,\n      \"h\": 243\n    },\n    {\n      \"id\": \"wall-east\",\n      \"x\": 379,\n      \"y\": 42,\n      \"w\": 84,\n      \"h\": 243\n    },\n    {\n      \"id\": \"cama\",\n      \"x\": 121,\n      \"y\": 58,\n      \"w\": 48,\n      \"h\": 72\n    },\n    {\n      \"id\": \"baul\",\n      \"x\": 118,\n      \"y\": 151,\n      \"w\": 48,\n      \"h\": 20\n    },\n    {\n      \"id\": \"journal-desk\",\n      \"x\": 298,\n      \"y\": 101,\n      \"w\": 66,\n      \"h\": 34\n    },\n    {\n      \"id\": \"journal-chair\",\n      \"x\": 319,\n      \"y\": 78,\n      \"w\": 22,\n      \"h\": 23\n    },\n    {\n      \"id\": \"armoire\",\n      \"x\": 334,\n      \"y\": 198,\n      \"w\": 30,\n      \"h\": 51\n    }\n  ],\n  \"anchors\": {\n    \"trunk\": {\n      \"x\": 142,\n      \"y\": 184\n    },\n    \"journal\": {\n      \"x\": 331,\n      \"y\": 148\n    },\n    \"window\": {\n      \"x\": 240,\n      \"y\": 75\n    }\n  }\n},"
+    ],
+    [
+      "if(!l)return false;if(key===\"venue:bastilla\")",
+      "if(!l)return false;if(key===\"Tremere:study\"||key===\"Tremere:quarters\"){rect(c,0,0,480,300,\"#201b28\");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(\":study\")?\"#4a3d4e\":\"#59443d\");for(let y=42;y<285;y+=18){c.strokeStyle=\"#28202b70\";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith(\"wall-\")?\"#201b28\":o.id===\"cama\"?\"#795b64\":\"#4b3835\");if(!o.id.startsWith(\"wall-\")){c.strokeStyle=\"#9c887a\";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}rect(c,240-l.door.width/2,285,l.door.width,13,\"#92836f\");return true;}if(key===\"venue:bastilla\")"
+    ]
+  ],
+  "vtm-noir-interiors.js": [
+    [
+      " const entries=new Map();",
+      " for(const room of [\"study\",\"quarters\"])if(window.VTM_URBAN_LAYOUT?.rooms?.[\"Tremere:\"+room])maps[\"Tremere:\"+room]={file:\"tremere-\"+room+\"-pilot\",direct:true};\n const entries=new Map();"
+    ]
+  ],
+  "vtm-noir-atmosphere.js": [
+    [
+      "  if(g.scene===\"study\")return",
+      "  if(g.character?.clan===\"Tremere\"&&window.VTM_URBAN_LAYOUT?.rooms?.[\"Tremere:\"+g.scene]){if(g.scene===\"study\")return [[137,120,37],[244,74,32],[390,100,35]];if(g.scene===\"quarters\")return [[240,63,50],[331,113,35],[240,278,23]];}\n  if(g.scene===\"study\")return"
+    ]
+  ]
+}
