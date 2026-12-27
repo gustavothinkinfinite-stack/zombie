@@ -182,26 +182,40 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   if(!q||!id||id==="guardiana"||g.scene!=="venue"||g.venue!==d||npc?.id!==id||!g.knownNpcs?.includes(id)||N?.nearby?.(g)?.role!=="npc"||!(window.VTM_POLITICS?.trust?.(g,id)>=1)||!A?.presence?.(id,g.clock)||!A.presence(id,{minutes:(g.clock.minutes+20)%1440}))return null;
   return {id:"watch-help",source:q.source,label:"Relatar la vigilancia y pedir orientación a "+npc.name+" · Carisma + Empatía (dif. 7) · 20 min",attr:"Carisma",skill:"Empatía",difficulty:7,minutes:20,reduce:2};
  }
+ // The local liaison must actually be present. Atlas pressure has no physical interlocutor.
+ function remainingNight(g){
+  const m=g?.clock?.minutes;
+  return Number.isInteger(m)&&m>=0&&m<1440?(m>=1080?1800-m:m<360?360-m:0):0;
+ }
+ function localLiaison(g,d,minutes,minTrust=0){
+  const id=LINKS[d],N=window.VTM_NPCS,A=window.VTM_ARCS,P=window.VTM_POLITICS,npc=N?.byLocation?.[d];
+  if(!id||!npc||npc.id!==id||g.scene!=="venue"||g.venue!==d||!g.knownNpcs?.includes(id)||N?.nearby?.(g)?.role!=="npc"||remainingNight(g)<=minutes)return null;
+  if(d==="elysee"&&(!g.access?.elysee||g.court?.sanctions?.restrictedUntil>=g.clock.night))return null;
+  const trust=P?.trust?.(g,id);
+  if(!Number.isFinite(trust)||trust<minTrust||!A?.presence?.(id,g.clock)||!A.presence(id,{minutes:(g.clock.minutes+minutes)%1440}))return null;
+  return {id,name:npc.name,trust};
+ }
  function pressureChoices(g){
   const d=pressurePlace(g),s=state(g),n=g.clock.night,c=s.repression.cells[d];
   if(!g.embraced||!c||c.points<2||c.lastAction===n||g.combat?.active||!(g.mechanics?.health>0)||window.VTM_STORY?.initialDisciplinesPending?.(g))return[];
   const options=[{id:"duty",label:"Aceptar una tarea de responsabilidad local · 30 min · 1 Voluntad",attr:"Carisma",skill:"Etiqueta",difficulty:7,will:1,minutes:30,reduce:2}];
-  const contact=LINKS[d],trust=contact?window.VTM_POLITICS?.trust?.(g,contact)||0:0;
+  const contact=localLiaison(g,d,25,1),listener=localLiaison(g,d,20);
   const support=watchHelp(g,d);if(support)options.push(support);
   const invited=invitedAudience(g,d);if(invited)options.push(invited);
-  if(!invited&&trust>=1&&g.scene==="venue"&&(window.VTM_ARCS?.presence?.(contact,g.clock)??true))
-   options.push({id:"audience",label:"Dar una explicación ante tu vínculo local · 25 min · Carisma + Etiqueta",attr:"Carisma",skill:"Etiqueta",difficulty:6,minutes:25,reduce:3});
-  if((g.character?.disciplines?.Auspex||0)>=1)
-   options.push({id:"auspex",label:"Auspex · percibir la inquietud antes de una mediación · 20 min · 1 Vitae",attr:"Percepción",skill:"Alerta",difficulty:7,blood:1,minutes:20,reduce:2});
-  if((g.character?.disciplines?.Presencia||0)>=1)
-   options.push({id:"presence",label:"Presencia · asumir responsabilidad ante el barrio · 20 min · 1 Vitae",attr:"Carisma",skill:"Empatía",difficulty:7,blood:1,minutes:20,reduce:3});
+  if(!invited&&contact)
+   options.push({id:"audience",contact:contact.id,label:"Dar una explicación a "+contact.name+" · Carisma + Etiqueta (dif. 6) · 25 min",attr:"Carisma",skill:"Etiqueta",difficulty:6,minutes:25,reduce:3});
+  if(listener&&(g.character?.disciplines?.Auspex||0)>=1)
+   options.push({id:"auspex",contact:listener.id,label:"Auspex I · percibir la inquietud y conversar con "+listener.name+" · Percepción + Alerta (dif. 7) · 20 min · 1 Vitae",attr:"Percepción",skill:"Alerta",difficulty:7,blood:1,minutes:20,reduce:2});
+  if(listener&&(g.character?.disciplines?.Presencia||0)>=1)
+   options.push({id:"presence",contact:listener.id,label:"Presencia I · buscar la atención de "+listener.name+" y explicar lo ocurrido · Carisma + Empatía (dif. 7) · 20 min · 1 Vitae",attr:"Carisma",skill:"Empatía",difficulty:7,blood:1,minutes:20,reduce:3});
   const enchant=enchantmentPlan(g,d);if(enchant)options.push(enchant);
-  return options.filter(o=>(Number(g.mechanics?.will)||0)>=(o.will||0)&&(Number(g.mechanics?.blood)||0)>=(o.blood||0));
+  return options.filter(o=>remainingNight(g)>o.minutes&&(Number(g.mechanics?.will)||0)>=(o.will||0)&&(Number(g.mechanics?.blood)||0)>=(o.blood||0));
  }
- function addressPressure(g,id,place,night){
-  if(pressurePlace(g)!==place||g.clock.night!==night)return null;
+ function addressPressure(g,id,place,night,expected=null){
+  if(pressurePlace(g)!==place||g.clock.night!==night||(bridge?.getGame&&bridge.getGame()!==g))return null;
+  if(expected&&(g.clock.minutes!==expected.minute||g.scene!==expected.scene))return null;
   const o=pressureChoices(g).find(o=>o.id===id);if(!o)return null;
-  if(id==="watch-help"&&bridge?.getGame&&bridge.getGame()!==g)return null;
+  if(expected&&((expected.contact||null)!==(o.contact||null)||(expected.source||null)!==(o.source||null)))return null;
   const s=state(g),c=s.repression.cells[place],m=g.mechanics;
   if(o.id==="enchantment"){
    if(bridge?.getGame&&bridge.getGame()!==g)return null;
@@ -223,7 +237,9 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   const supportResult=id==="watch-help"?window.VTM_HUNTERS?.support?.(g,o.source,!!roll.success):null;
   if(id==="watch-help"&&!supportResult){c.lastAction=previousAction;return null;}
   if(roll.success){c.points=cap(c.points-o.reduce,0,8);if(c.points<4)c.stage=c.points<2?"quiet":"warning";}
-  const msg=(supportResult?supportResult.message+" ":"")+(roll.success?"Tu intervención redujo la tensión ficticia del lugar en "+o.reduce+" puntos. Los testimonios, infracciones y hechos previos permanecen registrados.":"La tensión no se ha resuelto. El coste de la intervención permanece; podrás volver a intentar otra noche.");
+  const liaison=["audience","auspex","presence"].includes(id)?window.VTM_NPCS?.byLocation?.[place]?.name:null;
+  const dialogue=liaison?(roll.success?liaison+" escucha tu explicación y acepta continuar el diálogo. No borra testimonios ni decide culpabilidades. ":liaison+" no encuentra suficiente fundamento en tu explicación. La conversación termina sin un acuerdo. "):"";
+  const msg=(supportResult?supportResult.message+" ":"")+dialogue+(roll.success?"Tu intervención redujo la tensión del lugar en "+o.reduce+" puntos. Los testimonios, infracciones y hechos previos permanecen registrados.":"La tensión no se ha resuelto. El coste de la intervención permanece; podrás volver a intentar otra noche.");
   push(s,"pressure:address:"+place+":"+night,night,msg);bridge?.log?.(msg);bridge?.advance?.(o.minutes);bridge?.refresh?.();bridge?.save?.();
   bridge?.ask?.("Responsabilidad nocturna",msg+"\nDados: "+(roll.dice||[]).join(", "),[{label:"Continuar",action:()=>{}}],"CONSECUENCIAS · "+place.toUpperCase());
   return {success:roll.success,place,points:c.points,cost:{blood:o.blood||0,will:o.will||0,minutes:o.minutes}};
@@ -480,8 +496,8 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
  function interact(g){const p=near(g);if(!p)return false;reactTo(g,p);return true;}
  function options(g){
   const d=district(g),s=state(g);
-  const place=pressurePlace(g),night=g.clock.night,scene=g.scene;
-  const pressure=pressureChoices(g).map(o=>({label:o.label,action:()=>{if((!bridge?.getGame||bridge.getGame()===g)&&g.scene===scene&&(o.id!=="watch-help"||watchHelp(g,place)?.source===o.source))return addressPressure(g,o.id,place,night);}}));
+  const place=pressurePlace(g),night=g.clock.night,scene=g.scene,minute=g.clock.minutes;
+  const pressure=pressureChoices(g).map(o=>({label:o.label,action:()=>addressPressure(g,o.id,place,night,{scene,minute,contact:o.contact||null,source:o.source||null})}));
   if(!d)return pressure;
   const key=g.clock.night+":"+d+":",out=[];
   if(heat(g,d)>0&&!s.attempts[key+"rumor"])
@@ -512,7 +528,7 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
    " · avisos pendientes: "+s.reports.filter(r=>!r.processed).length+" · testimonios de casos: "+Object.keys(s.courtCases).filter(source=>witnessSupport(g,{source,tradition:"mascarada"})).length+
    "\n\nTensión nocturna:\n"+PRESSURE_PLACES.map(d=>{const p=repressionStatus(g,d);return d+": "+p.label+" · "+p.points+"/8";}).join("\n")+
    "\n\nÚltimas novedades:\n"+(s.history.slice(-8).reverse().map(x=>"• "+x.text).join("\n")||"Sin incidentes registrados.")+
-   "\n\nLos rumores no equivalen a una infracción probada de la Mascarada."+watchNote+enchantmentNote(g);
+   "\n\nLos rumores no equivalen a una infracción probada de la Mascarada. Las explicaciones y mediaciones con Disciplinas requieren acercarte a un vínculo local conocido en su horario. En lugares sin vínculo disponible podés asumir una responsabilidad local si disponés de Voluntad y tiempo."+watchNote+enchantmentNote(g);
  }
  function menu(){
   const g=bridge?.getGame?.();if(!g)return;
