@@ -1,0 +1,34 @@
+{
+  "vtm-urban-layout.js": [
+    [
+      "const byId=freeze({",
+      "const byId=freeze({elysee:{\n  \"unitScale\": 10,\n  \"radius\": 5,\n  \"clearance\": 8,\n  \"actorScale\": 0.43,\n  \"civilianScale\": 0.39,\n  \"carScale\": 1.35,\n  \"roads\": [\n    {\n      \"x\": 0,\n      \"y\": 132,\n      \"w\": 278,\n      \"h\": 74,\n      \"id\": \"avenue\"\n    },\n    {\n      \"x\": 202,\n      \"y\": 206,\n      \"w\": 76,\n      \"h\": 94,\n      \"id\": \"south\"\n    }\n  ],\n  \"plaza\": {\n    \"x\": 292,\n    \"y\": 134,\n    \"w\": 168,\n    \"h\": 102\n  },\n  \"obstacles\": [\n    {\n      \"x\": 124,\n      \"y\": 25,\n      \"w\": 232,\n      \"h\": 67,\n      \"id\": \"court\"\n    },\n    {\n      \"x\": 22,\n      \"y\": 36,\n      \"w\": 78,\n      \"h\": 56,\n      \"id\": \"west-chancery\"\n    },\n    {\n      \"x\": 382,\n      \"y\": 36,\n      \"w\": 76,\n      \"h\": 56,\n      \"id\": \"east-chancery\"\n    },\n    {\n      \"x\": 22,\n      \"y\": 236,\n      \"w\": 145,\n      \"h\": 49,\n      \"id\": \"gallery\"\n    },\n    {\n      \"x\": 325,\n      \"y\": 236,\n      \"w\": 133,\n      \"h\": 49,\n      \"id\": \"notary\"\n    },\n    {\n      \"x\": 15,\n      \"y\": 111,\n      \"w\": 52,\n      \"h\": 19,\n      \"id\": \"diplomatic-car\"\n    },\n    {\n      \"x\": 357,\n      \"y\": 171,\n      \"w\": 38,\n      \"h\": 30,\n      \"id\": \"fountain\"\n    },\n    {\n      \"x\": 310,\n      \"y\": 187,\n      \"w\": 22,\n      \"h\": 14,\n      \"id\": \"planter-west\"\n    },\n    {\n      \"x\": 425,\n      \"y\": 187,\n      \"w\": 22,\n      \"h\": 14,\n      \"id\": \"planter-east\"\n    }\n  ],\n  \"spawn\": {\n    \"x\": 189,\n    \"y\": 219\n  },\n  \"anchors\": {\n    \"venue\": {\n      \"x\": 240,\n      \"y\": 104,\n      \"range\": 23\n    },\n    \"guardia\": {\n      \"x\": 80,\n      \"y\": 112,\n      \"range\": 18,\n      \"marker\": {\n        \"x\": 61,\n        \"y\": 109\n      }\n    },\n    \"fuente\": {\n      \"x\": 376,\n      \"y\": 158,\n      \"range\": 18,\n      \"marker\": {\n        \"x\": 376,\n        \"y\": 177\n      }\n    },\n    \"elysee-galeria\": {\n      \"x\": 94,\n      \"y\": 225,\n      \"range\": 18\n    },\n    \"elysee-notaria\": {\n      \"x\": 391,\n      \"y\": 225,\n      \"range\": 18\n    },\n    \"map\": {\n      \"x\": 300,\n      \"y\": 267,\n      \"range\": 20\n    }\n  },\n  \"exits\": {\n    \"west\": {\n      \"x\": 39,\n      \"y\": 170,\n      \"range\": 20\n    },\n    \"south\": {\n      \"x\": 240,\n      \"y\": 267,\n      \"range\": 20\n    }\n  },\n  \"walkers\": [\n    {\n      \"lo\": 82,\n      \"hi\": 448,\n      \"y\": 119,\n      \"vertical\": false\n    },\n    {\n      \"lo\": 24,\n      \"hi\": 190,\n      \"y\": 224,\n      \"vertical\": false\n    },\n    {\n      \"lo\": 295,\n      \"hi\": 445,\n      \"y\": 224,\n      \"vertical\": false\n    },\n    {\n      \"lo\": 143,\n      \"hi\": 224,\n      \"x\": 300,\n      \"vertical\": true\n    }\n  ],\n  \"events\": [\n    {\n      \"x\": 45,\n      \"y\": 101\n    },\n    {\n      \"x\": 195,\n      \"y\": 104\n    }\n  ],\n  \"cars\": [\n    [\n      [\n        -26,\n        187\n      ],\n      [\n        223,\n        187\n      ],\n      [\n        223,\n        326\n      ]\n    ],\n    [\n      [\n        257,\n        326\n      ],\n      [\n        257,\n        153\n      ],\n      [\n        -26,\n        153\n      ]\n    ]\n  ],\n  \"consequences\": {\n    \"witness\": {\n      \"x\": 173,\n      \"y\": 218\n    },\n    \"patrol\": {\n      \"x\": 305,\n      \"y\": 216\n    }\n  },\n  \"regional\": {\n    \"clue\": {\n      \"x\": 294,\n      \"y\": 104\n    },\n    \"witness\": {\n      \"x\": 105,\n      \"y\": 111\n    },\n    \"authority\": {\n      \"x\": 268,\n      \"y\": 126\n    },\n    \"person\": {\n      \"x\": 205,\n      \"y\": 119\n    }\n  }\n},"
+    ],
+    [
+      "  if(id===\"policia\"){",
+      "  if(id===\"elysee\"){rect(c,0,0,480,300,\"#4c5260\");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,\"#303746\");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,\"#9c9380\");rect(c,286,236,27,64,\"#887d69\");for(const o of l.obstacles){const color=o.id===\"fountain\"?\"#4a6571\":o.id.startsWith(\"planter\")?\"#465b4b\":o.id===\"diplomatic-car\"?\"#252b37\":\"#373844\";rect(c,o.x,o.y,o.w,o.h,color);c.strokeStyle=\"#b7ab91\";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}for(const [x,y,X,Y]of [[0,132,12,132],[78,132,278,132],[278,132,278,300],[0,206,202,206],[202,206,202,300]]){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=\"#c0b9a8\";c.lineWidth=1;c.stroke();}rect(c,230,92,20,3,\"#cbbfac\");for(const x of [94,391]){rect(c,x-9,233,18,3,\"#c1ac90\");rect(c,x-11,236,22,18,\"#332f39\");rect(c,x-7,237,14,12,\"#887058\");}c.save();c.textAlign=\"center\";c.font=\"bold 7px Georgia\";c.fillStyle=\"#ede0c4\";c.fillText(\"ELÍSEO\",240,70);c.fillText(\"GALERÍA\",94,273);c.fillText(\"NOTARÍA\",391,273);c.restore();return true;}\n  if(id===\"policia\"){"
+    ]
+  ],
+  "vtm-noir-backplate.js": [
+    [
+      "load(\"direct\",id===",
+      "load(\"direct\",id===\"elysee\"&&window.VTM_URBAN_LAYOUT?.byId?.elysee?\"elysee-urban.webp\":id==="
+    ]
+  ],
+  "vtm-urban-cars.js": [
+    [
+      "policia:\"policia-vehicles.webp\"",
+      "policia:\"policia-vehicles.webp\",elysee:\"passy-vehicles.webp\""
+    ],
+    [
+      "isPassy=district===\"passy\"",
+      "isPassy=[\"passy\",\"elysee\"].includes(district)"
+    ]
+  ],
+  "vtm-noir-atmosphere.js": [
+    [
+      "elysee:{pools:[[103,134,34],[379,134,34],[240,120,38]]",
+      "elysee:{pools:[[80,106,28],[240,104,44],[376,186,36],[94,232,26],[391,232,28]]"
+    ]
+  ]
+}

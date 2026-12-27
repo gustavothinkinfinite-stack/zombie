@@ -1,7 +1,7 @@
 "use strict";const fs=require("node:fs"),assert=require("node:assert/strict"),W={};
 for(const p of ["vtm-urban-layout.js","vtm-atlas-nav.js","vtm-physics.js","vtm-npcs.js"])new Function("window",fs.readFileSync(p,"utf8"))(W);
 const R=W.VTM_URBAN_LAYOUT.rooms["venue:elysee"],P=W.VTM_PHYSICS,N=W.VTM_NPCS,g={scene:"venue",venue:"elysee"},scene=P.sceneFor(g);
-assert.equal(scene,"room:venue:elysee");assert.equal(P.sceneInfo(scene).unitsPerMeter,36);assert.equal(R.door.width,54);assert.equal(R.door.range,24);assert.equal(N.byLocation.elysee.id,"guardiana");assert.equal(W.VTM_URBAN_LAYOUT.byId.elysee,undefined);
+assert.equal(scene,"room:venue:elysee");assert.equal(P.sceneInfo(scene).unitsPerMeter,36);assert.equal(R.door.width,54);assert.equal(R.door.range,24);assert.equal(N.byLocation.elysee.id,"guardiana");assert.equal(W.VTM_URBAN_LAYOUT.byId.elysee.unitScale,10);assert.equal(W.VTM_URBAN_LAYOUT.byId.saintdenis,undefined);
 const pts=[R.spawn,R.exitApproach,R.anchors.workfield,R.anchors.display,R.anchors.npc,{x:315,y:129}];let pairs=0,samples=0;
 for(let i=0;i<pts.length;i++)for(let j=0;j<pts.length;j++){if(i===j)continue;let a=pts[i],goal=pts[j];assert(P.canStand(scene,a.x,a.y,11));const route=P.path(scene,a,goal);assert(route.length);for(let q of route){const n=Math.max(1,Math.ceil(Math.hypot(q.x-a.x,q.y-a.y)/.5));for(let t=0;t<=n;t++){assert(P.canStand(scene,a.x+(q.x-a.x)*t/n,a.y+(q.y-a.y)*t/n,11));samples++;}a=q;}assert(Math.hypot(a.x-goal.x,a.y-goal.y)<.001);pairs++;}
 assert.equal(pairs,30);for(let [role,p] of Object.entries(R.anchors))assert.equal(N.nearby({...g,...p})?.role,role);assert.equal(N.nearby({...g,...R.exitApproach})?.role,"exit");assert.equal(N.nearby({...g,x:315,y:129})?.role,"npc");

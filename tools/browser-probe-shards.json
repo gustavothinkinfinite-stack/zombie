@@ -9,6 +9,7 @@
       "tools/browser-fresh-roll-probe.cjs",
       "tools/browser-passy-metric-probe.cjs",
       "tools/browser-elysee-venue-probe.cjs",
+      "tools/browser-elysee-metric-probe.cjs",
       "tools/browser-stjuly-venue-probe.cjs",
       "tools/browser-post-verdict-probe.cjs",
       "tools/browser-game-audio-probe.cjs",
