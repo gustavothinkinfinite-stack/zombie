@@ -1,0 +1,24 @@
+{
+  "vtm-graphics.js": [
+    [
+      "if(room===\"house\"){A.door(c,38,253,\"DESPACHO\");A.door(c,443,253,\"HABITACIONES\");A.door(c,240,278,\"PARÍS\");}",
+      "if(room===\"house\"){if(clan===\"Toreador\"&&A.threshold?.(c,key,44)&&A.threshold(c,key,436)){A.door(c,44,253,\"DESPACHO\");A.door(c,436,253,\"HABITACIONES\");}else{A.door(c,38,253,\"DESPACHO\");A.door(c,443,253,\"HABITACIONES\");}A.door(c,240,278,\"PARÍS\");}"
+    ]
+  ],
+  "vtm-game.js": [
+    [
+      "groundAnchor:!!pilotRoom(),interiorScale:",
+      "groundAnchor:!!pilotRoom()||(type===\"player\"&&game.scene===\"house\"&&game.character.clan===\"Toreador\"),interiorScale:"
+    ]
+  ],
+  "vtm-noir-interiors.js": [
+    [
+      "function title(c,label){",
+      "// Reuse the same original doorway texture in the two existing front-wall accesses. No collider or route changes.\n function threshold(c,key,x){const a=entries.get(key);if(key!==\"Toreador:house\"||a?.state!==\"ready\"||!a.rectified||!c?.drawImage)return false;c.drawImage(a.rectified,376,534,208,66,x-27,267,54,33);return true;}\n function title(c,label){"
+    ],
+    [
+      "return Object.freeze({draw,active:",
+      "return Object.freeze({draw,threshold,active:"
+    ]
+  ]
+}
