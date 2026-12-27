@@ -70,6 +70,7 @@ jobs:
             browser-c28a-case03-probe.json
             browser-c29a-ep47-protection-probe.json
             browser-c30a-ep47-followups-probe.json
+            browser-c31a-fauna-probe.json
             browser-noir-interiors.json
             browser-surveillance-probe.json
             browser-dialog-access-probe.json

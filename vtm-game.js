@@ -1419,8 +1419,10 @@
       opts.push({label:"Investigar la señal desconocida · 8 min",action:()=>{if(!current())return;const r=CITY.resolveSurveillance(game,"observe");if(r)askMenu("Vigilancia desconocida",r.summary,[{label:"Continuar",action:()=>{}}],"OBSERVACIÓN");}});
       opts.push({label:"Retirarte sin intervenir · 5 min",action:()=>{if(!current())return;const r=CITY.resolveSurveillance(game,"avoid");if(r)askMenu("Señal registrada",r.summary,[{label:"Continuar",action:()=>{}}],"OBSERVACIÓN");}});
      }
+     const fauna=game.district==="tuneles"&&note==="desague"?SU.faunaOptions?.(game):null;
+     if(fauna)opts.push(...fauna.options);
      opts.push({label:"Continuar el recorrido",action:()=>{}});
-     askMenu(found.detail.title,found.detail.text+(seen?"\n\nYa observaste este rincón del barrio.":"")+(spatial?"\n\n"+spatial:"")+(signal?"\n\n"+signal.label+" · "+signal.message:"")+(warning?"\n\n"+warning+" No confirma una identidad.":""),opts,"EXPLORACIÓN · "+T.byId[game.district].name.toUpperCase());
+     askMenu(found.detail.title,found.detail.text+(fauna?.text?"\n\n"+fauna.text:"")+(seen?"\n\nYa observaste este rincón del barrio.":"")+(spatial?"\n\n"+spatial:"")+(signal?"\n\n"+signal.label+" · "+signal.message:"")+(warning?"\n\n"+warning+" No confirma una identidad.":""),opts,"EXPLORACIÓN · "+T.byId[game.district].name.toUpperCase());
    }
  }
  function locationAction(location){
@@ -2447,6 +2449,7 @@
  function drawDistrict(){
    if(!T){drawParis();return;}
    T.draw(g,game,visualTime,effectsEnabled);
+   if(game.district==="tuneles")window.VTM_NOIR_FAUNA?.draw(g,ST.faunaView?.(game,{time:visualTime,fx:effectsEnabled}),{time:visualTime,fx:effectsEnabled});
    if(CITY)CITY.districtDraw(g,game,visualTime,effectsEnabled);
    if(REACT)REACT.draw(g,game,visualTime);
    if(REGION)REGION.draw(g,game,visualTime);
@@ -3001,7 +3004,7 @@
   ECONUI.bind({getGame:()=>game,ask:askMenu,log,save,refresh:hud,advance:advanceClock,actions:traitsMenu});
   WORLDUI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,forecast:(a,s,d)=>decisionForecast(game,a,s,d),log,save,refresh:hud,advance:advanceClock,exposure,actions:traitsMenu,observedPower:(name,result)=>{CIV?.power(game,name,result);VITAE?.ritual(game,name);}});
   TACTUI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,log,save,refresh:hud,advance:advanceClock,exposure,faction:increaseFaction,scene:id=>id==="bapthiste"?ELI.menu():SU.openScene(D.locations.find(l=>l.id===id)),bapthisteOutcome:caseAfterBattle,actions:traitsMenu,vitaeFrenzy:(reason)=>VITAE?.frenzy(game,reason),vitaeRitual:(name)=>VITAE?.ritual(game,name)});
-  SU.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,faction:increaseFaction,advance:advanceClock,refresh:hud,save});
+  SU.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,faction:increaseFaction,advance:advanceClock,refresh:hud,save,visualTime:()=>visualTime});
   if(ELI)ELI.bind({getGame:()=>game,ask:askMenu,roll:dicePool,forecast:(attr,skill,difficulty,bonus)=>{const p=decisionForecast(game,attr,skill,difficulty,bonus);return p.dice+" dados · "+p.chance+"% de éxito";},forecastInfo:(a,s,d,b)=>decisionForecast(game,a,s,d,b),exposure,log,faction:increaseFaction,advance:advanceClock,refresh:hud,save,enterInterior:enterCaseInterior});
   if(HCASE)HCASE.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure,log,advance:advanceClock,refresh:hud,save});
   window.VTM_PARKER_DOSSIER?.bind({getGame:()=>game,save,refresh:hud,advance:advanceClock});

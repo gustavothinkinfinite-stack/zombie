@@ -1,0 +1,7 @@
+"use strict";const fs=require("node:fs"),assert=require("node:assert/strict"),W={};
+let imageSrc="",frames=[];class Image{naturalWidth=288;naturalHeight=32;set src(v){imageSrc=v;this.onload?.();}}
+new Function("window","Image",fs.readFileSync("vtm-noir-fauna.js","utf8"))(W,Image);
+const F=W.VTM_NOIR_FAUNA,c=new Proxy({globalAlpha:1},{get(o,k){if(k==="drawImage")return(...args)=>frames.push(args);return k in o?o[k]:()=>{}},set(o,k,v){o[k]=v;return true}});
+assert.equal(F.status(),"unloaded");assert.equal(F.draw(c,{state:"hidden",progress:0}),false);assert.equal(imageSrc,"");assert(F.draw(c,{state:"rest",progress:1},{time:0,fx:false}));assert.equal(F.status(),"ready");assert.equal(imageSrc,"art-prototype/fauna/tuneles-rats.webp");assert.equal(frames.length,3);assert(frames.every(a=>a[3]===96&&a[4]===32));assert.equal(F.samples({state:"return",progress:.1},{fx:false}).length,0);assert.equal(F.samples({state:"return",progress:.9},{fx:false}).length,3);
+const B={};class BadImage{set src(v){this.onerror?.()}}new Function("window","Image",fs.readFileSync("vtm-noir-fauna.js","utf8"))(B,BadImage);assert(B.VTM_NOIR_FAUNA.draw(c,{state:"rest",progress:1}));assert.equal(B.VTM_NOIR_FAUNA.status(),"failed");
+console.log("C31A art: pure hidden/no load, three physical sprite frames, reduced motion, graceful silhouette fallback.");

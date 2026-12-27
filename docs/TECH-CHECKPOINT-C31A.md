@@ -1,0 +1,5 @@
+# C31A — Fauna contextual del desagüe
+
+Base D1 15304fd5b207deea1ef5adf55e072fa6966cb554; bridge RPG 0a205f9d26ce168eae5317ac91f00851d8ca4e0e y arte be9c16142f39044bdac3433c9276d36e17a96daf. Capacidad activada explícitamente en script separado al cargar la versión; módulos de modelo permanecen opt-in. El renderer recibe vista pura del motor, no lee ni modifica partida; sólo Túneles distrito. 0.8s WeakMap transitorio modelado por RPG, sin bloqueo de controles ni reloj/estado extra, FX off instantáneo. Asset original 6453B, fallback silhouette y sin load escondido.
+
+La escena beasts de Animalismo I sigue exactamente la misma resolución compartida SU/ST y única recompensa; disponible exterior sólo junto al desagüe y ratas observables. II 1 Vitae/10min prepara llamada (no escena/XP/prueba) si rango, reloj y capacidad permiten; éxito habilita consulta I 1 Vitae/18min con oposición, fallo conserva alternativa interior. Natural I, Ghoul, rango1 tarde, stale owner/posición, recarga y no doble premio comprobados Node y Chromium; WebP frames reales, FX on/off y fallback mobile. 64 probes 22/20/22, demo extraída verifica sprite. No publicar desde candidato.
