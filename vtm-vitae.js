@@ -185,7 +185,7 @@ window.VTM_VITAE=(()=>{
     if(g.vitae?.attempts?.[night+":frenzy:hambre antes de cazar"])warnings.push("Sangre escasa: ya afrontaste la prueba de Autocontrol de esta noche.");
     else warnings.push("Sangre escasa: antes de comprometer la caza se comprobará tu Autocontrol. Si perdés el control, podrás resistir, postergar o elegir otra forma de caza.");
    }
-   if(g?.vitae?.frenzy?.active)warnings.push("La Bestia domina tus impulsos. Para elegir una caza prudente primero necesitás recuperar el control.");
+   if(g?.vitae?.frenzy?.active)warnings.push("La Bestia domina tus impulsos. Para elegir una caza prudente primero necesitás recuperar el control. Continuar bajo Frenesí exige una prueba de Conciencia al comprometer la caza, incluso con el enfoque habitual.");
    if(context.requiresReview){
     warnings.push("Dominio de "+context.domain+": no tenés permiso de caza vigente. Un éxito puede abrir una investigación, no una condena automática.");
     if(context.hospitality)warnings.push("La Corte aún no te reconoce: también puede verificar tu presentación ante el dominio.");
