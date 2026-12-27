@@ -1,0 +1,147 @@
+{
+  "results": [
+    {
+      "clan": "Toreador",
+      "room": "house",
+      "status": "ready",
+      "spatial": false
+    },
+    {
+      "clan": "Toreador",
+      "room": "study",
+      "status": "ready",
+      "spatial": false
+    },
+    {
+      "clan": "Toreador",
+      "room": "quarters",
+      "status": "ready",
+      "spatial": false
+    },
+    {
+      "clan": "Ventrue",
+      "room": "house",
+      "status": "ready",
+      "spatial": false
+    },
+    {
+      "clan": "Ventrue",
+      "room": "study",
+      "status": "ready",
+      "spatial": true
+    },
+    {
+      "clan": "Ventrue",
+      "room": "quarters",
+      "status": "unavailable",
+      "spatial": false
+    },
+    {
+      "clan": "Tremere",
+      "room": "house",
+      "status": "ready",
+      "spatial": false
+    },
+    {
+      "clan": "Tremere",
+      "room": "study",
+      "status": "unavailable",
+      "spatial": false
+    },
+    {
+      "clan": "Tremere",
+      "room": "quarters",
+      "status": "unavailable",
+      "spatial": false
+    },
+    {
+      "clan": "Nosferatu",
+      "room": "house",
+      "status": "ready",
+      "spatial": false
+    },
+    {
+      "clan": "Nosferatu",
+      "room": "study",
+      "status": "unavailable",
+      "spatial": false
+    },
+    {
+      "clan": "Nosferatu",
+      "room": "quarters",
+      "status": "unavailable",
+      "spatial": false
+    },
+    {
+      "clan": "Brujah",
+      "room": "house",
+      "status": "ready",
+      "spatial": false
+    },
+    {
+      "clan": "Brujah",
+      "room": "study",
+      "status": "unavailable",
+      "spatial": false
+    },
+    {
+      "clan": "Brujah",
+      "room": "quarters",
+      "status": "unavailable",
+      "spatial": false
+    },
+    {
+      "clan": "Gangrel",
+      "room": "house",
+      "status": "ready",
+      "spatial": false
+    },
+    {
+      "clan": "Gangrel",
+      "room": "study",
+      "status": "unavailable",
+      "spatial": false
+    },
+    {
+      "clan": "Gangrel",
+      "room": "quarters",
+      "status": "unavailable",
+      "spatial": false
+    },
+    {
+      "clan": "Malkavian",
+      "room": "house",
+      "status": "ready",
+      "spatial": false
+    },
+    {
+      "clan": "Malkavian",
+      "room": "study",
+      "status": "unavailable",
+      "spatial": false
+    },
+    {
+      "clan": "Malkavian",
+      "room": "quarters",
+      "status": "unavailable",
+      "spatial": false
+    }
+  ],
+  "background": {
+    "total": 30,
+    "ready": 11,
+    "loading": 0,
+    "failed": [
+      "residence:Toreador",
+      "residence:Ventrue",
+      "residence:Tremere",
+      "residence:Nosferatu",
+      "residence:Brujah",
+      "residence:Gangrel",
+      "residence:Malkavian",
+      "room:Toreador:study",
+      "room:Toreador:quarters"
+    ]
+  },
+  "avatar": "ready"
+}

@@ -1,0 +1,184 @@
+{
+  "study": {
+    "unitScale": 36,
+    "radius": 8,
+    "clearance": 11,
+    "actorScale": 0.83,
+    "bounds": {
+      "x": 17,
+      "y": 42,
+      "w": 446,
+      "h": 243
+    },
+    "spawn": {
+      "x": 240,
+      "y": 247
+    },
+    "door": {
+      "x": 240,
+      "y": 278,
+      "width": 36
+    },
+    "exitApproach": {
+      "x": 240,
+      "y": 267
+    },
+    "title": "Biblioteca ritual",
+    "obstacles": [
+      {
+        "id": "biblioteca-west",
+        "x": 34,
+        "y": 43,
+        "w": 30,
+        "h": 104
+      },
+      {
+        "id": "lectura-mesa",
+        "x": 94,
+        "y": 107,
+        "w": 86,
+        "h": 35
+      },
+      {
+        "id": "lectura-silla",
+        "x": 126,
+        "y": 83,
+        "w": 24,
+        "h": 24
+      },
+      {
+        "id": "plano-atril",
+        "x": 213,
+        "y": 49,
+        "w": 62,
+        "h": 33
+      },
+      {
+        "id": "armario-sellado",
+        "x": 348,
+        "y": 83,
+        "w": 83,
+        "h": 38
+      },
+      {
+        "id": "biblioteca-east",
+        "x": 412,
+        "y": 141,
+        "w": 29,
+        "h": 88
+      },
+      {
+        "id": "banco",
+        "x": 41,
+        "y": 212,
+        "w": 72,
+        "h": 22
+      }
+    ],
+    "anchors": {
+      "dossier": {
+        "x": 137,
+        "y": 155
+      },
+      "cabinet": {
+        "x": 390,
+        "y": 135
+      },
+      "map": {
+        "x": 244,
+        "y": 95
+      }
+    }
+  },
+  "quarters": {
+    "unitScale": 36,
+    "radius": 8,
+    "clearance": 11,
+    "actorScale": 0.83,
+    "bounds": {
+      "x": 17,
+      "y": 42,
+      "w": 446,
+      "h": 243
+    },
+    "spawn": {
+      "x": 240,
+      "y": 247
+    },
+    "door": {
+      "x": 240,
+      "y": 278,
+      "width": 36
+    },
+    "exitApproach": {
+      "x": 240,
+      "y": 267
+    },
+    "title": "Celda del aprendiz",
+    "obstacles": [
+      {
+        "id": "wall-west",
+        "x": 17,
+        "y": 42,
+        "w": 84,
+        "h": 243
+      },
+      {
+        "id": "wall-east",
+        "x": 379,
+        "y": 42,
+        "w": 84,
+        "h": 243
+      },
+      {
+        "id": "cama",
+        "x": 121,
+        "y": 58,
+        "w": 48,
+        "h": 72
+      },
+      {
+        "id": "baul",
+        "x": 118,
+        "y": 151,
+        "w": 48,
+        "h": 20
+      },
+      {
+        "id": "journal-desk",
+        "x": 298,
+        "y": 101,
+        "w": 66,
+        "h": 34
+      },
+      {
+        "id": "journal-chair",
+        "x": 319,
+        "y": 78,
+        "w": 22,
+        "h": 23
+      },
+      {
+        "id": "armoire",
+        "x": 334,
+        "y": 198,
+        "w": 30,
+        "h": 51
+      }
+    ],
+    "anchors": {
+      "trunk": {
+        "x": 142,
+        "y": 184
+      },
+      "journal": {
+        "x": 331,
+        "y": 148
+      },
+      "window": {
+        "x": 240,
+        "y": 75
+      }
+    }
+  }
+}
