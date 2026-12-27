@@ -7,7 +7,7 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
  const districtLight={
  passy:{pools:[[70,139,35],[399,137,31],[240,119,28]],rgb:"237,198,149",surface:"garden"},
  stjuly:{pools:[[169,99,32],[240,100,45],[398,104,32],[89,222,28],[257,222,34]],rgb:"220,106,174",surface:"neon"},
- elysee:{pools:[[103,134,34],[379,134,34],[240,120,38]],rgb:"237,207,156",surface:"court"},
+ elysee:{pools:[[80,106,28],[240,104,44],[376,186,36],[94,232,26],[391,232,28]],rgb:"237,207,156",surface:"court"},
  hemeroteca:{pools:[[155,138,34],[415,138,30],[250,220,30]],rgb:"222,172,121",surface:"stone"},
  bastilla:{pools:[[70,139,28],[410,185,33],[238,120,26]],rgb:"230,151,90",surface:"brick"},
  saintdenis:{pools:[[94,139,30],[380,184,31],[240,119,29]],rgb:"172,186,214",surface:"industry"},

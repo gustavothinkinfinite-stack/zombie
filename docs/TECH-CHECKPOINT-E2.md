@@ -1,0 +1,5 @@
+# E2 — Distrito del Elíseo
+
+Base integración C29A b6ad6b5bab4b31a17ac8f65fe0e52a2aa9fb3107; arte congelado 8dd59f66933025338826a2092d90c3be24a1a404. Avenida 10u/m, plaza ceremonial, puerta E1 alineada y dos vecinos (StJuly al oeste y Saint-Denis al sur), ocho roles. 272 rutas dirigidas, 116549 muestras de clearance8, 6903 peatones, 71600 huella coches 52×20. Una placa WebP nueva, reutiliza flota Passy, sin nuevos assets fuente ni mecánicas. E1 sigue requerido para ingresar y la autorización política no se concede al explorar.
+
+Node exacto con módulos reales, y Chromium nuevo prueba migración, cuatro cruces, ambos comercios/notas, atlas físico, entrada desde calle (elige solicitud de Etiqueta), Guardiana en horario y expediente C29A presencial, salida/retorno, fallback y testigo regional. Conserva los 3 caminos C29A independientes, EP47 audiencia existente, y StJuly/P1 legacy. 61 probes totales (22/19/20). Demo prueba seis flotas activas y el único distrito no medido (Saint-Denis) conserva cinco controles táctiles. No publicar desde candidato.
