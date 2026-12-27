@@ -31,6 +31,7 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
  const fixed=new Map(),circle=(c,x,y,r,rgb,strength)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"rgba("+rgb+","+strength+")");g.addColorStop(1,"rgba("+rgb+",0)");c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
  const locations=(g)=>{if(g.scene==="paris")return [[103,181,38],[238,181,42],[376,181,38]];if(g.scene==="district")return districtSpec(g)?.pools||[[186,132,32],[292,182,40]];
   if(g.scene==="house")return [[58,142,57],[364,138,50],[240,86,41]];
+  if(g.character?.clan==="Tremere"&&window.VTM_URBAN_LAYOUT?.rooms?.["Tremere:"+g.scene]){if(g.scene==="study")return [[137,120,37],[244,74,32],[390,100,35]];if(g.scene==="quarters")return [[240,63,50],[331,113,35],[240,278,23]];}
   if(g.scene==="study")return g.character?.clan==="Ventrue"&&window.VTM_URBAN_LAYOUT?.rooms?.["Ventrue:study"]?[[92,70,40],[388,70,40],[260,190,42],[240,65,55]]:[[132,113,55],[220,198,43],[344,120,45]];
   if(g.scene==="quarters")return [[240,79,65],[420,111,47]];
   if(g.scene==="sidevenue"&&g.sidevenue==="hemeroteca-libreria")return [[87,76,38],[391,76,38],[235,80,40],[155,155,32]];
