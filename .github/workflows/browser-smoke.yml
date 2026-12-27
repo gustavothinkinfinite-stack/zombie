@@ -81,6 +81,7 @@ jobs:
           node tools/browser-tremere-residence-probe.cjs
           node tools/browser-c34a-public-verdict-probe.cjs
           node tools/browser-nosferatu-residence-probe.cjs
+          node tools/browser-malkavian-residence-probe.cjs
           node tools/browser-noir-interiors.cjs
           node tools/browser-surveillance-probe.cjs
           node tools/browser-dialog-access-probe.cjs
@@ -165,6 +166,7 @@ jobs:
             browser-tremere-residence-probe.json
             browser-c34a-public-verdict-probe.json
             browser-nosferatu-residence-probe.json
+            browser-malkavian-residence-probe.json
             browser-noir-interiors.json
             browser-surveillance-probe.json
             browser-dialog-access-probe.json

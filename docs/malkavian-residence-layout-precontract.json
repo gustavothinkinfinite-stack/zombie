@@ -1,0 +1,184 @@
+{
+  "study": {
+    "unitScale": 36,
+    "radius": 8,
+    "clearance": 11,
+    "actorScale": 0.83,
+    "bounds": {
+      "x": 17,
+      "y": 42,
+      "w": 446,
+      "h": 243
+    },
+    "spawn": {
+      "x": 240,
+      "y": 247
+    },
+    "door": {
+      "x": 240,
+      "y": 278,
+      "width": 36
+    },
+    "exitApproach": {
+      "x": 240,
+      "y": 267
+    },
+    "title": "Gabinete de ecos",
+    "obstacles": [
+      {
+        "id": "bookshelf-west",
+        "x": 34,
+        "y": 48,
+        "w": 28,
+        "h": 100
+      },
+      {
+        "id": "map-stand",
+        "x": 203,
+        "y": 52,
+        "w": 74,
+        "h": 32
+      },
+      {
+        "id": "mirror-wardrobe",
+        "x": 400,
+        "y": 52,
+        "w": 35,
+        "h": 70
+      },
+      {
+        "id": "press-desk",
+        "x": 285,
+        "y": 131,
+        "w": 85,
+        "h": 35
+      },
+      {
+        "id": "press-chair",
+        "x": 324,
+        "y": 107,
+        "w": 23,
+        "h": 24
+      },
+      {
+        "id": "music-cabinet",
+        "x": 79,
+        "y": 176,
+        "w": 80,
+        "h": 35
+      },
+      {
+        "id": "settee",
+        "x": 395,
+        "y": 200,
+        "w": 42,
+        "h": 47
+      }
+    ],
+    "anchors": {
+      "dossier": {
+        "x": 327,
+        "y": 180
+      },
+      "cabinet": {
+        "x": 119,
+        "y": 225
+      },
+      "map": {
+        "x": 240,
+        "y": 99
+      }
+    }
+  },
+  "quarters": {
+    "unitScale": 36,
+    "radius": 8,
+    "clearance": 11,
+    "actorScale": 0.83,
+    "bounds": {
+      "x": 17,
+      "y": 42,
+      "w": 446,
+      "h": 243
+    },
+    "spawn": {
+      "x": 240,
+      "y": 247
+    },
+    "door": {
+      "x": 240,
+      "y": 278,
+      "width": 36
+    },
+    "exitApproach": {
+      "x": 240,
+      "y": 267
+    },
+    "title": "Dormitorio de espejos",
+    "obstacles": [
+      {
+        "id": "wall-west",
+        "x": 17,
+        "y": 42,
+        "w": 66,
+        "h": 243
+      },
+      {
+        "id": "wall-east",
+        "x": 397,
+        "y": 42,
+        "w": 66,
+        "h": 243
+      },
+      {
+        "id": "bed",
+        "x": 211,
+        "y": 58,
+        "w": 58,
+        "h": 72
+      },
+      {
+        "id": "trunk",
+        "x": 290,
+        "y": 143,
+        "w": 48,
+        "h": 21
+      },
+      {
+        "id": "journal-desk",
+        "x": 116,
+        "y": 119,
+        "w": 68,
+        "h": 34
+      },
+      {
+        "id": "journal-chair",
+        "x": 137,
+        "y": 94,
+        "w": 23,
+        "h": 25
+      },
+      {
+        "id": "mirror-vanity",
+        "x": 342,
+        "y": 211,
+        "w": 32,
+        "h": 48
+      }
+    ],
+    "anchors": {
+      "trunk": {
+        "x": 278,
+        "y": 170
+      },
+      "journal": {
+        "x": 150,
+        "y": 166
+      },
+      "window": {
+        "x": 350,
+        "y": 75
+      }
+    }
+  }
+}

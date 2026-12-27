@@ -1,0 +1,24 @@
+{
+  "vtm-urban-layout.js": [
+    [
+      "const rooms=freeze({",
+      "const rooms=freeze({\"Malkavian:study\":{\n  \"unitScale\": 36,\n  \"radius\": 8,\n  \"clearance\": 11,\n  \"actorScale\": 0.83,\n  \"bounds\": {\n    \"x\": 17,\n    \"y\": 42,\n    \"w\": 446,\n    \"h\": 243\n  },\n  \"spawn\": {\n    \"x\": 240,\n    \"y\": 247\n  },\n  \"door\": {\n    \"x\": 240,\n    \"y\": 278,\n    \"width\": 36\n  },\n  \"exitApproach\": {\n    \"x\": 240,\n    \"y\": 267\n  },\n  \"title\": \"Gabinete de ecos\",\n  \"obstacles\": [\n    {\n      \"id\": \"bookshelf-west\",\n      \"x\": 34,\n      \"y\": 48,\n      \"w\": 28,\n      \"h\": 100\n    },\n    {\n      \"id\": \"map-stand\",\n      \"x\": 203,\n      \"y\": 52,\n      \"w\": 74,\n      \"h\": 32\n    },\n    {\n      \"id\": \"mirror-wardrobe\",\n      \"x\": 400,\n      \"y\": 52,\n      \"w\": 35,\n      \"h\": 70\n    },\n    {\n      \"id\": \"press-desk\",\n      \"x\": 285,\n      \"y\": 131,\n      \"w\": 85,\n      \"h\": 35\n    },\n    {\n      \"id\": \"press-chair\",\n      \"x\": 324,\n      \"y\": 107,\n      \"w\": 23,\n      \"h\": 24\n    },\n    {\n      \"id\": \"music-cabinet\",\n      \"x\": 79,\n      \"y\": 176,\n      \"w\": 80,\n      \"h\": 35\n    },\n    {\n      \"id\": \"settee\",\n      \"x\": 395,\n      \"y\": 200,\n      \"w\": 42,\n      \"h\": 47\n    }\n  ],\n  \"anchors\": {\n    \"dossier\": {\n      \"x\": 327,\n      \"y\": 180\n    },\n    \"cabinet\": {\n      \"x\": 119,\n      \"y\": 225\n    },\n    \"map\": {\n      \"x\": 240,\n      \"y\": 99\n    }\n  }\n},\"Malkavian:quarters\":{\n  \"unitScale\": 36,\n  \"radius\": 8,\n  \"clearance\": 11,\n  \"actorScale\": 0.83,\n  \"bounds\": {\n    \"x\": 17,\n    \"y\": 42,\n    \"w\": 446,\n    \"h\": 243\n  },\n  \"spawn\": {\n    \"x\": 240,\n    \"y\": 247\n  },\n  \"door\": {\n    \"x\": 240,\n    \"y\": 278,\n    \"width\": 36\n  },\n  \"exitApproach\": {\n    \"x\": 240,\n    \"y\": 267\n  },\n  \"title\": \"Dormitorio de espejos\",\n  \"obstacles\": [\n    {\n      \"id\": \"wall-west\",\n      \"x\": 17,\n      \"y\": 42,\n      \"w\": 66,\n      \"h\": 243\n    },\n    {\n      \"id\": \"wall-east\",\n      \"x\": 397,\n      \"y\": 42,\n      \"w\": 66,\n      \"h\": 243\n    },\n    {\n      \"id\": \"bed\",\n      \"x\": 211,\n      \"y\": 58,\n      \"w\": 58,\n      \"h\": 72\n    },\n    {\n      \"id\": \"trunk\",\n      \"x\": 290,\n      \"y\": 143,\n      \"w\": 48,\n      \"h\": 21\n    },\n    {\n      \"id\": \"journal-desk\",\n      \"x\": 116,\n      \"y\": 119,\n      \"w\": 68,\n      \"h\": 34\n    },\n    {\n      \"id\": \"journal-chair\",\n      \"x\": 137,\n      \"y\": 94,\n      \"w\": 23,\n      \"h\": 25\n    },\n    {\n      \"id\": \"mirror-vanity\",\n      \"x\": 342,\n      \"y\": 211,\n      \"w\": 32,\n      \"h\": 48\n    }\n  ],\n  \"anchors\": {\n    \"trunk\": {\n      \"x\": 278,\n      \"y\": 170\n    },\n    \"journal\": {\n      \"x\": 150,\n      \"y\": 166\n    },\n    \"window\": {\n      \"x\": 350,\n      \"y\": 75\n    }\n  }\n},"
+    ],
+    [
+      "if(!l)return false;if(key===\"venue:bastilla\")",
+      "if(!l)return false;if(key===\"Malkavian:study\"||key===\"Malkavian:quarters\"){rect(c,0,0,480,300,\"#28232d\");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(\":study\")?\"#665047\":\"#594a47\");for(let y=42;y<285;y+=18){c.strokeStyle=\"#2e263070\";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith(\"wall-\")?\"#28232d\":o.id===\"bed\"||o.id===\"settee\"?\"#806775\":\"#514037\");if(!o.id.startsWith(\"wall-\")){c.strokeStyle=\"#b1a08f\";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}if(key.endsWith(\":quarters\")){rect(c,331,12,38,28,\"#273b58\");rect(c,348,13,3,26,\"#77665a\");rect(c,332,25,36,2,\"#77665a\");}rect(c,240-l.door.width/2,285,l.door.width,13,\"#928a77\");return true;}if(key===\"venue:bastilla\")"
+    ]
+  ],
+  "vtm-noir-interiors.js": [
+    [
+      " const entries=new Map();",
+      " for(const room of [\"study\",\"quarters\"])if(window.VTM_URBAN_LAYOUT?.rooms?.[\"Malkavian:\"+room])maps[\"Malkavian:\"+room]={file:\"malkavian-\"+room+\"-pilot\",direct:true};\n const entries=new Map();"
+    ]
+  ],
+  "vtm-noir-atmosphere.js": [
+    [
+      "  if(g.scene===\"study\")return",
+      "  if(g.character?.clan===\"Malkavian\"&&window.VTM_URBAN_LAYOUT?.rooms?.[\"Malkavian:\"+g.scene]){if(g.scene===\"study\")return [[327,152,43],[119,194,33],[240,72,40],[82,48,52]];if(g.scene===\"quarters\")return [[150,139,43],[350,66,68],[240,278,23]];}\n  if(g.scene===\"study\")return"
+    ]
+  ]
+}
