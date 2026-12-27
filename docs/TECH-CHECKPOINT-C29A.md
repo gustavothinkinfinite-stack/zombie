@@ -1,0 +1,5 @@
+# C29A — EP47 protección presencial
+
+Base S2 7bc91f5431bec5b6209fce69b32af963f3b78a77; RPG snapshot 30ffa8fd0fd5326672a8554e19333449c5d75428. Tres módulos de historia, sin arte ni HCASE.
+
+Dossier visible y de sólo lectura. Las tres garantías existentes pasan a consulta física con oposición, horario completo, 20 minutos y un intento compartido nocturno. Ingrid requiere referencia/confianza; Lucien vínculo o informe previo; Guardiana permiso real, sin mentor. No nuevo acceso, prueba, veredicto, identidad ni PX y respetar garantías históricas sin re-aplicar efectos. Node escenarios reales/legacy y Chromium tres rutas (aliada, institucional y fracaso Lucien→descanso→institucional), modo de lectura remoto, ancla, persistencia y valores previos exactos. Fixtures descartables preparadas mediante ELI y mentor reales. 60 probes (21/19/20), cumplimiento fail-closed y ZIP probado.

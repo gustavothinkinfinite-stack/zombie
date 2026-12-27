@@ -4,7 +4,7 @@ window.VTM_PARKER_POLITICS=(()=>{
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const choices={
   shelter:{label:"Protección discreta de testigos",description:"Reduce la vulnerabilidad de las declaraciones y facilita el contacto Nosferatu.",relations:{nosferatu:2,camarilla:1},risk:-12},
-  sheriff:{label:"Custodia bajo autoridad del Sheriff",description:"Asegura testigos ante la corte, pero Lucien cuestiona la independencia.",relations:{camarilla:3,brujah:-1},risk:-8},
+  sheriff:{label:"Custodia bajo autoridad del Sheriff",description:"Solicitá resguardo institucional para las declaraciones, sin sentencia. Lucien puede cuestionar la independencia.",relations:{camarilla:3,brujah:-1},risk:-8},
   lucien:{label:"Garantía negociada con Lucien",description:"La protección Brujah reduce las represalias indiscriminadas, pero Wyndham exige explicaciones.",relations:{brujah:3,camarilla:-1},risk:-6}
  };
  const consequences={
@@ -43,6 +43,47 @@ window.VTM_PARKER_POLITICS=(()=>{
   for(const [f,n] of Object.entries(v.relations))if(Number.isFinite(g.factions[f]))g.factions[f]=clamp(g.factions[f]+n,-100,100);
   if(Number.isFinite(g.exposure))g.exposure=clamp(g.exposure+v.risk,0,100);
   log(g,v.label+".");return true;
+ }
+ // La elección nueva se solicita a un contacto real. El expediente sólo
+ // muestra las alternativas; no concede por sí solo protección ni favores.
+ const protectionRoutes=Object.freeze({
+  shelter:Object.freeze({id:"shelter",place:"tuneles",npc:"ingrid",reference:"tunnelContact",attr:"Carisma",skill:"Empatía",difficulty:7,minutes:20}),
+  sheriff:Object.freeze({id:"sheriff",place:"elysee",npc:"guardiana",attr:"Carisma",skill:"Etiqueta",difficulty:7,minutes:20}),
+  lucien:Object.freeze({id:"lucien",place:"bastilla",npc:"lucien",reference:"brujahContact",attr:"Carisma",skill:"Empatía",difficulty:7,minutes:20})
+ });
+ function protectionReason(g,id){
+  const route=protectionRoutes[id],s=init(g),ev=g?.elizabeth?.evidence;
+  if(!route||!s||!["active","reported"].includes(g?.elizabeth?.status))return "Primero abrí el expediente Parker.";
+  if(s.protection)return "Ya quedó registrada una protección.";
+  if(!Array.isArray(ev)||ev.length<2||!ev.some(k=>["john","mathieu","elodie","police"].includes(k)))return "Reuní referencias del expediente y al menos una fuente testimonial antes de solicitar garantías.";
+  if(g.mechanics?.health===0||g.combat?.active||window.VTM_STORY?.initialDisciplinesPending?.(g))return "Recuperate o completá tus acciones pendientes.";
+  if(!Number.isInteger(g.clock?.night)||!Number.isFinite(g.clock?.minutes))return "No se conoce el horario actual.";
+  if(s.protectionAttemptNight===g.clock.night)return "Ya solicitaste garantías esta noche; podés intentar otra vía mañana.";
+  const N=window.VTM_NPCS,A=window.VTM_ARCS,npc=N?.byLocation?.[route.place];
+  if(g.scene!=="venue"||g.venue!==route.place||npc?.id!==route.npc||N.nearby?.(g)?.role!=="npc")return "Acercate a "+(npc?.name||"la persona indicada")+" en el recinto de "+route.place+".";
+  if(!A?.presence?.(route.npc,g.clock)||!A.presence(route.npc,{minutes:(g.clock.minutes+route.minutes)%1440}))return "La persona no dispone de veinte minutos en este horario.";
+  if(id==="sheriff")return g.access?.elysee?null:"Necesitás autorización para entrar al Elíseo.";
+  const trust=window.VTM_POLITICS?.trust?.(g,route.npc);
+  if(!g.knownNpcs?.includes(route.npc)||!Number.isFinite(trust)||trust<0)return "Necesitás conocer a este contacto y que esté dispuesto a conversar.";
+  if(trust>=1||g.access?.[route.reference]||id==="lucien"&&g.elizabeth?.outcome==="lucien")return null;
+  return "Necesitás un vínculo de confianza, una referencia previa o el informe entregado a este contacto.";
+ }
+ function protectionOptions(g){
+  if(!g||!["active","reported"].includes(g.elizabeth?.status)||init(g).protection)return [];
+  return Object.values(protectionRoutes).map(r=>({...r,label:choices[r.id].label,description:choices[r.id].description,relations:choices[r.id].relations,risk:choices[r.id].risk,reason:protectionReason(g,r.id)}));
+ }
+ function attemptProtection(g,id,roll){
+  if(protectionReason(g,id)||typeof roll?.success!=="boolean")return null;
+  const s=init(g),r=protectionRoutes[id];s.protectionAttemptNight=g.clock.night;
+  if(!roll.success){
+   const message="No se acordaron garantías verificables en esta conversación. No hay nueva protección, favor ni cambio político. Podés intentarlo otra noche.";
+   log(g,message);return {success:false,id,minutes:r.minutes,message};
+  }
+  if(!protect(g,id))return null;
+  const message=id==="shelter"?"Ingrid acepta coordinar garantías limitadas para quienes ya declararon. No entrega domicilios, nombres ni otra prueba.":
+   id==="lucien"?"Lucien acepta respaldar garantías limitadas para las declaraciones del expediente. No afirma que ningún grupo sea culpable.":
+   "La Guardiana registra la solicitud de resguardo bajo la autoridad del Sheriff. No dicta sentencia ni levanta sanciones.";
+  return {success:true,id,minutes:r.minutes,message:message+" La protección queda elegida; las pruebas existentes y las causas de Corte se conservan."};
  }
  function verdict(g,links){
   const s=init(g);if(s.processed||g?.elizabeth?.status!=="reported"||links<2)return null;
@@ -169,5 +210,5 @@ window.VTM_PARKER_POLITICS=(()=>{
   log(g,message);return {success,message,minutes:o.minutes,state:closureStatus(g)?.stage};
  }
  function summary(g){const s=init(g);return {protection:s.protection,verdict:s.verdict,pressure:s.pressure,paths:next(g),closure:closureStatus(g),history:s.history};}
- return Object.freeze({init,protect,verdict,summary,choices,next,routes,followupReason,followup,prologueBonus,closureStatus,closureOptions,resolveClosure});
+ return Object.freeze({init,protect,protectionRoutes,protectionReason,protectionOptions,attemptProtection,verdict,summary,choices,next,routes,followupReason,followup,prologueBonus,closureStatus,closureOptions,resolveClosure});
 })();
