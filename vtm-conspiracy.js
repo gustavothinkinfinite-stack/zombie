@@ -427,6 +427,20 @@ window.VTM_CONSPIRACY=(()=>{
   s.revealed=true;record(g,"Se contrastó el expediente conservado de los tres actos. La revelación queda documentada sin repetir recompensas.");
   bridge?.save?.();bridge?.refresh?.();bridge?.ask?.("Revelación corroborada",SECRETS.identity,[{label:"Preparar la decisión final",action:menu}],"CAMPAÑA · REVISIÓN DE PRUEBAS");return {revealed:true};
  }
+ // A public petition is subject to an adjudicated restriction and a real meeting.
+ // Open inquiries/rumors and the exposure meter alone are not a sentence.
+ function publicAudienceReason(g){
+  const n=g.clock?.night,until=Number(g.court?.sanctions?.restrictedUntil)||0;
+  if(g.embraced&&g.court?.recognized===true&&until>0&&until>=n)
+   return "Hay una censura de la corte vigente hasta la noche "+until+". Podés solicitar su reconsideración en Corte del príncipe o volver una vez vencida; los demás desenlaces siguen disponibles.";
+  if(window.VTM_NPCS?.nearby?.(g)?.role!=="npc"||window.VTM_NPCS?.byLocation?.elysee?.id!=="guardiana")
+   return "Acercate a la Guardiana en el Elíseo para presentar públicamente el expediente.";
+  const h=window.VTM_ARCS?.schedules?.guardiana,m=g.clock?.minutes;
+  if(!h||!Number.isInteger(m)||m<0||m>=1440)return "No se conoce el horario de una presentación completa.";
+  const start=h.start*60,end=h.end*60,closing=end<=start&&m>=start?end+1440:end;
+  if(closing-m<24)return "No quedan 24 minutos de atención para la presentación pública. Volvé en el horario de la Guardiana.";
+  return null;
+ }
  function finaleAvailable(g,choice){
   if(incapacitated(g))return incapacityText;
   const s=init(g),ending=ENDINGS[choice];
@@ -435,12 +449,14 @@ window.VTM_CONSPIRACY=(()=>{
   if(!(g.scene==="venue"&&g.venue==="elysee"&&g.access?.elysee)||g.combat?.active)return "La decisión final exige llegar al Elíseo y acceder a la corte, fuera de combate.";
   if(!(window.VTM_ARCS?.presence?.("guardiana",g.clock)??true))return "La Guardiana no atiende en este horario.";
   if(count(g,3)<3||count(g,2)<3||count(g,1)<3)return "Faltan pruebas independientes para sostener la revelación.";
-  if(choice==="council"&&(secured(g)<2||s.pressure>=75))return "Para exponer el caso ante el Príncipe necesitás dos testigos protegidos y una exposición controlada.";
+  if(choice==="council"&&(secured(g)<2||s.pressure>=75))return "Para exponer el caso ante el Príncipe necesitás dos testigos protegidos y una presión del expediente controlada.";
+  if(choice==="council"){const reason=publicAudienceReason(g);if(reason)return reason;}
   if(choice==="shadows"&&(!s.support.nosferatu||secured(g)<1))return "Para operar con Erebos necesitás una fuente Nosferatu respaldada y un testigo protegido.";
   if(choice==="rupture"&&!s.support.brujah)return "Para negociar con los rebeldes necesitás haber respaldado a un testigo Brujah.";
   return null;
  }
  function conclude(g,choice){
+  if(bridge?.getGame&&bridge.getGame()!==g)return {error:"La partida activa cambió."};
   const problem=finaleAvailable(g,choice);if(problem)return {error:problem};
   const s=init(g),ending=ENDINGS[choice];
   const key=g.clock.night+":final:"+choice;
@@ -560,8 +576,8 @@ window.VTM_CONSPIRACY=(()=>{
    }
    for(const [id,ending]of Object.entries(ENDINGS)){
     const reason=finaleAvailable(g,id);
-    opts.push({label:ending.name+(reason?" · "+reason:""),disabled:!!reason,
-      action:()=>conclude(g,id)});
+    opts.push({label:ending.name+(id==="council"?" · 24 min (fallo: 18 min)":"")+(reason?" · "+reason:""),disabled:!!reason,
+      action:()=>{if(bridge?.getGame?.()===g)return conclude(g,id);}});
    }
   }
   if(!s.ending){

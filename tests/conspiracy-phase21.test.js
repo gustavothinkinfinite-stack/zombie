@@ -9,7 +9,7 @@ window.VTM_COURT={addCase:(g,tradition,source,evidence,description)=>{
  cases.push({tradition,source,evidence,description});
  g.court=g.court||{cases:[]};g.court.cases.push({tradition,source});
 }};
-vm.runInNewContext(fs.readFileSync(path.join(root,"vtm-conspiracy.js"),"utf8"),{window});
+for(const f of ["vtm-urban-layout.js","vtm-npcs.js","vtm-arcs.js","vtm-conspiracy.js"])vm.runInNewContext(fs.readFileSync(path.join(root,f),"utf8"),{window});
 const C=window.VTM_CONSPIRACY;
 const fresh=()=>({character:{name:"Jugador",clan:"Toreador"},clock:{night:3,minutes:1200},
  scene:"venue",venue:"elysee",access:{elysee:true},principado:{dossier:true},
@@ -39,7 +39,7 @@ function complete(g,{protect=false}={}){
   const advance=C.closeAct(g);assert.equal(advance.advanced,true);
   assert.equal(advance.chapter,act+1);
  }
- g.scene="venue";g.venue="elysee";
+ g.scene="venue";g.venue="elysee";g.clock.minutes=1320;Object.assign(g,window.VTM_URBAN_LAYOUT.rooms["venue:elysee"].anchors.npc);assert.equal(window.VTM_NPCS.nearby(g)?.role,"npc");
 }
 run("No empieza la campaña antes de presentar el dossier del prólogo",()=>{
  const g=fresh(),b=bind(g);g.principado.dossier=false;

@@ -74,6 +74,7 @@ jobs:
             browser-c32a-local-pressure-probe.json
             browser-c33a-campaign-guide-probe.json
             browser-tremere-residence-probe.json
+            browser-c34a-public-verdict-probe.json
             browser-noir-interiors.json
             browser-surveillance-probe.json
             browser-dialog-access-probe.json
