@@ -76,6 +76,7 @@ jobs:
             browser-tremere-residence-probe.json
             browser-c34a-public-verdict-probe.json
             browser-nosferatu-residence-probe.json
+            browser-malkavian-residence-probe.json
             browser-noir-interiors.json
             browser-surveillance-probe.json
             browser-dialog-access-probe.json
