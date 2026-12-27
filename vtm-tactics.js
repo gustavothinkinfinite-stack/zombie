@@ -420,7 +420,7 @@ window.VTM_TACTICS=(()=>{
    return refuge||work?null:"Regresá al refugio o acercate a una zona de trabajo para concentrar la Vitae.";
   }
   if(effect==="intel")return "Necesitás una fuente contextual: usá Disciplinas aplicadas a lugares o la acción de investigación pertinente. Este catálogo no crea pistas por sí solo.";
-  if(name==="Ofuscación"&&[0,2,4].includes(index))return index===4?"Necesitás una reunión con acompañantes que hayan aceptado tu amparo; usá la escena de protección cuando esté disponible.":index===2?"La apariencia necesita una escena y un interlocutor apropiados; no se altera la impresión de nadie automáticamente.":"Usá la acción de exploración para preparar un velo local.";
+  if(name==="Ofuscación"&&[0,2,4].includes(index))return index===4?"Necesitás una reunión con acompañantes que hayan aceptado tu amparo; usá la escena de protección cuando esté disponible.":index===2?"Máscara de las Mil Caras: en un comercio y ante su encargado, elegí la consulta social si aún está pendiente. 1 Vitae y 9 min, misma referencia y consecuencias; no sustituye identidades.":"Usá la acción de exploración para preparar un velo local.";
   if(name==="Dominación"&&index===2)return "Necesitás un testigo concreto y una escena de memoria; no se genera cobertura sin ese contexto.";
   if(name==="Protean"&&index===4)return mistReason(g)||"Elegí Retirarte en forma de niebla como acción del turno; no es una activación previa.";
   if(name==="Protean"&&index===2)return "Requiere un terreno y reposo apropiados; todavía no hay transición de Fusión en esta escena.";

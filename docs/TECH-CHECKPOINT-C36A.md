@@ -1,0 +1,3 @@
+# C36A Máscara de las Mil Caras
+
+Base R3 adb5abb6dee41d2cbd17e98356e9137086ea2b46, RPG 0592cc941ace109e4e2032b227b73cf20f88fe1c. Tres módulos por hunks exactos, conservar guía/arte/audio. Consulta social real Ofuscación III, coste1V/9min, sólo neutraliza penalidad apariencia Nosferatu −2; no identidad, no prueba ni XP nuevo, fallo/consulta ordinaria y memoria excluyente. Node completo extrae funciones reales y mide once rechazos/stale, hambre/Frenesí; browser prueba éxito, fallo, consulta normal, horario cierre, rank2, memoria lista, reload/no doble. 163 Node/73 probes; no publicación desde candidato.

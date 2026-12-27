@@ -1012,7 +1012,7 @@
    askMenu("Lo que sabés hacer","Las decisiones se resuelven mediante Atributos + Habilidades. Los Trasfondos influyen de forma directa y las Disciplinas pueden gastar Sangre tras el Abrazo. Las ventajas obtenidas no se acumulan indefinidamente.\n\n"+(ST.noviceGuidance?.(game)||"")+"\n\n"+M.summary(game),choices,"ACCIONES DEL PERSONAJE");
  }
 
- function diceProfile(subject,attribute,skill,extraDice=0){
+ function diceProfile(subject,attribute,skill,extraDice=0,context={}){
   const c=subject.character;
   const buffs={"Callejeo":"tunnelContact","Pelea":"brujahContact","Política":"sheriffWarning","Ocultismo":"tremereReference","Empatía":"pressContact","Investigación":"policeReference","Etiqueta":"courtProtocol"};
   const patron={"Etiqueta":"camarilla","Política":"camarilla","Pelea":"brujah","Callejeo":"nosferatu","Ocultismo":"tremere"}[skill];
@@ -1021,16 +1021,19 @@
   const bonus=(subject.access?.[buffs[skill]]?1:0)+politicalDie;
   const traits=M.modifiers(subject,attribute,skill);
   const clan=VITAE?.weakness(subject,attribute,skill)||{bonus:0,description:""};
-  const count=Math.max(1,(c.attr[attribute]||1)+(c.skills[skill]||0)+bonus+traits.bonus+clan.bonus)+extraDice;
-  return {count,modifiers:[traits.description,clan.description,extraDice?"Voluntad +"+extraDice:""].filter(Boolean).join("; ")};
+  // The existing Nosferatu appearance penalty is exactly -2 on this social skill.
+  // Mask only offsets that component for this explicit inquiry, never fear, frenzy or other penalties.
+  const disguise=context.maskAppearance===true&&subject.embraced&&c.clan==="Nosferatu"&&attribute==="Carisma"&&skill==="Etiqueta"&&typeof VITAE?.weakness==="function"?2:0;
+  const count=Math.max(1,(c.attr[attribute]||1)+(c.skills[skill]||0)+bonus+traits.bonus+clan.bonus+disguise)+extraDice;
+  return {count,modifiers:[traits.description,clan.description,disguise?"Máscara: apariencia neutralizada +2":"",extraDice?"Voluntad +"+extraDice:""].filter(Boolean).join("; ")};
  }
  function decisionForecast(subject,attribute,skill,difficulty,bonus=0){
   const profile=diceProfile(JSON.parse(JSON.stringify(subject)),attribute,skill,bonus);
   const p=M.huntForecast(profile.count,difficulty,3);
   return {dice:profile.count,chance:Math.round(p.success*100)};
  }
- function dicePool(attribute,skill,difficulty,extraDice=0){
-  const {count,modifiers}=diceProfile(game,attribute,skill,extraDice);
+ function dicePool(attribute,skill,difficulty,extraDice=0,context={}){
+  const {count,modifiers}=diceProfile(game,attribute,skill,extraDice,context);
   const dice=Array.from({length:count},()=>Math.floor(Math.random()*10)+1);
   const hits=dice.filter(d=>d>=difficulty).length,ones=dice.filter(d=>d===1).length;
   const net=Math.max(0,hits-ones),botch=hits===0&&ones>0;
@@ -1129,12 +1132,13 @@
    if(!game.localPlaces[shop.id])game.localPlaces[shop.id]={entered:true,decision:null,inspected:false,met:false};
    return game.localPlaces[shop.id];
  }
- function localAction(shop,choice){
+ function localAction(shop,choice,mask=null){
+   if(mask&&(choice!=="inquire"||!WORLD?.consumeMask?.(game,shop.id,mask)))return;
    const st=shopStatus(shop);
    if(st.decision)return;
    // El modificador de memoria se consulta sin gastar en preview; sólo se
    // consume al ejecutar esta consulta nueva, antes de la tirada ordinaria.
-   const memory=choice==="inquire"&&!!WORLD?.memoryReady?.(game,shop.id);
+   const memory=choice==="inquire"&&!mask&&!!WORLD?.memoryReady?.(game,shop.id);
    const inquiryDifficulty=choice==="inquire"?(H?.inquiryDifficulty(game,shop,{memory})||7):null;
    if(memory)WORLD.consumeMemory(game,shop.id);
    st.decision=choice;
@@ -1147,18 +1151,19 @@
       [{label:"Continuar",action:()=>{}}],"CONSECUENCIAS DEL BARRIO");
    }else if(choice==="inquire"){
      const difficulty=inquiryDifficulty;
-     const roll=dicePool("Percepción","Investigación",difficulty);
+     const roll=mask?dicePool("Carisma","Etiqueta",difficulty,0,{maskAppearance:true}):dicePool("Percepción","Investigación",difficulty);
      const success=!!roll.success;
+     if(mask){st.inquiryMethod="mask";log("Ofuscación III: una apariencia neutral acompañó la consulta; no cambió tu identidad. Vitae −1.");}
      H?.remember(game,shop,choice,success);
      if(success){
        if(!game.localClues.includes(shop.id))game.localClues.push(shop.id);
        log("Nueva observación local: "+shop.clue);
-       askMenu("Un detalle revelador",shop.clue+"\n\nTirada de Percepción + Investigación: "+roll.dice.join(", ")+".",
+       askMenu("Un detalle revelador",shop.clue+"\n\nTirada de "+(mask?"Carisma + Etiqueta · 1 Vitae":"Percepción + Investigación")+": "+roll.dice.join(", ")+(roll.modifiers?" · "+roll.modifiers:"")+".",
         [{label:"Guardar la información",action:()=>{}}],"INVESTIGACIÓN SECUNDARIA");
      }else{
        log("No lograste obtener información de "+shop.name+".");
        exposure(4,"Una pregunta incómoda levantó sospechas en "+shop.name+".");
-       askMenu("Preguntas sin respuesta",shop.keeper+" nota tu interés y cambia de tema. No obtuviste una pista verificable.\n\nTirada: "+roll.dice.join(", ")+".",
+       askMenu("Preguntas sin respuesta",shop.keeper+" nota tu interés y cambia de tema. No obtuviste una pista verificable.\n\nTirada: "+roll.dice.join(", ")+(mask?" · Máscara: 1 Vitae gastada.":"")+".",
         [{label:"Retirarte con discreción",action:()=>{}}],"INVESTIGACIÓN SECUNDARIA");
      }
    }else{
@@ -1302,12 +1307,14 @@
      }
      const localContext=H?.districtContext(game,shop).label||"";
      const inquiryOwner=game,inquiryNight=game.clock.night;
+     const mask=game.embraced&&(game.character?.disciplines?.Ofuscación||0)>=3?WORLD?.maskPlan?.(game,shop.id):null;
      const difficulty=H?.inquiryDifficulty(game,shop,{memory:true})||7;
      askMenu(shop.keeper,shop.description+"\n\n"+(CITY?CITY.shopReport(game,shop)+"\n\n":"")+shop.keeper+" atiende tras el mostrador. Podés ofrecer ayuda, investigar discretamente o intentar obtener respuestas bajo presión."+
        (localContext?"\n\n"+localContext:"")+
        (game.contactIntroductions?.[shop.id]?"\n\nTraés una presentación personal.":(game.contactLeads||[]).some(item=>item.endsWith("->"+shop.id))?"\n\nConocés una referencia comercial.":""),
        [{label:"Ofrecer ayuda y ganar confianza",action:()=>localAction(shop,"help")},
         {label:"Preguntar con discreción (Percepción + Investigación · dificultad "+difficulty+")",action:()=>{if(game===inquiryOwner&&game.clock.night===inquiryNight&&game.scene==="sidevenue"&&game.sidevenue===shop.id&&K.nearest(game)?.type==="clerk"&&!game.combat?.active&&game.mechanics?.health!==0)localAction(shop,"inquire");}},
+        ...(mask?[{label:"Máscara de las Mil Caras · consulta social · Carisma + Etiqueta (dif. "+(H?.inquiryDifficulty(game,shop)||7)+") · 1 Vitae · 9 min · fallo exposición +4"+(mask.reason?" · "+mask.reason:""),disabled:!!mask.reason,action:()=>{if(game===inquiryOwner&&game.clock.night===inquiryNight&&game.clock.minutes===mask.minute&&!WORLD.maskPlan(game,shop.id).reason)localAction(shop,"inquire",mask);}}]:[]),
         {label:"Presionar al encargado (riesgo para la Mascarada)",action:()=>localAction(shop,"pressure")},
         {label:"Comprar o vender artículos",action:()=>ECONUI.market(shop)},
         ...(game.embraced?[{label:"Utilizar una Disciplina sobre este lugar",action:WORLDUI.menu}]:[]),
