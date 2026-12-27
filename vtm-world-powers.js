@@ -6,8 +6,7 @@ window.VTM_WORLD_POWERS=(()=>{
   K=window.VTM_SHOPS,D=window.VTM_DATA;
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  const RULES={
-  Animalismo:{rank:1,label:"Escuchar los animales del entorno",attr:"Carisma",skill:"Trato con Animales",difficulty:6,
-   cost:1,mode:"intel",text:"Un animal habituado a este barrio señala movimientos recientes de personas."},
+  Animalismo:{rank:1,label:"Animalismo I · consulta a fauna concreta",mode:"contextual"},
   Auspex:{rank:1,label:"Agudizar los sentidos e investigar el lugar",attr:"Percepción",skill:"Alerta",difficulty:6,
    cost:1,mode:"intel",text:"Tu percepción distingue detalles y rastros que los presentes no advierten."},
   Celeridad:{rank:1,label:"Activar desplazamiento sobrenatural esta noche",attr:"Destreza",skill:"Atletismo",difficulty:6,
@@ -115,6 +114,15 @@ window.VTM_WORLD_POWERS=(()=>{
   return clamp(fascination+coercion+unease,-1,2);
  }
  function key(g,ctx,name){return g.clock.night+"|"+ctx.id+"|"+name;}
+ // The rank I world entry is guidance, not another roll or clue reward.
+ // All actual consultation outcomes live in the existing Túneles scene.
+ function animalConsultationGuide(g){
+  const F=window.VTM_FAUNA;
+  if(F?.context?.(g)&&window.VTM_STORY?.faunaView?.(g)?.state==="rest")return "Interactuá con la nota del desagüe y elegí Consultar a las ratas; se usa la misma situación de los Túneles.";
+  if(g?.scene==="district"&&g.district==="tuneles"&&window.VTM_FAUNA_CAPABILITIES?.tunelesDrain===true)return "Acercate al desagüe de los Túneles. Si hay ratas a la vista, interactuá con la nota; también podés resolver la situación desde el recinto.";
+  if(g?.scene==="venue"&&g.venue==="tuneles")return "Desde Trabajo de campo, elegí Resolver una situación del lugar según mi ficha y la consulta de Animalismo.";
+  return "La consulta requiere fauna concreta. Visitá los Túneles: desagüe o situación del recinto. No se obtiene una referencia desde cualquier lugar.";
+ }
  function available(g,name){
   const rule=RULES[name],ctx=context(g);
   if(!ctx||!rule)return "Sólo disponible al explorar lugares reales";
@@ -123,6 +131,7 @@ window.VTM_WORLD_POWERS=(()=>{
   if((g.character.disciplines?.[rule.discipline||name]||0)<rule.rank)return "Disciplina no adquirida";
   if(g.combat?.active)return "No disponible durante el combate";
   if(rule.mode==="passive")return "Ya está activa de forma permanente";
+  if(rule.mode==="contextual")return animalConsultationGuide(g);
   if(rule.mode==="memory"){const reason=memoryReason(g,ctx);if(reason)return reason;}
   const role=ctx.kind==="shop"?K?.nearest?.(g)?.type:ctx.kind==="venue"?window.VTM_NPCS?.nearby?.(g)?.role:null;
   if(rule.resist&&ctx.kind!=="shop")return "Requiere un interlocutor mortal";
@@ -140,7 +149,7 @@ window.VTM_WORLD_POWERS=(()=>{
  }
  // Riesgos base de la misma acción; la cobertura posterior puede reducirlos.
  function riskPreview(g,name){
-  const r=RULES[name];if(!r)return null;
+  const r=RULES[name];if(!r||r.mode==="contextual")return null;
   const success=r.mode==="cover"?0:({strength:7,mental:5,command:8,memory:8,charm:2,ritual:4}[r.mode]||0);
   return {successRisk:success,failureRisk:r.resist?9:6,moral:!!r.moral};
  }
