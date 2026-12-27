@@ -80,7 +80,8 @@
       "tools/browser-hemeroteca-venue-probe.cjs",
       "tools/browser-invocation-probe.cjs",
       "tools/browser-c33a-campaign-guide-probe.cjs",
-      "tools/browser-malkavian-residence-probe.cjs"
+      "tools/browser-malkavian-residence-probe.cjs",
+      "tools/browser-brujah-residence-probe.cjs"
     ]
   }
 }

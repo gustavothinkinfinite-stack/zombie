@@ -35,6 +35,7 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
   if(g.character?.clan==="Nosferatu"&&window.VTM_URBAN_LAYOUT?.rooms?.["Nosferatu:"+g.scene]){if(g.scene==="study")return [[138,89,36],[335,188,40],[342,79,32],[240,44,40]];if(g.scene==="quarters")return [[151,136,43],[240,68,35],[240,278,23]];}
   if(g.character?.clan==="Malkavian"&&window.VTM_URBAN_LAYOUT?.rooms?.["Malkavian:"+g.scene]){if(g.scene==="study")return [[327,152,43],[119,194,33],[240,72,40],[82,48,52]];if(g.scene==="quarters")return [[150,139,43],[350,66,68],[240,278,23]];}
   if(g.character?.clan==="Gangrel"&&window.VTM_URBAN_LAYOUT?.rooms?.["Gangrel:"+g.scene]){if(g.scene==="study")return [[119,95,45],[288,164,43],[385,84,36],[118,43,50]];if(g.scene==="quarters")return [[155,176,43],[320,75,55],[240,278,23]];}
+  if(g.character?.clan==="Brujah"&&window.VTM_URBAN_LAYOUT?.rooms?.["Brujah:"+g.scene]){if(g.scene==="study")return [[121,105,44],[245,164,43],[379,88,35],[119,42,50]];if(g.scene==="quarters")return [[318,177,43],[256,70,55],[240,278,23]];}
   if(g.scene==="study")return g.character?.clan==="Ventrue"&&window.VTM_URBAN_LAYOUT?.rooms?.["Ventrue:study"]?[[92,70,40],[388,70,40],[260,190,42],[240,65,55]]:[[132,113,55],[220,198,43],[344,120,45]];
   if(g.scene==="quarters")return [[240,79,65],[420,111,47]];
   if(g.scene==="sidevenue"&&g.sidevenue==="hemeroteca-libreria")return [[87,76,38],[391,76,38],[235,80,40],[155,155,32]];
