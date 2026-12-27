@@ -426,15 +426,20 @@ window.VTM_ELIZABETH=(()=>{
  function followupParker(id){
   const g=get(),P=window.VTM_PARKER_POLITICS,r=P?.routes?.[id];
   if(!g||!r||P.followupReason(g,id))return;
-  api.ask(r.title,r.description+"\n\nTirada: "+r.attr+" + "+r.skill+" (dif. "+r.difficulty+").\n"+r.benefit,
-   [{label:"Proceder al seguimiento",action:()=>{
-    if(P.followupReason(g,id))return;
-    const roll=api.roll(r.attr,r.skill,r.difficulty),result=P.followup(g,id,roll);if(!result)return;
+  const night=g.clock.night,opts=[];
+  for(const m of P.followupOptions(g,id)){
+   const label=m.id==="ordinary"?m.label:"Proceder al seguimiento · "+m.label+" · "+m.attr+" + "+m.skill+" (dif. "+m.difficulty+") · "+m.minutes+" min"+(m.reason?" · "+m.reason:"");
+   opts.push({label,disabled:!!m.reason,action:()=>{
+    if(get()!==g||g.clock.night!==night||!P.followupOptions(g,id).some(o=>o.id===m.id&&!o.reason))return;
+    const roll=api.roll(m.attr,m.skill,m.difficulty),result=P.followup(g,id,roll,m.id);if(!result)return;
     if(result.exposure)api.exposure(result.exposure,"La consulta de seguimiento llamó la atención.");
-    api.advance(15);refresh(result.message);
+    api.advance(result.minutes);refresh(result.message);
     api.ask(result.success?"Seguimiento corroborado":"Consulta pendiente",result.message+(result.benefit?"\n\n"+result.benefit:""),
      [{label:"Volver a Elizabeth Parker",action:menu}],"EP/47 · SEGUIMIENTO");
-   }},{label:"Aplazar el seguimiento",action:menu}],"EP/47 · DILIGENCIAS");
+   }});
+  }
+  opts.push({label:"Aplazar el seguimiento",action:menu});
+  api.ask(r.title,r.description+"\n\nUna diligencia consume quince minutos; fallar añade exposición +3. Los métodos comparten la tentativa y la misma referencia; no se obtienen dos beneficios.\n"+r.benefit,opts,"EP/47 · DILIGENCIAS");
  }
  function parkerClosureMenu(){
   const g=get(),P=window.VTM_PARKER_POLITICS,status=P?.closureStatus(g);if(!status)return;

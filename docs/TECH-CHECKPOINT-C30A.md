@@ -1,0 +1,5 @@
+# C30A — Diligencias físicas EP47
+
+Base E2 a75492af9a3837cd7e5f9f0785e03086333d041e, snapshot RPG a46febd004e1304509dbb7bc78a939a4f04549d8. Merge selectivo ELI/PARKER POLITICS sobre C29A: conservar protectionMenu, attemptProtection, toda custodia y audiencia física, export combinado. Prefectura y Testigos comparten 15 minutos, intento nocturno, coste exposición+3 si fallo, y bono anterior -1 único. Trabajo de campo documental/garantías o NPC con referencia/horario, sin nuevo XP, prueba, privilegio o dictamen. Legacy done conserva beneficio sin adjudicar método.
+
+QA Node actual + Chromium tres perfiles cuatro métodos, rechazo fuera rol, fail/retry nocturno, recarga, bono y conservación de acceso/evidencias. Los fixtures históricos de dictamen/protección se preparan usando reducer real y documentos validados, sin simular partida completa ni datos de jugadores. C29A smoke y nuevo E2 físico siguen separados. 62 probes 22/19/21 y demo reproducible. No publicación desde candidato.
