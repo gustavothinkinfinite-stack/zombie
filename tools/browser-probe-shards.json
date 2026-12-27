@@ -55,7 +55,8 @@
       "tools/browser-budget-probe.cjs",
       "tools/browser-tremere-residence-probe.cjs",
       "tools/browser-nosferatu-residence-probe.cjs",
-      "tools/browser-c36a-mask-consultation-probe.cjs"
+      "tools/browser-c36a-mask-consultation-probe.cjs",
+      "tools/browser-h1-markers-probe.cjs"
     ],
     "g3": [
       "tests/browser-smoke.cjs",
@@ -83,7 +84,8 @@
       "tools/browser-c33a-campaign-guide-probe.cjs",
       "tools/browser-malkavian-residence-probe.cjs",
       "tools/browser-brujah-residence-probe.cjs",
-      "tools/browser-c37a-portals-probe.cjs"
+      "tools/browser-c37a-portals-probe.cjs",
+      "tools/browser-mobile-access-probe.cjs"
     ]
   }
 }
