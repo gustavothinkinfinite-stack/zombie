@@ -30,7 +30,7 @@
   else if(facts.combat){phase="combate";next="Resolvé el combate";detail="Consultá las acciones de combate existentes.";link=null;}
   else if(facts.ceremony){phase="ceremonia";next="Elegí 3 círculos";detail="Completá los tres círculos iniciales del clan antes de usar poderes.";link="sheet";}
   else if(g.readyReport){phase="informe";next="Informá al Domitor";detail=home()+" No repitas las pruebas.";}
-  else if(!g.hasSpoken&&!g.embraced){phase="introduccion";next="Hablá con tu Domitor";detail=home()+" Clic o toque para acercarte; interactuá cuando estés cerca.";}
+  else if(!g.hasSpoken&&!g.embraced&&!facts.campaign){phase="introduccion";next="Hablá con tu Domitor";detail=home()+" Clic o toque para acercarte; interactuá cuando estés cerca.";}
   else if(g.activeQuest==="archivos"){
    phase="referencias";
    if(ids.length>=2){
@@ -52,6 +52,14 @@
     if(sameNight.length)detail+=" La referencia de "+sameNight.map(name).join(", ")+" podrá contrastarse otra noche.";
    }
   }else if(g.activeQuest){phase="encargo";next=g.scene==="venue"&&here===facts.questPlace?(role==="workfield"?"Realizá el encargo":"Buscá el archivo"):"Seguí el encargo";detail=facts.questPlace?routeTo(facts.questPlace):"Consultá el encargo en Diario.";if(g.scene==="venue"&&here===facts.questPlace&&role==="workfield")detail="Interactuá con el punto de investigación y elegí cómo proceder.";}
+  else if(facts.campaign?.primary&&!facts.training){
+   const q=facts.campaign.primary;phase="cronica";next=q.title;detail=q.detail+" "+q.menu+".";
+   if(q.place&&q.place!=="refuge")detail+=" "+routeTo(q.place);
+   else if(q.place==="refuge")detail+=" Regresá al refugio.";
+   if(q.role==="workfield")detail+=" Buscá la zona de investigación.";else if(q.role==="npc")detail+=" Acercate al interlocutor.";
+   if(facts.campaign.optional)detail+=" "+facts.campaign.optional;
+   link="journal";
+  }
   else if(!g.embraced&&Number(g.appreciation)>=100){phase="abrazo-disponible";next="Abrazo opcional";detail=home()+" Podés solicitar el Abrazo o seguir como ghoul; no es obligatorio.";}
   else if(facts.training){phase="aprendizaje";const t=facts.training;next=(g.clock?.night||0)>=t.dueNight?"Consolidá el círculo":"Aprendizaje pendiente";detail=(g.clock?.night||0)>=t.dueNight?"Regresá al refugio y consultá el aprendizaje en Diario.":"Podrás consolidar "+t.name+" desde la noche "+t.dueNight+". Consultá Diario.";link="journal";}
   else if(!g.embraced||g.questIndex===0){phase="encargo";next="Pedí otro encargo";detail=home()+" También podés explorar sin aceptarlo.";}
