@@ -6,7 +6,7 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
  const colors={"sidevenue:hemeroteca-libreria":["229,172,109",.07],paris:["113,146,168",.035],passy:["218,185,145",.08],stjuly:["190,88,137",.09],elysee:["221,198,153",.07],hemeroteca:["206,159,111",.08],bastilla:["216,126,89",.09],saintdenis:["145,177,201",.07],policia:["131,174,207",.08],tuneles:["90,159,142",.09],Toreador:["211,137,111",.06],Ventrue:["145,171,196",.055],Tremere:["151,115,194",.07],Nosferatu:["87,157,142",.07],Brujah:["202,117,90",.065],Gangrel:["134,157,112",.055],Malkavian:["174,143,200",.065],"case-apartment":["147,174,203",.06],"case-garage":["124,169,194",.06],"case-hideout":["150,177,201",.07]};
  const districtLight={
  passy:{pools:[[70,139,35],[399,137,31],[240,119,28]],rgb:"237,198,149",surface:"garden"},
- stjuly:{pools:[[67,139,29],[390,139,34],[240,121,38]],rgb:"220,106,174",surface:"neon"},
+ stjuly:{pools:[[169,99,32],[240,100,45],[398,104,32],[89,222,28],[257,222,34]],rgb:"220,106,174",surface:"neon"},
  elysee:{pools:[[103,134,34],[379,134,34],[240,120,38]],rgb:"237,207,156",surface:"court"},
  hemeroteca:{pools:[[155,138,34],[415,138,30],[250,220,30]],rgb:"222,172,121",surface:"stone"},
  bastilla:{pools:[[70,139,28],[410,185,33],[238,120,26]],rgb:"230,151,90",surface:"brick"},
