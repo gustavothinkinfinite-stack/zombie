@@ -1,0 +1,5 @@
+# C32A — Presión local sólo ante interlocutor real
+
+Base T2 b06ce2065c30fec22bcae41a08e2c4d86800f921; RPG aislado b5096bc0712f88c956bf45ec5e69745325483b24. Un módulo lógico CIV. Las tres vías verbales previas mantienen costes y reducciones, pero requieren vínculo local reconocido, rol NPC, horario completo, confianza correspondiente. Deber abstracto sigue separado; no hechizo global ni consecuencia gratuita, sin alterar calor/informes/testigos/Corte/XP/privilegios. Preservar C25C Encantamiento y C27A apoyo contextual.
+
+QA Node actual e intervención UI real tras dos cacerías fallidas/descanso, verificación ausencia en calle/atlas/recinto lejos, horario, stale por movimiento, Auspex éxito1V20min−2, Presencia fallo1V20min0, audiencia25min−3, persistencia y registros anteriores intactos. 66 probes (23/21/22), tests legacy usando ancla NPC real. No producción desde candidato.
