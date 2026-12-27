@@ -461,6 +461,31 @@ window.VTM_ELIZABETH=(()=>{
   api.ask("EP/47 · Lo que queda del expediente",status.stage==="done"?status.objective:(bodies[status.stage]||"")+"\n\n"+status.objective+(status.meeting&&!status.meeting.present?" Próxima atención noche "+status.meeting.night+" a las "+String(Math.floor(status.meeting.target/60)).padStart(2,"0")+":00.":""),
    opts,"EP/47 · CIERRE DE LA PRIMERA PARTE");
  }
+ // The three case entrances are currently semantic links within their district.
+ // No physical exterior doorway exists yet: do not fabricate coordinates.
+ function portalReason(g,id){
+  const p=window.VTM_CASE_INTERIORS?.byId?.(id),s=g?.elizabeth;
+  if(!p||!["case-apartment","case-garage","case-hideout"].includes(id))return "Entrada de caso desconocida.";
+  if(!["active","reported"].includes(s?.status))return "Recibí primero el encargo de Elizabeth.";
+  if(g.combat?.active||incapacity(g)||window.VTM_STORY?.initialDisciplinesPending?.(g))return "Primero recuperate o completá tus acciones pendientes.";
+  if(!["district","venue"].includes(g.scene)||localPlace(g)!==p.district)return "Regresá al barrio indicado para entrar al lugar.";
+  if(!Number.isFinite(g.x)||!Number.isFinite(g.y))return "No se conoce tu ubicación actual.";
+  const n=g.clock?.night,m=g.clock?.minutes,left=Number.isInteger(m)&&m>=0&&m<1440?(m<360?360-m:m>=1080?1800-m:0):0;
+  if(!Number.isInteger(n)||n<1||left<=8)return "No quedan ocho minutos completos antes del alba.";
+  const evidence=Array.isArray(s.evidence)?s.evidence:[];
+  if(id==="case-garage"&&!["mathieu","lucien","erebos"].some(k=>evidence.includes(k)))return "Requiere una referencia al garaje.";
+  if(id==="case-hideout"&&!(evidence.includes("garage")&&evidence.length>=4))return "Requiere el garaje y cuatro pruebas contrastadas.";
+  return null;
+ }
+ function portalContext(g,id){
+  if(portalReason(g,id))return null;
+  return Object.freeze({owner:g,id,night:g.clock.night,minute:g.clock.minutes,scene:g.scene,district:g.district,venue:g.venue,x:g.x,y:g.y,status:g.elizabeth.status,evidence:(Array.isArray(g.elizabeth.evidence)?g.elizabeth.evidence:[]).join("|")});
+ }
+ function portalContextReason(g,id,token){
+  const reason=portalReason(g,id);if(reason)return reason;
+  if(!token||token.owner!==g||token.id!==id||token.night!==g.clock.night||token.minute!==g.clock.minutes||token.scene!==g.scene||token.district!==g.district||token.venue!==g.venue||token.x!==g.x||token.y!==g.y||token.status!==g.elizabeth.status||token.evidence!==(Array.isArray(g.elizabeth.evidence)?g.elizabeth.evidence:[]).join("|"))return "La entrada quedó desactualizada. Volvé a abrir el expediente desde este lugar.";
+  return null;
+ }
  function menu(){
   const g=get();if(!g||!api)return;
   const s=init(g),place=localPlace(g);
@@ -479,8 +504,8 @@ window.VTM_ELIZABETH=(()=>{
     const portals={hemeroteca:["case-apartment","Entrar al apartamento de Elizabeth"],saintdenis:["case-garage","Entrar al garaje de Vasseur"],bastilla:["case-hideout","Entrar al refugio de Bapthiste"]};
     const entry=portals[place];
     if(entry){
-      const canOpen=entry[0]==="case-apartment"||entry[0]==="case-garage"&&["mathieu","lucien","erebos"].some(k=>s.evidence.includes(k))||entry[0]==="case-hideout"&&s.evidence.includes("garage")&&s.evidence.length>=4;
-      options.push({label:entry[1]+(canOpen?"":" · requiere más pistas"),disabled:!canOpen,action:()=>api?.enterInterior?.(entry[0])});
+      const reason=portalReason(g,entry[0]),token=portalContext(g,entry[0]);
+      options.push({label:entry[1]+" · 8 min"+(reason?" · "+reason:""),disabled:!!reason,action:()=>{if(get()===g&&!portalContextReason(g,entry[0],token))api?.enterInterior?.(entry[0],token);}});
     }
    }
    for(const d of (window.VTM_CASE_INTERIORS?.byId(g.scene)?[]:scenes.filter(item=>item.place===place))){
@@ -523,5 +548,5 @@ window.VTM_ELIZABETH=(()=>{
    (s.status==="reported"&&!!window.VTM_PARKER_POLITICS?.next?.(g)?.some(path=>path.place===id&&!path.done))||
    (s.status==="reported"&&window.VTM_PARKER_POLITICS?.closureStatus?.(g)?.place===id);
  }
- return Object.freeze({bind,init,summary,nextObjective,hearingReason,johnReason,assignmentReason,start,canAttempt,attempt,interiorRoutes,interiorRouteReason,interiorAttempt,interiorChoices,canConfront,confront,confrontationPaths,resolveConfrontation,encounterBonus,encounterReward,prepareEncounter,canBattle,markBattle,withdrawEncounter,canReport,report,court,hunters,mediation,followupParker,parkerClosureMenu,atPlace,menu,scenes,endings,investigate,confrontation});
+ return Object.freeze({bind,init,summary,portalReason,portalContext,portalContextReason,nextObjective,hearingReason,johnReason,assignmentReason,start,canAttempt,attempt,interiorRoutes,interiorRouteReason,interiorAttempt,interiorChoices,canConfront,confront,confrontationPaths,resolveConfrontation,encounterBonus,encounterReward,prepareEncounter,canBattle,markBattle,withdrawEncounter,canReport,report,court,hunters,mediation,followupParker,parkerClosureMenu,atPlace,menu,scenes,endings,investigate,confrontation});
 })();

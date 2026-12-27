@@ -1976,12 +1976,9 @@
   askMenu("Pierre Dupont","Dupont abre su carpeta y sostiene tu mirada. «¿Qué es lo que querés de mí?».\n\nTenés "+game.arc.clues.length+
    " fuentes reunidas; "+verified+" verificadas en esta investigación. "+(verified>=2?"El respaldo documental facilita negociar. ":"Las pistas parciales o antiguas permiten conversar pero no conceden esa ventaja. ")+"\n¿Qué precio estás dispuesto a pagar para proteger la Mascarada?",options,"DECISIÓN IMPORTANTE");
  }
- function enterCaseInterior(id){
-  const p=CI?.byId(id),caseState=ELI?.summary(game);
-  if(!p||caseState?.status==="dormant")return;
-  if(id==="case-garage"&&!["mathieu","lucien","erebos"].some(key=>game.elizabeth.evidence.includes(key)))return;
-  if(id==="case-hideout"&&!(game.elizabeth.evidence.includes("garage")&&game.elizabeth.evidence.length>=4))return;
-  if(CI.byId(game.scene))return;
+ function enterCaseInterior(id,token){
+  const p=CI?.byId(id);
+  if(!p||!ELI?.portalContextReason||ELI.portalContextReason(game,id,token))return;
   game.caseReturn={scene:game.scene,venue:game.venue,district:game.district,x:game.x,y:game.y};
   game.scene=id;game.x=p.start.x;game.y=p.start.y;walkTarget=null;walkRoute=[];keys.clear();
   if(ACT)ACT.ensure(game,id,P);
@@ -1990,15 +1987,15 @@
  function leaveCaseInterior(){
   const ret=game.caseReturn||{};
   if(ret.scene==="venue"&&D.locations.some(l=>l.id===ret.venue)){
-    game.scene="venue";game.venue=ret.venue;
+    game.scene="venue";game.venue=ret.venue;if(Object.prototype.hasOwnProperty.call(ret,"district"))game.district=ret.district;
   }else if(ret.scene==="district"&&T?.byId[ret.district]){
-    game.scene="district";game.district=ret.district;
+    game.scene="district";game.district=ret.district;if(Object.prototype.hasOwnProperty.call(ret,"venue"))game.venue=ret.venue;
   }else{
     game.scene="paris";game.venue=null;
   }
   game.x=Number.isFinite(ret.x)?ret.x:game.cityPos.x;
   game.y=Number.isFinite(ret.y)?ret.y:game.cityPos.y;
-  if(P){const safe=P.nearestFree(physicsScene(),game.x,game.y);game.x=safe.x;game.y=safe.y;}
+  if(P&&!P.canStand(physicsScene(),game.x,game.y)){const safe=P.nearestFree(physicsScene(),game.x,game.y);game.x=safe.x;game.y=safe.y;}
   game.caseReturn=null;keys.clear();walkTarget=null;walkRoute=[];
   advanceClock(5);hud();save();
  }
