@@ -1,0 +1,128 @@
+{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "actorScale": 0.83,
+  "bounds": {
+    "x": 17,
+    "y": 42,
+    "w": 446,
+    "h": 243
+  },
+  "spawn": {
+    "x": 240,
+    "y": 247
+  },
+  "door": {
+    "x": 240,
+    "y": 278,
+    "width": 44,
+    "range": 24
+  },
+  "exitApproach": {
+    "x": 240,
+    "y": 267
+  },
+  "title": "Depósito de Saint-Denis",
+  "palette": [
+    "#303d46",
+    "#77776e",
+    "#a28161",
+    "#626d70",
+    "#34454b"
+  ],
+  "obstacles": [
+    {
+      "id": "racks-west",
+      "x": 34,
+      "y": 43,
+      "w": 27,
+      "h": 100
+    },
+    {
+      "id": "ledger-table",
+      "x": 91,
+      "y": 103,
+      "w": 96,
+      "h": 40
+    },
+    {
+      "id": "ledger-chair",
+      "x": 122,
+      "y": 79,
+      "w": 23,
+      "h": 24
+    },
+    {
+      "id": "stack-crates-north",
+      "x": 192,
+      "y": 43,
+      "w": 66,
+      "h": 34
+    },
+    {
+      "id": "racks-east",
+      "x": 400,
+      "y": 43,
+      "w": 41,
+      "h": 99
+    },
+    {
+      "id": "display-bench",
+      "x": 328,
+      "y": 159,
+      "w": 105,
+      "h": 36
+    },
+    {
+      "id": "bench-stool",
+      "x": 369,
+      "y": 135,
+      "w": 23,
+      "h": 24
+    },
+    {
+      "id": "cargo-low",
+      "x": 35,
+      "y": 201,
+      "w": 70,
+      "h": 38
+    },
+    {
+      "id": "cargo-east",
+      "x": 404,
+      "y": 229,
+      "w": 35,
+      "h": 27
+    }
+  ],
+  "anchors": {
+    "workfield": {
+      "x": 139,
+      "y": 157,
+      "range": 30,
+      "marker": {
+        "x": 155,
+        "y": 123
+      }
+    },
+    "display": {
+      "x": 380,
+      "y": 208,
+      "range": 30,
+      "marker": {
+        "x": 401,
+        "y": 179
+      }
+    },
+    "npc": {
+      "x": 300,
+      "y": 102,
+      "range": 32
+    }
+  },
+  "npc": {
+    "x": 300,
+    "y": 102
+  }
+}

@@ -3,10 +3,11 @@
  * protagonist and moving actors keep the articulated renderer, never a single skin.
  */
 window.VTM_NOIR_CHARACTER_ART=(()=>{
- const assets=new Map(),files={ingrid:"ingrid-standing.webp",lucien:"lucien-standing.webp",archivista:"archivista-standing.webp",guardiana:"guardiana-standing.webp",marcus:"marcus-standing.webp","domitor-toreador":"duvalier-seated.webp","domitor-ventrue":"wyndham-seated.webp","domitor-tremere":"marcus-seated.webp","domitor-nosferatu":"erebos-seated.webp","domitor-brujah":"lucien-seated.webp","domitor-gangrel":"gabriel-seated.webp","domitor-malkavian":"marianne-seated.webp",isabelle:"isabelle-standing.webp",dupont:"dupont-standing.webp","keeper-hemeroteca-libreria":"juliette-standing.webp"};
+ const assets=new Map(),files={john:"john-standing.webp",ingrid:"ingrid-standing.webp",lucien:"lucien-standing.webp",archivista:"archivista-standing.webp",guardiana:"guardiana-standing.webp",marcus:"marcus-standing.webp","domitor-toreador":"duvalier-seated.webp","domitor-ventrue":"wyndham-seated.webp","domitor-tremere":"marcus-seated.webp","domitor-nosferatu":"erebos-seated.webp","domitor-brujah":"lucien-seated.webp","domitor-gangrel":"gabriel-seated.webp","domitor-malkavian":"marianne-seated.webp",isabelle:"isabelle-standing.webp",dupont:"dupont-standing.webp","keeper-hemeroteca-libreria":"juliette-standing.webp"};
  function idFor(o){
   if(o?.walking||o?.mapScale||o?.districtScale)return null;
   if(o?.npc?.id==="ingrid"&&o?.groundAnchor&&!o?.seated)return "ingrid";
+  if(o?.npc?.id==="john"&&o?.groundAnchor&&!o?.seated)return "john";
   if(o?.npc?.id==="lucien"&&o?.groundAnchor&&!o?.seated)return "lucien";
   if(o?.npc?.id==="guardiana"&&o?.groundAnchor&&!o?.seated)return "guardiana";
   if(o?.npc?.id==="archivista"&&o?.groundAnchor&&!o?.seated)return "archivista";

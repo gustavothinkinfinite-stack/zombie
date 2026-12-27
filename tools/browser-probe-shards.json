@@ -31,6 +31,7 @@
       "tools/browser-title-probe.cjs",
       "tools/browser-tuneles-metric-probe.cjs",
       "tools/browser-bastilla-metric-probe.cjs",
+      "tools/browser-saintdenis-venue-probe.cjs",
       "tools/browser-policia-venue-probe.cjs",
       "tools/browser-stjuly-metric-probe.cjs",
       "tools/browser-post-verdict-power-probe.cjs",

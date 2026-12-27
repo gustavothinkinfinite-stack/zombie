@@ -107,6 +107,7 @@ jobs:
             browser-elysee-venue-probe.json
             browser-elysee-metric-probe.json
             browser-saintdenis-metric-probe.json
+            browser-saintdenis-venue-probe.json
             browser-policia-venue-probe.json
             browser-bastilla-venue-probe.json
             browser-stjuly-venue-probe.json
