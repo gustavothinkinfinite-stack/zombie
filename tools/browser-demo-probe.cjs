@@ -20,7 +20,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
     for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}
     out.push({kind:"district",id,state});
    }
-   for(const id of ["Toreador:house","Ventrue:house","Ventrue:study","Tremere:house","Tremere:study","Tremere:quarters","Nosferatu:house","Brujah:house","Gangrel:house","Malkavian:house","Toreador:study","Toreador:quarters","venue:stjuly","venue:passy","venue:hemeroteca","sidevenue:hemeroteca-libreria","case-apartment","case-garage","case-hideout","venue:elysee","venue:policia","venue:bastilla","venue:tuneles","venue:saintdenis"]){
+   for(const id of ["Toreador:house","Ventrue:house","Ventrue:study","Tremere:house","Tremere:study","Tremere:quarters","Nosferatu:house","Nosferatu:study","Nosferatu:quarters","Brujah:house","Gangrel:house","Malkavian:house","Toreador:study","Toreador:quarters","venue:stjuly","venue:passy","venue:hemeroteca","sidevenue:hemeroteca-libreria","case-apartment","case-garage","case-hideout","venue:elysee","venue:policia","venue:bastilla","venue:tuneles","venue:saintdenis"]){
     const obj=window.VTM_NOIR_INTERIORS;if(!obj)break;let state=obj.status(id);
     for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}
     out.push({kind:"interior",id,state});

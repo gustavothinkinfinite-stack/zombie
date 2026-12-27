@@ -1,0 +1,24 @@
+{
+  "vtm-urban-layout.js": [
+    [
+      "const rooms=freeze({",
+      "const rooms=freeze({\"Nosferatu:study\":{\n  \"unitScale\": 36,\n  \"radius\": 8,\n  \"clearance\": 11,\n  \"actorScale\": 0.83,\n  \"bounds\": {\n    \"x\": 17,\n    \"y\": 42,\n    \"w\": 446,\n    \"h\": 243\n  },\n  \"spawn\": {\n    \"x\": 240,\n    \"y\": 247\n  },\n  \"door\": {\n    \"x\": 240,\n    \"y\": 278,\n    \"width\": 36\n  },\n  \"exitApproach\": {\n    \"x\": 240,\n    \"y\": 267\n  },\n  \"title\": \"Archivo subterráneo\",\n  \"obstacles\": [\n    {\n      \"id\": \"wall-west\",\n      \"x\": 17,\n      \"y\": 42,\n      \"w\": 50,\n      \"h\": 243\n    },\n    {\n      \"id\": \"wall-east\",\n      \"x\": 413,\n      \"y\": 42,\n      \"w\": 50,\n      \"h\": 243\n    },\n    {\n      \"id\": \"terminal-desk\",\n      \"x\": 94,\n      \"y\": 72,\n      \"w\": 88,\n      \"h\": 34\n    },\n    {\n      \"id\": \"terminal-chair\",\n      \"x\": 126,\n      \"y\": 48,\n      \"w\": 23,\n      \"h\": 24\n    },\n    {\n      \"id\": \"dossier-cabinets\",\n      \"x\": 302,\n      \"y\": 61,\n      \"w\": 80,\n      \"h\": 33\n    },\n    {\n      \"id\": \"map-desk\",\n      \"x\": 291,\n      \"y\": 168,\n      \"w\": 88,\n      \"h\": 36\n    },\n    {\n      \"id\": \"map-stool\",\n      \"x\": 327,\n      \"y\": 145,\n      \"w\": 22,\n      \"h\": 23\n    },\n    {\n      \"id\": \"utility-shelf\",\n      \"x\": 82,\n      \"y\": 190,\n      \"w\": 29,\n      \"h\": 51\n    }\n  ],\n  \"anchors\": {\n    \"dossier\": {\n      \"x\": 342,\n      \"y\": 107\n    },\n    \"cabinet\": {\n      \"x\": 138,\n      \"y\": 119\n    },\n    \"map\": {\n      \"x\": 335,\n      \"y\": 217\n    }\n  }\n},\"Nosferatu:quarters\":{\n  \"unitScale\": 36,\n  \"radius\": 8,\n  \"clearance\": 11,\n  \"actorScale\": 0.83,\n  \"bounds\": {\n    \"x\": 17,\n    \"y\": 42,\n    \"w\": 446,\n    \"h\": 243\n  },\n  \"spawn\": {\n    \"x\": 240,\n    \"y\": 247\n  },\n  \"door\": {\n    \"x\": 240,\n    \"y\": 278,\n    \"width\": 36\n  },\n  \"exitApproach\": {\n    \"x\": 240,\n    \"y\": 267\n  },\n  \"title\": \"Cuarto de guardia\",\n  \"obstacles\": [\n    {\n      \"id\": \"wall-west\",\n      \"x\": 17,\n      \"y\": 42,\n      \"w\": 84,\n      \"h\": 243\n    },\n    {\n      \"id\": \"wall-east\",\n      \"x\": 379,\n      \"y\": 42,\n      \"w\": 84,\n      \"h\": 243\n    },\n    {\n      \"id\": \"cot\",\n      \"x\": 294,\n      \"y\": 61,\n      \"w\": 72,\n      \"h\": 42\n    },\n    {\n      \"id\": \"journal-desk\",\n      \"x\": 118,\n      \"y\": 116,\n      \"w\": 66,\n      \"h\": 34\n    },\n    {\n      \"id\": \"journal-stool\",\n      \"x\": 140,\n      \"y\": 93,\n      \"w\": 23,\n      \"h\": 23\n    },\n    {\n      \"id\": \"gear-trunk\",\n      \"x\": 315,\n      \"y\": 170,\n      \"w\": 44,\n      \"h\": 23\n    },\n    {\n      \"id\": \"locker\",\n      \"x\": 118,\n      \"y\": 197,\n      \"w\": 28,\n      \"h\": 51\n    }\n  ],\n  \"anchors\": {\n    \"trunk\": {\n      \"x\": 302,\n      \"y\": 199\n    },\n    \"journal\": {\n      \"x\": 151,\n      \"y\": 163\n    },\n    \"window\": {\n      \"x\": 240,\n      \"y\": 75\n    }\n  }\n},"
+    ],
+    [
+      "if(!l)return false;if(key===\"venue:bastilla\")",
+      "if(!l)return false;if(key===\"Nosferatu:study\"||key===\"Nosferatu:quarters\"){rect(c,0,0,480,300,\"#272725\");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(\":study\")?\"#4d5850\":\"#615f54\");for(let y=42;y<285;y+=18){c.strokeStyle=\"#242e2a70\";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith(\"wall-\")?\"#272725\":o.id===\"cot\"?\"#6a715b\":\"#4d5953\");if(!o.id.startsWith(\"wall-\")){c.strokeStyle=\"#a39d84\";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}if(key.endsWith(\":quarters\")){rect(c,222,23,36,13,\"#282e2d\");for(let i=0;i<4;i++)rect(c,224,25+i*3,32,1,\"#858e82\");}rect(c,240-l.door.width/2,285,l.door.width,13,\"#928a77\");return true;}if(key===\"venue:bastilla\")"
+    ]
+  ],
+  "vtm-noir-interiors.js": [
+    [
+      " const entries=new Map();",
+      " for(const room of [\"study\",\"quarters\"])if(window.VTM_URBAN_LAYOUT?.rooms?.[\"Nosferatu:\"+room])maps[\"Nosferatu:\"+room]={file:\"nosferatu-\"+room+\"-pilot\",direct:true};\n const entries=new Map();"
+    ]
+  ],
+  "vtm-noir-atmosphere.js": [
+    [
+      "  if(g.scene===\"study\")return",
+      "  if(g.character?.clan===\"Nosferatu\"&&window.VTM_URBAN_LAYOUT?.rooms?.[\"Nosferatu:\"+g.scene]){if(g.scene===\"study\")return [[138,89,36],[335,188,40],[342,79,32],[240,44,40]];if(g.scene===\"quarters\")return [[151,136,43],[240,68,35],[240,278,23]];}\n  if(g.scene===\"study\")return"
+    ]
+  ]
+}
