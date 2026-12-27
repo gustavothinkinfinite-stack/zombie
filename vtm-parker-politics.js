@@ -112,7 +112,21 @@ window.VTM_PARKER_POLITICS=(()=>{
   return !!(s&&g?.elizabeth?.status==="reported"&&(
    id==="prefectura"?s.flags.prefectura===true:id==="testigos"?s.flags.testigos===true:id==="corte"?s.verdict==="strong":false));
  }
- function followupReason(g,id){
+ // Las diligencias Prefectura/testigos tienen dos vías de la misma fuente.
+ // La mesa documental no presupone una conversación ni autoriza información reservada.
+ const followupMethods=Object.freeze({
+  prefectura:Object.freeze([
+   Object.freeze({id:"documental",role:"workfield",label:"Cotejar las referencias en la mesa de consulta",attr:"Inteligencia",skill:"Investigación",difficulty:7,minutes:15,
+    success:"Contrastás la procedencia de la nota y los registros consultables. La referencia queda preparada para la futura consulta documental, sin atribuir la orden a nadie.",failure:"Los documentos todavía no permiten sostener el cotejo. Conservás las referencias y podés volver otra noche."}),
+   Object.freeze({id:"archivista",role:"npc",npc:"archivista",reference:"policeReference",label:"Solicitar el cotejo formal al archivista",attr:"Carisma",skill:"Etiqueta",difficulty:7,minutes:15})
+  ]),
+  testigos:Object.freeze([
+   Object.freeze({id:"garantias",role:"workfield",label:"Cotejar las garantías ya registradas en la mesa de trabajo",attr:"Inteligencia",skill:"Investigación",difficulty:7,minutes:15,
+    success:"Cotejás las garantías anotadas y las referencias permitidas de rutas y horarios. La documentación orienta la próxima consulta; no identificaste personas ni obtuviste otra declaración.",failure:"Las referencias anotadas no bastan para ordenar la consulta. No perdés las garantías anteriores."}),
+   Object.freeze({id:"ingrid",role:"npc",npc:"ingrid",reference:"tunnelContact",label:"Ratificar las garantías con Ingrid",attr:"Carisma",skill:"Empatía",difficulty:7,minutes:15})
+  ])
+ });
+ function followupBaseReason(g,id){
   const s=init(g),r=routes[id];
   if(!r||!unlocked(g,id))return "Esta línea todavía no está habilitada.";
   if(s.followups[id]?.done===true)return "Seguimiento contrastado.";
@@ -121,14 +135,47 @@ window.VTM_PARKER_POLITICS=(()=>{
   if(place!==r.place)return "Visitá el lugar indicado.";
   if(id==="corte"&&!(g.scene==="venue"&&g.access?.elysee))return "Necesitás ingresar al Elíseo con autorización.";
   if(s.followups[id]?.night===g.clock?.night)return "Ya intentaste este seguimiento esta noche.";
+  if(followupMethods[id]){
+   if(g.mechanics?.health===0||window.VTM_STORY?.initialDisciplinesPending?.(g))return "Recuperate o completá tus acciones pendientes.";
+   if(g.scene!=="venue")return "Entrá al recinto; la lectura del expediente sigue disponible.";
+   const n=g.clock?.night,m=g.clock?.minutes;
+   if(!Number.isInteger(n)||!Number.isFinite(m)||m<0||m>=1440||!(m<360?360-m>=15:m>=1080&&1800-m>=15))return "No queda tiempo para un cotejo completo esta noche.";
+  }
   return null;
  }
- function followup(g,id,roll){
-  if(followupReason(g,id)||typeof roll?.success!=="boolean")return null;
+ function followupMethodReason(g,id,method){
+  const reason=followupBaseReason(g,id);if(reason)return reason;
+  if(!followupMethods[id]?.includes(method))return "Método de contraste desconocido.";
+  const N=window.VTM_NPCS,A=window.VTM_ARCS,npc=N?.byLocation?.[routes[id].place];
+  if(N?.nearby?.(g)?.role!==method.role)return method.role==="npc"?"Acercate al interlocutor indicado.":"Acercate al área de trabajo del recinto.";
+  if(method.role!=="npc")return null;
+  const trust=method.npc==="ingrid"?window.VTM_POLITICS?.trust?.(g,method.npc):Number(g.npcRelations?.[method.npc])||0;
+  if(npc?.id!==method.npc||!g.knownNpcs?.includes(method.npc)||!Number.isFinite(trust)||trust<0)return "Necesitás conocer a este contacto y que esté dispuesto a hablar.";
+  if(!(g.access?.[method.reference]||trust>=1||method.npc==="ingrid"&&g.parkerPolitics?.protection==="shelter"))return "Necesitás una referencia anterior o un vínculo de confianza; también podés cotejar documentos.";
+  if(!A?.presence?.(method.npc,g.clock)||!A.presence(method.npc,{minutes:(g.clock.minutes+method.minutes)%1440}))return "La persona no dispone de quince minutos en este horario.";
+  return null;
+ }
+ function followupOptions(g,id){
+  const r=routes[id];if(!r)return [];
+  if(!followupMethods[id])return [{...r,id:"ordinary",label:"Proceder al seguimiento",minutes:15,reason:followupBaseReason(g,id)}];
+  return followupMethods[id].map(m=>({...m,reason:followupMethodReason(g,id,m)}));
+ }
+ function followupReason(g,id,methodId=null){
+  const reason=followupBaseReason(g,id);if(reason||!followupMethods[id])return reason;
+  const options=followupOptions(g,id);
+  if(methodId!==null){const m=options.find(o=>o.id===methodId);return m?m.reason:"Método de contraste desconocido.";}
+  if(options.some(o=>!o.reason))return null;
+  const role=window.VTM_NPCS?.nearby?.(g)?.role,matched=options.find(o=>o.role===role);
+  return matched?.reason||"Acercate a la mesa de trabajo o al interlocutor dentro del recinto.";
+ }
+ function followup(g,id,roll,methodId=null){
+  if(typeof roll?.success!=="boolean")return null;
+  const method=followupOptions(g,id).find(o=>!o.reason&&(methodId===null||o.id===methodId));
+  if(!method)return null;
   const s=init(g),r=routes[id],done=roll.success;
-  s.followups[id]={done,night:g.clock.night};
-  log(g,r.title+" — "+(done?"seguimiento corroborado.":"consulta inconclusa."));
-  return {success:done,message:done?r.success:r.failure,benefit:done?r.benefit:"",exposure:done?0:3};
+  s.followups[id]={done,night:g.clock.night,...(followupMethods[id]?{method:method.id}:{})};
+  log(g,r.title+(followupMethods[id]?" · "+method.label:"")+" — "+(done?"seguimiento corroborado.":"consulta inconclusa."));
+  return {success:done,message:done?method.success||r.success:method.failure||r.failure,benefit:done?r.benefit:"",exposure:done?0:3,minutes:method.minutes};
  }
  function prologueBonus(g,place){
   const f=g?.parkerPolitics?.followups;
@@ -210,5 +257,5 @@ window.VTM_PARKER_POLITICS=(()=>{
   log(g,message);return {success,message,minutes:o.minutes,state:closureStatus(g)?.stage};
  }
  function summary(g){const s=init(g);return {protection:s.protection,verdict:s.verdict,pressure:s.pressure,paths:next(g),closure:closureStatus(g),history:s.history};}
- return Object.freeze({init,protect,protectionRoutes,protectionReason,protectionOptions,attemptProtection,verdict,summary,choices,next,routes,followupReason,followup,prologueBonus,closureStatus,closureOptions,resolveClosure});
+ return Object.freeze({init,protect,protectionRoutes,protectionReason,protectionOptions,attemptProtection,verdict,summary,choices,next,routes,followupOptions,followupReason,followup,prologueBonus,closureStatus,closureOptions,resolveClosure});
 })();

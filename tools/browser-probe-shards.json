@@ -60,6 +60,7 @@
       "tools/browser-rework-probe.cjs",
       "tools/browser-rpg-probe.cjs",
       "tools/browser-c29a-ep47-protection-probe.cjs",
+      "tools/browser-c30a-ep47-followups-probe.cjs",
       "tools/browser-creation-access-probe.cjs",
       "tools/browser-legacy-import-probe.cjs",
       "tools/browser-clan-residences-probe.cjs",
