@@ -85,6 +85,7 @@ jobs:
           node tools/browser-c36a-mask-consultation-probe.cjs
           node tools/browser-gangrel-residence-probe.cjs
           node tools/browser-brujah-residence-probe.cjs
+          node tools/browser-c37a-portals-probe.cjs
           node tools/browser-noir-interiors.cjs
           node tools/browser-surveillance-probe.cjs
           node tools/browser-dialog-access-probe.cjs
@@ -173,6 +174,7 @@ jobs:
             browser-c36a-mask-consultation-probe.json
             browser-gangrel-residence-probe.json
             browser-brujah-residence-probe.json
+            browser-c37a-portals-probe.json
             browser-noir-interiors.json
             browser-surveillance-probe.json
             browser-dialog-access-probe.json
