@@ -39,6 +39,6 @@ g.mechanics.will=3;assert.equal(address("duty",yes).success,true);save();night()
 start("Toreador",{Auspex:1},"stjuly");
 CIV.recordPressure(g,"paris","operational-alert",2);assert.equal(CIV.repressionStatus(g,"paris").stage,"warning");assert.equal(status().points,0);
 hunt("reckless",no);night();hunt("normal",no);night();assert.equal(status().stage,"pressure");
-approachNpc();g.mechanics.blood=2;assert.equal(address("auspex",yes).success,true);assert.equal(g.mechanics.blood,1);assert.notEqual(status().stage,"pressure");
+g.clock.minutes=1290;approachNpc();assert.ok(window.VTM_ARCS.presence("isabelle",g.clock));g.mechanics.blood=2;assert.equal(address("auspex",yes).success,true);assert.equal(g.mechanics.blood,1);assert.notEqual(status().stage,"pressure");
 save();assert.equal(CIV.repressionStatus(g,"paris").stage,"quiet");const stable=JSON.stringify(g.cityConsequences.repression);CIV.tick(g);assert.equal(JSON.stringify(g.cityConsequences.repression),stable);
 console.log("OK: tres arcos multinoches con guardados, costes, advertencias y dominio; prudencia no genera tensión y expedientes no se borran.");
