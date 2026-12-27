@@ -1,7 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,".."),read=f=>fs.readFileSync(path.join(root,f),"utf8"),window={};
-for(const f of ["vtm-data.js","vtm-arcs.js","vtm-story.js","vtm-save.js","vtm-elizabeth.js","vtm-hunters-case.js","vtm-principado.js","vtm-conspiracy.js"])vm.runInNewContext(read(f),{window});
+for(const f of ["vtm-data.js","vtm-arcs.js","vtm-urban-layout.js","vtm-npcs.js","vtm-story.js","vtm-save.js","vtm-elizabeth.js","vtm-hunters-case.js","vtm-principado.js","vtm-conspiracy.js"])vm.runInNewContext(read(f),{window});
 const D=window.VTM_DATA,A=window.VTM_ARCS,S=window.VTM_STORY,V=window.VTM_SAVE,E=window.VTM_ELIZABETH,H=window.VTM_HUNTERS_CASE,P=window.VTM_PRINCIPADO,C=window.VTM_CONSPIRACY;
 const storage=new Map(),shim={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},key="cronicas-paris-ghoul-v1";
 const good={success:true,dice:[9,9],net:2},bad={success:false,dice:[1],net:0};
@@ -9,12 +9,12 @@ let g,success=true,body="",options=[],elapsed=0;
 const bridge={getGame:()=>g,roll:()=>success?good:bad,ask:(_t,b,o)=>{body=b;options=o;},advance:n=>elapsed+=n,save:()=>{},refresh:()=>{},log:()=>{},faction:(id,n)=>{g.factions[id]=(g.factions[id]||0)+n;},exposure:n=>g.exposure+=n};
 E.bind(bridge);H.bind(bridge);P.bind(bridge);C.bind(bridge);
 function saveLoad(){assert.ok(V.save(shim,key,g,D.clans));g=V.load(shim,key,D.clans).game;}
-function venue(id){g.scene="venue";g.venue=id;g.district=id;}
+function venue(id,role="workfield"){g.scene="venue";g.venue=id;g.district=id;Object.assign(g,window.VTM_URBAN_LAYOUT.rooms["venue:"+id]?.anchors?.[role]||{x:role==="npc"?240:130,y:role==="npc"?104:143});assert.equal(window.VTM_NPCS.nearby(g)?.role,role); }
 function next(){g.clock.night++;g.clock.minutes=1380;saveLoad();}
 const modes=[["council","sheriff","archive","protect","secure"],["shadows","lucien","warn","shadow","alert"],["rupture","etienne","archive","protect","secure"],["silence","sheriff","warn","shadow","alert"]];
 for(const [ending,recipient,prelim,follow,operational] of modes){
  g={version:1,character:{name:"Ensayo",clan:"Toreador",disciplines:{},willpower:4,humanity:7,attr:{},skills:{},virtues:{Autocontrol:3},backgrounds:{}},embraced:false,clock:{night:1,minutes:1380},scene:"venue",venue:"passy",access:{elysee:true},factions:{},npcRelations:{},exposure:10,mechanics:{health:7,blood:0}};
- assert.match(E.nextObjective(g),/Passy/);assert.equal(E.start(g),true);
+ venue("passy");assert.match(E.nextObjective(g),/Passy/);assert.equal(E.start(g),true);
  venue("hemeroteca");assert.equal(E.attempt(g,"apartment",false).success,false);assert.equal(E.attempt(g,"apartment",true),null);next();assert.equal(E.attempt(g,"apartment",true).success,true);
  venue("saintdenis");assert.equal(E.attempt(g,"garage",true),null);assert.match(E.nextObjective(g),/Mathieu|Lucien|Erebos/);
  assert.equal(E.attempt(g,"mathieu",true).success,true);assert.match(E.nextObjective(g),/garaje/);assert.equal(E.attempt(g,"garage",true).success,true);
@@ -37,7 +37,7 @@ for(const [ending,recipient,prelim,follow,operational] of modes){
  for(const act of [1,2,3]){for(const lead of C.LEADS.filter(l=>l.act===act).slice(0,3)){venue(lead.place);success=true;assert.ok(C.investigate(g,lead.id,act===2?"witness":"document").success);
   if(act===2&&((ending==="council"&&["ingrid","lucien"].includes(lead.id))||(ending==="shadows"&&lead.id==="ingrid")||(ending==="rupture"&&lead.id==="lucien")))assert.ok(C.protect(g,lead.id,"protect").success);
  }assert.ok(C.closeAct(g).advanced);}
- assert.equal(C.summary(g).revealed,true);assert.match(C.nextObjective(g),/Elíseo/);venue("elysee");g.clock.minutes=1180;assert.match(C.finaleAvailable(g,ending),/horario/);g.clock.minutes=1380;
+ assert.equal(C.summary(g).revealed,true);assert.match(C.nextObjective(g),/Elíseo/);venue("elysee","npc");g.clock.minutes=1180;assert.match(C.finaleAvailable(g,ending),/horario/);g.clock.minutes=1380;
  if(ending!=="silence"){success=false;assert.equal(C.conclude(g,ending).success,false);assert.ok(C.conclude(g,ending).error);next();success=true;}
  const xp=S.init(g).xp;assert.equal(C.conclude(g,ending).ending,ending);assert.equal(S.init(g).xp,xp+8);saveLoad();assert.equal(C.summary(g).ending,ending);assert.ok(C.conclude(g,ending).error);assert.equal(S.init(g).xp,xp+8);assert.equal(E.summary(g).count,4);assert.equal(H.progress(g).operationalDecision,operational);console.log("OK recorrido divergente "+ending+" / "+recipient+" / "+(g.embraced?"Vástago":"Ghoul"));
 }

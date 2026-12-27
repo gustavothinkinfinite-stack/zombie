@@ -33,6 +33,6 @@ g.clock.night++;good=true;C.menu();assert.ok(dialog.options.some(o=>o.label.star
 g.venue="bastilla";assert.ok(C.protect(g,"lucien","protect").protected);
 g.conspiracy.pressure=78;g.venue="elysee";assert.ok(C.finaleAvailable(g,"council"));
 g.scene="house";assert.ok(C.secureRecords(g).success);assert.equal(g.conspiracy.pressure,72);assert.ok(C.secureRecords(g).error);
-g.scene="venue";g.venue="elysee";assert.equal(C.finaleAvailable(g,"council"),null);
+g.scene="venue";g.venue="elysee";g.clock.minutes=1320;Object.assign(g,window.VTM_URBAN_LAYOUT.rooms["venue:elysee"].anchors.npc);assert.equal(window.VTM_NPCS.nearby(g)?.role,"npc");assert.equal(C.finaleAvailable(g,"council"),null);
 const old=JSON.parse(JSON.stringify(g));assert.ok(C.conclude(g,"council").success);assert.equal(C.conclude(g,"council").error!=null,true);assert.equal(old.conspiracy.ending,null);
 console.log("OK: EP/47 a prólogo y campaña real, decisiones persistentes, recuperación de rutas finales y custodia.");

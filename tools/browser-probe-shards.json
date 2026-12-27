@@ -25,7 +25,8 @@
       "tools/browser-ep47-closure-probe.cjs",
       "tools/browser-geometry-pilot-probe.cjs",
       "tools/browser-hemeroteca-shop-probe.cjs",
-      "tools/browser-ep47-legacy-audience-probe.cjs"
+      "tools/browser-ep47-legacy-audience-probe.cjs",
+      "tools/browser-c34a-public-verdict-probe.cjs"
     ],
     "g2": [
       "tools/browser-title-probe.cjs",
