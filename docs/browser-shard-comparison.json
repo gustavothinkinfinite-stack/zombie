@@ -1,0 +1,72 @@
+{
+  "head": "87cda53a0fdd2dbb379413d19674265a585b7a6a",
+  "checkout": "46e08cc2ac52c8a951d248c25434a6f6fcfa4404",
+  "quality": {
+    "run": 52029681052,
+    "passed": 145
+  },
+  "full": {
+    "run": 52029681068,
+    "seconds": 987.925,
+    "zipSha": "ae3f574119cebe55a45e4d16b0de7cbb3102e1ac013219e820c1fae8c37251d0",
+    "demoArtifact": 17944028647,
+    "diagArtifact": 17945005473
+  },
+  "sharded": {
+    "run": 52029681255,
+    "seconds": 559.27,
+    "zipSha": "ae3f574119cebe55a45e4d16b0de7cbb3102e1ac013219e820c1fae8c37251d0",
+    "packageArtifact": 17943578101,
+    "aggregateArtifact": 17944381345,
+    "groups": [
+      {
+        "id": 160872857277,
+        "first": "{\"content\":[{\"type\":\"text\",\"text\":\"Action completed.\"}],\"structuredContent\":{\"content\":\"﻿2026-12-27T00:11:03.8010278Z Current runner version: '2.338.2'",
+        "firstProbe": "2026-12-27T00:12:32.3925830Z SHARD START tools/notebook-runtime-node.cjs",
+        "lastProbe": "2026-12-27T00:17:32.0594053Z SHARD END tools/browser-ep47-legacy-audience-probe.cjs exit=0 ms=6105",
+        "count": 20,
+        "ends": 20,
+        "allExit0": true,
+        "totalMs": 299652,
+        "artifacts": [
+          "2026-12-27T00:17:33.1056684Z Artifact chromium-shard-report-g1.zip successfully finalized. Artifact ID 17944426131",
+          "2026-12-27T00:17:35.3858192Z Artifact chromium-local-diag-shard-g1.zip successfully finalized. Artifact ID 17943827681"
+        ]
+      },
+      {
+        "id": 160872857105,
+        "first": "{\"content\":[{\"type\":\"text\",\"text\":\"Action completed.\"}],\"structuredContent\":{\"content\":\"﻿2026-12-27T00:11:04.0542154Z Current runner version: '2.338.2'",
+        "firstProbe": "2026-12-27T00:12:20.9801754Z SHARD START tools/browser-title-probe.cjs",
+        "lastProbe": "2026-12-27T00:17:22.6716474Z SHARD END tools/browser-budget-probe.cjs exit=0 ms=25157",
+        "count": 18,
+        "ends": 18,
+        "allExit0": true,
+        "totalMs": 301683,
+        "artifacts": [
+          "2026-12-27T00:17:24.0387363Z Artifact chromium-shard-report-g2.zip successfully finalized. Artifact ID 17944430613",
+          "2026-12-27T00:17:26.9323815Z Artifact chromium-local-diag-shard-g2.zip successfully finalized. Artifact ID 17943453996"
+        ]
+      },
+      {
+        "id": 160872856863,
+        "first": "{\"content\":[{\"type\":\"text\",\"text\":\"Action completed.\"}],\"structuredContent\":{\"content\":\"﻿2026-12-27T00:11:03.5755060Z Current runner version: '2.338.2'",
+        "firstProbe": "2026-12-27T00:12:42.1777517Z SHARD START tools/browser-c26a-guard-probe.cjs",
+        "lastProbe": "2026-12-27T00:17:53.9887393Z SHARD END tools/browser-invocation-probe.cjs exit=0 ms=3289",
+        "count": 19,
+        "ends": 19,
+        "allExit0": true,
+        "totalMs": 311806,
+        "artifacts": [
+          "2026-12-27T00:17:54.9787975Z Artifact chromium-shard-report-g3.zip successfully finalized. Artifact ID 17943753018",
+          "2026-12-27T00:17:57.4868129Z Artifact chromium-local-diag-shard-g3.zip successfully finalized. Artifact ID 17944475531"
+        ]
+      }
+    ]
+  },
+  "result": {
+    "probes": 57,
+    "zipIdentical": true,
+    "savingsSeconds": 428.655,
+    "wallReductionPercent": 43.39
+  }
+}
