@@ -82,6 +82,9 @@ jobs:
             browser-brujah-residence-probe.json
             browser-c37a-portals-probe.json
             browser-c38a-frenzy-probe.json
+            browser-h1-markers-probe.json
+            mobile-audit*.json
+            mobile-audit*.png
             browser-noir-interiors.json
             browser-surveillance-probe.json
             browser-dialog-access-probe.json

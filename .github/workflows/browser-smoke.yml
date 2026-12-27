@@ -87,6 +87,8 @@ jobs:
           node tools/browser-brujah-residence-probe.cjs
           node tools/browser-c37a-portals-probe.cjs
           node tools/browser-c38a-frenzy-probe.cjs
+          node tools/browser-h1-markers-probe.cjs
+          node tools/browser-mobile-access-probe.cjs
           node tools/browser-noir-interiors.cjs
           node tools/browser-surveillance-probe.cjs
           node tools/browser-dialog-access-probe.cjs
@@ -177,6 +179,9 @@ jobs:
             browser-brujah-residence-probe.json
             browser-c37a-portals-probe.json
             browser-c38a-frenzy-probe.json
+            browser-h1-markers-probe.json
+            mobile-audit*.json
+            mobile-audit*.png
             browser-noir-interiors.json
             browser-surveillance-probe.json
             browser-dialog-access-probe.json
