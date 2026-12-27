@@ -1,0 +1,595 @@
+{
+  "old": [
+    {
+      "id": "stjuly",
+      "role": "workfield",
+      "mark": {
+        "x": 98,
+        "y": 188,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 98,
+        "y": 164
+      },
+      "actual": null,
+      "pathFound": true
+    },
+    {
+      "id": "stjuly",
+      "role": "display",
+      "mark": {
+        "x": 376,
+        "y": 95,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 378,
+        "y": 126
+      },
+      "actual": "display",
+      "pathFound": true
+    },
+    {
+      "id": "bastilla",
+      "role": "workfield",
+      "mark": {
+        "x": 175,
+        "y": 108,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 199,
+        "y": 108
+      },
+      "actual": null,
+      "pathFound": true
+    },
+    {
+      "id": "bastilla",
+      "role": "display",
+      "mark": {
+        "x": 420,
+        "y": 49,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 453,
+        "y": 53
+      },
+      "actual": null,
+      "pathFound": true
+    },
+    {
+      "id": "passy",
+      "role": "workfield",
+      "mark": {
+        "x": 136,
+        "y": 154,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 158.17310878027087,
+        "y": 163.18440237676216
+      },
+      "actual": null,
+      "pathFound": true
+    },
+    {
+      "id": "passy",
+      "role": "display",
+      "mark": {
+        "x": 409,
+        "y": 151,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 418.18440237676214,
+        "y": 128.82689121972913
+      },
+      "actual": null,
+      "pathFound": true
+    },
+    {
+      "id": "hemeroteca",
+      "role": "workfield",
+      "mark": {
+        "x": 102,
+        "y": 138,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 102,
+        "y": 162
+      },
+      "actual": "workfield",
+      "pathFound": true
+    },
+    {
+      "id": "hemeroteca",
+      "role": "display",
+      "mark": {
+        "x": 378,
+        "y": 138,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 378,
+        "y": 162
+      },
+      "actual": "display",
+      "pathFound": true
+    },
+    {
+      "id": "policia",
+      "role": "workfield",
+      "mark": {
+        "x": 166,
+        "y": 164,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 240,
+        "y": 242
+      },
+      "actual": null,
+      "pathFound": false
+    },
+    {
+      "id": "policia",
+      "role": "display",
+      "mark": {
+        "x": 432,
+        "y": 178,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 450,
+        "y": 222
+      },
+      "actual": null,
+      "pathFound": true
+    },
+    {
+      "id": "tuneles",
+      "role": "workfield",
+      "mark": {
+        "x": 168,
+        "y": 145,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 193.4558441227157,
+        "y": 119.54415587728428
+      },
+      "actual": null,
+      "pathFound": true
+    },
+    {
+      "id": "tuneles",
+      "role": "display",
+      "mark": {
+        "x": 400,
+        "y": 184,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 425.4558441227157,
+        "y": 158.54415587728428
+      },
+      "actual": null,
+      "pathFound": true
+    },
+    {
+      "id": "elysee",
+      "role": "workfield",
+      "mark": {
+        "x": 184,
+        "y": 183,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 206.17310878027087,
+        "y": 192.18440237676216
+      },
+      "actual": null,
+      "pathFound": true
+    },
+    {
+      "id": "elysee",
+      "role": "display",
+      "mark": {
+        "x": 264,
+        "y": 82,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 276,
+        "y": 82
+      },
+      "actual": null,
+      "pathFound": true
+    },
+    {
+      "id": "saintdenis",
+      "role": "workfield",
+      "mark": {
+        "x": 155,
+        "y": 123,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 155,
+        "y": 159
+      },
+      "actual": "workfield",
+      "pathFound": true
+    },
+    {
+      "id": "saintdenis",
+      "role": "display",
+      "mark": {
+        "x": 401,
+        "y": 179,
+        "label": "?",
+        "seen": false
+      },
+      "end": {
+        "x": 414.7766035651432,
+        "y": 212.25966317040633
+      },
+      "actual": null,
+      "pathFound": true
+    }
+  ],
+  "active": [
+    {
+      "id": "stjuly",
+      "role": "workfield",
+      "mark": {
+        "x": 128,
+        "y": 220,
+        "label": "investigate",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 128,
+        "y": 220
+      },
+      "actual": "workfield",
+      "pathFound": true
+    },
+    {
+      "id": "stjuly",
+      "role": "display",
+      "mark": {
+        "x": 376,
+        "y": 126,
+        "label": "observe",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 376,
+        "y": 126
+      },
+      "actual": "display",
+      "pathFound": true
+    },
+    {
+      "id": "bastilla",
+      "role": "workfield",
+      "mark": {
+        "x": 138,
+        "y": 151,
+        "label": "investigate",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 138,
+        "y": 151
+      },
+      "actual": "workfield",
+      "pathFound": true
+    },
+    {
+      "id": "bastilla",
+      "role": "display",
+      "mark": {
+        "x": 388,
+        "y": 82,
+        "label": "observe",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 388,
+        "y": 82
+      },
+      "actual": "display",
+      "pathFound": true
+    },
+    {
+      "id": "passy",
+      "role": "workfield",
+      "mark": {
+        "x": 98,
+        "y": 190,
+        "label": "investigate",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 98,
+        "y": 190
+      },
+      "actual": "workfield",
+      "pathFound": true
+    },
+    {
+      "id": "passy",
+      "role": "display",
+      "mark": {
+        "x": 384,
+        "y": 182,
+        "label": "observe",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 384,
+        "y": 182
+      },
+      "actual": "display",
+      "pathFound": true
+    },
+    {
+      "id": "hemeroteca",
+      "role": "workfield",
+      "mark": {
+        "x": 102,
+        "y": 162,
+        "label": "investigate",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 102,
+        "y": 162
+      },
+      "actual": "workfield",
+      "pathFound": true
+    },
+    {
+      "id": "hemeroteca",
+      "role": "display",
+      "mark": {
+        "x": 378,
+        "y": 162,
+        "label": "observe",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 378,
+        "y": 162
+      },
+      "actual": "display",
+      "pathFound": true
+    },
+    {
+      "id": "policia",
+      "role": "workfield",
+      "mark": {
+        "x": 142,
+        "y": 204,
+        "label": "investigate",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 142,
+        "y": 204
+      },
+      "actual": "workfield",
+      "pathFound": true
+    },
+    {
+      "id": "policia",
+      "role": "display",
+      "mark": {
+        "x": 397,
+        "y": 215,
+        "label": "observe",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 397,
+        "y": 215
+      },
+      "actual": "display",
+      "pathFound": true
+    },
+    {
+      "id": "tuneles",
+      "role": "workfield",
+      "mark": {
+        "x": 138,
+        "y": 177,
+        "label": "investigate",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 138,
+        "y": 177
+      },
+      "actual": "workfield",
+      "pathFound": true
+    },
+    {
+      "id": "tuneles",
+      "role": "display",
+      "mark": {
+        "x": 380,
+        "y": 217,
+        "label": "observe",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 380,
+        "y": 217
+      },
+      "actual": "display",
+      "pathFound": true
+    },
+    {
+      "id": "elysee",
+      "role": "workfield",
+      "mark": {
+        "x": 152,
+        "y": 216,
+        "label": "investigate",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 152,
+        "y": 216
+      },
+      "actual": "workfield",
+      "pathFound": true
+    },
+    {
+      "id": "elysee",
+      "role": "display",
+      "mark": {
+        "x": 240,
+        "y": 100,
+        "label": "observe",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 240,
+        "y": 100
+      },
+      "actual": "display",
+      "pathFound": true
+    },
+    {
+      "id": "saintdenis",
+      "role": "workfield",
+      "mark": {
+        "x": 139,
+        "y": 157,
+        "label": "investigate",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 139,
+        "y": 157
+      },
+      "actual": "workfield",
+      "pathFound": true
+    },
+    {
+      "id": "saintdenis",
+      "role": "display",
+      "mark": {
+        "x": 380,
+        "y": 208,
+        "label": "observe",
+        "seen": false,
+        "r": 7.5
+      },
+      "end": {
+        "x": 380,
+        "y": 208
+      },
+      "actual": "display",
+      "pathFound": true
+    }
+  ],
+  "streets": [
+    {
+      "id": "stjuly",
+      "samples": 388,
+      "entranceExact": true,
+      "witnessFree": true,
+      "patrolFree": true
+    },
+    {
+      "id": "bastilla",
+      "samples": 177,
+      "entranceExact": true,
+      "witnessFree": true,
+      "patrolFree": true
+    },
+    {
+      "id": "passy",
+      "samples": 204,
+      "entranceExact": true,
+      "witnessFree": true,
+      "patrolFree": true
+    },
+    {
+      "id": "hemeroteca",
+      "samples": 132,
+      "entranceExact": true,
+      "witnessFree": true,
+      "patrolFree": true
+    },
+    {
+      "id": "policia",
+      "samples": 516,
+      "entranceExact": true,
+      "witnessFree": true,
+      "patrolFree": true
+    },
+    {
+      "id": "tuneles",
+      "samples": 412,
+      "entranceExact": true,
+      "witnessFree": true,
+      "patrolFree": true
+    },
+    {
+      "id": "elysee",
+      "samples": 359,
+      "entranceExact": true,
+      "witnessFree": true,
+      "patrolFree": true
+    },
+    {
+      "id": "saintdenis",
+      "samples": 579,
+      "entranceExact": true,
+      "witnessFree": true,
+      "patrolFree": true
+    }
+  ],
+  "avatar": "ready",
+  "test": "NAPI actual modules and P/N/VITAE anchors, no gameplay mutation",
+  "edgeSamples": 528
+}

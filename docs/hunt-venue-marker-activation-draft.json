@@ -1,0 +1,18 @@
+{
+  "vtm-graphics.js": [
+    [
+      "if(spatial){for(const id of [\"workfield\",\"display\"]){const p=spatial.anchors[id];if(p)A.marker(c,p.marker?.x??p.x,p.marker?.y??p.y-24,\"?\");}}",
+      "if(spatial){for(const role of [\"workfield\",\"display\"]){const p=spatial.anchors[role];if(!p)continue;const glyph=role===\"display\"?\"observe\":\"investigate\";if(!window.VTM_NOIR_GLYPHS?.marker(c,p.x,p.y,glyph,false,7.5))A.marker(c,p.x,p.y,role===\"display\"?\"◉\":\"?\");}}"
+    ]
+  ],
+  "vtm-noir-glyphs.js": [
+    [
+      "  if(label===\"investigate\"",
+      "  if(label===\"observe\"){c.beginPath();c.moveTo(-3.8,0);c.quadraticCurveTo(0,-3.5,3.8,0);c.quadraticCurveTo(0,3.5,-3.8,0);c.closePath();c.stroke();c.beginPath();c.arc(0,0,1.25,0,Math.PI*2);c.fill();return;}\n  if(label===\"investigate\""
+    ],
+    [
+      "c.fillStyle=c.strokeStyle;symbol(c,label);c.restore();return true;",
+      "c.fillStyle=c.strokeStyle;if(r>=7.5&&(label===\"observe\"||label===\"investigate\"))c.scale(1.2,1.2);symbol(c,label);c.restore();return true;"
+    ]
+  ]
+}
