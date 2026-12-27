@@ -47,6 +47,7 @@
       "tools/browser-budget-probe.cjs"
     ],
     "g3": [
+      "tests/browser-smoke.cjs",
       "tools/browser-c26a-guard-probe.cjs",
       "tools/browser-noir-roll-probe.cjs",
       "tools/browser-painted-civilians-probe.cjs",
@@ -55,9 +56,9 @@
       "tools/browser-bastilla-venue-probe.cjs",
       "tools/browser-discipline-context-gates-probe.cjs",
       "tools/browser-c25c-enchantment-probe.cjs",
-      "tests/browser-smoke.cjs",
       "tools/browser-rework-probe.cjs",
       "tools/browser-rpg-probe.cjs",
+      "tools/browser-c29a-ep47-protection-probe.cjs",
       "tools/browser-creation-access-probe.cjs",
       "tools/browser-legacy-import-probe.cjs",
       "tools/browser-clan-residences-probe.cjs",

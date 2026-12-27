@@ -69,6 +69,7 @@ jobs:
           node tools/browser-hunt-pressure-probe.cjs
           node tools/browser-c27a-watch-support-probe.cjs
           node tools/browser-c28a-case03-probe.cjs
+          node tools/browser-c29a-ep47-protection-probe.cjs
           node tools/browser-noir-interiors.cjs
           node tools/browser-surveillance-probe.cjs
           node tools/browser-dialog-access-probe.cjs
@@ -145,6 +146,7 @@ jobs:
             browser-hunt-pressure-probe.json
             browser-c27a-watch-support-probe.json
             browser-c28a-case03-probe.json
+            browser-c29a-ep47-protection-probe.json
             browser-noir-interiors.json
             browser-surveillance-probe.json
             browser-dialog-access-probe.json

@@ -304,12 +304,20 @@ if(verifyBrowserAssets){
      await ep.locator('[data-doc="'+id+'"]').click();
     for(const id of ["porter","route"])
      await ep.locator('[data-issue="'+id+'"]').click();
-    await ep.locator('[data-protect="shelter"]').click();
+    assert.equal(await ep.locator("[data-protect]").count(),0,"El dossier sólo permite lectura de garantías");
+    await ep.locator("#ep-close").click();await ep.evaluate(()=>Math.random=()=>.99);
+    const protectionBefore=await ep.evaluate(saveKey=>JSON.parse(localStorage.getItem(saveKey)).clock.minutes,key);
+    await ep.locator("#actionsBtn").click();await ep.locator("#dialogOptions button").filter({hasText:"Expediente Elizabeth Parker"}).click();
+    await ep.locator("#dialogOptions button").filter({hasText:"Custodia bajo autoridad del Sheriff"}).click();
+    await ep.locator("#dialogOptions button").filter({hasText:"Solicitar garantías de protección"}).click();
+    const realProtection=await ep.evaluate(saveKey=>JSON.parse(localStorage.getItem(saveKey)),key);
+    assert.equal(realProtection.clock.minutes,protectionBefore+20);assert.equal(realProtection.parkerPolitics.protection,"sheriff");
+    await ep.locator("#dialogClose").click();await ep.locator("#ep-open").click();
     const hearingBefore=await ep.evaluate(saveKey=>JSON.parse(localStorage.getItem(saveKey)).clock.minutes,key);await ep.locator("#ep-hearing").click();
     const completed=await ep.evaluate(saveKey=>JSON.parse(localStorage.getItem(saveKey)),key);
     assert.equal(completed.clock.minutes,hearingBefore+20);assert.equal(completed.parkerDossier.collected.length,4);
     assert.equal(completed.parkerDossier.linked.length,2);
-    assert.equal(completed.parkerPolitics.protection,"shelter");
+    assert.equal(completed.parkerPolitics.protection,"sheriff");
     assert.equal(completed.parkerPolitics.verdict,"inquiry");
     assert.equal(completed.elizabeth.status,"reported");
     await ep.locator("#ep-close").click();
@@ -342,7 +350,7 @@ if(verifyBrowserAssets){
     assert.equal(await ep.locator("#ep-hearing").isDisabled(),true,"La audiencia no se repite");
     const restored=await ep.evaluate(saveKey=>JSON.parse(localStorage.getItem(saveKey)),key);
     assert.equal(restored.parkerPolitics.verdict,"inquiry");
-    assert.equal(restored.parkerPolitics.protection,"shelter");
+    assert.equal(restored.parkerPolitics.protection,"sheriff");
     assert.equal(restored.elizabeth.status,"reported");
     assert.equal(restored.parkerDossier.linked.length,2);
    }finally{await isolated.close();}
