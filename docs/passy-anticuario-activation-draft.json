@@ -1,0 +1,24 @@
+{
+  "vtm-urban-layout.js": [
+    [
+      "const rooms=freeze({",
+      "const rooms=freeze({\"sidevenue:passy-anticuario\":{\n  \"unitScale\": 36,\n  \"radius\": 8,\n  \"clearance\": 11,\n  \"actorScale\": 0.83,\n  \"bounds\": {\n    \"x\": 64,\n    \"y\": 42,\n    \"w\": 352,\n    \"h\": 243\n  },\n  \"spawn\": {\n    \"x\": 176,\n    \"y\": 217\n  },\n  \"door\": {\n    \"x\": 176,\n    \"y\": 278,\n    \"width\": 36,\n    \"range\": 24\n  },\n  \"exitApproach\": {\n    \"x\": 176,\n    \"y\": 264\n  },\n  \"title\": \"Anticuario de Passy\",\n  \"obstacles\": [\n    {\n      \"id\": \"wall-west\",\n      \"x\": 17,\n      \"y\": 42,\n      \"w\": 47,\n      \"h\": 243\n    },\n    {\n      \"id\": \"wall-east\",\n      \"x\": 416,\n      \"y\": 42,\n      \"w\": 47,\n      \"h\": 243\n    },\n    {\n      \"id\": \"cabinet-west\",\n      \"x\": 76,\n      \"y\": 50,\n      \"w\": 31,\n      \"h\": 68\n    },\n    {\n      \"id\": \"cabinet-north\",\n      \"x\": 132,\n      \"y\": 49,\n      \"w\": 92,\n      \"h\": 27\n    },\n    {\n      \"id\": \"counter\",\n      \"x\": 260,\n      \"y\": 76,\n      \"w\": 100,\n      \"h\": 30\n    },\n    {\n      \"id\": \"display-clue\",\n      \"x\": 94,\n      \"y\": 133,\n      \"w\": 86,\n      \"h\": 34\n    },\n    {\n      \"id\": \"display-shelf\",\n      \"x\": 350,\n      \"y\": 148,\n      \"w\": 44,\n      \"h\": 48\n    },\n    {\n      \"id\": \"cabinet-east\",\n      \"x\": 382,\n      \"y\": 54,\n      \"w\": 22,\n      \"h\": 65\n    },\n    {\n      \"id\": \"small-table\",\n      \"x\": 221,\n      \"y\": 173,\n      \"w\": 45,\n      \"h\": 30\n    }\n  ],\n  \"anchors\": {\n    \"clerk\": {\n      \"x\": 310,\n      \"y\": 119,\n      \"range\": 28\n    },\n    \"clue\": {\n      \"x\": 137,\n      \"y\": 180,\n      \"range\": 28\n    },\n    \"shelf\": {\n      \"x\": 337,\n      \"y\": 181,\n      \"range\": 28\n    }\n  },\n  \"clerk\": {\n    \"x\": 310,\n    \"y\": 60\n  },\n  \"customers\": [\n    {\n      \"x\": 151,\n      \"y\": 247\n    },\n    {\n      \"x\": 180,\n      \"y\": 247\n    },\n    {\n      \"x\": 311,\n      \"y\": 247\n    },\n    {\n      \"x\": 342,\n      \"y\": 247\n    }\n  ]\n},"
+    ],
+    [
+      "function drawRoomFallback(c,key){const l=rooms[key];if(!l)return false;",
+      "function drawRoomFallback(c,key){const l=rooms[key];if(!l)return false;if(key===\"sidevenue:passy-anticuario\"){rect(c,0,0,480,300,\"#211e23\");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,\"#604a36\");for(let y=42;y<285;y+=13){c.strokeStyle=\"#312b245c\";c.beginPath();c.moveTo(64,y);c.lineTo(416,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith(\"wall-\")?\"#211e23\":o.id.startsWith(\"display\")?\"#5e6460\":\"#493b2e\");if(!o.id.startsWith(\"wall-\")){c.strokeStyle=\"#b5a17c\";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,\"#ad8e60\");return true;}"
+    ]
+  ],
+  "vtm-noir-interiors.js": [
+    [
+      " const entries=new Map();",
+      " if(window.VTM_URBAN_LAYOUT?.rooms?.[\"sidevenue:passy-anticuario\"])maps[\"sidevenue:passy-anticuario\"]={file:\"passy-anticuario-pilot\",direct:true};\n const entries=new Map();"
+    ]
+  ],
+  "vtm-noir-atmosphere.js": [
+    [
+      "  if(g.scene===\"sidevenue\"&&g.sidevenue===\"hemeroteca-libreria\")return",
+      "  if(g.scene===\"sidevenue\"&&g.sidevenue===\"passy-anticuario\"&&window.VTM_URBAN_LAYOUT?.rooms?.[\"sidevenue:passy-anticuario\"])return [[310,87,45],[136,151,42],[370,170,40],[244,188,40]];\n  if(g.scene===\"sidevenue\"&&g.sidevenue===\"hemeroteca-libreria\")return"
+    ]
+  ]
+}

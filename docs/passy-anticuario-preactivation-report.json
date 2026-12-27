@@ -1,0 +1,49 @@
+{
+  "paths": 20,
+  "samples": 7817,
+  "visitorEnvelope": 2244,
+  "roles": {
+    "clerk": {
+      "x": 310,
+      "y": 119
+    },
+    "clue": {
+      "x": 137,
+      "y": 180
+    },
+    "shelf": {
+      "x": 337,
+      "y": 181
+    }
+  },
+  "door": {
+    "x": 176,
+    "y": 278,
+    "width": 36,
+    "range": 24
+  },
+  "body": {
+    "x": 310,
+    "y": 60
+  },
+  "migrated": {
+    "x": 284.5441558772843,
+    "y": 64.54415587728428
+  },
+  "open": {
+    "open": true,
+    "hours": "20:00–01:00",
+    "customers": 2,
+    "label": "Abierto al público"
+  },
+  "afterHours": {
+    "open": false,
+    "hours": "20:00–01:00",
+    "customers": 0,
+    "label": "Atención fuera del horario habitual"
+  },
+  "avatar": "ready",
+  "portrait": "legacy identity unchanged",
+  "fallback": "exact",
+  "mode": "NAPI exact C36A modules"
+}
