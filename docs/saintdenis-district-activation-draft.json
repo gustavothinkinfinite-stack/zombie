@@ -1,0 +1,34 @@
+{
+  "vtm-urban-layout.js": [
+    [
+      "const byId=freeze({",
+      "const byId=freeze({saintdenis:{\n  \"unitScale\": 10,\n  \"radius\": 5,\n  \"clearance\": 8,\n  \"actorScale\": 0.43,\n  \"civilianScale\": 0.39,\n  \"carScale\": 1.35,\n  \"roads\": [\n    {\n      \"x\": 0,\n      \"y\": 92,\n      \"w\": 278,\n      \"h\": 72,\n      \"id\": \"industrial-avenue\"\n    },\n    {\n      \"x\": 202,\n      \"y\": 0,\n      \"w\": 76,\n      \"h\": 92,\n      \"id\": \"north\"\n    }\n  ],\n  \"plaza\": {\n    \"x\": 284,\n    \"y\": 92,\n    \"w\": 176,\n    \"h\": 144\n  },\n  \"obstacles\": [\n    {\n      \"x\": 22,\n      \"y\": 22,\n      \"w\": 150,\n      \"h\": 47,\n      \"id\": \"closed-workshop\"\n    },\n    {\n      \"x\": 302,\n      \"y\": 24,\n      \"w\": 156,\n      \"h\": 57,\n      \"id\": \"warehouse\"\n    },\n    {\n      \"x\": 22,\n      \"y\": 236,\n      \"w\": 125,\n      \"h\": 49,\n      \"id\": \"laundry\"\n    },\n    {\n      \"x\": 333,\n      \"y\": 236,\n      \"w\": 125,\n      \"h\": 49,\n      \"id\": \"repairs\"\n    },\n    {\n      \"x\": 306,\n      \"y\": 171,\n      \"w\": 60,\n      \"h\": 24,\n      \"id\": \"cargo-truck\"\n    },\n    {\n      \"x\": 428,\n      \"y\": 175,\n      \"w\": 23,\n      \"h\": 15,\n      \"id\": \"loading-pallet\"\n    },\n    {\n      \"x\": 159,\n      \"y\": 240,\n      \"w\": 30,\n      \"h\": 18,\n      \"id\": \"yard-crates\"\n    },\n    {\n      \"x\": 284,\n      \"y\": 249,\n      \"w\": 30,\n      \"h\": 18,\n      \"id\": \"stored-pipes\"\n    },\n    {\n      \"x\": 263,\n      \"y\": 193,\n      \"w\": 17,\n      \"h\": 8,\n      \"id\": \"rail-buffer\"\n    },\n    {\n      \"x\": 285,\n      \"y\": 100,\n      \"w\": 4,\n      \"h\": 4,\n      \"id\": \"signal\"\n    }\n  ],\n  \"spawn\": {\n    \"x\": 190,\n    \"y\": 179\n  },\n  \"anchors\": {\n    \"venue\": {\n      \"x\": 380,\n      \"y\": 93,\n      \"range\": 23\n    },\n    \"taller\": {\n      \"x\": 95,\n      \"y\": 81,\n      \"range\": 18,\n      \"marker\": {\n        \"x\": 95,\n        \"y\": 58\n      }\n    },\n    \"cruce\": {\n      \"x\": 300,\n      \"y\": 118,\n      \"range\": 18,\n      \"marker\": {\n        \"x\": 287,\n        \"y\": 100\n      }\n    },\n    \"saintdenis-lavanderia\": {\n      \"x\": 84,\n      \"y\": 225,\n      \"range\": 18\n    },\n    \"saintdenis-reparaciones\": {\n      \"x\": 395,\n      \"y\": 225,\n      \"range\": 18\n    },\n    \"map\": {\n      \"x\": 240,\n      \"y\": 267,\n      \"range\": 20\n    }\n  },\n  \"exits\": {\n    \"west\": {\n      \"x\": 39,\n      \"y\": 128,\n      \"range\": 20\n    },\n    \"north\": {\n      \"x\": 240,\n      \"y\": 62,\n      \"range\": 20\n    }\n  },\n  \"walkers\": [\n    {\n      \"lo\": 35,\n      \"hi\": 185,\n      \"y\": 81,\n      \"vertical\": false\n    },\n    {\n      \"lo\": 50,\n      \"hi\": 80,\n      \"x\": 285,\n      \"vertical\": true\n    },\n    {\n      \"lo\": 20,\n      \"hi\": 265,\n      \"y\": 177,\n      \"vertical\": false\n    },\n    {\n      \"lo\": 104,\n      \"hi\": 224,\n      \"x\": 418,\n      \"vertical\": true\n    },\n    {\n      \"lo\": 300,\n      \"hi\": 452,\n      \"y\": 213,\n      \"vertical\": false\n    }\n  ],\n  \"events\": [\n    {\n      \"x\": 342,\n      \"y\": 157\n    },\n    {\n      \"x\": 418,\n      \"y\": 94\n    }\n  ],\n  \"cars\": [\n    [\n      [\n        -26,\n        146\n      ],\n      [\n        257,\n        146\n      ],\n      [\n        257,\n        -26\n      ]\n    ],\n    [\n      [\n        223,\n        -26\n      ],\n      [\n        223,\n        111\n      ],\n      [\n        -26,\n        111\n      ]\n    ]\n  ],\n  \"consequences\": {\n    \"witness\": {\n      \"x\": 166,\n      \"y\": 188\n    },\n    \"patrol\": {\n      \"x\": 285,\n      \"y\": 211\n    }\n  },\n  \"regional\": {\n    \"clue\": {\n      \"x\": 379,\n      \"y\": 184\n    },\n    \"witness\": {\n      \"x\": 306,\n      \"y\": 158\n    },\n    \"authority\": {\n      \"x\": 396,\n      \"y\": 158\n    },\n    \"person\": {\n      \"x\": 369,\n      \"y\": 160\n    }\n  }\n},"
+    ],
+    [
+      "  if(id===\"policia\"){",
+      "  if(id===\"saintdenis\"){rect(c,0,0,480,300,\"#414855\");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,\"#303a44\");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,\"#5b5d59\");rect(c,224,244,32,56,\"#89867c\");for(const o of l.obstacles){const color=o.id===\"cargo-truck\"?\"#605f52\":o.id.includes(\"pallet\")||o.id.includes(\"crate\")?\"#715b43\":o.id===\"stored-pipes\"||o.id===\"rail-buffer\"||o.id===\"signal\"?\"#3b464b\":\"#34343d\";rect(c,o.x,o.y,o.w,o.h,color);c.strokeStyle=\"#a5a298\";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}for(const[x,y,X,Y]of [[0,92,202,92],[202,0,202,92],[278,0,278,96],[278,153,278,164],[0,164,278,164]]){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=\"#b5b0a3\";c.lineWidth=1;c.stroke();}for(let y=201;y<285;y+=7)rect(c,264,y,16,1.4,\"#8c8070\");rect(c,267,201,1.3,84,\"#adb0a7\");rect(c,276,201,1.3,84,\"#adb0a7\");rect(c,371,81,18,3,\"#b6aa91\");for(const x of [84,395]){rect(c,x-8,233,16,3,\"#b9a88e\");rect(c,x-10,236,20,18,\"#2f343d\");rect(c,x-6,238,12,11,\"#79694f\");}c.save();c.textAlign=\"center\";c.font=\"bold 7px Georgia\";c.fillStyle=\"#e3d3b9\";c.fillText(\"DEPÓSITO\",380,67);c.fillText(\"TALLER CERRADO\",95,52);c.fillText(\"LAVANDERÍA\",84,274);c.fillText(\"REPARACIONES\",395,274);c.restore();return true;}\n  if(id===\"policia\"){"
+    ]
+  ],
+  "vtm-noir-backplate.js": [
+    [
+      "load(\"direct\",id===",
+      "load(\"direct\",id===\"saintdenis\"&&window.VTM_URBAN_LAYOUT?.byId?.saintdenis?\"saintdenis-urban.webp\":id==="
+    ]
+  ],
+  "vtm-urban-cars.js": [
+    [
+      "function draw(c,variant,district=\"hemeroteca\"){const a=get(district);",
+      "function draw(c,variant,district=\"hemeroteca\"){if(district===\"saintdenis\"){return variant===\"compact\"?draw(c,\"compact\",\"bastilla\"):draw(c,variant===\"van\"?\"van\":\"sedan\",\"policia\");}const a=get(district);"
+    ],
+    [
+      "return Object.freeze({draw,status:(district=\"hemeroteca\")=>get(district)?.state||\"unavailable\"});",
+      "return Object.freeze({draw,status:(district=\"hemeroteca\")=>{if(district===\"saintdenis\"){const s=[get(\"policia\")?.state,get(\"bastilla\")?.state];return s.every(x=>x===\"ready\")?\"ready\":s.includes(\"failed\")?\"failed\":s.every(Boolean)?\"loading\":\"unavailable\";}return get(district)?.state||\"unavailable\";}});"
+    ]
+  ],
+  "vtm-noir-atmosphere.js": [
+    [
+      "saintdenis:{pools:[[94,139,30],[380,184,31],[240,119,29]]",
+      "saintdenis:{pools:[[95,80,32],[380,91,38],[342,157,32],[84,231,28],[395,231,31]]"
+    ]
+  ]
+}

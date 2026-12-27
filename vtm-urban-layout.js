@@ -3,7 +3,264 @@
  * Existing logical canvas 480x300; only these two pilot layouts are changed. */
 window.VTM_URBAN_LAYOUT=(()=>{
  const freeze=o=>{for(const v of Object.values(o))if(v&&typeof v==="object")freeze(v);return Object.freeze(o)};
- const byId=freeze({elysee:{
+ const byId=freeze({saintdenis:{
+  "unitScale": 10,
+  "radius": 5,
+  "clearance": 8,
+  "actorScale": 0.43,
+  "civilianScale": 0.39,
+  "carScale": 1.35,
+  "roads": [
+    {
+      "x": 0,
+      "y": 92,
+      "w": 278,
+      "h": 72,
+      "id": "industrial-avenue"
+    },
+    {
+      "x": 202,
+      "y": 0,
+      "w": 76,
+      "h": 92,
+      "id": "north"
+    }
+  ],
+  "plaza": {
+    "x": 284,
+    "y": 92,
+    "w": 176,
+    "h": 144
+  },
+  "obstacles": [
+    {
+      "x": 22,
+      "y": 22,
+      "w": 150,
+      "h": 47,
+      "id": "closed-workshop"
+    },
+    {
+      "x": 302,
+      "y": 24,
+      "w": 156,
+      "h": 57,
+      "id": "warehouse"
+    },
+    {
+      "x": 22,
+      "y": 236,
+      "w": 125,
+      "h": 49,
+      "id": "laundry"
+    },
+    {
+      "x": 333,
+      "y": 236,
+      "w": 125,
+      "h": 49,
+      "id": "repairs"
+    },
+    {
+      "x": 306,
+      "y": 171,
+      "w": 60,
+      "h": 24,
+      "id": "cargo-truck"
+    },
+    {
+      "x": 428,
+      "y": 175,
+      "w": 23,
+      "h": 15,
+      "id": "loading-pallet"
+    },
+    {
+      "x": 159,
+      "y": 240,
+      "w": 30,
+      "h": 18,
+      "id": "yard-crates"
+    },
+    {
+      "x": 284,
+      "y": 249,
+      "w": 30,
+      "h": 18,
+      "id": "stored-pipes"
+    },
+    {
+      "x": 263,
+      "y": 193,
+      "w": 17,
+      "h": 8,
+      "id": "rail-buffer"
+    },
+    {
+      "x": 285,
+      "y": 100,
+      "w": 4,
+      "h": 4,
+      "id": "signal"
+    }
+  ],
+  "spawn": {
+    "x": 190,
+    "y": 179
+  },
+  "anchors": {
+    "venue": {
+      "x": 380,
+      "y": 93,
+      "range": 23
+    },
+    "taller": {
+      "x": 95,
+      "y": 81,
+      "range": 18,
+      "marker": {
+        "x": 95,
+        "y": 58
+      }
+    },
+    "cruce": {
+      "x": 300,
+      "y": 118,
+      "range": 18,
+      "marker": {
+        "x": 287,
+        "y": 100
+      }
+    },
+    "saintdenis-lavanderia": {
+      "x": 84,
+      "y": 225,
+      "range": 18
+    },
+    "saintdenis-reparaciones": {
+      "x": 395,
+      "y": 225,
+      "range": 18
+    },
+    "map": {
+      "x": 240,
+      "y": 267,
+      "range": 20
+    }
+  },
+  "exits": {
+    "west": {
+      "x": 39,
+      "y": 128,
+      "range": 20
+    },
+    "north": {
+      "x": 240,
+      "y": 62,
+      "range": 20
+    }
+  },
+  "walkers": [
+    {
+      "lo": 35,
+      "hi": 185,
+      "y": 81,
+      "vertical": false
+    },
+    {
+      "lo": 50,
+      "hi": 80,
+      "x": 285,
+      "vertical": true
+    },
+    {
+      "lo": 20,
+      "hi": 265,
+      "y": 177,
+      "vertical": false
+    },
+    {
+      "lo": 104,
+      "hi": 224,
+      "x": 418,
+      "vertical": true
+    },
+    {
+      "lo": 300,
+      "hi": 452,
+      "y": 213,
+      "vertical": false
+    }
+  ],
+  "events": [
+    {
+      "x": 342,
+      "y": 157
+    },
+    {
+      "x": 418,
+      "y": 94
+    }
+  ],
+  "cars": [
+    [
+      [
+        -26,
+        146
+      ],
+      [
+        257,
+        146
+      ],
+      [
+        257,
+        -26
+      ]
+    ],
+    [
+      [
+        223,
+        -26
+      ],
+      [
+        223,
+        111
+      ],
+      [
+        -26,
+        111
+      ]
+    ]
+  ],
+  "consequences": {
+    "witness": {
+      "x": 166,
+      "y": 188
+    },
+    "patrol": {
+      "x": 285,
+      "y": 211
+    }
+  },
+  "regional": {
+    "clue": {
+      "x": 379,
+      "y": 184
+    },
+    "witness": {
+      "x": 306,
+      "y": 158
+    },
+    "authority": {
+      "x": 396,
+      "y": 158
+    },
+    "person": {
+      "x": 369,
+      "y": 160
+    }
+  }
+},elysee:{
   "unitScale": 10,
   "radius": 5,
   "clearance": 8,
@@ -2758,6 +3015,7 @@ window.VTM_URBAN_LAYOUT=(()=>{
   const l=byId[id];if(!l)return false;
   if(id==="stjuly"){rect(c,0,0,480,300,"#4f4852");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,"#2e3039");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,"#796859");rect(c,164,228,32,72,"#8c8175");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id==="planter"?"#4e6550":"#3f3542");c.strokeStyle="#b0a18b";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}for(const [x,y,X,Y]of [[0,136,480,136],[0,204,326,204],[402,204,480,204],[326,204,326,300],[402,204,402,300]]){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle="#bdb4a4";c.lineWidth=1;c.stroke();}rect(c,233,88,14,23,"#823f52");rect(c,234,88,12,2,"#cbb08e");for(const x of [89,257]){rect(c,x-8,225,16,3,"#b9a58d");rect(c,x-12,228,24,21,"#342a34");rect(c,x-8,229,16,13,"#735249");}c.save();c.textAlign="center";c.font="bold 7px Georgia";c.fillStyle="#ebd0b5";c.fillText("ST. JULY",240,70);c.fillText("FLEURS",89,265);c.fillText("CAFÉ",257,265);c.restore();return true;}
   if(id==="elysee"){rect(c,0,0,480,300,"#4c5260");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,"#303746");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,"#9c9380");rect(c,286,236,27,64,"#887d69");for(const o of l.obstacles){const color=o.id==="fountain"?"#4a6571":o.id.startsWith("planter")?"#465b4b":o.id==="diplomatic-car"?"#252b37":"#373844";rect(c,o.x,o.y,o.w,o.h,color);c.strokeStyle="#b7ab91";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}for(const [x,y,X,Y]of [[0,132,12,132],[78,132,278,132],[278,132,278,300],[0,206,202,206],[202,206,202,300]]){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle="#c0b9a8";c.lineWidth=1;c.stroke();}rect(c,230,92,20,3,"#cbbfac");for(const x of [94,391]){rect(c,x-9,233,18,3,"#c1ac90");rect(c,x-11,236,22,18,"#332f39");rect(c,x-7,237,14,12,"#887058");}c.save();c.textAlign="center";c.font="bold 7px Georgia";c.fillStyle="#ede0c4";c.fillText("ELÍSEO",240,70);c.fillText("GALERÍA",94,273);c.fillText("NOTARÍA",391,273);c.restore();return true;}
+  if(id==="saintdenis"){rect(c,0,0,480,300,"#414855");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,"#303a44");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,"#5b5d59");rect(c,224,244,32,56,"#89867c");for(const o of l.obstacles){const color=o.id==="cargo-truck"?"#605f52":o.id.includes("pallet")||o.id.includes("crate")?"#715b43":o.id==="stored-pipes"||o.id==="rail-buffer"||o.id==="signal"?"#3b464b":"#34343d";rect(c,o.x,o.y,o.w,o.h,color);c.strokeStyle="#a5a298";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}for(const[x,y,X,Y]of [[0,92,202,92],[202,0,202,92],[278,0,278,96],[278,153,278,164],[0,164,278,164]]){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle="#b5b0a3";c.lineWidth=1;c.stroke();}for(let y=201;y<285;y+=7)rect(c,264,y,16,1.4,"#8c8070");rect(c,267,201,1.3,84,"#adb0a7");rect(c,276,201,1.3,84,"#adb0a7");rect(c,371,81,18,3,"#b6aa91");for(const x of [84,395]){rect(c,x-8,233,16,3,"#b9a88e");rect(c,x-10,236,20,18,"#2f343d");rect(c,x-6,238,12,11,"#79694f");}c.save();c.textAlign="center";c.font="bold 7px Georgia";c.fillStyle="#e3d3b9";c.fillText("DEPÓSITO",380,67);c.fillText("TALLER CERRADO",95,52);c.fillText("LAVANDERÍA",84,274);c.fillText("REPARACIONES",395,274);c.restore();return true;}
   if(id==="policia"){rect(c,0,0,480,300,"#62686c");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,"#303a45");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,"#59616a");rect(c,148,194,30,106,"#8b8b81");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id==="planter"?"#465a48":o.id.includes("bench")?"#795b44":o.id.includes("service")&&o.y===176?"#28394a":o.id==="delivery-van"?"#a2a5a5":"#353e49");c.strokeStyle="#a3a39a";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}for(const [x,y,X,Y]of [[120,0,120,126],[184,0,184,59],[184,107,184,126],[184,126,480,126],[120,126,120,153],[120,190,120,194],[120,194,480,194]]){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle="#c4c0b4";c.lineWidth=1;c.stroke();}rect(c,334,108,20,2,"#d0c3a2");for(const [x,y]of [[72,236],[390,222]]){rect(c,x-10,y-3,20,3,"#b9a78d");rect(c,x-10,y,20,16,"#45474c");rect(c,x-7,y+1,14,10,"#8a775b");}c.save();c.textAlign="center";c.fillStyle="#e0d2ba";c.font="bold 7px Georgia";c.fillText("ARCHIVO POLICIAL",344,80);c.fillText("CAFÉ",72,270);c.fillText("COPIAS",390,260);c.restore();return true;}
   if(id==="bastilla"){rect(c,0,0,480,300,"#343b46");rect(c,12,30,456,260,"#6e6258");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,"#303b46");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,"#79624d");for(const o of l.obstacles){const color=o.id.startsWith("terrace")?"#725b47":o.id==="plaza-planter"?"#4e6550":o.id==="plaza-bench"?"#5d493c":"#332d35";rect(c,o.x,o.y,o.w,o.h,color);c.strokeStyle="#ac9171";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}const curb=[[0,142,216,142],[216,96,216,142],[216,96,332,96],[396,96,480,96],[332,0,332,96],[396,0,396,96],[280,160,480,160],[280,160,280,206],[0,206,160,206],[224,206,280,206],[160,206,160,300],[224,206,224,300]];for(const [x,y,X,Y] of curb){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle="#bdab90";c.lineWidth=1.3;c.stroke();}rect(c,141,122,14,2,"#bba486");for(const x of [324,432]){rect(c,x-9,250,18,4,"#a08c70");rect(c,x-10,254,20,13,"#28242b");rect(c,x-8,254,16,12,x===324?"#65413e":"#415166");rect(c,x-6,254,12,7,"#202027");}c.save();c.font="bold 6px Georgia";c.textAlign="center";c.fillStyle="#ddcbb1";c.fillText("BASTILLE",148,85);c.fillText("LE VERRE FÊLÉ",324,280);c.fillText("STUDIO",432,280);c.restore();return true;}
   if(id==="tuneles"){rect(c,0,0,480,300,"#141e24");for(const p of l.passages)rect(c,p.x,p.y,p.w,p.h,"#53625d");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id==="drain-channel"?"#254f48":o.id==="pump-island"?"#625849":"#27332f");c.strokeStyle="#87907a";c.lineWidth=.65;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}for(let y=4;y<62;y+=6)rect(c,288,y,44,1.4,"#aca48a");for(let x=4;x<48;x+=6)rect(c,x,139,1.4,42,"#aca48a");for(let y=264;y<298;y+=5)rect(c,202,y,43,1.4,"#aca48a");for(const [x,y,w]of [[94,126,16],[214,126,16],[364,146,20]])rect(c,x,y,w,2,"#c2aa7f");c.save();c.textAlign="center";c.font="bold 7px Georgia";c.fillStyle="#dfcba7";c.fillText("ALMACÉN",102,118);c.fillText("TALLER",222,118);c.fillText("ACCESO",374,139);c.restore();return true;}
