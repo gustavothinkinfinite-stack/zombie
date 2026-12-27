@@ -410,6 +410,19 @@ window.VTM_ELIZABETH=(()=>{
    "Encontrás rastros de una vigilancia reciente. Los movimientos parecen humanos y deliberados, pero no identificás a los responsables.",
    [{label:"Registrar el descubrimiento",action:menu}],"NUEVA AMENAZA · "+roll.dice.join(", "));
  }
+ function protectionMenu(id){
+  const g=get(),P=window.VTM_PARKER_POLITICS,r=P?.protectionOptions?.(g)?.find(o=>o.id===id);
+  if(!g||!r||r.reason)return;
+  const n=g.clock.night,relations=Object.entries(r.relations).map(([f,x])=>(window.VTM_ARCS?.factions?.[f]?.name||f)+" "+(x>0?"+":"")+x).join(", ");
+  const forecast=api.forecast?.(r.attr,r.skill,r.difficulty,0);
+  api.ask(r.label,r.description+"\n\nTirada: "+r.attr+" + "+r.skill+" (dif. "+r.difficulty+")"+(forecast?" · "+forecast:"")+". Cada intento toma "+r.minutes+" minutos. Si se acepta, la protección será definitiva: relaciones "+relations+"; exposición "+r.risk+". No se borran declaraciones ni expedientes. Si no se acepta, sólo transcurre el tiempo; podés volver otra noche.",
+   [{label:"Solicitar garantías de protección",action:()=>{
+    if(get()!==g||g.clock.night!==n||P.protectionReason(g,id))return;
+    const result=P.attemptProtection(g,id,api.roll(r.attr,r.skill,r.difficulty));if(!result)return;
+    api.advance(result.minutes);refresh(result.message);
+    api.ask(result.success?"Garantías acordadas":"Solicitud pendiente",result.message,[{label:"Volver al expediente",action:menu}],"EP/47 · PROTECCIÓN DE TESTIGOS");
+   }},{label:"No comprometerte todavía",action:menu}],"EP/47 · ELECCIÓN DE CUSTODIA");
+ }
  function followupParker(id){
   const g=get(),P=window.VTM_PARKER_POLITICS,r=P?.routes?.[id];
   if(!g||!r||P.followupReason(g,id))return;
@@ -475,6 +488,9 @@ window.VTM_ELIZABETH=(()=>{
    if(place==="elysee"&&s.status==="reported"&&!s.court){const reason=hearingReason(g);options.push({label:"Intervenir en la audiencia ante Pierre Duvalier"+(reason?" · "+reason:""),disabled:!!reason,action:hearing});}
    if(place==="tuneles"&&s.status==="reported"&&!s.hunters)options.push({label:"Investigar la vigilancia humana",action:watchHunters});
   }
+  for(const path of window.VTM_PARKER_POLITICS?.protectionOptions?.(g)||[]){
+   if(path.place===place)options.push({label:path.label+" · "+path.attr+" + "+path.skill+" (dif. "+path.difficulty+") · "+path.minutes+" min"+(path.reason?" · "+path.reason:""),disabled:!!path.reason,action:()=>{if(get()===g)protectionMenu(path.id);}});
+  }
   if(s.status==="reported"){
    for(const path of window.VTM_PARKER_POLITICS?.next?.(g)||[]){
     if(path.place===place&&!path.done)options.push({label:path.title+(path.reason?" · "+path.reason:""),disabled:!!path.reason,action:()=>followupParker(path.id)});
@@ -498,6 +514,7 @@ window.VTM_ELIZABETH=(()=>{
    (id==="passy"&&s.status==="active")||
    (id==="elysee"&&s.status==="reported"&&!s.court)||
    (id==="tuneles"&&s.status==="reported"&&!s.hunters)||
+   (!!window.VTM_PARKER_POLITICS?.protectionOptions?.(g)?.some(path=>path.place===id))||
    (s.status==="reported"&&!!window.VTM_PARKER_POLITICS?.next?.(g)?.some(path=>path.place===id&&!path.done))||
    (s.status==="reported"&&window.VTM_PARKER_POLITICS?.closureStatus?.(g)?.place===id);
  }
