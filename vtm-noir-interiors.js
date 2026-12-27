@@ -25,6 +25,7 @@ window.VTM_NOIR_INTERIORS=(()=>{
   "venue:elysee":{file:"elysee-venue",sx:[0,36,57,379,1192,1505,1548,1586],dx:[0,17,50,208,302,432,463,480],sy:[0,255,454,545,872,942,992],dy:[0,42,145,154,234,285,300]},
   "venue:stjuly":{file:"stjuly-venue",sx:[0,55,154,703,965,1433,1530,1586],dx:[0,17,50,208,302,432,463,480],sy:[0,150,500,504,776,940,992],dy:[0,42,154,156,234,285,300]}
  };
+ if(window.VTM_URBAN_LAYOUT?.rooms?.["venue:stjuly"])maps["venue:stjuly"]={file:"stjuly-venue-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["venue:elysee"])maps["venue:elysee"]={file:"elysee-venue-pilot",direct:true};
  const entries=new Map();let current=null,ready=false;
  function ensure(key){

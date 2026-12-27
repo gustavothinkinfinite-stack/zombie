@@ -52,6 +52,7 @@ jobs:
           node tools/browser-elysee-venue-probe.cjs
           node tools/browser-policia-venue-probe.cjs
           node tools/browser-bastilla-venue-probe.cjs
+          node tools/browser-stjuly-venue-probe.cjs
           node tools/browser-post-verdict-probe.cjs
           node tools/browser-post-verdict-power-probe.cjs
           node tools/browser-game-audio-probe.cjs
@@ -176,6 +177,7 @@ jobs:
             browser-elysee-venue-probe.json
             browser-policia-venue-probe.json
             browser-bastilla-venue-probe.json
+            browser-stjuly-venue-probe.json
             browser-post-verdict-probe.json
             browser-post-verdict-power-probe.json
             browser-game-audio-probe.json

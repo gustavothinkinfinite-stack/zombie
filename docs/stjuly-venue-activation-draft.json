@@ -1,0 +1,18 @@
+{
+  "vtm-urban-layout.js": [
+    [
+      "const rooms=freeze({\"venue:bastilla\":",
+      "const rooms=freeze({\"venue:stjuly\":{\n  \"unitScale\": 36,\n  \"radius\": 8,\n  \"clearance\": 11,\n  \"actorScale\": 0.83,\n  \"bounds\": {\n    \"x\": 17,\n    \"y\": 42,\n    \"w\": 446,\n    \"h\": 243\n  },\n  \"spawn\": {\n    \"x\": 240,\n    \"y\": 247\n  },\n  \"door\": {\n    \"x\": 240,\n    \"y\": 278,\n    \"width\": 44,\n    \"range\": 24\n  },\n  \"exitApproach\": {\n    \"x\": 240,\n    \"y\": 267\n  },\n  \"title\": \"Club St. July\",\n  \"palette\": [\n    \"#4e393f\",\n    \"#9c637d\",\n    \"#b89b69\",\n    \"#564045\",\n    \"#d4b3a5\"\n  ],\n  \"obstacles\": [\n    {\n      \"id\": \"banquette\",\n      \"x\": 38,\n      \"y\": 54,\n      \"w\": 104,\n      \"h\": 28\n    },\n    {\n      \"id\": \"salon-table\",\n      \"x\": 68,\n      \"y\": 104,\n      \"w\": 44,\n      \"h\": 30\n    },\n    {\n      \"id\": \"salon-chair\",\n      \"x\": 38,\n      \"y\": 108,\n      \"w\": 20,\n      \"h\": 22\n    },\n    {\n      \"id\": \"ledger-counter\",\n      \"x\": 37,\n      \"y\": 175,\n      \"w\": 80,\n      \"h\": 34\n    },\n    {\n      \"id\": \"ledger-chair\",\n      \"x\": 57,\n      \"y\": 151,\n      \"w\": 22,\n      \"h\": 24\n    },\n    {\n      \"id\": \"backbar\",\n      \"x\": 312,\n      \"y\": 42,\n      \"w\": 128,\n      \"h\": 16\n    },\n    {\n      \"id\": \"bar-counter\",\n      \"x\": 312,\n      \"y\": 84,\n      \"w\": 128,\n      \"h\": 30\n    },\n    {\n      \"id\": \"stool1\",\n      \"x\": 327,\n      \"y\": 132,\n      \"w\": 18,\n      \"h\": 18\n    },\n    {\n      \"id\": \"stool2\",\n      \"x\": 390,\n      \"y\": 132,\n      \"w\": 18,\n      \"h\": 18\n    },\n    {\n      \"id\": \"sofa-east\",\n      \"x\": 424,\n      \"y\": 190,\n      \"w\": 26,\n      \"h\": 66\n    },\n    {\n      \"id\": \"club-table\",\n      \"x\": 374,\n      \"y\": 209,\n      \"w\": 34,\n      \"h\": 34\n    },\n    {\n      \"id\": \"chair-east\",\n      \"x\": 345,\n      \"y\": 215,\n      \"w\": 21,\n      \"h\": 22\n    }\n  ],\n  \"anchors\": {\n    \"workfield\": {\n      \"x\": 128,\n      \"y\": 220,\n      \"range\": 30,\n      \"marker\": {\n        \"x\": 98,\n        \"y\": 188\n      }\n    },\n    \"display\": {\n      \"x\": 376,\n      \"y\": 126,\n      \"range\": 30,\n      \"marker\": {\n        \"x\": 376,\n        \"y\": 95\n      }\n    },\n    \"npc\": {\n      \"x\": 154,\n      \"y\": 105,\n      \"range\": 32\n    }\n  },\n  \"npc\": {\n    \"x\": 154,\n    \"y\": 105\n  }\n},\"venue:bastilla\":"
+    ],
+    [
+      "if(key===\"venue:policia\")return drawPoliceFallback(c,l);",
+      "if(key===\"venue:policia\")return drawPoliceFallback(c,l);if(key===\"venue:stjuly\"){rect(c,0,0,480,300,\"#241e29\");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,\"#5b453b\");for(let x=20;x<463;x+=12){c.strokeStyle=\"#3a293352\";c.beginPath();c.moveTo(x,42);c.lineTo(x,285);c.stroke();}for(const o of l.obstacles){const velvet=/banquette|chair|stool|sofa/.test(o.id);rect(c,o.x,o.y,o.w,o.h,velvet?\"#713a4c\":\"#493233\");c.strokeStyle=\"#b19469\";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,\"#9f8360\");return true;}"
+    ]
+  ],
+  "vtm-noir-interiors.js": [
+    [
+      " if(window.VTM_URBAN_LAYOUT?.rooms?.[\"venue:elysee\"])",
+      " if(window.VTM_URBAN_LAYOUT?.rooms?.[\"venue:stjuly\"])maps[\"venue:stjuly\"]={file:\"stjuly-venue-pilot\",direct:true};\n if(window.VTM_URBAN_LAYOUT?.rooms?.[\"venue:elysee\"])"
+    ]
+  ]
+}

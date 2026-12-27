@@ -22,7 +22,7 @@ const origin="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
      const disciplines=embrace?{}:mode.startsWith("frenzy")?{Animalismo:1,Fortaleza:1,Protean:1}:hunting?{Celeridad:1,Potencia:1,Presencia:1}:{Auspex:1,"Ofuscación":1,"Dementación":1};
      const character={name:"QA "+mode,concept:"Investigador",nature:"Superviviente",demeanor:"Protector",clan,attr,skills,backgrounds,
       virtues:{Conciencia:3,Autocontrol:3,Coraje:3},humanity:7,willpower:5,disciplines,appearance:window.VTM_APPEARANCE.normalize()};
-     const game={version:1,character,scene:embrace?"house":hunting?"venue":"district",venue:hunting?"stjuly":null,district:embrace||hunting?null:"stjuly",x:hunting?350:240,y:embrace?155:hunting?146:145,
+     const game={version:1,character,scene:embrace?"house":hunting?"venue":"district",venue:hunting?"stjuly":null,district:embrace||hunting?null:"stjuly",x:hunting?(VTM_URBAN_LAYOUT.rooms["venue:stjuly"]?.anchors.display.x??350):240,y:embrace?155:hunting?(VTM_URBAN_LAYOUT.rooms["venue:stjuly"]?.anchors.display.y??146):145,
       appreciation:100,activeQuest:null,readyReport:null,questIndex:0,history:[],embraced:!embrace,hasSpoken:true,disciplineSpent:embrace?0:3,
       observed:{},arc:{clues:[],outcome:null,visited:[]},relations:{dupont:0},exposure:10,cityPos:{x:46,y:267},districtVisited:[],
       districtNotes:{},venueReturn:null,sidevenue:null,sideReturn:null,localPlaces:{},localClues:[],localCases:{},contactMemory:{},

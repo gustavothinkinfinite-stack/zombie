@@ -45,8 +45,10 @@ g=fixture("policia");move("policia","workfield");open("policia");const replaced=
 // Prevent a pilot room missing a role from silently granting its legacy position.
 const original=window.VTM_URBAN_LAYOUT;window.VTM_URBAN_LAYOUT={...original,rooms:{...original.rooms,"venue:policia":{anchors:{npc:{x:300,y:100,r:25}}}}};
 g=fixture("policia");g.x=130;g.y=143;assert(ST.earlySourceActionReason(g,"policia"));window.VTM_URBAN_LAYOUT=original;
-// Legacy fallback: real N.nearby with no room; partial then next night and actual source.
+// Preserve the legacy role as a synthetic provider only; retry in the new measured S1 room.
+const {["venue:stjuly"]:measuredS1,...legacyRooms}=original.rooms;assert(measuredS1);window.VTM_URBAN_LAYOUT={...original,rooms:legacyRooms};
 g=fixture("stjuly");assert(!window.VTM_URBAN_LAYOUT.rooms?.["venue:stjuly"]);move("stjuly","workfield");success=false;open("stjuly");choose("Examinar la fuente");assert.equal(g.arc.findings.stjuly.quality,"partial");assert.equal(g.exposure,9);assert.equal(spent,12);
+window.VTM_URBAN_LAYOUT=original;assert(window.VTM_URBAN_LAYOUT.rooms["venue:stjuly"]);
 g.clock.night++;g.clock.minutes=1230;
 assert(S.save(storage,"qa",g,D.clans));g=game=c.game=S.load(storage,"qa",D.clans).game;
 move("stjuly","workfield");success=true;open("stjuly");choose("Volver a contrastar");assert.equal(g.arc.clues.length,1);assert.equal(g.arc.findings.stjuly.quality,"verified");
