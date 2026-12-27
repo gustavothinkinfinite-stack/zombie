@@ -33,6 +33,7 @@ window.VTM_NOIR_INTERIORS=(()=>{
  for(const room of ["study","quarters"])if(window.VTM_URBAN_LAYOUT?.rooms?.["Nosferatu:"+room])maps["Nosferatu:"+room]={file:"nosferatu-"+room+"-pilot",direct:true};
  for(const room of ["study","quarters"])if(window.VTM_URBAN_LAYOUT?.rooms?.["Malkavian:"+room])maps["Malkavian:"+room]={file:"malkavian-"+room+"-pilot",direct:true};
  for(const room of ["study","quarters"])if(window.VTM_URBAN_LAYOUT?.rooms?.["Gangrel:"+room])maps["Gangrel:"+room]={file:"gangrel-"+room+"-pilot",direct:true};
+ for(const room of ["study","quarters"])if(window.VTM_URBAN_LAYOUT?.rooms?.["Brujah:"+room])maps["Brujah:"+room]={file:"brujah-"+room+"-pilot",direct:true};
  const entries=new Map();let current=null,ready=false;
  function ensure(key){
   if(!maps[key])return null;if(entries.has(key))return entries.get(key);
