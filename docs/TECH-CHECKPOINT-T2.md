@@ -1,0 +1,5 @@
+# T2 — Recinto de los Túneles
+
+Base C31A dedd9ae0758e3b0a76863a2be7f3b8d1cf61e579, arte e116dca5f72a6a961b6553dd9a3cbd1430c37b0c. Interior original 36u/m, puerta126/480 alineada al acceso T1, cuatro roles, Ingrid pintada de pie, horario20–05 intacto. 30 rutas/13626 samples clearance11, no cambio de mecánica. Dos WebP nuevos, sin originales. C31A exterior sigue separado y shared beasts interior conserva su única escena. 
+
+QA actual N/P y renderer, acceso/retorno T1, conversación a distancia, horario real y ausencia tarde, workfield/display/exit, migración [138,145] fuera muebles, fallback procedural, 5 controles táctiles≥44. Los probes C29A/C30A, C28A y C31A deben continuar usando anclas del proveedor actual; se actualiza posición/puerta únicamente en los fixtures que antes asumían recinto genérico. 65 probes (23/20/22). Demo extraída incorpora Ingrid y recinto T2 además de fauna original. No publicar desde candidato.

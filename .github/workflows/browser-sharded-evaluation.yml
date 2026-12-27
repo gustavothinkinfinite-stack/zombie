@@ -99,6 +99,7 @@ jobs:
             browser-painted-civilians-probe.json
             browser-passy-metric-probe.json
             browser-tuneles-metric-probe.json
+            browser-tuneles-venue-probe.json
             browser-policia-metric-probe.json
             browser-bastilla-metric-probe.json
             browser-passy-venue-probe.json
