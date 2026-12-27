@@ -3,11 +3,12 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
-for(const filename of ["vtm-hunters-case.js","vtm-save.js"])
+for(const filename of ["vtm-urban-layout.js","vtm-npcs.js","vtm-arcs.js","vtm-hunters-case.js","vtm-save.js"])
  vm.runInNewContext(fs.readFileSync(path.join(root,filename),"utf8"),{window},{filename});
 const C=window.VTM_HUNTERS_CASE,S=window.VTM_SAVE;
+function field(g,place){g.scene="venue";g.venue=place;g.district=place;Object.assign(g,window.VTM_URBAN_LAYOUT.rooms["venue:"+place].anchors.workfield);assert.equal(window.VTM_NPCS.nearby(g)?.role,"workfield");return g;}
 const game={version:1,character:{clan:"Toreador",name:"Testigo"},
- clock:{night:8,minutes:1230},scene:"district",district:"tuneles",
+ clock:{night:8,minutes:1230},scene:"venue",venue:"tuneles",district:"tuneles",...window.VTM_URBAN_LAYOUT.rooms["venue:tuneles"].anchors.workfield,
  elizabeth:{hunters:true,evidence:["garage"],status:"reported"},
  hunters:{resolved:{"6:bastilla":"escaped"},cooldownUntilNight:7},
  parkerDossier:{proofs:["EP47"]},parkerPolitics:{protection:"active"},
@@ -25,10 +26,10 @@ function show(g){
   "La interfaz no debe anticipar el secreto de la conspiración");
  return visible;
 }
-function go(g,id){g.district=C.checks.find(x=>x.id===id).place;}
+function go(g,id){field(g,C.checks.find(x=>x.id===id).place);}
 assert.doesNotMatch(show(game),/Julien Mercier|Madeleine Perrin/);
 for(const scene of C.scenes){
- game.district=scene.place;
+ field(game,scene.place);
  assert.equal(C.attempt(game,scene.id,{success:true}).success,true);
 }
 assert.equal(C.compare(game,"archive").decision,"archive");

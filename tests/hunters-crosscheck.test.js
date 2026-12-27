@@ -2,12 +2,13 @@
 /* XXVII-D: dos personas de interés, cuatro fuentes y consecuencias sin revelar informantes. */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
-for(const filename of ["vtm-hunters-case.js","vtm-save.js"])
+for(const filename of ["vtm-urban-layout.js","vtm-npcs.js","vtm-arcs.js","vtm-hunters-case.js","vtm-save.js"])
  vm.runInNewContext(fs.readFileSync(path.join(root,filename),"utf8"),{window},{filename});
 const C=window.VTM_HUNTERS_CASE,S=window.VTM_SAVE;
+function field(g,place){g.scene="venue";g.venue=place;g.district=place;Object.assign(g,window.VTM_URBAN_LAYOUT.rooms["venue:"+place].anchors.workfield);assert.equal(window.VTM_NPCS.nearby(g)?.role,"workfield");return g;}
 function sample(){
  return {version:1,character:{clan:"Toreador",name:"Testigo"},
-  clock:{night:8,minutes:1230},scene:"district",district:"tuneles",
+  clock:{night:8,minutes:1230},scene:"venue",venue:"tuneles",district:"tuneles",...window.VTM_URBAN_LAYOUT.rooms["venue:tuneles"].anchors.workfield,
   elizabeth:{hunters:true,evidence:["garage"],status:"reported"},
   hunters:{resolved:{"6:bastilla":"escaped"},history:["se perdió el seguimiento"],cooldownUntilNight:7},
   parkerDossier:{proofs:["EP47"]},parkerPolitics:{protection:"active"},
@@ -17,11 +18,11 @@ function sample(){
 }
 function initial(g){
  for(const scene of C.scenes){
-  g.district=scene.place;assert.equal(C.attempt(g,scene.id,{success:true}).success,true);
+  field(g,scene.place);assert.equal(C.attempt(g,scene.id,{success:true}).success,true);
  }
  assert.equal(C.compare(g,"archive").decision,"archive");
 }
-function go(g,id){g.district=C.checks.find(d=>d.id===id).place;}
+function go(g,id){field(g,C.checks.find(d=>d.id===id).place);}
 function test(title,fn){fn();console.log("OK:",title);}
 test("Sin expediente preliminar no se exhiben personas de interés ni registros",()=>{
  const g=sample();C.init(g);

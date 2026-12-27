@@ -1,22 +1,23 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
-const window={};for(const f of ["vtm-hunters-case.js","vtm-save.js"])vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"..",f),"utf8"),{window});
+const window={};for(const f of ["vtm-urban-layout.js","vtm-npcs.js","vtm-arcs.js","vtm-hunters-case.js","vtm-save.js"])vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"..",f),"utf8"),{window});
 const C=window.VTM_HUNTERS_CASE,S=window.VTM_SAVE;
-const g={version:1,character:{clan:"Brujah"},clock:{night:8},scene:"district",district:"tuneles",elizabeth:{hunters:true},conspiracy:{secret:"intacto"},parkerDossier:{proofs:["EP47"]},combat:{},story:{xp:20}};
+function field(g,place){g.scene="venue";g.venue=place;g.district=place;Object.assign(g,window.VTM_URBAN_LAYOUT.rooms["venue:"+place].anchors.workfield);assert.equal(window.VTM_NPCS.nearby(g)?.role,"workfield");return g;}
+const g={version:1,character:{clan:"Brujah"},clock:{night:8,minutes:1230},scene:"venue",venue:"tuneles",district:"tuneles",...window.VTM_URBAN_LAYOUT.rooms["venue:tuneles"].anchors.workfield,elizabeth:{hunters:true},conspiracy:{secret:"intacto"},parkerDossier:{proofs:["EP47"]},combat:{},story:{xp:20}};
 const clone=x=>JSON.parse(JSON.stringify(x));
 assert.equal(C.canOperational(g,"material").includes("Primero"),true);
-for(const d of C.scenes){g.district=d.place;assert.ok(C.attempt(g,d.id,{success:true}));}
+for(const d of C.scenes){field(g,d.place);assert.ok(C.attempt(g,d.id,{success:true}));}
 assert.ok(C.compare(g,"archive"));
-for(const d of C.checks){g.district=d.place;assert.ok(C.correlate(g,d.id,{success:true}));}
+for(const d of C.checks){field(g,d.place);assert.ok(C.correlate(g,d.id,{success:true}));}
 assert.equal(C.progress(g).operationalOpen,false);
 assert.ok(C.concludeCorrelations(g,"protect"));assert.equal(C.progress(g).operationalOpen,true);
-g.district="tuneles";assert.equal(C.operationalAttempt(g,"aviso",{success:true}),null);
+field(g,"tuneles");assert.equal(C.operationalAttempt(g,"aviso",{success:true}),null);
 assert.ok(C.operationalAttempt(g,"material",{success:false}));
 assert.equal(C.operationalAttempt(g,"material",{success:true}),null);
 g.clock.night++;assert.ok(C.operationalAttempt(g,"material",{success:true}));
-g.combat.active=true;g.district="saintdenis";assert.equal(C.operationalAttempt(g,"itinerario",{success:true}),null);delete g.combat.active;
+g.combat.active=true;field(g,"saintdenis");assert.equal(C.operationalAttempt(g,"itinerario",{success:true}),null);delete g.combat.active;
 assert.ok(C.operationalAttempt(g,"itinerario",{success:true}));assert.equal(C.concludeOperational(g,"alert"),null);
-g.district="policia";assert.ok(C.operationalAttempt(g,"aviso",{success:true}));
+field(g,"policia");assert.ok(C.operationalAttempt(g,"aviso",{success:true}));
 for(const choice of ["secure","alert"]){
  const p=clone(g),immutable=JSON.stringify([p.conspiracy,p.elizabeth,p.parkerDossier,p.story]);
  const result=C.concludeOperational(p,choice);assert.equal(result.exposure,choice==="alert"?4:0);

@@ -2,12 +2,13 @@
 /* XXVII-D: Caso 03, investigación documental con información incompleta. */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
-for(const file of ["vtm-hunters-case.js","vtm-save.js"])
+for(const file of ["vtm-urban-layout.js","vtm-npcs.js","vtm-arcs.js","vtm-hunters-case.js","vtm-save.js"])
  vm.runInNewContext(fs.readFileSync(path.join(root,file),"utf8"),{window},{filename:file});
 const CASE=window.VTM_HUNTERS_CASE,SAVE=window.VTM_SAVE;
+function field(g,place){g.scene="venue";g.venue=place;g.district=place;Object.assign(g,window.VTM_URBAN_LAYOUT.rooms["venue:"+place].anchors.workfield);assert.equal(window.VTM_NPCS.nearby(g)?.role,"workfield");return g;}
 function make(){
  return {version:1,character:{clan:"Toreador",name:"Investigadora"},clock:{night:6,minutes:1225},
-  scene:"district",district:"tuneles",elizabeth:{status:"reported",hunters:true,evidence:["garage"]},
+  scene:"venue",venue:"tuneles",district:"tuneles",...window.VTM_URBAN_LAYOUT.rooms["venue:tuneles"].anchors.workfield,elizabeth:{status:"reported",hunters:true,evidence:["garage"]},
   hunters:{history:["seguimiento antiguo"],resolved:{"5:bastilla":"escaped"}},
   localCases:{cases:["intacta"]},conspiracy:{secret:"sin revelar"},principado:{politics:"intacta"},
   parkerDossier:{clues:["EP47"]},parkerPolitics:{protection:"active"},cityConsequences:{heat:{tuneles:4}},
@@ -32,8 +33,8 @@ test("Tres fuentes diferentes exigen visitar los barrios, tirar dados y admitir 
  g.clock.night++;
  assert.equal(CASE.attempt(g,"refugio",{success:true}).found,1);
  assert.equal(CASE.attempt(g,"refugio",{success:true}),null);
- g.district="saintdenis";assert.equal(CASE.attempt(g,"vehiculo",{success:true}).found,2);
- g.district="policia";assert.equal(CASE.attempt(g,"registro",{success:true}).found,3);
+ field(g,"saintdenis");assert.equal(CASE.attempt(g,"vehiculo",{success:true}).found,2);
+ field(g,"policia");assert.equal(CASE.attempt(g,"registro",{success:true}).found,3);
  const p=CASE.progress(g);assert.equal(p.ready,true);assert.equal(p.next.length,0);
  assert.equal(CASE.attempt(g,"registro",{success:true}),null);
  assert.equal(CASE.compare(g,"arbitrary"),null);
@@ -44,7 +45,7 @@ test("Tres fuentes diferentes exigen visitar los barrios, tirar dados y admitir 
 test("Informe reservado no afirma identidad de cazadores ni filtradores y no da recompensas",()=>{
  const g=make();CASE.init(g);
  for(const s of CASE.scenes){
-  g.district=s.place;
+  field(g,s.place);
   assert.equal(CASE.attempt(g,s.id,{success:true}).success,true);
  }
  const old=JSON.stringify([g.elizabeth,g.localCases,g.conspiracy,g.principado,g.parkerDossier,g.parkerPolitics,g.cityConsequences,g.stealthChase,g.combat]);
@@ -67,7 +68,7 @@ test("Fuentes fallidas pueden reintentarse después de otra noche sin duplicar p
 });
 test("Respaldo conserva el caso sin alterar a Elizabeth y los seguimientos existentes",()=>{
  const g=make();CASE.init(g);
- CASE.attempt(g,"refugio",{success:true});g.district="saintdenis";CASE.attempt(g,"vehiculo",{success:true});
+ CASE.attempt(g,"refugio",{success:true});field(g,"saintdenis");CASE.attempt(g,"vehiculo",{success:true});
  const map=new Map(),storage={getItem:k=>map.has(k)?map.get(k):null,setItem:(k,v)=>map.set(k,String(v))};
  const key="cronicas-paris-ghoul-v1",clans={Toreador:{}};
  assert.equal(SAVE.save(storage,key,g,clans),true);
@@ -79,7 +80,7 @@ test("Respaldo conserva el caso sin alterar a Elizabeth y los seguimientos exist
  assert.equal(rec.game.hunters.resolved["5:bastilla"],"escaped");
  assert.equal(JSON.stringify(rec.game.elizabeth),JSON.stringify(g.elizabeth));
  assert.equal(JSON.stringify(rec.game.conspiracy),JSON.stringify(g.conspiracy));
- rec.game.district="tuneles";
+ field(rec.game,"tuneles");
  assert.equal(CASE.canAttempt(rec.game,"refugio"),"Esta fuente ya está contrastada.");
 });
 test("Menú del Caso 03 usa tiradas, minutos y guardado sin convertir rumores en pruebas",()=>{
