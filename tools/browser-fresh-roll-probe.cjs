@@ -48,7 +48,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
   }
   async function mapTo(id){await walkAtlas(id);await use();await opt("Entrar directamente al lugar").click();if(id==="elysee"&&!(await read()).access.elysee){await opt("Solicitar acceso mediante Carisma + Etiqueta").click();}await arrive("venue",id);}
   async function role(r,hint){
-   const g=await read(),a=await page.evaluate(({venue,r})=>window.VTM_URBAN_LAYOUT?.rooms?.["venue:"+venue]?.anchors?.[r]||({workfield:{x:130,y:143},npc:{x:240,y:104},exit:{x:240,y:270}}[r]),{venue:g.venue,r});
+   const g=await read(),a=await page.evaluate(({venue,r})=>{const room=window.VTM_URBAN_LAYOUT?.rooms?.["venue:"+venue];return (r==="exit"?room?.exitApproach:room?.anchors?.[r])||({workfield:{x:130,y:143},npc:{x:240,y:104},exit:{x:240,y:270}}[r]);},{venue:g.venue,r});
    assert(a);await at(a.x,a.y,r==="npc"?"Hablar con Pierre Dupont|Consultar cuándo regresa Pierre Dupont":hint);await use();if(r==="npc"&&await opt("Esperar hasta su llegada").count())await opt("Esperar hasta su llegada").click();
   }
   async function exitVenue(){await role("exit","Regresar a las calles");await arrive("paris");}

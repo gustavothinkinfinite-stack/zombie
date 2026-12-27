@@ -30,7 +30,7 @@ function harness(w){
  ctx.traitsHunt();assert.match(ctx.dialog.body,/Acercate/);assert.equal(ctx.game.mechanics.blood,b);
  reach("venue",p=>w.VTM_NPCS.nearby(p)?.role==="display",w.VTM_URBAN_LAYOUT.rooms["venue:hemeroteca"].anchors.display);assert.equal(w.VTM_VITAE.huntAccess(ctx.game),null);ctx.venueInteract();assert.match(ctx.dialog.body,/Vitae/);choose("Consultar la caza del lugar");choose("Contener la Bestia");assert.equal(ctx.game.mechanics.blood,b+2);assert.match(w.VTM_VITAE.huntAccess(ctx.game),/esta noche/);save();
  reach("venue",p=>w.VTM_NPCS.nearby(p)?.role==="exit",w.VTM_URBAN_LAYOUT.rooms["venue:hemeroteca"].door);ctx.venueInteract();assert.equal(ctx.game.scene,"district");assert.equal(ctx.game.district,"hemeroteca");assert.ok(Math.hypot(ctx.game.x-returnPos.x,ctx.game.y-returnPos.y)<20);assert.ok(w.VTM_PHYSICS.canStand(w.VTM_PHYSICS.sceneFor(ctx.game),ctx.game.x,ctx.game.y));
- ctx.game=fixture(w,"Ventrue");ctx.game.scene="venue";ctx.game.venue="tuneles";ctx.game.x=350;ctx.game.y=146;assert.match(w.VTM_VITAE.huntAccess(ctx.game),/Ventrue/);
+ ctx.game=fixture(w,"Ventrue");ctx.game.scene="venue";ctx.game.venue="tuneles";{const a=w.VTM_URBAN_LAYOUT.rooms["venue:tuneles"].anchors.display;ctx.game.x=a.x;ctx.game.y=a.y;}assert.match(w.VTM_VITAE.huntAccess(ctx.game),/Ventrue/);
  ctx.game=fixture(w,"Brujah",false);assert.equal(w.VTM_VITAE.huntSignal(ctx.game),null);assert.match(w.VTM_VITAE.huntAccess(ctx.game),/Vástago/);
  console.log("OK: caza por rol display, rechazo fuera de alcance/Ventrue/ghoul, guardado y retorno real a puerta.");
 }

@@ -27,6 +27,7 @@ window.VTM_NOIR_INTERIORS=(()=>{
  };
  if(window.VTM_URBAN_LAYOUT?.rooms?.["venue:stjuly"])maps["venue:stjuly"]={file:"stjuly-venue-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["venue:elysee"])maps["venue:elysee"]={file:"elysee-venue-pilot",direct:true};
+ if(window.VTM_URBAN_LAYOUT?.rooms?.["venue:tuneles"])maps["venue:tuneles"]={file:"tuneles-venue-pilot",direct:true};
  const entries=new Map();let current=null,ready=false;
  function ensure(key){
   if(!maps[key])return null;if(entries.has(key))return entries.get(key);

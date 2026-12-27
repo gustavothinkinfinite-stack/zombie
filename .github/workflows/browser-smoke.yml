@@ -45,6 +45,7 @@ jobs:
           node tools/browser-painted-civilians-probe.cjs
           node tools/browser-passy-metric-probe.cjs
           node tools/browser-tuneles-metric-probe.cjs
+          node tools/browser-tuneles-venue-probe.cjs
           node tools/browser-policia-metric-probe.cjs
           node tools/browser-bastilla-metric-probe.cjs
           node tools/browser-passy-venue-probe.cjs
@@ -181,6 +182,7 @@ jobs:
             browser-painted-civilians-probe.json
             browser-passy-metric-probe.json
             browser-tuneles-metric-probe.json
+            browser-tuneles-venue-probe.json
             browser-policia-metric-probe.json
             browser-bastilla-metric-probe.json
             browser-passy-venue-probe.json

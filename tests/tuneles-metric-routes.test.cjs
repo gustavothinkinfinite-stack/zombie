@@ -2,7 +2,7 @@
 const fs=require("node:fs"),assert=require("node:assert/strict"),W={};
 for(const p of ["vtm-urban-layout.js","vtm-atlas-nav.js","vtm-physics.js","vtm-shops.js","vtm-districts.js","vtm-city-life.js","vtm-noir-atmosphere.js"])new Function("window",fs.readFileSync(p,"utf8"))(W);
 const L=W.VTM_URBAN_LAYOUT.byId.tuneles,P=W.VTM_PHYSICS,T=W.VTM_DISTRICTS,CITY=W.VTM_CITY_LIFE,scene=P.sceneFor({scene:"district",district:"tuneles"});
-assert.equal(scene,"district:tuneles");assert.equal(P.sceneInfo(scene).unitsPerMeter,10);assert.equal(L.vehiclePolicy,"none");assert.equal(L.cars.length,0);assert.equal(W.VTM_URBAN_LAYOUT.rooms["venue:tuneles"],undefined);
+assert.equal(scene,"district:tuneles");assert.equal(P.sceneInfo(scene).unitsPerMeter,10);assert.equal(L.vehiclePolicy,"none");assert.equal(L.cars.length,0);assert.equal(W.VTM_URBAN_LAYOUT.rooms["venue:tuneles"].unitScale,36);
 const pts=[L.spawn,...Object.values(L.anchors),...Object.values(L.exits),...L.events,...Object.values(L.consequences),...Object.values(L.regional)];assert.equal(pts.length,17);
 let pairs=0,samples=0;
 for(let i=0;i<pts.length;i++)for(let j=0;j<pts.length;j++){if(i===j)continue;let a=pts[i],goal=pts[j];assert(P.canStand(scene,a.x,a.y,8));const route=P.path(scene,a,goal);assert(route.length);for(const q of route){const n=Math.max(1,Math.ceil(Math.hypot(q.x-a.x,q.y-a.y)/.5));for(let t=0;t<=n;t++){assert(P.canStand(scene,a.x+(q.x-a.x)*t/n,a.y+(q.y-a.y)*t/n,8));samples++}a=q;}assert(Math.hypot(a.x-goal.x,a.y-goal.y)<.001);pairs++;}

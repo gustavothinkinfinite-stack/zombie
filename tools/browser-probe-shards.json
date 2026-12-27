@@ -8,6 +8,7 @@
       "tools/browser-noir-rumbo-probe.cjs",
       "tools/browser-fresh-roll-probe.cjs",
       "tools/browser-passy-metric-probe.cjs",
+      "tools/browser-tuneles-venue-probe.cjs",
       "tools/browser-elysee-venue-probe.cjs",
       "tools/browser-elysee-metric-probe.cjs",
       "tools/browser-stjuly-venue-probe.cjs",
