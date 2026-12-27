@@ -35,7 +35,9 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
   if(name==="partial"){assert.equal(state,"referencias");assert.match(ui,/contrastadas 0; parciales 1/);assert.match(ui,/otra noche/);}
   if(name==="retry"){assert.match(ui,/contrastadas 1; parciales 0/);}
   if(name==="confront"){assert.equal(state,"informe");assert.match(ui,/Informá al Domitor/);}
-  if(name==="report-pasadizos"){assert.equal(state,"abrazo-disponible");assert.match(ui,/no es obligatorio/);}
+  if(name==="report"){assert.equal(state,"cronica");assert.match(ui,/expediente Parker/);assert.match(ui,/Passy/);}
+  if(name==="case02-as-ghoul"){assert.equal(state,"cronica");assert.match(ui,/expediente Parker/);}
+  if(name==="report-pasadizos"){assert.equal(state,"cronica");assert.match(ui,/Abrazo sigue siendo opcional/);}
   trace.at(-1).rumbo={phase:state,label:ui};
   console.log("FRESH CHECKPOINT "+JSON.stringify(trace.at(-1)));}
   async function domitor(){await at(240,132,"Hablar con");await use();}

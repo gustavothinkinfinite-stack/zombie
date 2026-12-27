@@ -245,7 +245,7 @@ window.VTM_ELIZABETH=(()=>{
   }
   const options=[];
   if(!s.court){const meeting=window.VTM_ARCS?.waitPlan?.("guardiana",g.clock);options.push("Presentá tu petición en el Elíseo con permiso"+(meeting&&!meeting.present?" (Guardiana: noche "+meeting.night+" a las "+String(Math.floor(meeting.target/60)).padStart(2,"0")+":00)":""));}
-  if(!s.hunters)options.push("Visitá los túneles para examinar indicios de vigilancia humana");else options.push("Abrí Caso 03 para contrastar la vigilancia, sin identificar responsables por una sola pista");
+  if(!s.hunters)options.push("Visitá los túneles para examinar indicios de vigilancia humana");else{const h=window.VTM_HUNTERS_CASE?.progress?.(g);options.push(h?.operationalDecision?"Caso 03: expediente operativo cerrado, sin identidad establecida":h?.started?"Retomá el objetivo pendiente del Caso 03":"Abrí Caso 03 para contrastar la vigilancia, sin identificar responsables por una sola pista");}
   return options.join(". ")+". También podés consultar las diligencias EP/47 y el expediente documental independiente.";
  }
  function dGarageHint(s){return ["mathieu","lucien","erebos"].some(id=>has(s,id))?"Visitá el garaje de Vasseur en Saint-Denis y contrastá los registros. Necesitás cuatro pruebas en total.":"Primero localizá una referencia al garaje: Mathieu (Saint-Denis), Lucien (Bastilla) o la red de Erebos (túneles).";}

@@ -582,7 +582,7 @@
   if(ST.initialDisciplinesPending(game))return "Terminá de elegir tus tres círculos iniciales del clan.";
   const early=ST.earlyObjectives?.(game);if(early)return early.primary;
   if(game.readyReport)return "Regresá a la residencia y presentá el informe.";
-  if(!game.activeQuest)return "Hablá con tu Domitor para recibir un encargo.";
+  if(!game.activeQuest){const c=window.VTM_CAMPAIGN_GUIDE?.derive(game);return c?.primary?c.primary.title+" · "+c.primary.detail+" "+c.primary.menu+".":"Hablá con tu Domitor para recibir un encargo.";}
   if(game.activeQuest==="archivos"){
    const found=game.arc?.clues||[];
    if(found.length>=2)return "Hablá con Pierre Dupont en la hemeroteca. Ya reuniste las dos fuentes mínimas.";
@@ -598,7 +598,7 @@
   const model=api.derive(game,{locations:knownLocations,role:encounter?.role,near:!!near,
    incapacitated:!!ST.incapacityReason?.(game),combat:!!game.combat?.active,ceremony:ST.initialDisciplinesPending(game),
    wait:game.activeQuest==="archivos"&&(game.arc?.clues?.length||0)>=2?A.waitPlan?.("dupont",game.clock):null,
-   questPlace:questObj(game.activeQuest)?.place,training:ST.trainingPlan?.(game)});
+   questPlace:questObj(game.activeQuest)?.place,training:ST.trainingPlan?.(game),campaign:!game.activeQuest&&!game.readyReport?window.VTM_CAMPAIGN_GUIDE?.derive(game):null});
   api.render(document,model);
  }
  function hud(){
@@ -2782,6 +2782,12 @@
   const nb=window.VTM_NOTEBOOK?.collect(root,game);nb?.mark("night","Prioridades de esta noche");
   const p=document.createElement("p");p.textContent="Domitor: "+D.clans[game.character.clan].master+" · Aprecio: "+game.appreciation+"/100 · Encargos completados: "+game.questIndex+" · Estado: "+(game.embraced?"Vástago":"Ghoul");root.appendChild(p);
   const priorities=document.createElement("p");priorities.textContent="Prioridad de esta noche: "+domitorObjective()+" "+(ST.noviceGuidance?.(game)||"");root.appendChild(priorities);
+  const campaign=window.VTM_CAMPAIGN_GUIDE?.derive(game);
+  if(campaign){
+   const line=document.createElement("p");line.textContent="Crónica · "+campaign.primary.title+". "+campaign.primary.detail+" "+campaign.primary.menu+".";root.appendChild(line);
+   if(campaign.closed.length){const done=document.createElement("p");done.textContent="Registro de la crónica: "+campaign.closed.join(" · ")+ ".";root.appendChild(done);}
+   if(campaign.alternatives.length||campaign.optional){const alternate=document.createElement("p");alternate.textContent="Otras vías: "+campaign.alternatives.map(a=>a.title+" ("+a.menu+")").concat(campaign.optional?[campaign.optional]:[]).join(" · ")+ ".";root.appendChild(alternate);}
+  }
   const archival=ST.archiveGuidance?.(game);if(archival){const note=document.createElement("p");note.textContent=archival;root.appendChild(note);}
   const nightEntry=document.createElement("p");nightEntry.textContent="Agenda nocturna: "+(ST.nightIntent?.(game)?.label||"sin preparación elegida")+(game.story?.nightReport?" · "+game.story.nightReport.message:"");root.appendChild(nightEntry);const agendaButton=document.createElement("button");agendaButton.textContent="Consultar prioridades nocturnas";agendaButton.addEventListener("click",()=>{$("journalModal").classList.add("hidden");nightPlanMenu();});root.appendChild(agendaButton);
   const early=ST.earlyObjectives?.(game);if(early){
