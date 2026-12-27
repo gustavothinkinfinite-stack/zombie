@@ -1,22 +1,23 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const window={VTM_STORY:{init:g=>g.story||(g.story={xp:0,totalXp:0})}};
-for(const f of ["vtm-parker-politics.js","vtm-elizabeth.js","vtm-principado.js","vtm-conspiracy.js"])vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"..",f),"utf8"),{window});
+for(const f of ["vtm-urban-layout.js","vtm-npcs.js","vtm-arcs.js","vtm-parker-politics.js","vtm-elizabeth.js","vtm-principado.js","vtm-conspiracy.js"])vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"..",f),"utf8"),{window});
 const PP=window.VTM_PARKER_POLITICS,E=window.VTM_ELIZABETH,P=window.VTM_PRINCIPADO,C=window.VTM_CONSPIRACY;
 const g={character:{clan:"Toreador"},clock:{night:5,minutes:1200},scene:"venue",venue:"stjuly",access:{elysee:true},elizabeth:{status:"active",evidence:["apartment","police","mathieu","garage"]},factions:{nosferatu:-10,camarilla:4,brujah:0},npcRelations:{},story:{xp:0,totalXp:0},exposure:20};
 let dialog,good=true,checks=[],saves=0;
+function visit(id){g.venue=id;const a=window.VTM_URBAN_LAYOUT.rooms["venue:"+id]?.anchors?.workfield||{x:130,y:143};g.x=a.x;g.y=a.y;assert.equal(window.VTM_NPCS.nearby(g)?.role,"workfield");}
 const api={getGame:()=>g,ask:(title,body,options)=>dialog={title,body,options},save:()=>saves++,refresh:()=>{},log:()=>{},advance:n=>g.clock.minutes+=n,
  roll:(a,b,d)=>{checks.push([a,b,d]);return {success:good,dice:good?[10,9]:[1,2],net:good?2:0}},exposure:n=>g.exposure+=n,faction:(id,n)=>{g.factions[id]=(g.factions[id]||0)+n}};
 E.bind(api);P.bind(api);C.bind(api);
 assert.equal(E.mediation(g,"summary").choice,"summary");assert.equal(g.npcRelations.etienne,1);assert.equal(E.mediation(g,"listen"),null);
 assert.ok(PP.protect(g,"shelter"));assert.equal(g.factions.nosferatu,-8,"Do not erase hostile reputation");
-g.venue="passy";assert.ok(E.report(g,"sheriff"));
+visit("passy");assert.ok(E.report(g,"sheriff"));
 assert.ok(PP.verdict(g,4));assert.equal(PP.prologueBonus(g,"policia"),0);
-g.venue="policia";assert.equal(E.atPlace(g,"policia"),true);
+visit("policia");assert.equal(E.atPlace(g,"policia"),true);
 E.menu();const follow=dialog.options.find(o=>o.label.startsWith("Los expedientes de la Prefectura"));assert.ok(follow&&!follow.disabled);follow.action();
 good=false;dialog.options[0].action();assert.equal(PP.prologueBonus(g,"policia"),0);assert.match(PP.followupReason(g,"prefectura"),/esta noche/);
 g.clock.night++;good=true;E.followupParker("prefectura");dialog.options[0].action();assert.equal(PP.prologueBonus(g,"policia"),1);assert.equal(PP.followup(g,"prefectura",{success:true}),null);
-g.venue="tuneles";assert.ok(PP.followup(g,"testigos",{success:true}));g.venue="elysee";assert.ok(PP.followup(g,"corte",{success:true}));
+visit("tuneles");assert.ok(PP.followup(g,"testigos",{success:true},"garantias"));visit("elysee");assert.ok(PP.followup(g,"corte",{success:true},"ordinary"));
 assert.equal(g.principado,undefined,"Followup never grants prologue evidence");
 assert.ok(P.start(g));g.venue="policia";P.investigate(g,"policia");assert.equal(checks.at(-1)[2],6);g.venue="tuneles";P.investigate(g,"tuneles");assert.equal(checks.at(-1)[2],6);
 g.venue="hemeroteca";P.investigate(g,"hemeroteca");assert.equal(P.count(g),3);g.venue="elysee";assert.ok(P.submit(g).success);assert.equal(checks.at(-1)[2],6);
