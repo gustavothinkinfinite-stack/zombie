@@ -15,6 +15,7 @@
       "tools/browser-c25a-tactical-probe.cjs",
       "tools/browser-c25d-telepathy-probe.cjs",
       "tools/browser-hunt-pressure-probe.cjs",
+      "tools/browser-c28a-case03-probe.cjs",
       "tools/browser-noir-interiors.cjs",
       "tools/browser-case-route-probe.cjs",
       "tools/browser-schedule-probe.cjs",

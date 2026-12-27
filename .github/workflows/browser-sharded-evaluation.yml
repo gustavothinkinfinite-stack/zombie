@@ -67,6 +67,7 @@ jobs:
             browser-rpg-probe.json
             browser-hunt-pressure-probe.json
             browser-c27a-watch-support-probe.json
+            browser-c28a-case03-probe.json
             browser-noir-interiors.json
             browser-surveillance-probe.json
             browser-dialog-access-probe.json
