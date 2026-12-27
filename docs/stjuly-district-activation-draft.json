@@ -1,0 +1,38 @@
+{
+  "vtm-urban-layout.js": [
+    [
+      "const byId=freeze({policia:",
+      "const byId=freeze({stjuly:{\n  \"unitScale\": 10,\n  \"radius\": 5,\n  \"clearance\": 8,\n  \"actorScale\": 0.43,\n  \"civilianScale\": 0.39,\n  \"carScale\": 1.35,\n  \"roads\": [\n    {\n      \"x\": 0,\n      \"y\": 136,\n      \"w\": 480,\n      \"h\": 68,\n      \"id\": \"boulevard\"\n    },\n    {\n      \"x\": 326,\n      \"y\": 204,\n      \"w\": 76,\n      \"h\": 96,\n      \"id\": \"south\"\n    }\n  ],\n  \"plaza\": {\n    \"x\": 126,\n    \"y\": 88,\n    \"w\": 222,\n    \"h\": 48\n  },\n  \"obstacles\": [\n    {\n      \"x\": 22,\n      \"y\": 36,\n      \"w\": 100,\n      \"h\": 54,\n      \"id\": \"west-civic\"\n    },\n    {\n      \"x\": 140,\n      \"y\": 29,\n      \"w\": 200,\n      \"h\": 59,\n      \"id\": \"club\"\n    },\n    {\n      \"x\": 358,\n      \"y\": 37,\n      \"w\": 100,\n      \"h\": 53,\n      \"id\": \"neighbor\"\n    },\n    {\n      \"x\": 22,\n      \"y\": 228,\n      \"w\": 135,\n      \"h\": 57,\n      \"id\": \"florist\"\n    },\n    {\n      \"x\": 205,\n      \"y\": 228,\n      \"w\": 104,\n      \"h\": 57,\n      \"id\": \"cafe\"\n    },\n    {\n      \"x\": 420,\n      \"y\": 246,\n      \"w\": 36,\n      \"h\": 16,\n      \"id\": \"planter\"\n    }\n  ],\n  \"spawn\": {\n    \"x\": 164,\n    \"y\": 215\n  },\n  \"anchors\": {\n    \"venue\": {\n      \"x\": 240,\n      \"y\": 100,\n      \"range\": 23\n    },\n    \"acera\": {\n      \"x\": 169,\n      \"y\": 104,\n      \"range\": 18,\n      \"marker\": {\n        \"x\": 169,\n        \"y\": 90\n      }\n    },\n    \"portada\": {\n      \"x\": 398,\n      \"y\": 119,\n      \"range\": 18,\n      \"marker\": {\n        \"x\": 398,\n        \"y\": 82\n      }\n    },\n    \"stjuly-floristeria\": {\n      \"x\": 89,\n      \"y\": 217,\n      \"range\": 18\n    },\n    \"stjuly-cafe\": {\n      \"x\": 257,\n      \"y\": 217,\n      \"range\": 18\n    },\n    \"map\": {\n      \"x\": 180,\n      \"y\": 267,\n      \"range\": 20\n    }\n  },\n  \"exits\": {\n    \"west\": {\n      \"x\": 39,\n      \"y\": 170,\n      \"range\": 20\n    },\n    \"east\": {\n      \"x\": 441,\n      \"y\": 170,\n      \"range\": 20\n    },\n    \"south\": {\n      \"x\": 364,\n      \"y\": 267,\n      \"range\": 20\n    }\n  },\n  \"walkers\": [\n    {\n      \"lo\": 32,\n      \"hi\": 448,\n      \"y\": 124,\n      \"vertical\": false\n    },\n    {\n      \"lo\": 32,\n      \"hi\": 308,\n      \"y\": 215,\n      \"vertical\": false\n    },\n    {\n      \"lo\": 216,\n      \"hi\": 278,\n      \"x\": 410,\n      \"vertical\": true\n    },\n    {\n      \"lo\": 99,\n      \"hi\": 124,\n      \"x\": 344,\n      \"vertical\": true\n    }\n  ],\n  \"events\": [\n    {\n      \"x\": 202,\n      \"y\": 100\n    },\n    {\n      \"x\": 106,\n      \"y\": 121\n    }\n  ],\n  \"cars\": [\n    [\n      [\n        -22,\n        186\n      ],\n      [\n        502,\n        186\n      ]\n    ],\n    [\n      [\n        502,\n        153\n      ],\n      [\n        -22,\n        153\n      ]\n    ],\n    [\n      [\n        375,\n        322\n      ],\n      [\n        375,\n        186\n      ],\n      [\n        502,\n        186\n      ]\n    ]\n  ],\n  \"consequences\": {\n    \"witness\": {\n      \"x\": 190,\n      \"y\": 216\n    },\n    \"patrol\": {\n      \"x\": 296,\n      \"y\": 217\n    }\n  },\n  \"regional\": {\n    \"clue\": {\n      \"x\": 290,\n      \"y\": 102\n    },\n    \"witness\": {\n      \"x\": 316,\n      \"y\": 123\n    },\n    \"authority\": {\n      \"x\": 278,\n      \"y\": 125\n    },\n    \"person\": {\n      \"x\": 208,\n      \"y\": 125\n    }\n  }\n},policia:"
+    ],
+    [
+      "  if(id===\"policia\"){",
+      "  if(id===\"stjuly\"){rect(c,0,0,480,300,\"#4f4852\");for(const r of l.roads)rect(c,r.x,r.y,r.w,r.h,\"#2e3039\");rect(c,l.plaza.x,l.plaza.y,l.plaza.w,l.plaza.h,\"#796859\");rect(c,164,228,32,72,\"#8c8175\");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id===\"planter\"?\"#4e6550\":\"#3f3542\");c.strokeStyle=\"#b0a18b\";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}for(const [x,y,X,Y]of [[0,136,480,136],[0,204,326,204],[402,204,480,204],[326,204,326,300],[402,204,402,300]]){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=\"#bdb4a4\";c.lineWidth=1;c.stroke();}rect(c,233,88,14,23,\"#823f52\");rect(c,234,88,12,2,\"#cbb08e\");for(const x of [89,257]){rect(c,x-8,225,16,3,\"#b9a58d\");rect(c,x-12,228,24,21,\"#342a34\");rect(c,x-8,229,16,13,\"#735249\");}c.save();c.textAlign=\"center\";c.font=\"bold 7px Georgia\";c.fillStyle=\"#ebd0b5\";c.fillText(\"ST. JULY\",240,70);c.fillText(\"FLEURS\",89,265);c.fillText(\"CAFÉ\",257,265);c.restore();return true;}\n  if(id===\"policia\"){"
+    ]
+  ],
+  "vtm-noir-backplate.js": [
+    [
+      "load(\"direct\",id===\"policia\"",
+      "load(\"direct\",id===\"stjuly\"&&window.VTM_URBAN_LAYOUT?.byId?.stjuly?\"stjuly-urban.webp\":id===\"policia\""
+    ]
+  ],
+  "vtm-urban-cars.js": [
+    [
+      "policia:\"policia-vehicles.webp\"",
+      "policia:\"policia-vehicles.webp\",stjuly:\"bastilla-vehicles.webp\""
+    ],
+    [
+      "(district===\"bastilla\"?576:384)",
+      "([\"bastilla\",\"stjuly\"].includes(district)?576:384)"
+    ],
+    [
+      "isBastilla=district===\"bastilla\"",
+      "isBastilla=[\"bastilla\",\"stjuly\"].includes(district)"
+    ]
+  ],
+  "vtm-noir-atmosphere.js": [
+    [
+      "stjuly:{pools:[[67,139,29],[390,139,34],[240,121,38]]",
+      "stjuly:{pools:[[169,99,32],[240,100,45],[398,104,32],[89,222,28],[257,222,34]]"
+    ]
+  ]
+}

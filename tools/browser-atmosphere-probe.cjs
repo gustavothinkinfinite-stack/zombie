@@ -20,7 +20,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
   if(await page.locator("#visualEffectsBtn").getAttribute("aria-pressed")==="false")await page.locator("#visualEffectsBtn").click();
   await page.waitForTimeout(400);const rainOn=await page.evaluate(()=>window.__qaRain);if(district==="tuneles")assert.equal(rainOn,0,"No rain streaks underground");else assert.ok(rainOn>0,"Street rain not drawn");
   await page.locator("#world").screenshot({path:"rework-atmos-"+district+"-"+stage+".png"});
-  const sample=await page.locator("#world").evaluate(c=>{const ctx=c.getContext("2d");return [[120,220],[380,320],[620,430],[840,280]].flatMap(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data));});
+  const sample=await page.locator("#world").evaluate(c=>{const ctx=c.getContext("2d");return [[120,220],[380,320],[620,430],[840,280],[338,198],[480,200],[796,208],[178,444],[514,444]].flatMap(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data));});
   await page.locator("#visualEffectsBtn").click();await page.waitForTimeout(150);const stopped=await page.evaluate(()=>window.__qaRain);await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>window.__qaRain),stopped,"FX off still draws rain");
   results.push({district,phase,stage,rainOn,sample,unchanged:true,fxOff:true});
  }

@@ -103,6 +103,7 @@ jobs:
             browser-policia-venue-probe.json
             browser-bastilla-venue-probe.json
             browser-stjuly-venue-probe.json
+            browser-stjuly-metric-probe.json
             browser-post-verdict-probe.json
             browser-post-verdict-power-probe.json
             browser-game-audio-probe.json

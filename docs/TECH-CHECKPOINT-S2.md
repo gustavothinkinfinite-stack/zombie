@@ -1,0 +1,5 @@
+# S2 — St. July, calle medida
+
+Base ab74268d7cf0ae4c995c22a8db2b5efbb8f1212e; arte congelado 9b681f4072355910b3790b7f1eb42479919cd365. Boulevard 10u/m, ramal sur, tres vecinos y nueve anclas semánticas; física con radio5/clearance8, 306 rutas dirigidas, 126210 muestras .5u, 7047 caminantes y 116552 muestras de vehículo. Conserva atlas y conexiones reales, sin nuevo coche ni nueva mecánica. Reutiliza atlas Bastilla; placa original runtime 144.7 KB, fuente no incorporada. 
+
+QA Node exacta en memoria y gate Chromium de migración, seis cruces recíprocos, notas, comercios, entrada/retorno a interior S1, atlas, velocidad móvil, placa+avatares+civiles+autos publicados, fallback procedural exacto y testigo regional con recarga. Se preserva la prueba de fallback legacy en Saint-Denis; la antigua prueba S1 ahora usa posición de puerta medida. La demo debe cargar cinco flotas lógicas (dos comparten el mismo archivo). 59 probes totales 21/19/19. No producción desde candidato.

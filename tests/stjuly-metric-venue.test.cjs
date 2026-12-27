@@ -1,7 +1,7 @@
 "use strict";const fs=require("node:fs"),assert=require("node:assert/strict"),W={};
 for(const p of ["vtm-urban-layout.js","vtm-atlas-nav.js","vtm-physics.js","vtm-npcs.js"])new Function("window",fs.readFileSync(p,"utf8"))(W);
 const R=W.VTM_URBAN_LAYOUT.rooms["venue:stjuly"],P=W.VTM_PHYSICS,N=W.VTM_NPCS,g={scene:"venue",venue:"stjuly"},scene=P.sceneFor(g);
-assert.equal(scene,"room:venue:stjuly");assert.equal(P.sceneInfo(scene).unitsPerMeter,36);assert.equal(R.door.width,44);assert.equal(R.door.range,24);assert.equal(N.byLocation.stjuly.id,"isabelle");assert.equal(W.VTM_URBAN_LAYOUT.byId.stjuly,undefined);
+assert.equal(scene,"room:venue:stjuly");assert.equal(P.sceneInfo(scene).unitsPerMeter,36);assert.equal(R.door.width,44);assert.equal(R.door.range,24);assert.equal(N.byLocation.stjuly.id,"isabelle");assert.equal(W.VTM_URBAN_LAYOUT.byId.stjuly.unitScale,10);
 const exit={x:240,y:267},pts=[R.spawn,exit,R.anchors.workfield,R.anchors.display,R.anchors.npc,{x:154,y:127}];let pairs=0,samples=0;
 for(let i=0;i<pts.length;i++)for(let j=0;j<pts.length;j++){if(i===j)continue;let a=pts[i],goal=pts[j];assert(P.canStand(scene,a.x,a.y,11));const route=P.path(scene,a,goal);assert(route.length);for(let q of route){const n=Math.max(1,Math.ceil(Math.hypot(q.x-a.x,q.y-a.y)/.5));for(let t=0;t<=n;t++){assert(P.canStand(scene,a.x+(q.x-a.x)*t/n,a.y+(q.y-a.y)*t/n,11));samples++;}a=q;}assert(Math.hypot(a.x-goal.x,a.y-goal.y)<.001);pairs++;}
 assert.equal(pairs,30);for(let [role,p] of Object.entries(R.anchors))assert.equal(N.nearby({...g,...p})?.role,role);assert.equal(N.nearby({...g,...exit})?.role,"exit");assert.equal(N.nearby({...g,x:154,y:127})?.role,"npc");
@@ -11,4 +11,4 @@ const I=W.VTM_NOIR_INTERIORS,A=W.VTM_NOIR_CHARACTER_ART,G=W.VTM_GRAPHICS;assert.
 const c=new Proxy({imageSmoothingEnabled:false},{get(o,k){if(k==="drawImage")return(...a)=>calls.push(a);return k in o?o[k]:()=>{}},set(o,k,v){o[k]=v;return true}});
 assert(!imgs.some(x=>x.url.includes("stjuly-venue-pilot")));assert(I.draw(c,"venue:stjuly"));let plate=calls.at(-1);assert.equal(plate[3],960);assert.equal(plate[4],600);assert.ok(plate[0].url.endsWith("stjuly-venue-pilot.webp"));
 W.VTM_NOIR_INTERIORS={...I,marker(c,x,y,label){markers.push([x,y,label])}};G.drawVenue(c,"stjuly",N,{sideQuests:{}},0,false);assert.deepEqual(markers,[[98,188,"?"],[376,95,"?"]]);assert(A.draw(c,R.npc.x,R.npc.y,{npc:N.byLocation.stjuly,master:true,seated:false,groundAnchor:true,scale:.83}));let image=calls.at(-1);assert.equal(image[2]+image[4],R.npc.y);assert(image[0].url.endsWith("isabelle-standing.webp"));
-console.log("STJULY metric "+JSON.stringify({pairs,samples,roles:4,realIsabelle:true,doorWidth:44,legacyStreet:true}));
+console.log("STJULY metric "+JSON.stringify({pairs,samples,roles:4,realIsabelle:true,doorWidth:44,measuredStreet:true}));
