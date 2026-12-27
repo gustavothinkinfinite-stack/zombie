@@ -186,15 +186,19 @@ window.VTM_MECHANICS=(()=>{
  }
  function huntResult(game,roll,approach="normal"){
   if(!Object.prototype.hasOwnProperty.call(HUNT_APPROACHES,approach)||typeof roll?.success!=="boolean")return null;
-  const a=HUNT_APPROACHES[approach];
+  const a=HUNT_APPROACHES[approach],underFrenzy=game?.vitae?.frenzy?.active===true;
+  // A conscious commitment while the Beast is active has the same single moral check as recklessness.
+  // Hunger or resisting/postponing the impulse alone does not trigger it.
+  if(underFrenzy&&approach==="prudent")return null;
+  const moral=a.moral||underFrenzy;
   const m=init(game),key="hunt:"+(game.venue||game.scene);
   if(!game.embraced||m.health===0||!["paris","venue"].includes(game.scene)||game.combat?.active||used(game,key)||m.blood===10||window.VTM_VITAE?.feedingRestriction?.(game))return null;
   mark(game,key);
   m.huntHistory=Array.isArray(m.huntHistory)?m.huntHistory.filter(x=>x&&typeof x==="object").slice(-23):[];
-  m.huntHistory.push({night:game.clock.night,place:game.venue||game.scene,approach,success:roll.success});
-  if(roll.success){m.blood=clamp(m.blood+Math.max(1,Math.min(a.maxBlood,Number(roll.net)||1)),0,10);return {exposure:a.successHeat,minutes:a.minutes,approach,moral:a.moral,description:"La sed afloja. La persona sobrevive y la Bestia deja de reclamar por un instante.\n\nRecuperás Vitae; el riesgo para la Mascarada no desaparece."};}
+  m.huntHistory.push({night:game.clock.night,place:game.venue||game.scene,approach,success:roll.success,underFrenzy});
+  if(roll.success){m.blood=clamp(m.blood+Math.max(1,Math.min(a.maxBlood,Number(roll.net)||1)),0,10);return {exposure:a.successHeat,minutes:a.minutes,approach,moral,underFrenzy,description:"La sed afloja. La persona sobrevive y la Bestia deja de reclamar por un instante.\n\nRecuperás Vitae; el riesgo para la Mascarada no desaparece."};}
   m.will=clamp(m.will-1,0,game.character.willpower);
-  return {exposure:a.failureHeat,minutes:a.minutes,approach,moral:a.moral,description:"El encuentro se interrumpe. La persona se aleja; otras miradas han advertido algo extraño. Seguís teniendo sed.\n\nPerdés 1 Voluntad."};
+  return {exposure:a.failureHeat,minutes:a.minutes,approach,moral,underFrenzy,description:"El encuentro se interrumpe. La persona se aleja; otras miradas han advertido algo extraño. Seguís teniendo sed.\n\nPerdés 1 Voluntad."};
  }
  // La convalecencia sólo trata heridas ordinarias; no crea Vitae, PX ni ventajas.
  function refugeRecoveryReason(game){

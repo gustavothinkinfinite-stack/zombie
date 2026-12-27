@@ -81,6 +81,7 @@ jobs:
             browser-gangrel-residence-probe.json
             browser-brujah-residence-probe.json
             browser-c37a-portals-probe.json
+            browser-c38a-frenzy-probe.json
             browser-noir-interiors.json
             browser-surveillance-probe.json
             browser-dialog-access-probe.json

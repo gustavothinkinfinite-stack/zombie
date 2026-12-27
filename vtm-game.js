@@ -869,7 +869,7 @@
    const access=VITAE?.huntAccess?.(game);
    if(access){askMenu("La sed de sangre",access,[{label:"Seguir explorando",action:()=>{}},{label:"Consultar la Sangre y la Bestia",action:VITAE.menu}],"LA SANGRE · CONTEXTO");return;}
    const preview=VITAE?.huntPreview(game);
-   const approachLabel=a=>ST.decisionLabel?.({label:a.label,minutes:a.minutes+(CIV?.repressionStatus?.(game)?.extraMinutes||0),will:focus?1:0,gainMax:a.maxBlood,successRisk:a.successHeat,failureRisk:a.failureHeat,moral:a.moral})||a.label+" · "+a.minutes+" min · sangre 1–"+a.maxBlood;
+   const approachLabel=a=>ST.decisionLabel?.({label:a.label,minutes:a.minutes+(CIV?.repressionStatus?.(game)?.extraMinutes||0),will:focus?1:0,gainMax:a.maxBlood,successRisk:a.successHeat,failureRisk:a.failureHeat,moral:a.moral||game.vitae?.frenzy?.active===true&&a.id!=="prudent"})||a.label+" · "+a.minutes+" min · sangre 1–"+a.maxBlood+(a.moral||game.vitae?.frenzy?.active===true&&a.id!=="prudent"?" · prueba de Conciencia":"");
    function postpone(){if(!current()||phase==="closed")return;phase="closed";traitsMenu();}
    function reopen(nextFocus=false){if(!current()||phase==="closed")return;phase="closed";traitsHunt(nextFocus);}
    function commit(approach,fromFrenzy=false){
@@ -915,7 +915,7 @@
     options.push({label:"Postergar la caza",action:postpone});
     const result=(episode?.roll?"Autocontrol: ["+episode.roll.dice.join(", ")+"] · dificultad "+episode.roll.difficulty+". La Bestia se impuso. ":"La Bestia sigue alterando tus impulsos. ")+(episode?.marksAdded?"Quedó una nueva marca bestial. ":"")+(episode?.strainAdded?"La tensión de la Bestia aumentó. ":"");
     const forecast=diceProfile(JSON.parse(JSON.stringify(game)),"Percepción","Callejeo",focus&&!focusBlocked?1:0),chance=Math.round(M.huntForecast(forecast.count,7,3).success*100);
-    askMenu("La Bestia reclama su lugar",result+"Vitae "+game.mechanics.blood+"/10 · Voluntad "+game.mechanics.will+" · "+forecast.count+" dados · probabilidad de éxito "+chance+"%.\n\nTodavía no comprometiste la caza. La pérdida de control ya quedó registrada; podés resistirla o postergar. La caza prudente requiere recuperar el control. Continuar con otro enfoque mantiene sus riesgos y costes indicados.",options,"LA SANGRE · FRENESÍ");
+    askMenu("La Bestia reclama su lugar",result+"Vitae "+game.mechanics.blood+"/10 · Voluntad "+game.mechanics.will+" · "+forecast.count+" dados · probabilidad de éxito "+chance+"%.\n\nTodavía no comprometiste la caza. La pérdida de control ya quedó registrada; podés resistirla o postergar. La caza prudente requiere recuperar el control. Si decidís continuar bajo Frenesí, incluso con la caza habitual, se comprobará tu Conciencia una sola vez al comprometer el intento. No se altera el riesgo ni el tiempo del enfoque elegido.",options,"LA SANGRE · FRENESÍ");
    }
    function execute(approach){
     if(!current()||phase!=="choice")return;
