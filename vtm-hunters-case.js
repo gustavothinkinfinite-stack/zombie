@@ -145,15 +145,24 @@ window.VTM_HUNTERS_CASE=(()=>{
  function nextObjective(g){
   const p=progress(g);if(!p.unlocked)return "Primero examiná la vigilancia humana en los túneles del expediente Elizabeth Parker.";
   const format=items=>items.map(x=>x.title+" ("+x.place+")").join("; ");
-  if(!p.ready)return "Contrastá las fuentes preliminares: "+format(p.next)+".";
+  if(!p.ready)return "Contrastá las fuentes preliminares: "+format(p.next)+". Entrá al recinto y acercate a Trabajo de campo; algunos aliados pueden ayudarte en su horario.";
   if(!p.decision)return "Revisá el informe preliminar y decidí si resguardarlo o comunicar una advertencia.";
-  if(p.crosschecked<p.checksTotal)return "Contrastá las referencias cruzadas: "+format(p.nextChecks)+".";
+  if(p.crosschecked<p.checksTotal)return "Contrastá las referencias cruzadas: "+format(p.nextChecks)+". Acercate a Trabajo de campo de cada recinto.";
   if(!p.followupDecision)return "Elegí cómo tratar a los testigos; las personas de interés no son culpables confirmados.";
-  if(p.operationalFound<p.operationalTotal)return "Contrastá las fuentes operacionales: "+format(p.nextLeads)+".";
+  if(p.operationalFound<p.operationalTotal)return "Contrastá las fuentes operacionales: "+format(p.nextLeads)+". Acercate a Trabajo de campo de cada recinto.";
   if(!p.operationalDecision)return "Decidí el destino del expediente operativo; aún no conocés al informante ni a los responsables.";
   return "Expediente operativo cerrado. Las identidades y el origen de las filtraciones siguen sin verificarse.";
  }
- function canAttempt(g,id){
+ function sourceTimeReason(g,minutes){
+  const m=g?.clock?.minutes,left=Number.isInteger(m)&&m>=0&&m<1440?(m<360?360-m:m>=1080?1800-m:0):0;
+  return left<=minutes?"No quedan "+minutes+" minutos completos antes del alba. Podés continuar otra noche.":null;
+ }
+ function ordinaryFieldReason(g,place){
+  if(window.VTM_STORY?.initialDisciplinesPending?.(g))return "Completá primero tus dones iniciales.";
+  if(g.scene!=="venue"||g.venue!==place||window.VTM_NPCS?.nearby?.(g)?.role!=="workfield")return "Entrá al recinto indicado y acercate a la zona de investigación (Trabajo de campo).";
+  return sourceTimeReason(g,15);
+ }
+ function initialStatusReason(g,id){
   if(incapacity(g))return incapacity(g);
   const d=byId[id];
   if(!d)return "No existe esa línea de investigación.";
@@ -166,8 +175,10 @@ window.VTM_HUNTERS_CASE=(()=>{
   if(s?.attempts?.[id]===night(g))return "Ya examinaste esta fuente esta noche.";
   return null;
  }
+ function canAttempt(g,id){return initialStatusReason(g,id)||ordinaryFieldReason(g,byId[id].place);}
  function attempt(g,id,roll,method="ordinary"){
-  const reason=canAttempt(g,id);
+  const path=typeof method==="string"&&method.startsWith("ally:")?alliedPaths.find(p=>p.source===id&&"ally:"+p.id===method):null;
+  const reason=typeof method==="string"&&method.startsWith("ally:")?(path?alliedReason(g,path):"No existe esta diligencia."):canAttempt(g,id);
   if(reason||typeof roll?.success!=="boolean")return null;
   const s=init(g),d=byId[id],n=night(g);
   s.attempts[id]=n;
@@ -187,7 +198,8 @@ window.VTM_HUNTERS_CASE=(()=>{
  function alliedReason(g,path){
   if(!alliedPaths.includes(path))return "No existe esta diligencia.";
   if(window.VTM_STORY?.initialDisciplinesPending?.(g))return "Completá primero tus dones iniciales.";
-  const reason=canAttempt(g,path.source);if(reason)return reason;
+  const reason=initialStatusReason(g,path.source);if(reason)return reason;
+  const time=sourceTimeReason(g,path.minutes);if(time)return time;
   const N=window.VTM_NPCS,A=window.VTM_ARCS,npc=N?.byLocation?.[path.place];
   if(g.scene!=="venue"||g.venue!==path.place||npc?.id!==path.npc||N?.nearby?.(g)?.role!=="npc")return "Acercate al interlocutor en el recinto.";
   if(!g.knownNpcs?.includes(path.npc)||!g.access?.[path.reference])return "Necesitás conocer al contacto y disponer de su referencia anterior.";
@@ -246,7 +258,7 @@ window.VTM_HUNTERS_CASE=(()=>{
   if(state.followupDecision)return "El balance de personas de interés ya fue registrado.";
   if(state.correlations?.includes(id))return "Este contraste ya está registrado.";
   if(state.correlationAttempts?.[id]===night(g))return "Ya intentaste este contraste esta noche.";
-  return null;
+  return ordinaryFieldReason(g,d.place);
  }
  function correlate(g,id,roll){
   if(canCorrelate(g,id)||typeof roll?.success!=="boolean")return null;
@@ -369,7 +381,7 @@ window.VTM_HUNTERS_CASE=(()=>{
   if(p.operationalDecision)return "El informe operacional ya está cerrado.";
   if(s?.operationalEvidence?.includes(id))return "Esta fuente ya está contrastada.";
   if(s?.operationalAttempts?.[id]===night(g))return "Ya intentaste esta fuente esta noche.";
-  return null;
+  return ordinaryFieldReason(g,d.place);
  }
  function operationalAttempt(g,id,roll){
   if(canOperational(g,id)||typeof roll?.success!=="boolean")return null;
@@ -451,7 +463,7 @@ window.VTM_HUNTERS_CASE=(()=>{
   const p=progress(g),place=localPlace(g),options=[];
   const methodLabels={ordinary:"contraste ordinario","ally:archivista":"consulta formal con el archivista","ally:john":"cotejo con John y la referencia anterior","discipline:Auspex":"contraste mediante Auspex","discipline:Protean":"contraste mediante Protean"};
   const methods=read(g).evidence.filter(id=>Object.prototype.hasOwnProperty.call(methodLabels,read(g).initialMethods?.[id])).map(id=>byId[id].title+": "+methodLabels[read(g).initialMethods[id]]);
-  const owner=g,n=night(g),current=()=>api.getGame()===owner&&night(owner)===n;
+  const owner=g,n=night(g),minute=g.clock.minutes,scene=g.scene,current=()=>api.getGame()===owner&&night(owner)===n&&g.clock.minutes===minute&&g.scene===scene&&localPlace(g)===place;
   function presentResult(label,r){if(!r)return;if(r.exposure)api.exposure?.(r.exposure,"Una diligencia posterior del Caso 03 dejó un rastro.");api.advance?.(r.minutes);api.log?.(r.message);api.refresh?.();api.save?.();api.ask(label,r.message+(r.relief?"\n\nLa tensión local disminuyó; no se borraron informes ni testimonios.":""),[{label:"Volver al expediente",action:menu}],"CASO 03 · CONSECUENCIAS");}
   const follow=(plan,getPlan,apply)=>{if(!plan||plan.place!==place)return;options.push({label:plan.label+" · "+plan.attr+" + "+plan.skill+" (dif. "+plan.difficulty+") · "+plan.minutes+" min · fallo exposición +3"+(plan.reason?" · "+plan.reason:""),disabled:!!plan.reason,action:()=>{if(!current())return;const now=getPlan(owner);if(!now||now.reason)return;presentResult(plan.label,apply(owner,api.roll(plan.attr,plan.skill,plan.difficulty)));}});};
   follow(witnessPlan(g),witnessPlan,witnessFollowThrough);follow(closurePlan(g),closurePlan,closureFollowThrough);
@@ -467,7 +479,7 @@ window.VTM_HUNTERS_CASE=(()=>{
   for(const d of scenes.filter(x=>x.place===place)){
    const reason=canAttempt(g,d.id);
    options.push({label:d.title+(reason?" · "+reason:""),disabled:!!reason,action:()=>{
-    if(canAttempt(g,d.id))return;
+    if(!current()||canAttempt(g,d.id))return;
     const roll=api.roll(d.attr,d.skill,d.diff);
     const result=attempt(g,d.id,roll);
     if(!result)return;
@@ -482,7 +494,7 @@ window.VTM_HUNTERS_CASE=(()=>{
    for(const d of checks.filter(x=>x.place===place)){
     const reason=canCorrelate(g,d.id);
     options.push({label:d.title+(reason?" · "+reason:""),disabled:!!reason,action:()=>{
-     if(canCorrelate(g,d.id))return;
+     if(!current()||canCorrelate(g,d.id))return;
      const roll=api.roll(d.attr,d.skill,d.diff);
      const result=correlate(g,d.id,roll);
      if(!result)return;
@@ -500,7 +512,7 @@ window.VTM_HUNTERS_CASE=(()=>{
     for(const [id,label]of [["protect","Proteger a los testigos sin formular acusaciones"],
       ["shadow","Observar los próximos movimientos sin confrontar"]]){
      options.push({label:label+(id==="protect"?" · apoyo voluntario desde mañana, sin exposición adicional":" · cotejo documental desde mañana, exposición +5"),action:()=>{
-      const result=concludeCorrelations(g,id);if(!result)return;
+      if(!current())return;const result=concludeCorrelations(g,id);if(!result)return;
       if(result.exposure)api.exposure?.(result.exposure,"Seguir a personas de interés atrajo miradas.");
       api.advance?.(10);api.log?.("Caso 03: "+result.message);api.refresh?.();api.save?.();
       api.ask("Balance de personas de interés",result.message+xpNote(result)+
@@ -513,7 +525,7 @@ window.VTM_HUNTERS_CASE=(()=>{
   if(p.ready&&!p.decision){
    for(const [id,label]of [["archive","Resguardar el informe preliminar"],["warn","Compartir una advertencia discreta"]]){
     options.push({label:label+(id==="warn"?" · abre conversación alternativa mañana, exposición +3":" · sin exposición"),action:()=>{
-     const result=compare(g,id);if(!result)return;
+     if(!current())return;const result=compare(g,id);if(!result)return;
      if(result.exposure)api.exposure?.(result.exposure,"Una advertencia sobre vigilancia humana dejó rastros.");
      api.advance?.(10);api.log?.("Caso 03: "+result.message);api.refresh?.();api.save?.();
      api.ask("Informe preliminar",result.message+xpNote(result)+
@@ -526,7 +538,7 @@ window.VTM_HUNTERS_CASE=(()=>{
    for(const d of leads.filter(x=>x.place===place)){
     const reason=canOperational(g,d.id);
     options.push({label:d.title+(reason?" · "+reason:""),disabled:!!reason,action:()=>{
-     if(canOperational(g,d.id))return;
+     if(!current()||canOperational(g,d.id))return;
      const result=operationalAttempt(g,d.id,api.roll(d.attr,d.skill,d.diff));if(!result)return;
      api.advance?.(15);api.log?.("Caso 03: "+d.title+".");api.refresh?.();api.save?.();
      api.ask(d.title,result.message+"\n\nFuentes operacionales: "+result.found+"/"+result.total,
@@ -536,7 +548,7 @@ window.VTM_HUNTERS_CASE=(()=>{
    if(p.operationalFound===leads.length&&!p.operationalDecision){
     for(const [id,label] of [["secure","Resguardar el expediente operativo"],["alert","Compartir un aviso de seguridad restringido"]]){
      options.push({label:label+(id==="alert"?" · respuesta local desde mañana, exposición +4":" · sin exposición"),action:()=>{
-      const result=concludeOperational(g,id);if(!result)return;
+      if(!current())return;const result=concludeOperational(g,id);if(!result)return;
       if(result.exposure)api.exposure?.(result.exposure,"El aviso de seguridad dejó un rastro.");
       api.advance?.(10);api.log?.("Caso 03: "+result.message);api.refresh?.();api.save?.();
       api.ask("Cierre operativo",result.message+xpNote(result),[{label:"Cerrar",action:()=>{}}],"CASO 03 · INFORME OPERACIONAL");
@@ -550,7 +562,7 @@ window.VTM_HUNTERS_CASE=(()=>{
    if(source?.place!==place||(d.stage==="operational"&&!p.operationalOpen))continue;
    const reason=alternativeReason(g,d);
    options.push({label:d.label+" · "+d.discipline+" "+d.rank+" · "+d.cost+" Sangre"+(reason?" · "+reason:""),disabled:!!reason,action:()=>{
-    if(alternativeReason(g,d))return;
+    if(!current()||alternativeReason(g,d))return;
     const result=useAlternative(g,d,api.roll(d.attr,d.skill,d.diff));if(!result)return;
     api.advance?.(15);api.log?.("Caso 03 · "+d.discipline+": "+(result.success?"indicio corroborado":"intento sin corroborar"));
     api.refresh?.();api.save?.();
@@ -559,7 +571,7 @@ window.VTM_HUNTERS_CASE=(()=>{
    }});
   }
   const review=huntReviewStatus(g);
-  if(review?.ready){for(const [choice,label] of [["review","Revisar el incidente de caza en privado · Investigación (15 min)"],["defer","Dejar pendiente la revisión hasta mañana"]])options.push({label,action:()=>{if(!huntReviewStatus(g)?.ready)return;const result=reviewHunt(g,choice,choice==="review"?api.roll("Inteligencia","Investigación",7):null);if(!result)return;if(result.minutes)api.advance?.(result.minutes);api.log?.(result.message);api.refresh?.();api.save?.();api.ask("Precaución ante la vigilancia",result.message,[{label:"Volver al expediente",action:menu}],"CASO 03 · INCIDENTE PROPIO SIN CORRELACIÓN");}});}
+  if(review?.ready){for(const [choice,label] of [["review","Revisar el incidente de caza en privado · Investigación (15 min)"],["defer","Dejar pendiente la revisión hasta mañana"]])options.push({label,action:()=>{if(!current()||!huntReviewStatus(g)?.ready)return;const result=reviewHunt(g,choice,choice==="review"?api.roll("Inteligencia","Investigación",7):null);if(!result)return;if(result.minutes)api.advance?.(result.minutes);api.log?.(result.message);api.refresh?.();api.save?.();api.ask("Precaución ante la vigilancia",result.message,[{label:"Volver al expediente",action:menu}],"CASO 03 · INCIDENTE PROPIO SIN CORRELACIÓN");}});}
   options.push({label:"Cerrar expediente",action:()=>{}});
   api.ask("Caso 03 · Los cazadores de la noche",
    "Se investiga un refugio aparentemente abandonado, un vehículo de vigilancia y registros sin firma. La desaparición de su ocupante, la identidad de los observadores y la procedencia de los avisos no están demostradas."+

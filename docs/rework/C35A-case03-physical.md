@@ -1,0 +1,16 @@
+# C35A — Caso 03: las referencias se contrastan en su lugar físico
+
+Base C34A 2c57bd7b468a9c36cd8b9f1eb0314356dd6077da. Únicamente HCASE, QA, documentación. C34A intacto, no RUMBO/Diario/arte/main.
+
+## Defecto reproducido
+D2+C34A, tras ELI real (asignación, 4 fuentes, informe y vigilancia): desde esquina arbitraria distrito Túneles x50,y100, N.nearby null, HCASE.canAttempt(refugio) null, HCASE.attempt con éxito entrega referencia 1/3. Las restantes 3/4/3 fuentes ordinarias usaban el mismo `localPlace` sin punto físico, y callbacks de estas fuentes no capturaban dueño/minuto. El Expediente debe leerse desde cualquier lugar pero un contraste no sucede por estar en el barrio.
+
+## Corte
+- 10 contrastes ordinarios y disciplinas ya existentes: zona Trabajo de campo (workfield) real del recinto indicado, incluyendo los cotejos de registros/declaraciones; no nueva puerta, NPC, horario ni identidad. Túneles refugio/material; Saint-Denis vehículo/alquiler/itinerario; Archivo Policial registro/mensajería/aviso; St. July portería; Hemeroteca copias. Horario de fuente documental no nuevo, 15min completos antes del alba; bloqueo Salud0/ceremonia tal como corresponde. 
+- John/archivista conservan vía real NPC conocido, autorización/referencia y franja completa 20min; revalidación del método en attempt, no trabajo de campo impuesto al aliado. C28A, C37/aviso y apoyo posteriores comparten la fuente existente.
+- Cierre/decisiones se consultan en expediente y no requieren desplazamiento nuevo; ninguna prueba, costo, tirada, exposición, XP o consecuencia histórica cambia. UI en barrio/recinto fuera de rol ofrece razón «Entrá al recinto indicado y acercate a Trabajo de campo», nextObjective indica los espacios, sin spoilers. Callback dueño/noche/minuto/escena/lugar, método y role al actuar; impedir tirada/gasto si contexto no vigente. 
+- Partida v1 previa conserva el registro y decisiones; rol fallback N.nearby legacy (130,143) sigue disponible. Geometría D2 exacta: workfields Túneles(138,177), Saint-Denis(139,157), Policial(142,204), StJuly(128,220), Hemeroteca(102,162). Todos P.canStand true, ruta desde spawn 7/16/12/12/18 puntos, destino reconoce workfield. Ninguna coordenada literal en runtime.
+
+## QA
+`node tools/qa-c35a-case03-physical.cjs` carga módulos reales ELI/HCASE/ST/P/N/A/layout/physics (V8 aislado ejecutado, tiradas controladas y movimiento sintético, no datos de Gustavo). Baseline prueba anterior. Tras patch: Ghoul ELI real→HCASE completo 3/4/3 con decisiones, todos los contrastes pasan sólo en rol correcto, fracaso 15min y no prueba, misma noche no duplica, reload+retry siguiente noche, 6 PX hitos ya existentes, cierre persistido; 5 rutas P.path verificadas; stale owner/posición/minuto, reloj alba, rechazo sin gasto/roll/save; Ventrue aliado John fuera de horario/fin de franja vs válido + misma fuente cerrada, Auspex 1V sólo workfield, alternativa ordinaria no duplica; fallback N.nearby legacy. PASS. 
+Gate Chromium futuro: caminar desde entrada a workfield, abrir expediente fuera del rol (razón, sin mutación), contraste ordinario con fallo/retry, una consulta aliado NPC real John 22–04, cambio de lugar y reload. Actualizar fixtures de QA antiguos que deliberadamente llamaban desde distrito a los anchors reales; no relajar tests. No afirmar browser antes de ejecutar.

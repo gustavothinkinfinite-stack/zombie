@@ -1,0 +1,3 @@
+# C35A Caso03 en posición física
+
+Base R2 5928b92ed30441aa38430bf2c3c03a97208f2466, RPG 6d913e51ce078ec7fffeacc87b6df59fa59dcf7f. Diez contrastes ordinarios y disciplinas de fuente requieren workfield real, no sólo district; aliados NPC horario/20min; tiempo, pistas, costes, recompensas y datos legacy conservados. Nuevo Node real (stale/due/roles/15min, aliado y disciplina), antiguos tests de cuatro arcos, respaldo, privacidad y disciplina usan coordenadas del proveedor real. Recorrido C28A ampliado a 38 rechazos de fuente en calle y salida, guardado intacto, seguido de 19 contrastes físicos 15min; vía aliada real y seis PX milestones, reload no repetición. Mantiene 71 probes, sin quitar ninguno, y un Node adicional. No publicación desde candidato.
