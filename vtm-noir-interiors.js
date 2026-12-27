@@ -30,6 +30,7 @@ window.VTM_NOIR_INTERIORS=(()=>{
  if(window.VTM_URBAN_LAYOUT?.rooms?.["venue:tuneles"])maps["venue:tuneles"]={file:"tuneles-venue-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["venue:saintdenis"])maps["venue:saintdenis"]={file:"saintdenis-venue-pilot",direct:true};
  for(const room of ["study","quarters"])if(window.VTM_URBAN_LAYOUT?.rooms?.["Tremere:"+room])maps["Tremere:"+room]={file:"tremere-"+room+"-pilot",direct:true};
+ for(const room of ["study","quarters"])if(window.VTM_URBAN_LAYOUT?.rooms?.["Nosferatu:"+room])maps["Nosferatu:"+room]={file:"nosferatu-"+room+"-pilot",direct:true};
  const entries=new Map();let current=null,ready=false;
  function ensure(key){
   if(!maps[key])return null;if(entries.has(key))return entries.get(key);

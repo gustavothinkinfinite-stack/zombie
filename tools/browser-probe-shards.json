@@ -51,7 +51,8 @@
       "tools/browser-avatar-probe.cjs",
       "tools/browser-rpg-availability-probe.cjs",
       "tools/browser-budget-probe.cjs",
-      "tools/browser-tremere-residence-probe.cjs"
+      "tools/browser-tremere-residence-probe.cjs",
+      "tools/browser-nosferatu-residence-probe.cjs"
     ],
     "g3": [
       "tests/browser-smoke.cjs",

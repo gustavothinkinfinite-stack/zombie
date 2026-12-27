@@ -2089,7 +2089,194 @@ window.VTM_URBAN_LAYOUT=(()=>{
     }
   }
 }});
- const rooms=freeze({"Tremere:study":{
+ const rooms=freeze({"Nosferatu:study":{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "actorScale": 0.83,
+  "bounds": {
+    "x": 17,
+    "y": 42,
+    "w": 446,
+    "h": 243
+  },
+  "spawn": {
+    "x": 240,
+    "y": 247
+  },
+  "door": {
+    "x": 240,
+    "y": 278,
+    "width": 36
+  },
+  "exitApproach": {
+    "x": 240,
+    "y": 267
+  },
+  "title": "Archivo subterráneo",
+  "obstacles": [
+    {
+      "id": "wall-west",
+      "x": 17,
+      "y": 42,
+      "w": 50,
+      "h": 243
+    },
+    {
+      "id": "wall-east",
+      "x": 413,
+      "y": 42,
+      "w": 50,
+      "h": 243
+    },
+    {
+      "id": "terminal-desk",
+      "x": 94,
+      "y": 72,
+      "w": 88,
+      "h": 34
+    },
+    {
+      "id": "terminal-chair",
+      "x": 126,
+      "y": 48,
+      "w": 23,
+      "h": 24
+    },
+    {
+      "id": "dossier-cabinets",
+      "x": 302,
+      "y": 61,
+      "w": 80,
+      "h": 33
+    },
+    {
+      "id": "map-desk",
+      "x": 291,
+      "y": 168,
+      "w": 88,
+      "h": 36
+    },
+    {
+      "id": "map-stool",
+      "x": 327,
+      "y": 145,
+      "w": 22,
+      "h": 23
+    },
+    {
+      "id": "utility-shelf",
+      "x": 82,
+      "y": 190,
+      "w": 29,
+      "h": 51
+    }
+  ],
+  "anchors": {
+    "dossier": {
+      "x": 342,
+      "y": 107
+    },
+    "cabinet": {
+      "x": 138,
+      "y": 119
+    },
+    "map": {
+      "x": 335,
+      "y": 217
+    }
+  }
+},"Nosferatu:quarters":{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "actorScale": 0.83,
+  "bounds": {
+    "x": 17,
+    "y": 42,
+    "w": 446,
+    "h": 243
+  },
+  "spawn": {
+    "x": 240,
+    "y": 247
+  },
+  "door": {
+    "x": 240,
+    "y": 278,
+    "width": 36
+  },
+  "exitApproach": {
+    "x": 240,
+    "y": 267
+  },
+  "title": "Cuarto de guardia",
+  "obstacles": [
+    {
+      "id": "wall-west",
+      "x": 17,
+      "y": 42,
+      "w": 84,
+      "h": 243
+    },
+    {
+      "id": "wall-east",
+      "x": 379,
+      "y": 42,
+      "w": 84,
+      "h": 243
+    },
+    {
+      "id": "cot",
+      "x": 294,
+      "y": 61,
+      "w": 72,
+      "h": 42
+    },
+    {
+      "id": "journal-desk",
+      "x": 118,
+      "y": 116,
+      "w": 66,
+      "h": 34
+    },
+    {
+      "id": "journal-stool",
+      "x": 140,
+      "y": 93,
+      "w": 23,
+      "h": 23
+    },
+    {
+      "id": "gear-trunk",
+      "x": 315,
+      "y": 170,
+      "w": 44,
+      "h": 23
+    },
+    {
+      "id": "locker",
+      "x": 118,
+      "y": 197,
+      "w": 28,
+      "h": 51
+    }
+  ],
+  "anchors": {
+    "trunk": {
+      "x": 302,
+      "y": 199
+    },
+    "journal": {
+      "x": 151,
+      "y": 163
+    },
+    "window": {
+      "x": 240,
+      "y": 75
+    }
+  }
+},"Tremere:study":{
   "unitScale": 36,
   "radius": 8,
   "clearance": 11,
@@ -3470,6 +3657,6 @@ window.VTM_URBAN_LAYOUT=(()=>{
  }
  function drawPoliceFallback(c,l){rect(c,0,0,480,300,"#171e28");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#45494c");for(let y=l.bounds.y;y<l.bounds.y+l.bounds.h;y+=12)for(let x=l.bounds.x;x<l.bounds.x+l.bounds.w;x+=12){c.strokeStyle="#33383d70";c.strokeRect(x,y,Math.min(12,l.bounds.x+l.bounds.w-x),Math.min(12,l.bounds.y+l.bounds.h-y));}for(const o of l.obstacles){const cabinet=o.id.startsWith("archive-")||o.id.startsWith("filing-")||o.id==="display";rect(c,o.x,o.y,o.w,o.h,cabinet?"#4c5759":o.id==="workfield"?"#43524c":"#574d40");c.strokeStyle="#b0a28b";c.strokeRect(o.x,o.y,o.w,o.h);if(cabinet){const vertical=o.h>o.w;for(let a=8;a<(vertical?o.h:o.w);a+=10){c.strokeStyle="#ada38b99";if(vertical)c.strokeRect(o.x+3,o.y+a,Math.max(2,o.w-6),.7);else c.strokeRect(o.x+a,o.y+3,.7,Math.max(2,o.h-6));}}}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#a69e8a");return true;}
  function drawBastillaRoomFallback(c,l){rect(c,0,0,480,300,"#211a22");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#624a3e");for(let y=l.bounds.y;y<l.bounds.y+l.bounds.h;y+=9){c.fillStyle="#3c302955";c.fillRect(l.bounds.x,y,l.bounds.w,1);}for(const o of l.obstacles){const color=o.id==="display"?"#8d6b55":o.id==="locker-west"?"#454b51":o.id==="settee-west"?"#68413b":"#876045";rect(c,o.x,o.y,o.w,o.h,color);c.strokeStyle="#c3a783";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#a28a6c");return true;}
- function drawRoomFallback(c,key){const l=rooms[key];if(!l)return false;if(key==="Tremere:study"||key==="Tremere:quarters"){rect(c,0,0,480,300,"#201b28");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(":study")?"#4a3d4e":"#59443d");for(let y=42;y<285;y+=18){c.strokeStyle="#28202b70";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#201b28":o.id==="cama"?"#795b64":"#4b3835");if(!o.id.startsWith("wall-")){c.strokeStyle="#9c887a";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}rect(c,240-l.door.width/2,285,l.door.width,13,"#92836f");return true;}if(key==="venue:bastilla")return drawBastillaRoomFallback(c,l);if(key==="venue:policia")return drawPoliceFallback(c,l);if(key==="venue:saintdenis"){rect(c,0,0,480,300,"#302e2b");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#68645b");for(let y=42;y<285;y+=43)for(let x=17;x<463;x+=55){c.strokeStyle="#4a4c48a0";c.strokeRect(x,y,Math.min(55,463-x),Math.min(43,285-y));}for(const o of l.obstacles){const metal=o.id.includes("racks")||o.id.includes("table")||o.id.includes("bench");rect(c,o.x,o.y,o.w,o.h,metal?"#4a565a":"#77644d");c.strokeStyle="#aaa18a";c.lineWidth=.7;c.strokeRect(o.x+.3,o.y+.3,o.w-.6,o.h-.6);}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#8d9389");return true;}if(key==="venue:tuneles"){rect(c,0,0,480,300,"#182429");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#4b5d5b");for(let y=42;y<285;y+=12)for(let x=17;x<463;x+=22){c.strokeStyle="#253b3b7b";c.strokeRect(x,y,Math.min(22,463-x),Math.min(12,285-y));}for(const o of l.obstacles){const p=o.id.startsWith("pipes")||o.id==="utility-cabinet",desk=o.id==="workfield"||o.id==="terminal";rect(c,o.x,o.y,o.w,o.h,p?"#516b62":desk?"#5e5343":"#514740");c.strokeStyle="#9b9277";c.lineWidth=.7;c.strokeRect(o.x+.3,o.y+.3,o.w-.6,o.h-.6);if(p){for(let z=4;z<o.w-4;z+=13)rect(c,o.x+z,o.y+5,3,o.h-10,"#344b47");}}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#969785");return true;}if(key==="venue:stjuly"){rect(c,0,0,480,300,"#241e29");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#5b453b");for(let x=20;x<463;x+=12){c.strokeStyle="#3a293352";c.beginPath();c.moveTo(x,42);c.lineTo(x,285);c.stroke();}for(const o of l.obstacles){const velvet=/banquette|chair|stool|sofa/.test(o.id);rect(c,o.x,o.y,o.w,o.h,velvet?"#713a4c":"#493233");c.strokeStyle="#b19469";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#9f8360");return true;}rect(c,0,0,480,300,"#171a25");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#655346");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#1c2524":"#392b27");c.strokeStyle="#a38a70";c.strokeRect(o.x,o.y,o.w,o.h);}rect(c,240-l.door.width/2,285,l.door.width,13,"#92755a");return true;}
+ function drawRoomFallback(c,key){const l=rooms[key];if(!l)return false;if(key==="Nosferatu:study"||key==="Nosferatu:quarters"){rect(c,0,0,480,300,"#272725");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(":study")?"#4d5850":"#615f54");for(let y=42;y<285;y+=18){c.strokeStyle="#242e2a70";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#272725":o.id==="cot"?"#6a715b":"#4d5953");if(!o.id.startsWith("wall-")){c.strokeStyle="#a39d84";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}if(key.endsWith(":quarters")){rect(c,222,23,36,13,"#282e2d");for(let i=0;i<4;i++)rect(c,224,25+i*3,32,1,"#858e82");}rect(c,240-l.door.width/2,285,l.door.width,13,"#928a77");return true;}if(key==="Tremere:study"||key==="Tremere:quarters"){rect(c,0,0,480,300,"#201b28");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(":study")?"#4a3d4e":"#59443d");for(let y=42;y<285;y+=18){c.strokeStyle="#28202b70";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#201b28":o.id==="cama"?"#795b64":"#4b3835");if(!o.id.startsWith("wall-")){c.strokeStyle="#9c887a";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}rect(c,240-l.door.width/2,285,l.door.width,13,"#92836f");return true;}if(key==="venue:bastilla")return drawBastillaRoomFallback(c,l);if(key==="venue:policia")return drawPoliceFallback(c,l);if(key==="venue:saintdenis"){rect(c,0,0,480,300,"#302e2b");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#68645b");for(let y=42;y<285;y+=43)for(let x=17;x<463;x+=55){c.strokeStyle="#4a4c48a0";c.strokeRect(x,y,Math.min(55,463-x),Math.min(43,285-y));}for(const o of l.obstacles){const metal=o.id.includes("racks")||o.id.includes("table")||o.id.includes("bench");rect(c,o.x,o.y,o.w,o.h,metal?"#4a565a":"#77644d");c.strokeStyle="#aaa18a";c.lineWidth=.7;c.strokeRect(o.x+.3,o.y+.3,o.w-.6,o.h-.6);}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#8d9389");return true;}if(key==="venue:tuneles"){rect(c,0,0,480,300,"#182429");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#4b5d5b");for(let y=42;y<285;y+=12)for(let x=17;x<463;x+=22){c.strokeStyle="#253b3b7b";c.strokeRect(x,y,Math.min(22,463-x),Math.min(12,285-y));}for(const o of l.obstacles){const p=o.id.startsWith("pipes")||o.id==="utility-cabinet",desk=o.id==="workfield"||o.id==="terminal";rect(c,o.x,o.y,o.w,o.h,p?"#516b62":desk?"#5e5343":"#514740");c.strokeStyle="#9b9277";c.lineWidth=.7;c.strokeRect(o.x+.3,o.y+.3,o.w-.6,o.h-.6);if(p){for(let z=4;z<o.w-4;z+=13)rect(c,o.x+z,o.y+5,3,o.h-10,"#344b47");}}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#969785");return true;}if(key==="venue:stjuly"){rect(c,0,0,480,300,"#241e29");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#5b453b");for(let x=20;x<463;x+=12){c.strokeStyle="#3a293352";c.beginPath();c.moveTo(x,42);c.lineTo(x,285);c.stroke();}for(const o of l.obstacles){const velvet=/banquette|chair|stool|sofa/.test(o.id);rect(c,o.x,o.y,o.w,o.h,velvet?"#713a4c":"#493233");c.strokeStyle="#b19469";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#9f8360");return true;}rect(c,0,0,480,300,"#171a25");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#655346");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#1c2524":"#392b27");c.strokeStyle="#a38a70";c.strokeRect(o.x,o.y,o.w,o.h);}rect(c,240-l.door.width/2,285,l.door.width,13,"#92755a");return true;}
  return Object.freeze({byId,rooms,roomObjects,pathPosition,drawFallback,drawRoomFallback,version:"urban-pilot-01"});
 })();
