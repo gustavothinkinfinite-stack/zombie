@@ -37,6 +37,7 @@
       "tools/browser-c25e-memory-probe.cjs",
       "tools/browser-atlas-continuity-probe.cjs",
       "tools/browser-c27a-watch-support-probe.cjs",
+      "tools/browser-c31a-fauna-probe.cjs",
       "tools/browser-surveillance-probe.cjs",
       "tools/browser-dialog-access-probe.cjs",
       "tools/browser-court-case-probe.cjs",

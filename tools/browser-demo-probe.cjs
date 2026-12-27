@@ -30,12 +30,14 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
    for(const id of ["corto","largo","recogido"]){const obj=window.VTM_PAINTED_AVATAR;if(!obj)break;let state=obj.status({hairstyle:id});for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status({hairstyle:id});}out.push({kind:"avatar",id,state});}
    const cars=window.VTM_URBAN_CARS;if(cars){const c=document.createElement("canvas").getContext("2d");for(const id of Object.keys(window.VTM_URBAN_LAYOUT.byId).filter(id=>window.VTM_URBAN_LAYOUT.byId[id].cars?.length)){cars.draw(c,["passy","elysee"].includes(id)?"sedan":"compact",id);let state=cars.status(id);for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=cars.status(id);}out.push({kind:"urbanVehicles",id,state});}}
    for(const id of [0,1,2]){const obj=window.VTM_NOIR_CIVILIANS;let state=obj.status(id);for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=obj.status(id);}out.push({kind:"civilian",id:String(id),state});}
+   const fauna=window.VTM_NOIR_FAUNA;if(fauna){const c=document.createElement("canvas").getContext("2d");fauna.draw(c,{state:"rest",progress:1},{fx:false});let state=fauna.status();for(let i=0;i<100&&state==="loading";i++){await new Promise(r=>setTimeout(r,30));state=fauna.status();}out.push({kind:"fauna",id:"tuneles-rats",state});}
    return out;
   });
   assert.ok(pictures.every(p=>["ready","unavailable"].includes(p.state)),JSON.stringify(pictures));
   assert.ok(pictures.filter(p=>p.id.includes(":house")||p.id.startsWith("domitor-")).every(p=>p.state==="ready"),"Every clan asset required in C08");
   assert.ok(pictures.filter(p=>p.kind==="civilian").length===3&&pictures.filter(p=>p.kind==="civilian").every(p=>p.state==="ready"),"All three civilian atlases packaged");
   assert.deepEqual(pictures.filter(p=>p.kind==="urbanVehicles").map(p=>p.id).sort(),["bastilla","elysee","hemeroteca","passy","policia","saintdenis","stjuly"],"Every measured city fleet packaged");assert.ok(pictures.filter(p=>p.kind==="urbanVehicles").every(p=>p.state==="ready"),"All seven fleets load");
+  assert.equal(pictures.find(p=>p.kind==="fauna")?.state,"ready","Painted drain fauna packaged");
   console.log("DEMO ASSETS "+JSON.stringify(pictures));
   assert.equal(errors.length,0,errors.join("\n"));
   console.log("OK: demo extraída abre en localhost, sin partida previa, creador funcional");

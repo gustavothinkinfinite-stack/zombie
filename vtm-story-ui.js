@@ -28,9 +28,10 @@ window.VTM_STORY_UI=(()=>{
    "\n\nHumanidad: "+g.character.humanity+"/10 · Experiencia: "+g.story.xp+" PX.",
    options,"DECISIONES DEL PERSONAJE");
  }
- function attempt(location,path,difficulty){
-  const g=game();if(!g||S.canAttempt(g,location.id,path))return;
+ function attempt(location,path,difficulty,guard=null){
+  const g=game();if(!g||(guard&&!guard())||S.canAttempt(g,location.id,path))return;
   const roll=api.roll(path.attr,path.skill,difficulty);
+  if(guard&&!guard())return;
   const result=S.resolve(g,location.id,path.id,roll);
   if(!result)return;
   let consequence="";
@@ -79,6 +80,35 @@ window.VTM_STORY_UI=(()=>{
    (result.success?"\nLa resolución queda registrada permanentemente.":"\nPodés regresar otra noche e intentar otra estrategia.")+
    "\n\nHumanidad "+g.character.humanity+"/10 · Salud "+M.init(g).health+"/7 · PX "+g.story.xp+".",
    [{label:"Continuar",action:()=>{}}],"RESULTADO PERSISTENTE");
+ }
+ function faunaOptions(g){
+  const F=window.VTM_FAUNA;
+  if(!F?.context(g))return {text:"",options:[]};
+  const observed=S.faunaView(g),rank=g.character?.disciplines?.Animalismo||0,status=g.story?.locations?.tuneles;
+  const text=observed.state==="rest"?"Tres ratas pequeñas se mueven junto al desagüe.": "El desagüe está silencioso; no hay ratas a la vista.";
+  if(status?.success||status?.night===g.clock.night||!g.embraced||rank<1)return {text,options:[]};
+  const owner=g,n=g.clock.night,m=g.clock.minutes;
+  const current=()=>game()===owner&&g.clock.night===n&&g.clock.minutes===m&&F.context(g);
+  const loc=D.locations.find(l=>l.id==="tuneles"),path=F.path(),options=[];
+  if(!loc||!path)return {text,options};
+  if(observed.state==="rest"){
+   const reason=F.consultReason(g),difficulty=Math.max(4,path.diff-(rank>=3?1:0)),guard=()=>current()&&!F.consultReason(g);
+   options.push({label:"Consultar a las ratas · Animalismo I · "+path.attr+" + "+path.skill+" (dif. "+difficulty+") · "+S.powerCost(path)+" Vitae · 18 min"+(reason?" · "+reason:""),disabled:!!reason,action:()=>{if(guard())attempt(loc,path,difficulty,guard);}});
+  }else if(rank>=2){
+   const reason=F.callReason(g);
+   options.push({label:"Convocar a las ratas · Animalismo II · Carisma + Trato con Animales (dif. 7) · 1 Vitae · 10 min"+(reason?" · "+reason:""),disabled:!!reason,action:()=>{
+    if(!current()||F.callReason(g))return;
+    const roll=api.roll("Carisma","Trato con Animales",7);
+    if(!current()||F.callReason(g))return;
+    const result=F.invoke(g,roll);if(!result)return;
+    api.log("Animalismo II · "+(result.success?"Acudieron algunas ratas.":"La llamada quedó sin respuesta."));
+    api.advance(result.minutes);api.refresh();api.save();
+    if(game()===owner&&g.clock.night===n)F.markVisual(g,api.visualTime?.());
+    const follow=faunaOptions(g);
+    api.ask("La llamada de la sangre",result.text+"\n\nCarisma + Trato con Animales (dif. 7) · ["+roll.dice.join(", ")+"] · "+roll.net+" éxitos.\nVitae gastada: 1 · 10 minutos. La convocatoria no concede una pista ni resuelve el asunto.",[...follow.options,{label:"Continuar el recorrido",action:()=>{}}],"ANIMALISMO II");
+   }});
+  }
+  return {text,options};
  }
  function training(){
   const g=game();if(!g)return;S.init(g);
@@ -160,5 +190,5 @@ window.VTM_STORY_UI=(()=>{
  function summary(){
   const g=game();return g?"Humanidad "+g.character.humanity+"/10 · Experiencia "+S.init(g).xp+" PX":"";
  }
- return {bind,openScene,training,disciplineProgress,checkHunger,summary};
+ return {bind,openScene,faunaOptions,training,disciplineProgress,checkHunger,summary};
 })();
