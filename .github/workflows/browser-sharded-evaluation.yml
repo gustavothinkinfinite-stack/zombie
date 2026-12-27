@@ -83,6 +83,7 @@ jobs:
             browser-c37a-portals-probe.json
             browser-c38a-frenzy-probe.json
             browser-h1-markers-probe.json
+            browser-c39a-animalism-probe.json
             mobile-audit*.json
             mobile-audit*.png
             browser-noir-interiors.json

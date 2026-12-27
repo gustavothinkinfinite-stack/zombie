@@ -56,7 +56,8 @@
       "tools/browser-tremere-residence-probe.cjs",
       "tools/browser-nosferatu-residence-probe.cjs",
       "tools/browser-c36a-mask-consultation-probe.cjs",
-      "tools/browser-h1-markers-probe.cjs"
+      "tools/browser-h1-markers-probe.cjs",
+      "tools/browser-c39a-animalism-probe.cjs"
     ],
     "g3": [
       "tests/browser-smoke.cjs",
