@@ -1,0 +1,24 @@
+{
+  "vtm-urban-layout.js": [
+    [
+      "const rooms=freeze({",
+      "const rooms=freeze({\"Ventrue:quarters\":{\"unitScale\":36,\"radius\":8,\"clearance\":11,\"actorScale\":0.83,\"bounds\":{\"x\":54,\"y\":42,\"w\":372,\"h\":243},\"spawn\":{\"x\":240,\"y\":247},\"door\":{\"x\":240,\"y\":278,\"width\":36},\"exitApproach\":{\"x\":240,\"y\":267},\"title\":\"Ala de invitados\",\"obstacles\":[{\"id\":\"wall-west\",\"x\":17,\"y\":42,\"w\":37,\"h\":243},{\"id\":\"wall-east\",\"x\":426,\"y\":42,\"w\":37,\"h\":243},{\"id\":\"wall-niche\",\"x\":54,\"y\":42,\"w\":54,\"h\":21},{\"id\":\"bed\",\"x\":81,\"y\":65,\"w\":72,\"h\":52},{\"id\":\"trunk\",\"x\":101,\"y\":139,\"w\":47,\"h\":24},{\"id\":\"wardrobe\",\"x\":372,\"y\":62,\"w\":30,\"h\":84},{\"id\":\"journal-desk\",\"x\":310,\"y\":180,\"w\":68,\"h\":32},{\"id\":\"desk-chair\",\"x\":330,\"y\":156,\"w\":24,\"h\":24},{\"id\":\"bench\",\"x\":72,\"y\":220,\"w\":47,\"h\":18}],\"anchors\":{\"trunk\":{\"x\":166,\"y\":153},\"journal\":{\"x\":296,\"y\":193},\"window\":{\"x\":240,\"y\":85}}},"
+    ],
+    [
+      "if(!l)return false;if(key===\"sidevenue:passy-anticuario\")",
+      "if(!l)return false;if(key===\"Ventrue:quarters\"){rect(c,0,0,480,300,\"#181722\");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,\"#604b3c\");for(let y=42;y<285;y+=18)for(let x=54;x<426;x+=24){c.strokeStyle=\"#302b3470\";c.strokeRect(x,y,Math.min(24,426-x),Math.min(18,285-y));}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith(\"wall-\")?\"#181722\":o.id===\"bed\"||o.id===\"bench\"||o.id===\"desk-chair\"?\"#344661\":\"#49392d\");if(!o.id.startsWith(\"wall-\")){c.strokeStyle=\"#b6a17f\";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}rect(c,218,10,44,31,\"#263d59\");rect(c,239,10,2,31,\"#b5a17f\");rect(c,218,24,44,2,\"#b5a17f\");rect(c,240-l.door.width/2,285,l.door.width,13,\"#aa8f6c\");return true;}if(key===\"sidevenue:passy-anticuario\")"
+    ]
+  ],
+  "vtm-noir-interiors.js": [
+    [
+      " const entries=new Map();",
+      " if(window.VTM_URBAN_LAYOUT?.rooms?.[\"Ventrue:quarters\"])maps[\"Ventrue:quarters\"]={file:\"ventrue-quarters-pilot\",direct:true};\n const entries=new Map();"
+    ]
+  ],
+  "vtm-noir-atmosphere.js": [
+    [
+      "  if(g.scene===\"study\")return",
+      "  if(g.character?.clan===\"Ventrue\"&&g.scene===\"quarters\"&&window.VTM_URBAN_LAYOUT?.rooms?.[\"Ventrue:quarters\"])return [[240,55,54],[355,174,40],[137,39,32],[240,278,23]];\n  if(g.scene===\"study\")return"
+    ]
+  ]
+}

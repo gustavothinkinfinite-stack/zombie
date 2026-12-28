@@ -1,0 +1,43 @@
+{
+  "paths": 20,
+  "samples": 6316,
+  "objects": [
+    "trunk",
+    "journal",
+    "window"
+  ],
+  "markerClick": {
+    "trunk": {
+      "end": {
+        "x": 166,
+        "y": 123
+      },
+      "role": "trunk"
+    },
+    "journal": {
+      "end": {
+        "x": 296,
+        "y": 163
+      },
+      "role": "journal"
+    },
+    "window": {
+      "end": {
+        "x": 240,
+        "y": 55
+      },
+      "role": "window"
+    }
+  },
+  "migrated": {
+    "x": 123.77660356514323,
+    "y": 53
+  },
+  "spawnNeutral": true,
+  "doorExact": true,
+  "avatar": "ready",
+  "fallback": "exact",
+  "studyUnchanged": true,
+  "legacy": "SVG",
+  "mode": "NAPI actual modules"
+}
