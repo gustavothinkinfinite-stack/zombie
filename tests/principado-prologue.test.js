@@ -4,13 +4,14 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
 window.VTM_STORY={init:g=>{g.story=g.story||{xp:0,totalXp:0};return g.story;}};
-vm.runInNewContext(fs.readFileSync(path.join(root,"vtm-principado.js"),"utf8"),{window});
+for(const f of ["vtm-urban-layout.js","vtm-npcs.js","vtm-arcs.js","vtm-principado.js"])vm.runInNewContext(fs.readFileSync(path.join(root,f),"utf8"),{window});
+const at=(g,id)=>{g.scene="venue";g.venue=id;const role=["stjuly","tuneles","elysee"].includes(id)?"npc":"workfield",a=window.VTM_URBAN_LAYOUT.rooms["venue:"+id].anchors[role];Object.assign(g,{x:a.x,y:a.y});assert.equal(window.VTM_NPCS.nearby(g)?.role,role);return g};
 const P=window.VTM_PRINCIPADO;
-const create=()=>({
- version:1,character:{clan:"Nosferatu",name:"Personaje"},clock:{night:1,minutes:1215},
+const create=()=>at({
+ version:1,character:{clan:"Nosferatu",name:"Personaje"},clock:{night:1,minutes:1320},
  scene:"venue",venue:"policia",x:240,y:200,story:{xp:0,totalXp:0},
  access:{elysee:true},history:["Otro caso sin modificar"],elizabeth:{status:"active"}
-});
+},"policia");
 const run=(name,fn)=>{fn();console.log("OK:",name);};
 const bridge=(g,good=true)=>{const prompts=[],logs=[];
  P.bind({getGame:()=>g,ask:(title,body,options)=>prompts.push({title,body,options}),
@@ -28,7 +29,7 @@ run("Migración sin destruir historias y aceptacion explícita de nuevo hilo",()
 });
 run("Las pistas sólo pueden comprobarse en el lugar pertinente",()=>{
  const g=create();P.start(g);bridge(g);
- assert.match(P.investigate(g,"stjuly").error,/aquí/);
+ assert.match(P.investigate(g,"stjuly").error,/Acercate al interlocutor/);
  assert.equal(P.summary(g).found,0);
 });
 run("Un éxito incorpora una fuente sin duplicar experiencia",()=>{
@@ -48,13 +49,13 @@ run("Una investigación fallida puede reintentarse solamente otra noche",()=>{
 run("Tres fuentes habilitan un dossier pero no suplantan audiencias",()=>{
  const g=create();P.start(g);bridge(g,true);
  for(const id of ["policia","hemeroteca","stjuly"]){
-  g.venue=id;
+  at(g,id);
   assert.equal(P.investigate(g,id).success,true);
  }
  assert.equal(P.count(g),3);
  g.venue="stjuly";
  assert.match(P.submit(g).error,/Elíseo/);
- g.venue="elysee";
+ at(g,"elysee");
  assert.equal(P.submit(g).success,true);
  assert.equal(g.principado.dossier,true);
  assert.equal(g.story.xp,6); // 1+1+1+3
@@ -62,8 +63,8 @@ run("Tres fuentes habilitan un dossier pero no suplantan audiencias",()=>{
 });
 run("Sin permiso al Elíseo no puede presentarse el dossier",()=>{
  const g=create();P.start(g);bridge(g);
- for(const id of ["policia","hemeroteca","stjuly"]){g.venue=id;P.investigate(g,id);}
- g.venue="elysee";g.access.elysee=false;
+ for(const id of ["policia","hemeroteca","stjuly"]){at(g,id);P.investigate(g,id);}
+ at(g,"elysee");g.access.elysee=false;
  assert.match(P.submit(g).error,/permiso/);
 });
 run("Los contenidos no contienen la identidad oculta del Senescal",()=>{

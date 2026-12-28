@@ -86,6 +86,7 @@ jobs:
             browser-c39a-animalism-probe.json
             browser-toreador-salon-probe.json
             browser-p3-anticuario-probe.json
+            browser-principado-anchors-probe.json
             mobile-audit*.json
             mobile-audit*.png
             browser-noir-interiors.json
