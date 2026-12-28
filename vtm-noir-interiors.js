@@ -35,6 +35,7 @@ window.VTM_NOIR_INTERIORS=(()=>{
  for(const room of ["study","quarters"])if(window.VTM_URBAN_LAYOUT?.rooms?.["Gangrel:"+room])maps["Gangrel:"+room]={file:"gangrel-"+room+"-pilot",direct:true};
  for(const room of ["study","quarters"])if(window.VTM_URBAN_LAYOUT?.rooms?.["Brujah:"+room])maps["Brujah:"+room]={file:"brujah-"+room+"-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:passy-anticuario"])maps["sidevenue:passy-anticuario"]={file:"passy-anticuario-pilot",direct:true};
+ if(window.VTM_URBAN_LAYOUT?.rooms?.["Ventrue:quarters"])maps["Ventrue:quarters"]={file:"ventrue-quarters-pilot",direct:true};
  const entries=new Map();let current=null,ready=false;
  function ensure(key){
   if(!maps[key])return null;if(entries.has(key))return entries.get(key);
