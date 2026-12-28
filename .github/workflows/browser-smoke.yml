@@ -88,6 +88,7 @@ jobs:
           node tools/browser-c37a-portals-probe.cjs
           node tools/browser-c38a-frenzy-probe.cjs
           node tools/browser-h1-markers-probe.cjs
+          node tools/browser-c39a-animalism-probe.cjs
           node tools/browser-mobile-access-probe.cjs
           node tools/browser-noir-interiors.cjs
           node tools/browser-surveillance-probe.cjs
@@ -180,6 +181,7 @@ jobs:
             browser-c37a-portals-probe.json
             browser-c38a-frenzy-probe.json
             browser-h1-markers-probe.json
+            browser-c39a-animalism-probe.json
             mobile-audit*.json
             mobile-audit*.png
             browser-noir-interiors.json

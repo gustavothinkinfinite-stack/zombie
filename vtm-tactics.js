@@ -419,6 +419,7 @@ window.VTM_TACTICS=(()=>{
    const refuge=["house","study","quarters"].includes(g.scene),work=g.scene==="venue"&&window.VTM_NPCS?.nearby?.(g)?.role==="workfield";
    return refuge||work?null:"Regresá al refugio o acercate a una zona de trabajo para concentrar la Vitae.";
   }
+  if(name==="Animalismo"&&index===0)return "Consultá fauna concreta en los Túneles: nota del desagüe o situación del recinto. Esta ficha no crea una pista.";
   if(effect==="intel")return "Necesitás una fuente contextual: usá Disciplinas aplicadas a lugares o la acción de investigación pertinente. Este catálogo no crea pistas por sí solo.";
   if(name==="Ofuscación"&&[0,2,4].includes(index))return index===4?"Necesitás una reunión con acompañantes que hayan aceptado tu amparo; usá la escena de protección cuando esté disponible.":index===2?"Máscara de las Mil Caras: en un comercio y ante su encargado, elegí la consulta social si aún está pendiente. 1 Vitae y 9 min, misma referencia y consecuencias; no sustituye identidades.":"Usá la acción de exploración para preparar un velo local.";
   if(name==="Dominación"&&index===2)return "Necesitás un testigo concreto y una escena de memoria; no se genera cobertura sin ese contexto.";

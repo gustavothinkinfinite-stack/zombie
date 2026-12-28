@@ -46,6 +46,8 @@ let contexts=0;for(const name of names){
  const work=window.VTM_URBAN_LAYOUT.rooms["venue:passy"]?.anchors.workfield||{x:130,y:143};g.x=work.x;g.y=work.y;if(["Dementación","Dominación","Presencia"].includes(name)){g.scene="sidevenue";g.sidevenue="stjuly-cafe";g.x=240;g.y=140;}
  const context=W.context(g);assert.ok(context,name+" context");
  if(name==="Fortaleza"){assert.match(W.available(g,name),/permanente/);contexts++;continue;}
+ // C39A: rank I Animalismo is a real fauna consultation, not a generic WORLD roll.
+ if(name==="Animalismo"){const before=JSON.stringify(g);assert.equal(W.RULES[name].mode,"contextual");assert.match(W.available(g,name),/fauna concreta.*Túneles/);assert.equal(W.riskPreview(g,name),null);const item=W.catalog(g).find(x=>x.name===name);assert.equal(item.mode,"contextual");assert.match(item.reason,/fauna concreta/);const rejected=W.use(g,name,{dice:[10,10,10,10,10],net:5,success:true},rng);assert.ok(rejected.error);assert.equal(JSON.stringify(g),before,"WORLD Animalismo must not consume or grant anything");contexts++;continue;}
  assert.equal(W.available(g,name),null,name+" world availability");
  const r=W.use(g,name,{dice:[10,10,10,10,10],net:5,success:true},rng);
  assert.ok(!r.error&&r.success,name+" contextual outcome "+r.error);

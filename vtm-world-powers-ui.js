@@ -15,7 +15,7 @@ window.VTM_WORLD_POWERS_UI=(()=>{
   if(!ctx){bridge.ask("Sin objetivo sobrenatural",
     "Necesitás estar dentro de un establecimiento, en un lugar de investigación o recorriendo un barrio para aplicar estos poderes.",
     [{label:"Regresar",action:bridge.actions}],"DISCIPLINAS");return;}
-  const night=game.clock.night,opts=W.catalog(game).map(rule=>({
+  const night=game.clock.night,catalog=W.catalog(game),guidance=catalog.filter(rule=>rule.mode==="contextual").map(rule=>rule.label+": "+rule.reason),opts=catalog.filter(rule=>rule.mode!=="contextual").map(rule=>({
    label:window.VTM_STORY?.decisionLabel?.({label:(rule.discipline?rule.name:rule.name+" "+(game.character.disciplines[rule.name]||0))+" · "+rule.label,attr:rule.attr,skill:rule.skill,difficulty:rule.difficulty,forecast:!rule.reason&&rule.attr?bridge.forecast?.(rule.attr,rule.skill,rule.difficulty):null,resisted:!!rule.resist,minutes:rule.minutes||8,blood:rule.cost,successRisk:rule.successRisk,failureRisk:rule.failureRisk,moral:rule.moral,passive:rule.mode==="passive",blocked:rule.mode==="passive"?null:rule.reason})||rule.name+" · "+rule.label+" · "+rule.cost+" Sangre"+(rule.reason?" · "+rule.reason:""),
    disabled:!!rule.reason,action:()=>{const now=bridge.getGame();if(now===game&&now.clock.night===night&&W.context(now)?.id===ctx.id)perform(rule.name);}
   }));
@@ -23,7 +23,7 @@ window.VTM_WORLD_POWERS_UI=(()=>{
   opts.push({label:"Cerrar",action:()=>{}});
   bridge.ask("Los poderes en "+ctx.label,
    "Cada opción muestra sus requisitos y coste real. Éxito/fallo indican exposición base antes de cobertura; si hay resistencia, el porcentaje es sólo la tirada inicial. Los poderes mentales requieren acercarte al encargado mortal; los pasivos no consumen activación. Podés seguir usando habilidades normales sin Vitae.\n\n"+
-   "Sangre disponible: "+game.mechanics.blood+"/10.",
+   "Sangre disponible: "+game.mechanics.blood+"/10."+(guidance.length?"\n\n"+guidance.join("\n"):""),
    opts,"DISCIPLINAS EN EL MUNDO");
  }
  function perform(name){
