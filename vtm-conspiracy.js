@@ -272,7 +272,7 @@ window.VTM_CONSPIRACY=(()=>{
  }
  function communionPending(g){
   const p=g?.conspiracy?.communion;
-  return p&&p.night===g.clock?.night&&p.source===communionId&&p.method==="communion"&&p.spent===2&&Number.isInteger(p.at)&&p.at>=1080&&p.at<=1768&&g.conspiracy?.attempts?.[p.night+":sendero"]===true&&g.mechanics?.powerHistory?.[circleKey(g,communionPower)]===true&&!g.conspiracy?.clues?.sendero?.confirmed?p:null;
+  return p&&g.access?.elysee===true&&g.conspiracy?.started&&!g.conspiracy?.ending&&p.night===g.clock?.night&&p.source===communionId&&p.method==="communion"&&p.spent===2&&Number.isInteger(p.at)&&p.at>=1080&&p.at<=1768&&g.conspiracy?.attempts?.[p.night+":sendero"]===true&&g.mechanics?.powerHistory?.[circleKey(g,communionPower)]===true&&!g.conspiracy?.clues?.sendero?.confirmed?p:null;
  }
  function communionFinishReason(g){
   const base=communionBase(g);if(base)return base;
@@ -280,8 +280,13 @@ window.VTM_CONSPIRACY=(()=>{
   if(nightMinute(g)<p.at+22)return "Primero completá la percepción y el acceso al recinto.";
   return documentReason(g,communionLead,10);
  }
+ function communionCurrent(g,method,token){
+  if(!g||!token||typeof token!=="object"||Array.isArray(token)||bridge?.getGame?.()!==g)return false;
+  const now=documentContext(g,communionId,method),keys=Object.keys(now);
+  return Object.keys(token).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(token,k)&&token[k]===now[k]);
+ }
  function beginCommunion(g,token){
-  if(!documentCurrent(g,communionId,"communion-start",token))return {error:"La percepción quedó desactualizada."};
+  if(!communionCurrent(g,"communion-start",token))return {error:"La percepción quedó desactualizada."};
   const reason=communionStartReason(g);if(reason)return {error:reason};
   const s=init(g),night=g.clock.night,at=nightMinute(g),p=communionPower;
   s.attempts[night+":sendero"]=true;
@@ -301,7 +306,7 @@ window.VTM_CONSPIRACY=(()=>{
   return {success:false,cost:2,minutes:20};
  }
  function finishCommunion(g,token){
-  if(!documentCurrent(g,communionId,"communion-finish",token))return {error:"El cotejo quedó desactualizado."};
+  if(!communionCurrent(g,"communion-finish",token))return {error:"El cotejo quedó desactualizado."};
   const reason=communionFinishReason(g);if(reason)return {error:reason};
   const s=init(g),night=g.clock.night;
   s.clues.sendero={confirmed:true,night,method:"discipline:communion",quality:2};
