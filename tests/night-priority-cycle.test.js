@@ -33,11 +33,12 @@ function make(w,clan,disciplines,embraced){
 // END parker
 // START politics
 {
- const w=load([...base,"vtm-politics.js","vtm-conspiracy.js"]),ST=w.VTM_STORY,M=w.VTM_MECHANICS,C=w.VTM_CONSPIRACY,P=w.VTM_POLITICS,r=make(w,"Nosferatu",{Animalismo:1,Ofuscación:1,Potencia:1},true);
+ const w=load([...base,"vtm-urban-layout.js","vtm-npcs.js","vtm-politics.js","vtm-conspiracy.js"]),ST=w.VTM_STORY,M=w.VTM_MECHANICS,C=w.VTM_CONSPIRACY,P=w.VTM_POLITICS,r=make(w,"Nosferatu",{Animalismo:1,Ofuscación:1,Potencia:1},true);
  r.g.principado={dossier:true};C.start(r.g);r.g.conspiracy.chapter=2;r.g.conspiracy.clues.ingrid={confirmed:true,night:1,method:"witness"};r.g.conspiracy.witnesses.ingrid={trust:1,protected:false,contacts:["ingrid"]};r.g.npcRelations.ingrid=2;
+ function atIngrid(){r.visit("tuneles");Object.assign(r.g,w.VTM_URBAN_LAYOUT.rooms["venue:tuneles"].anchors.npc);assert.equal(w.VTM_NPCS.nearby(r.g)?.role,"npc");assert.equal(w.VTM_NPCS.byLocation[r.g.venue].id,"ingrid");}
  let extra=[],roll=no;C.bind({getGame:()=>r.g,roll:(a,b,c,d)=>{extra.push(d||0);return roll;},advance:n=>r.g.clock.minutes+=n,save:()=>{},refresh:()=>{},log:()=>{}});
- r.visit("tuneles");assert.ok(P.request(r.g,"ingrid","cover","debt").ok);r.g.scene="house";assert.ok(r.choose("witness:ingrid"));r.visit("tuneles");assert.equal(C.protect(r.g,"ingrid","protect").success,false);assert.equal(extra.at(-1),1);assert.equal(ST.nightIntent(r.g).used,true);
- r.rest();assert.equal(r.g.clock.night,2);assert.ok(r.choose("witness:ingrid"));r.visit("tuneles");roll=yes;assert.ok(C.protect(r.g,"ingrid","protect").protected);assert.equal(extra.at(-1),1);assert.ok(C.protect(r.g,"ingrid","protect").error);r.rest();
+ r.visit("tuneles");assert.ok(P.request(r.g,"ingrid","cover","debt").ok);r.g.scene="house";assert.ok(r.choose("witness:ingrid"));atIngrid();assert.equal(C.protect(r.g,"ingrid","protect").success,false);assert.equal(extra.at(-1),1);assert.equal(ST.nightIntent(r.g).used,true);
+ r.rest();assert.equal(r.g.clock.night,2);assert.ok(r.choose("witness:ingrid"));atIngrid();roll=yes;assert.ok(C.protect(r.g,"ingrid","protect").protected);assert.equal(extra.at(-1),1);assert.ok(C.protect(r.g,"ingrid","protect").error);r.rest();
  assert.equal(r.g.clock.night,3);assert.equal(ST.nightChoices(r.g).length,0);r.visit("paris");r.g.scene="paris";r.g.venue=null;let before=r.g.mechanics.blood;assert.ok(M.huntResult(r.g,yes,"prudent"));assert.ok(r.g.mechanics.blood>=before);r.rest();assert.equal(r.g.clock.night,4);assert.equal(P.activeDebt(r.g,"ingrid").overdue,false);r.g.scene="house";delete r.g.story.nightIntent;delete r.g.story.nightReport;r.save();assert.equal(ST.nightIntent(r.g),null);assert.equal(r.g.story.xp,10);
  console.log("OK: Nosferatu, cuatro noches, favor real, protección con fracaso/reintento, caza y legado.");
 }
