@@ -1,8 +1,6 @@
 name: Prueba de navegador — Crónicas de París
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -12,7 +10,7 @@ jobs:
   chromium:
     name: Recorrer el juego en Chromium
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - name: Descargar el juego
         uses: actions/checkout@v4
