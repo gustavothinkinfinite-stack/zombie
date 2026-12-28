@@ -88,6 +88,7 @@ jobs:
             browser-p3-anticuario-probe.json
             browser-principado-anchors-probe.json
             browser-ventrue-quarters-probe.json
+            browser-eli-audience-probe.json
             mobile-audit*.json
             mobile-audit*.png
             browser-noir-interiors.json

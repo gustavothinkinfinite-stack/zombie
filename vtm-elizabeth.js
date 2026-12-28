@@ -206,6 +206,7 @@ window.VTM_ELIZABETH=(()=>{
   return endings[mode];
  }
  function court(g,choice){
+  if(hearingReason(g))return false;
   const s=init(g);
   if(s.status!=="reported"||s.court||incapacity(g)||!["custody","inquiry","witness"].includes(choice))return false;
   s.court=choice;
@@ -230,10 +231,22 @@ window.VTM_ELIZABETH=(()=>{
  }
  function hearingReason(g){
   if(incapacity(g))return incapacity(g);
-  const s=init(g);if(s.status!=="reported"||s.court)return "No hay una petición pendiente de este expediente.";
+  const s=g?.elizabeth;if(s?.status!=="reported"||s.court)return "No hay una petición pendiente de este expediente.";
   if(g.scene!=="venue"||g.venue!=="elysee"||!g.access?.elysee||g.combat?.active)return "Necesitás entrar al Elíseo con permiso, fuera de combate.";
-  if(!(window.VTM_ARCS?.presence?.("guardiana",g.clock)??true))return "La Guardiana no atiende en este horario.";
+  const N=window.VTM_NPCS,A=window.VTM_ARCS,h=A?.schedules?.guardiana,m=g.clock?.minutes;
+  if(N?.nearby?.(g)?.role!=="npc"||N?.byLocation?.elysee?.id!=="guardiana")return "Acercate a la Guardiana en el Elíseo.";
+  if(!h||!Number.isInteger(m)||m<0||m>=1440||!A.presence("guardiana",g.clock))return "La Guardiana no atiende en este horario.";
+  const now=m<720?m+1440:m,end=(h.end<=h.start?h.end+24:h.end)*60;
+  if(end-now<20)return "No quedan 20 minutos completos de atención. Volvé en el horario de la Guardiana.";
   return null;
+ }
+ function hearingContext(g){
+  if(hearingReason(g))return null;
+  return {owner:g,night:g.clock.night,minute:g.clock.minutes,scene:g.scene,district:g.district,venue:g.venue,x:g.x,y:g.y,role:window.VTM_NPCS.nearby(g).role};
+ }
+ function hearingCurrent(g,t){
+  const now=g&&hearingContext(g);
+  return !!(t&&now&&get()===g&&Object.keys(t).every(k=>t[k]===now[k]));
  }
  function nextObjective(g){
   const s=init(g);
@@ -244,7 +257,7 @@ window.VTM_ELIZABETH=(()=>{
    return "Reuní "+Math.max(0,4-s.evidence.length)+" fuente(s) más antes de entregar el informe en Passy.";
   }
   const options=[];
-  if(!s.court){const meeting=window.VTM_ARCS?.waitPlan?.("guardiana",g.clock);options.push("Presentá tu petición en el Elíseo con permiso"+(meeting&&!meeting.present?" (Guardiana: noche "+meeting.night+" a las "+String(Math.floor(meeting.target/60)).padStart(2,"0")+":00)":""));}
+  if(!s.court){const meeting=window.VTM_ARCS?.waitPlan?.("guardiana",g.clock);options.push("Presentá tu petición en el Elíseo con permiso, junto a la Guardiana y con 20 minutos de atención"+(meeting&&!meeting.present?" (Guardiana: noche "+meeting.night+" a las "+String(Math.floor(meeting.target/60)).padStart(2,"0")+":00)":""));}
   if(!s.hunters)options.push("Visitá los túneles para examinar indicios de vigilancia humana");else{const h=window.VTM_HUNTERS_CASE?.progress?.(g);options.push(h?.operationalDecision?"Caso 03: expediente operativo cerrado, sin identidad establecida":h?.started?"Retomá el objetivo pendiente del Caso 03":"Abrí Caso 03 para contrastar la vigilancia, sin identificar responsables por una sola pista");}
   return options.join(". ")+". También podés consultar las diligencias EP/47 y el expediente documental independiente.";
  }
@@ -384,17 +397,18 @@ window.VTM_ELIZABETH=(()=>{
     [{label:"Consultar el expediente",action:menu}],"RESOLUCIÓN POLÍTICA");
    }})).concat([{label:"Conservar las pruebas por ahora",action:menu}]),"DECISIÓN IRREVERSIBLE");
  }
- function hearing(){
-  const g=get();if(hearingReason(g))return;
+ function hearing(g,token){
+  if(!hearingCurrent(g,token))return;
+  const choiceToken=hearingContext(g);
   api.ask("Audiencia ante Pierre Duvalier",
    "El Príncipe escucha el informe. Wyndham tiene un conflicto de intereses por John, Lucien defiende la responsabilidad individual y Etienne pide prudencia. El Príncipe conserva la autoridad para decidir.",
-   [{label:"Solicitar custodia formal de Bapthiste",action:()=>finishCourt("custody")},
-    {label:"Solicitar investigación independiente",action:()=>finishCourt("inquiry")},
-    {label:"Solicitar protección de los testigos mortales",action:()=>finishCourt("witness")},
+   [{label:"Solicitar custodia formal de Bapthiste",action:()=>finishCourt(g,"custody",choiceToken)},
+    {label:"Solicitar investigación independiente",action:()=>finishCourt(g,"inquiry",choiceToken)},
+    {label:"Solicitar protección de los testigos mortales",action:()=>finishCourt(g,"witness",choiceToken)},
     {label:"Pedir aplazamiento",action:menu}],"CORTE DEL PRINCIPADO");
  }
- function finishCourt(choice){
-  const g=get();if(hearingReason(g)||!court(g,choice))return;
+ function finishCourt(g,choice,token){
+  if(!hearingCurrent(g,token)||!court(g,choice))return;
   api.advance(20);refresh("La corte recibió una petición sobre el caso Elizabeth.");
   const consequence=({custody:"La custodia exige detener y entregar al sospechoso conforme a la autoridad; no autoriza una ejecución.",inquiry:"La corte debe valorar las contradicciones documentales. Podés preparar la impugnación mediante EP/47.",witness:"La solicitud no protege por sí sola a los mortales. Podés elegir garantías de custodia mediante EP/47 y después ratificarlas."})[choice];
   api.ask("La decisión queda en manos del Príncipe",
@@ -515,7 +529,7 @@ window.VTM_ELIZABETH=(()=>{
    if(place==="stjuly"&&s.evidence.length>=2&&!s.interviewedEtienne)options.push({label:"Hablar con Etienne Moreau",action:meeting});
    if(place==="bastilla"&&s.status!=="dormant")options.push({label:"Confrontar a Bapthiste"+(canConfront(g)?" · "+canConfront(g):""),disabled:!!canConfront(g),action:confrontation});
    if(place==="passy"&&s.status==="active")options.push({label:"Presentar el informe al Principado"+(canReport(g)?"":" · Requiere cuatro pruebas y el garaje"),disabled:!canReport(g),action:submit});
-   if(place==="elysee"&&s.status==="reported"&&!s.court){const reason=hearingReason(g);options.push({label:"Intervenir en la audiencia ante Pierre Duvalier"+(reason?" · "+reason:""),disabled:!!reason,action:hearing});}
+   if(place==="elysee"&&s.status==="reported"&&!s.court){const reason=hearingReason(g),token=hearingContext(g);options.push({label:"Intervenir en la audiencia ante Pierre Duvalier · 20 min"+(reason?" · "+reason:""),disabled:!!reason,action:()=>hearing(g,token)});}
    if(place==="tuneles"&&s.status==="reported"&&!s.hunters)options.push({label:"Investigar la vigilancia humana",action:watchHunters});
   }
   for(const path of window.VTM_PARKER_POLITICS?.protectionOptions?.(g)||[]){
