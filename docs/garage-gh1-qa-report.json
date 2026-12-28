@@ -1,0 +1,272 @@
+{
+  "base": "43797da3eb296f6f08a335ae4e18fd34b1fafab8",
+  "oldProof": {
+    "old": [
+      {
+        "id": "exit",
+        "marker": {
+          "x": 240,
+          "y": 278
+        },
+        "clear": true,
+        "end": {
+          "x": 240,
+          "y": 278
+        },
+        "exact": true,
+        "actual": "exit"
+      },
+      {
+        "id": "car",
+        "marker": {
+          "x": 137,
+          "y": 182
+        },
+        "clear": false,
+        "end": {
+          "x": 148.08655439013543,
+          "y": 186.59220118838107
+        },
+        "exact": false,
+        "actual": "car"
+      },
+      {
+        "id": "ledger",
+        "marker": {
+          "x": 344,
+          "y": 231
+        },
+        "clear": false,
+        "end": {
+          "x": 348.59220118838107,
+          "y": 242.08655439013543
+        },
+        "exact": false,
+        "actual": "ledger"
+      },
+      {
+        "id": "camera",
+        "marker": {
+          "x": 310,
+          "y": 74
+        },
+        "clear": false,
+        "end": {
+          "x": 305.40779881161893,
+          "y": 85.08655439013543
+        },
+        "exact": false,
+        "actual": "camera"
+      },
+      {
+        "id": "service",
+        "marker": {
+          "x": 431,
+          "y": 176
+        },
+        "clear": true,
+        "end": {
+          "x": 431,
+          "y": 176
+        },
+        "exact": true,
+        "actual": "service"
+      }
+    ],
+    "next": [
+      {
+        "id": "exit",
+        "marker": {
+          "x": 240,
+          "y": 278
+        },
+        "clear": true,
+        "end": {
+          "x": 240,
+          "y": 278
+        },
+        "exact": true,
+        "actual": "exit"
+      },
+      {
+        "id": "car",
+        "marker": {
+          "x": 137,
+          "y": 190
+        },
+        "clear": true,
+        "end": {
+          "x": 137,
+          "y": 190
+        },
+        "exact": true,
+        "actual": "car"
+      },
+      {
+        "id": "ledger",
+        "marker": {
+          "x": 344,
+          "y": 239
+        },
+        "clear": true,
+        "end": {
+          "x": 344,
+          "y": 239
+        },
+        "exact": true,
+        "actual": "ledger"
+      },
+      {
+        "id": "camera",
+        "marker": {
+          "x": 304,
+          "y": 90
+        },
+        "clear": true,
+        "end": {
+          "x": 304,
+          "y": 90
+        },
+        "exact": true,
+        "actual": "camera"
+      },
+      {
+        "id": "service",
+        "marker": {
+          "x": 431,
+          "y": 184
+        },
+        "clear": true,
+        "end": {
+          "x": 431,
+          "y": 184
+        },
+        "exact": true,
+        "actual": "service"
+      }
+    ],
+    "pairs": 30,
+    "samples": 13724,
+    "fails": [],
+    "service": {
+      "spot": "service",
+      "actor": "vasseur",
+      "actorPos": {
+        "x": 425,
+        "y": 180,
+        "index": 0,
+        "mode": "patrol",
+        "interviewed": false,
+        "protected": false,
+        "fledNight": 0,
+        "attemptNight": 0,
+        "alertNight": 0
+      }
+    }
+  },
+  "report": {
+    "paths": 30,
+    "samples": 13675,
+    "old": [
+      {
+        "x": 240,
+        "y": 278,
+        "label": "↧"
+      },
+      {
+        "x": 137,
+        "y": 182,
+        "label": "?"
+      },
+      {
+        "x": 344,
+        "y": 231,
+        "label": "?"
+      },
+      {
+        "x": 310,
+        "y": 74,
+        "label": "?"
+      },
+      {
+        "x": 431,
+        "y": 176,
+        "label": "?"
+      }
+    ],
+    "active": [
+      {
+        "x": 240,
+        "y": 278,
+        "label": "↧"
+      },
+      {
+        "x": 137,
+        "y": 195,
+        "label": "?"
+      },
+      {
+        "x": 344,
+        "y": 245,
+        "label": "?"
+      },
+      {
+        "x": 300,
+        "y": 92,
+        "label": "?"
+      },
+      {
+        "x": 435,
+        "y": 201,
+        "label": "?"
+      }
+    ],
+    "edge": [
+      {
+        "id": "exit",
+        "count": 33,
+        "exact": 28
+      },
+      {
+        "id": "car",
+        "count": 33,
+        "exact": 33
+      },
+      {
+        "id": "ledger",
+        "count": 33,
+        "exact": 33
+      },
+      {
+        "id": "camera",
+        "count": 33,
+        "exact": 33
+      },
+      {
+        "id": "service",
+        "count": 33,
+        "exact": 33
+      }
+    ],
+    "menu": [
+      "Hablar con Adrien Vasseur",
+      "Examinar · Puerta de servicio",
+      "Cancelar"
+    ],
+    "reload": true,
+    "migrated": {
+      "x": 137,
+      "y": 72
+    },
+    "plateReady": true,
+    "avatarReady": true,
+    "unchangedPhysics": true,
+    "unchangedSemantic": true,
+    "fallback": true,
+    "unchangedOtherCasePixels": [
+      "case-apartment",
+      "case-hideout"
+    ],
+    "mode": "NAPI exact modules"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "vtm-case-interiors.js": [
+    [
+      " const byId=id=>places[id]||null;",
+      " // Garage markers are floor approaches; semantic spots/ranges remain untouched.\n const garageVisual=Object.freeze({\"car\":{\"x\":137,\"y\":195},\"ledger\":{\"x\":344,\"y\":245},\"camera\":{\"x\":300,\"y\":92},\"service\":{\"x\":435,\"y\":201}});\n const byId=id=>places[id]||null;"
+    ],
+    [
+      "function mark(c,s,ready,time){",
+      "function mark(c,s,ready,time,visual=null){"
+    ],
+    [
+      "  rect(c,s.x-4,s.y-26,8,8,ready?\"#b6c58c\":\"#d9b081\");\n  rect(c,s.x-2,s.y-24,4,4,\"#25212b\");\n  if(c.globalAlpha!==undefined){c.globalAlpha=.65+pulse;name(c,s.name.toUpperCase().slice(0,22),s.x,s.y-31,\"#e0d2c7\",7);c.globalAlpha=1;}",
+      "  const x=visual?.x??s.x,y=visual?.y??s.y-22;\n  rect(c,x-4,y-4,8,8,ready?\"#b6c58c\":\"#d9b081\");\n  rect(c,x-2,y-2,4,4,\"#25212b\");\n  if(c.globalAlpha!==undefined){c.globalAlpha=.65+pulse;name(c,s.name.toUpperCase().slice(0,22),visual&&x>400?Math.min(x,426):x,y-9,\"#e0d2c7\",7);c.globalAlpha=1;}"
+    ],
+    [
+      "A.marker(c,s.x,s.y-8,\"?\");c.save();c.font=\"6.5px Georgia\";c.textAlign=\"center\";c.fillStyle=\"#ebd9b8\";c.fillText(s.name,s.x,s.y-17);c.restore();",
+      "const v=id===\"case-garage\"?garageVisual[s.id]:null,x=v?.x??s.x,y=v?.y??s.y-8;A.marker(c,x,y,\"?\");c.save();c.font=\"6.5px Georgia\";c.textAlign=v&&x>400?\"right\":\"center\";c.fillStyle=\"#ebd9b8\";c.fillText(s.name,v&&x>400?461:x,y-9);c.restore();"
+    ],
+    [
+      "if(s.id!==\"exit\"&&!disabledBoss)mark(c,s,false,time);",
+      "if(s.id!==\"exit\"&&!disabledBoss)mark(c,s,false,time,id===\"case-garage\"?garageVisual[s.id]:null);"
+    ]
+  ],
+  "vtm-game.js": [
+    [
+      "groundAnchor:!!pilotRoom()||(type===\"player\"&&game.scene===\"house\"&&game.character.clan===\"Toreador\"),",
+      "groundAnchor:!!pilotRoom()||(type===\"player\"&&(game.scene===\"case-garage\"||(game.scene===\"house\"&&game.character.clan===\"Toreador\"))),"
+    ]
+  ],
+  "vtm-case-actors.js": [
+    [
+      "const noir=window.VTM_NOIR_INTERIORS?.active();\n   if(!noir){c.fillStyle=\"#080a14aa\";c.fillRect(Math.round(a.x)-11,Math.round(a.y)+16,22,5);}",
+      "const noir=window.VTM_NOIR_INTERIORS?.active(),grounded=g.scene===\"case-garage\";\n   if(!noir){c.fillStyle=\"#080a14aa\";c.fillRect(Math.round(a.x)-11,Math.round(a.y)+(grounded?-2:16),22,5);}"
+    ],
+    [
+      "interiorScale:noir,hideNoirName:true",
+      "interiorScale:noir,groundAnchor:grounded,hideNoirName:true"
+    ],
+    [
+      "c.fillStyle=def.color;c.fillRect(Math.round(a.x)-7,Math.round(a.y),14,19);\n    c.fillStyle=def.skin;c.fillRect(Math.round(a.x)-5,Math.round(a.y)-12,10,11);",
+      "const y=Math.round(a.y)-(grounded?19:0);c.fillStyle=def.color;c.fillRect(Math.round(a.x)-7,y,14,19);\n    c.fillStyle=def.skin;c.fillRect(Math.round(a.x)-5,y-12,10,11);"
+    ],
+    [
+      "if(!noir){c.fillStyle=\"#17151dcc\";c.fillRect(Math.round(a.x)-42,Math.round(a.y)-33,84,12);}\n   c.textAlign=\"center\";c.font=noir?\"7px Georgia\":\"bold 8px monospace\";c.fillStyle=shade;c.fillText(def.name,Math.round(a.x),Math.round(a.y)-24);\n   if(a.mode===\"wary\"||a.mode===\"retreat\"){c.fillStyle=\"#dc9873\";c.fillRect(Math.round(a.x)-2,Math.round(a.y)-40,5,5);}",
+      "const labelY=Math.round(a.y)-(grounded?44:24),labelX=grounded?Math.max(42,Math.min(438,Math.round(a.x))):Math.round(a.x);\n   if(!noir){c.fillStyle=\"#17151dcc\";c.fillRect(labelX-42,labelY-9,84,12);}\n   c.textAlign=\"center\";c.font=noir?\"7px Georgia\":\"bold 8px monospace\";c.fillStyle=shade;c.fillText(def.name,labelX,labelY);\n   if(a.mode===\"wary\"||a.mode===\"retreat\"){c.fillStyle=\"#dc9873\";c.fillRect(Math.round(a.x)-2,labelY-16,5,5);}"
+    ]
+  ]
+}
