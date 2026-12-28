@@ -33,7 +33,8 @@
       "tools/browser-ventrue-quarters-probe.cjs",
       "tools/browser-conspiracy-documents-probe.cjs",
       "tools/browser-archivewalk-time-probe.cjs",
-      "tools/browser-ventrue-salon-probe.cjs"
+      "tools/browser-ventrue-salon-probe.cjs",
+      "tools/browser-postverdict-window-probe.cjs"
     ],
     "g2": [
       "tools/browser-title-probe.cjs",
