@@ -91,6 +91,7 @@ jobs:
             browser-eli-audience-probe.json
             browser-garage-gh1-probe.json
             browser-conspiracy-documents-probe.json
+            browser-conspiracy-witnesses-probe.json
             mobile-audit*.json
             mobile-audit*.png
             browser-noir-interiors.json

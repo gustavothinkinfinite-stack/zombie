@@ -22,17 +22,17 @@ const bind=(g,good=true)=>{const dialogs=[],events=[],state={rollSuccess:good};
   exposure:n=>{g.exposure+=n},faction:(id,n)=>{g.factions[id]=(g.factions[id]||0)+n}});
  return{dialogs,events,state};
 };
-const move=(g,id)=>{const lead=C.LEADS.find(l=>l.id===id);g.scene="venue";g.venue=g.district=lead.place;Object.assign(g,window.VTM_URBAN_LAYOUT.rooms["venue:"+lead.place].anchors.workfield);assert.equal(window.VTM_NPCS.nearby(g)?.role,"workfield");};
+const move=(g,id,role="workfield")=>{const lead=C.LEADS.find(l=>l.id===id);g.scene="venue";g.venue=g.district=lead.place;Object.assign(g,window.VTM_URBAN_LAYOUT.rooms["venue:"+lead.place].anchors[role]);assert.equal(window.VTM_NPCS.nearby(g)?.role,role);};
 const actLeads={1:["despacho","prensa","mensajes"],2:["ingrid","lucien","isabelle"],3:["firma","imagen","interrogatorio"]};
 const run=(title,fn)=>{cases.length=0;fn();console.log("OK:",title);};
 function complete(g,{protect=false}={}){
  C.start(g);
  for(const act of [1,2,3]){
   for(const id of actLeads[act]){
-   move(g,id);const result=C.investigate(g,id,id==="lucien"?"witness":"document");
+   move(g,id,id==="lucien"?"npc":"workfield");const result=C.investigate(g,id,id==="lucien"?"witness":"document");
    assert.equal(result.success,true,id);
    if(protect&&["despacho","prensa","ingrid","lucien"].includes(id)){
-    const status=C.protect(g,id,"protect");assert.equal(status.success,true,id);
+    move(g,id,"npc");const status=C.protect(g,id,"protect");assert.equal(status.success,true,id);
    }
   }
   assert.equal(C.count(g,act),3);
@@ -64,9 +64,9 @@ run("Pista rechazada fuera de lugar y un fracaso permite reintentar otra noche",
  g.scene="district";g.district="policia";assert.match(C.investigate(g,"despacho").error,/mesa de consulta/);assert.equal(g.story.xp,0);move(g,"despacho");b.state.rollSuccess=false;
  assert.equal(C.investigate(g,"despacho").success,false);
  assert.match(C.investigate(g,"despacho").error,/esta noche/);
- g.clock.night=4;b.state.rollSuccess=true;
+ g.clock.night=4;b.state.rollSuccess=true;move(g,"despacho","npc");
  assert.equal(C.investigate(g,"despacho","witness").success,true);
- assert.equal(C.investigate(g,"despacho","document").error!=null,true);
+ move(g,"despacho");assert.equal(C.investigate(g,"despacho","document").error!=null,true);
  assert.equal(g.story.xp,2);
 });
 run("La verdad no se revela antes de contrastar tres actos",()=>{
@@ -89,7 +89,7 @@ run("Tres actos independientes revelan la identidad sólo tras acción expresa",
 });
 run("Los testigos presionados elevan sospecha sin borrar evidencia",()=>{
  const g=fresh();bind(g);C.start(g);move(g,"despacho");
- C.investigate(g,"despacho");const x=C.protect(g,"despacho","pressure");
+ C.investigate(g,"despacho");move(g,"despacho","npc");const x=C.protect(g,"despacho","pressure");
  assert.equal(x.choice,"pressure");assert.equal(g.conspiracy.pressure,15);
  assert.ok(C.journal(g).some(x=>x.includes("presión")||x.includes("Conspiración")));
  assert.equal(C.investigate(g,"despacho").error!=null,true);

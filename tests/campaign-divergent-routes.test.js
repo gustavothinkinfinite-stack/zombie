@@ -34,7 +34,7 @@ for(const [ending,recipient,prelim,follow,operational] of modes){
  assert.match(P.nextObjective(g),/Elíseo/);venue("elysee","npc");success=false;assert.equal(P.submit(g).success,false);assert.ok(P.submit(g).error);next();success=true;const xpBefore=S.init(g).xp;
  assert.equal(P.submit(g).success,true);assert.equal(S.init(g).xp,xpBefore+3);assert.ok(P.submit(g).error);assert.match(P.nextObjective(g),/investigación/);
  assert.equal(C.start(g).started,true);assert.ok(!C.journal(g).some(x=>x.includes("impostura")));
- for(const act of [1,2,3]){for(const lead of C.LEADS.filter(l=>l.act===act).slice(0,3)){venue(lead.place);success=true;assert.ok(C.investigate(g,lead.id,act===2?"witness":"document").success);
+ for(const act of [1,2,3]){for(const lead of C.LEADS.filter(l=>l.act===act).slice(0,3)){venue(lead.place,act===2?"npc":"workfield");success=true;assert.ok(C.investigate(g,lead.id,act===2?"witness":"document").success);
   if(act===2&&((ending==="council"&&["ingrid","lucien"].includes(lead.id))||(ending==="shadows"&&lead.id==="ingrid")||(ending==="rupture"&&lead.id==="lucien")))assert.ok(C.protect(g,lead.id,"protect").success);
  }assert.ok(C.closeAct(g).advanced);}
  assert.equal(C.summary(g).revealed,true);assert.match(C.nextObjective(g),/Elíseo/);venue("elysee","npc");g.clock.minutes=1180;assert.match(C.finaleAvailable(g,ending),/horario/);g.clock.minutes=1380;
