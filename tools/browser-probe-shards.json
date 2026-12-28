@@ -95,7 +95,8 @@
       "tools/browser-c37a-portals-probe.cjs",
       "tools/browser-mobile-access-probe.cjs",
       "tools/browser-principado-anchors-probe.cjs",
-      "tools/browser-eli-audience-probe.cjs"
+      "tools/browser-eli-audience-probe.cjs",
+      "tools/browser-communion-context-probe.cjs"
     ]
   }
 }

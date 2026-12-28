@@ -96,6 +96,7 @@ jobs:
           node tools/browser-conspiracy-documents-probe.cjs
           node tools/browser-conspiracy-witnesses-probe.cjs
           node tools/browser-archivewalk-time-probe.cjs
+          node tools/browser-communion-context-probe.cjs
           node tools/browser-mobile-access-probe.cjs
           node tools/browser-noir-interiors.cjs
           node tools/browser-surveillance-probe.cjs
@@ -198,6 +199,7 @@ jobs:
             browser-conspiracy-documents-probe.json
             browser-conspiracy-witnesses-probe.json
             browser-archivewalk-time-probe.json
+            browser-communion-context-probe.json
             mobile-audit*.json
             mobile-audit*.png
             browser-noir-interiors.json
