@@ -30,8 +30,8 @@ for(const [ending,recipient,prelim,follow,operational] of modes){
  assert.ok(H.concludeCorrelations(g,follow));assert.match(H.nextObjective(g),/operacionales/);
  for(const source of H.leads){venue(source.place);assert.ok(H.operationalAttempt(g,source.id,good).success);}
  const hunterEnd=H.concludeOperational(g,operational);assert.ok(hunterEnd);assert.match(hunterEnd.message,/informante/);assert.equal(H.concludeOperational(g,"secure"),null);assert.match(H.nextObjective(g),/sin verificarse/);
- assert.equal(P.start(g),true);for(const source of P.THREADS.slice(0,3)){venue(source.place);success=true;assert.equal(P.investigate(g,source.id).success,true);}
- assert.match(P.nextObjective(g),/Elíseo/);venue("elysee");success=false;assert.equal(P.submit(g).success,false);assert.ok(P.submit(g).error);next();success=true;const xpBefore=S.init(g).xp;
+ assert.equal(P.start(g),true);for(const source of P.THREADS.slice(0,3)){venue(source.place,source.id==="stjuly"?"npc":"workfield");success=true;assert.equal(P.investigate(g,source.id).success,true);}
+ assert.match(P.nextObjective(g),/Elíseo/);venue("elysee","npc");success=false;assert.equal(P.submit(g).success,false);assert.ok(P.submit(g).error);next();success=true;const xpBefore=S.init(g).xp;
  assert.equal(P.submit(g).success,true);assert.equal(S.init(g).xp,xpBefore+3);assert.ok(P.submit(g).error);assert.match(P.nextObjective(g),/investigación/);
  assert.equal(C.start(g).started,true);assert.ok(!C.journal(g).some(x=>x.includes("impostura")));
  for(const act of [1,2,3]){for(const lead of C.LEADS.filter(l=>l.act===act).slice(0,3)){venue(lead.place);success=true;assert.ok(C.investigate(g,lead.id,act===2?"witness":"document").success);
