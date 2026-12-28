@@ -10,7 +10,7 @@ jobs:
   shards:
     name: Chromium shard ${{ matrix.group }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -46,14 +46,14 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: chromium-shard-report-${{ matrix.group }}
+          name: chromium-shard-report-${{ matrix.group }}-attempt-${{ github.run_attempt }}
           path: shard-result-${{ matrix.group }}.json
           if-no-files-found: error
       - name: Guardar diagnóstico de Chromium
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: chromium-local-diag-shard-${{ matrix.group }}
+          name: chromium-local-diag-shard-${{ matrix.group }}-attempt-${{ github.run_attempt }}
           path: |
             browser-smoke-report.json
             fresh-prologue-trace.json
@@ -97,6 +97,7 @@ jobs:
             browser-conspiracy-witnesses-probe.json
             browser-archivewalk-time-probe.json
             browser-communion-context-probe.json
+            browser-ventrue-salon-probe.json
             mobile-audit*.json
             mobile-audit*.png
             browser-noir-interiors.json
@@ -157,7 +158,7 @@ jobs:
     needs: shards
     name: Extract and validate private demo once
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 30
     steps:
       - name: Descargar el juego
         uses: actions/checkout@v4
@@ -193,7 +194,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: cronicas-demo-privada-sharded-eval
+          name: cronicas-demo-privada-sharded-eval-attempt-${{ github.run_attempt }}
           path: |
             cronicas-demo.zip
             cronicas-demo.zip.sha256
@@ -202,7 +203,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: chromium-local-diag-sharded-package
+          name: chromium-local-diag-sharded-package-attempt-${{ github.run_attempt }}
           path: |
             browser-demo-probe.json
             browser-demo-preview.png
@@ -229,7 +230,7 @@ jobs:
       - name: Download exact shard reports
         uses: actions/download-artifact@v4
         with:
-          pattern: chromium-shard-report-*
+          pattern: chromium-shard-report-*-attempt-${{ github.run_attempt }}
           path: shard-reports
           merge-multiple: false
       - name: Verify every original probe completed exactly once
@@ -239,7 +240,7 @@ jobs:
       - name: Upload aggregate diagnostic
         uses: actions/upload-artifact@v4
         with:
-          name: chromium-sharded-evaluation-aggregate
+          name: chromium-sharded-evaluation-aggregate-attempt-${{ github.run_attempt }}
           path: |
             shard-aggregate.json
             shard-reports/
