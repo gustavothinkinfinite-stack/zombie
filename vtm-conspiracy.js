@@ -283,7 +283,7 @@ window.VTM_CONSPIRACY=(()=>{
   return supernaturalPaths.find(p=>method==="discipline:"+p.id&&p.lead===lead.id)?.text||lead.proof;
  }
  function investigate(g,id,method="document",token){
-  if(method==="document"&&!documentCurrent(g,id,method,token))return {error:"La consulta quedó desactualizada."};
+  if((method==="document"||method==="archive-walk")&&!documentCurrent(g,id,method,token))return {error:"La consulta quedó desactualizada."};
   if(incapacitated(g))return {error:incapacityText};
   const s=init(g),lead=BY_ID[id];
   if(!s.started||s.ending||!lead||lead.act>Math.min(s.chapter,3)||g.combat?.active)return {error:"La fuente no está disponible en este capítulo."};
@@ -292,7 +292,7 @@ window.VTM_CONSPIRACY=(()=>{
   if(!["document","witness","archive-walk"].includes(method))return {error:"Método desconocido."};
   const physical=method==="archive-walk";
   if(method==="document"){const reason=documentReason(g,lead,14);if(reason)return {error:reason};}
-  if(physical&&(id!=="prensa"||!window.VTM_STORY?.archiveWalkReady?.(g)))return {error:"Necesitás acercarte a la mesa de trabajo después de observar ambos lugares."};
+  if(physical){if(id!=="prensa")return {error:"Método de archivo no disponible para esta fuente."};const reason=archiveWalkReason(g);if(reason)return {error:reason};}
   if(method==="witness"){if(!witnessCurrent(g,id,method,token))return {error:"La entrevista quedó desactualizada."};const reason=witnessContextReason(g,lead,14);if(reason)return {error:reason};}
   if(method==="witness"&&!witnessPresent(g,lead))return {error:"El testigo no está atendiendo en este horario. Podés examinar documentos si están disponibles."};
   const key=g.clock.night+":"+id;if(s.attempts[key])return {error:"Ya trabajaste esta pista esta noche."};
@@ -576,6 +576,15 @@ window.VTM_CONSPIRACY=(()=>{
   const bonus=choice==="protect"?(window.VTM_STORY?.nightBonus?.(g,"witness:"+lead.id)||0):0;
   return window.VTM_STORY?.decisionLabel?.({label,attr,skill,difficulty,minutes:12,forecast:bridge?.forecast?.(attr,skill,difficulty,bonus),note:choice==="pressure"?"Exp. base +8 · presión +15 y rechazo":"garantía voluntaria"+(bonus?" · preparación +1 dado":"")})||label;
  }
+ function archiveWalkReason(g){
+  if(!window.VTM_STORY?.archiveWalkReady?.(g))return "Necesitás acercarte a la mesa de trabajo después de observar ambos lugares.";
+  if(g.conspiracy?.attempts?.[g.clock.night+":prensa"])return "Ya trabajaste esta pista esta noche.";
+  return documentReason(g,BY_ID.prensa,18);
+ }
+ function archiveWalkAction(g){
+  const token=documentContext(g,"prensa","archive-walk");
+  return ()=>investigate(g,"prensa","archive-walk",token);
+ }
  function documentAction(g,id){const token=documentContext(g,id,"document");return ()=>investigate(g,id,"document",token);}
  function menu(){
   const g=bridge?.getGame?.();if(!g)return;
@@ -664,5 +673,5 @@ window.VTM_CONSPIRACY=(()=>{
     incapacitated(g)?[{label:"Cerrar",action:()=>{}}]:opts,"FASE XXI · LA CONSPIRACIÓN");
  }
  return Object.freeze({LEADS,ACTS,ENDINGS,bind,init,start,tick,count,secured,supporters,
-  investigate,documentReason,disciplinePaths,investigateDiscipline,protect,protectionPowers,protectDiscipline,nextObjective,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,proofComplete,canReadRevelation,recheckFinale,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
+  investigate,documentReason,archiveWalkReason,archiveWalkAction,disciplinePaths,investigateDiscipline,protect,protectionPowers,protectDiscipline,nextObjective,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,proofComplete,canReadRevelation,recheckFinale,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
 })();
