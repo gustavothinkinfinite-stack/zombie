@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"), fs=require("node:fs"), path=require("node:path"), vm=require("node:vm");
-const window={};for(const f of ["vtm-shops.js","vtm-conspiracy.js","vtm-contacts.js","vtm-city-life.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",f),"utf8"),{window});
+const window={};for(const f of ["vtm-urban-layout.js","vtm-npcs.js","vtm-shops.js","vtm-conspiracy.js","vtm-contacts.js","vtm-city-life.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",f),"utf8"),{window});
 const C=window.VTM_CONSPIRACY,contacts=window.VTM_CONTACTS,city=window.VTM_CITY_LIFE;
 let result=true,difficulty=null,minutes=0;
 C.bind({roll:(a,b,d)=>{difficulty=d;return {success:result,dice:[result?9:1]};},advance:m=>minutes+=m,save:()=>{},refresh:()=>{},ask:()=>{},exposure:(n)=>{g.exposure+=n;}});
@@ -17,7 +17,7 @@ g.venue="tuneles";result=true;
 assert.equal(C.witnessConversation(g,"ingrid","reassure").trust,2);
 g=JSON.parse(JSON.stringify(g));assert.ok(C.witnessConversation(g,"ingrid","reassure").error);
 assert.equal(C.protect(g,"ingrid","protect").success,true);assert.equal(difficulty,5);assert.equal(C.secured(g),1);
-g.venue="bastilla";g.district="bastilla";assert.equal(C.investigate(g,"lucien","document").success,true);
+g.venue="bastilla";g.district="bastilla";Object.assign(g,window.VTM_URBAN_LAYOUT.rooms["venue:bastilla"].anchors.workfield);assert.equal(window.VTM_NPCS.nearby(g)?.role,"workfield");assert.equal(C.investigate(g,"lucien","document").success,true);
 C.protect(g,"lucien","pressure");
 assert.equal(C.publicReaction(g,"bastilla").difficulty,0);
 g.clock.night++;g.scene="district";

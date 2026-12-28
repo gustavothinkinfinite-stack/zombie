@@ -22,7 +22,7 @@ const bind=(g,good=true)=>{const dialogs=[],events=[],state={rollSuccess:good};
   exposure:n=>{g.exposure+=n},faction:(id,n)=>{g.factions[id]=(g.factions[id]||0)+n}});
  return{dialogs,events,state};
 };
-const move=(g,id)=>{const lead=C.LEADS.find(l=>l.id===id);g.scene="venue";g.venue=lead.place;};
+const move=(g,id)=>{const lead=C.LEADS.find(l=>l.id===id);g.scene="venue";g.venue=g.district=lead.place;Object.assign(g,window.VTM_URBAN_LAYOUT.rooms["venue:"+lead.place].anchors.workfield);assert.equal(window.VTM_NPCS.nearby(g)?.role,"workfield");};
 const actLeads={1:["despacho","prensa","mensajes"],2:["ingrid","lucien","isabelle"],3:["firma","imagen","interrogatorio"]};
 const run=(title,fn)=>{cases.length=0;fn();console.log("OK:",title);};
 function complete(g,{protect=false}={}){
@@ -61,7 +61,7 @@ run("Doce pistas únicas y cuatro puntos de investigación por acto",()=>{
 run("Pista rechazada fuera de lugar y un fracaso permite reintentar otra noche",()=>{
  const g=fresh(),b=bind(g);C.start(g);
  assert.match(C.investigate(g,"despacho").error,/visitar/);
- move(g,"despacho");b.state.rollSuccess=false;
+ g.scene="district";g.district="policia";assert.match(C.investigate(g,"despacho").error,/mesa de consulta/);assert.equal(g.story.xp,0);move(g,"despacho");b.state.rollSuccess=false;
  assert.equal(C.investigate(g,"despacho").success,false);
  assert.match(C.investigate(g,"despacho").error,/esta noche/);
  g.clock.night=4;b.state.rollSuccess=true;
