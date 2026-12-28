@@ -29,7 +29,8 @@
       "tools/browser-c34a-public-verdict-probe.cjs",
       "tools/browser-gangrel-residence-probe.cjs",
       "tools/browser-c38a-frenzy-probe.cjs",
-      "tools/browser-toreador-salon-probe.cjs"
+      "tools/browser-toreador-salon-probe.cjs",
+      "tools/browser-ventrue-quarters-probe.cjs"
     ],
     "g2": [
       "tools/browser-title-probe.cjs",
