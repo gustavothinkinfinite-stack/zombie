@@ -28,9 +28,9 @@ for(const ids of [["despacho","prensa","mensajes"],["lucien","isabelle","john"],
 }
 g.venue="elysee";assert.match(C.finaleAvailable(g,"council"),/dos testigos/);assert.ok(C.finaleAvailable(g,"shadows"));
 visit("tuneles");C.menu();assert.ok(dialog.options.some(o=>o.label.startsWith("Retomar examen · La red que escuchó")&&!o.disabled));assert.ok(C.investigate(g,"ingrid").success);
-good=false;assert.equal(C.protect(g,"ingrid","protect").success,false);assert.match(C.protect(g,"ingrid","protect").error,/esta noche/);assert.match(C.journal(g).join(" "),/Protección pendiente/);
+visit("tuneles","npc");good=false;assert.equal(C.protect(g,"ingrid","protect").success,false);assert.match(C.protect(g,"ingrid","protect").error,/esta noche/);assert.match(C.journal(g).join(" "),/Protección pendiente/);
 g.clock.night++;good=true;C.menu();assert.ok(dialog.options.some(o=>o.label.startsWith("Proteger una fuente anterior · La red que escuchó")));assert.ok(C.protect(g,"ingrid","protect").protected);assert.match(C.protect(g,"ingrid","protect").error,/irreversible/);
-g.venue="bastilla";assert.ok(C.protect(g,"lucien","protect").protected);
+visit("bastilla","npc");assert.ok(C.protect(g,"lucien","protect").protected);
 g.conspiracy.pressure=78;g.venue="elysee";assert.ok(C.finaleAvailable(g,"council"));
 g.scene="house";assert.ok(C.secureRecords(g).success);assert.equal(g.conspiracy.pressure,72);assert.ok(C.secureRecords(g).error);
 g.scene="venue";g.venue="elysee";g.clock.minutes=1320;Object.assign(g,window.VTM_URBAN_LAYOUT.rooms["venue:elysee"].anchors.npc);assert.equal(window.VTM_NPCS.nearby(g)?.role,"npc");assert.equal(C.finaleAvailable(g,"council"),null);

@@ -180,7 +180,7 @@ window.VTM_CONSPIRACY=(()=>{
   const after=!!s.ending&&g.clock.night>s.endedNight;
   const eligible=!s.ending&&!!d&&g.clock.night>d.night&&!recorded;
   const aftermathEligible=after&&!s.aftertalks[id];
-  const here=at(g,lead.place)&&!g.combat?.active&&witnessPresent(g,lead);
+  const here=at(g,lead.place)&&!g.combat?.active&&witnessPresent(g,lead)&&!witnessContextReason(g,lead,after?8:10);
   const available=here&&eligible,aftermath=here&&aftermathEligible;
   return {name:voice.name,mood,text:after?voice.after:trust<0?voice.repair:voice.tone,
    available,aftermath,eligible,aftermathEligible,meeting:witnessMeeting(g,lead),approach:d?.status==="pressured"?"repair":"respect"};
@@ -194,7 +194,8 @@ window.VTM_CONSPIRACY=(()=>{
    return {text:"Se comenta que hubo desacuerdos entre personas influyentes. Las conversaciones son más reservadas; nadie puede explicar qué ocurre.",difficulty:1};
   return {text:"",difficulty:0};
  }
- function witnessConversation(g,id,choice){
+ function witnessConversation(g,id,choice,token){
+  if(!witnessCurrent(g,id,choice,token))return {error:"La conversación quedó desactualizada."};
   if(incapacitated(g))return {error:incapacityText};
   const s=init(g),r=witnessReaction(g,id),lead=BY_ID[id];
   if(!r||!(r.available&&["reassure","listen"].includes(choice)||r.aftermath&&choice==="aftermath"))
@@ -292,6 +293,7 @@ window.VTM_CONSPIRACY=(()=>{
   const physical=method==="archive-walk";
   if(method==="document"){const reason=documentReason(g,lead,14);if(reason)return {error:reason};}
   if(physical&&(id!=="prensa"||!window.VTM_STORY?.archiveWalkReady?.(g)))return {error:"Necesitás acercarte a la mesa de trabajo después de observar ambos lugares."};
+  if(method==="witness"){if(!witnessCurrent(g,id,method,token))return {error:"La entrevista quedó desactualizada."};const reason=witnessContextReason(g,lead,14);if(reason)return {error:reason};}
   if(method==="witness"&&!witnessPresent(g,lead))return {error:"El testigo no está atendiendo en este horario. Podés examinar documentos si están disponibles."};
   const key=g.clock.night+":"+id;if(s.attempts[key])return {error:"Ya trabajaste esta pista esta noche."};
   if(physical&&!window.VTM_STORY.markArchiveWalk(g))return {error:"La orientación física no está disponible."};
@@ -327,8 +329,26 @@ window.VTM_CONSPIRACY=(()=>{
    [{label:"Revisar las pistas",action:menu}],"FASE XXI · DOSSIER");
   return {success:true,id,method,px};
  }
- function witnessDecisionReason(g,id){
+ // Sólo identidades ya representadas físicamente; no asociar alias de testigos a otros NPC.
+ const physicalWitnesses=new Set(["despacho","interrogatorio","ingrid","lucien","isabelle","john"]);
+ function witnessContextReason(g,lead,minutes){
+  if(!physicalWitnesses.has(lead?.id))return null;
+  const N=window.VTM_NPCS,A=window.VTM_ARCS,h=A?.schedules?.[lead.witness],m=g.clock?.minutes;
+  if(!g.access?.elysee)return "Necesitás conservar el permiso de acceso a la investigación del Principado.";
+  if(g.scene!=="venue"||g.venue!==lead.place||N?.byLocation?.[lead.place]?.id!==lead.witness||N?.nearby?.(g)?.role!=="npc")return "Acercate al testigo en el recinto indicado.";
+  if(!h||!Number.isInteger(m)||m<0||m>=1440||!A.presence(lead.witness,g.clock))return "El testigo no atiende en este horario.";
+  const now=m<720?m+1440:m,end=(h.end<=h.start?h.end+24:h.end)*60;
+  if(end-now<minutes)return "No quedan "+minutes+" minutos completos de atención.";
+  return null;
+ }
+ function witnessAction(g,id,method,fn){
+  const token=physicalWitnesses.has(id)?documentContext(g,id,method):null;
+  return ()=>{if(!token||documentCurrent(g,id,method,token))return fn(token);};
+ }
+ function witnessCurrent(g,id,method,token){return !physicalWitnesses.has(id)||documentCurrent(g,id,method,token);}
+ function witnessDecisionReason(g,id,minutes=12){
   const s=init(g),d=s.witnessDecisions[id];
+  const physical=witnessContextReason(g,BY_ID[id],minutes);if(physical)return physical;
   if(BY_ID[id]&&!witnessPresent(g,BY_ID[id]))return "El testigo no está atendiendo en este horario.";
   // An old irreversible marker cannot be reinterpreted as a failed attempt.
   if(s.credits["witness:"+id]||["protected","pressured"].includes(d?.status))return "Ya tomaste una decisión irreversible sobre esta fuente.";
@@ -341,10 +361,11 @@ window.VTM_CONSPIRACY=(()=>{
  ]);
  function protectionPowers(g,id){
   const s=init(g),lead=BY_ID[id];
-  if(!lead||!has(g,id)||!at(g,lead.place)||s.ending||!g.embraced||g.combat?.active||!(g.mechanics?.health>0)||window.VTM_STORY?.initialDisciplinesPending?.(g)||witnessDecisionReason(g,id)||(Number(s.witnesses[lead.witness]?.trust)||0)<1)return[];
+  if(!lead||!has(g,id)||!at(g,lead.place)||s.ending||!g.embraced||g.combat?.active||!(g.mechanics?.health>0)||window.VTM_STORY?.initialDisciplinesPending?.(g)||witnessDecisionReason(g,id,18)||(Number(s.witnesses[lead.witness]?.trust)||0)<1)return[];
   return witnessPowers.filter(p=>(g.character?.disciplines?.[p.discipline]||0)>=p.rank&&(g.mechanics?.blood||0)>=p.cost&&circleAvailable(g,p));
  }
- function protectDiscipline(g,id,pathId){
+ function protectDiscipline(g,id,pathId,token){
+  if(!witnessCurrent(g,id,pathId,token))return {error:"La protección quedó desactualizada."};
   const p=protectionPowers(g,id).find(x=>x.id===pathId);if(!p)return {error:"No hay poder disponible o consentimiento suficiente."};
   const s=init(g),lead=BY_ID[id],night=g.clock.night,w=s.witnesses[lead.witness];
   spendCircle(g,p);
@@ -366,7 +387,8 @@ window.VTM_CONSPIRACY=(()=>{
   bridge?.ask?.("El destino de una fuente",msg+"\nVitae gastada: "+p.cost+". No se agregan pruebas ni se borran testimonios.",[{label:"Continuar",action:menu}],"CONSPIRACIÓN · TESTIGOS");
   return {success:roll.success,protected:w.protected===true,id,method:p.id,cost:p.cost};
  }
- function protect(g,id,choice){
+ function protect(g,id,choice,token){
+  if(!witnessCurrent(g,id,choice,token))return {error:"La propuesta quedó desactualizada."};
   if(incapacitated(g))return {error:incapacityText};
   const s=init(g),lead=BY_ID[id];
   if(!lead||!has(g,id)||!at(g,lead.place)||!["protect","pressure"].includes(choice)||s.ending||g.combat?.active)
@@ -546,7 +568,7 @@ window.VTM_CONSPIRACY=(()=>{
  }
  function investigationLabel(g,lead,method,label){
   const alt=method==="witness",difficulty=clamp(lead.dif+(init(g).pressure>=75?1:0),4,10),attr=alt?lead.altAttr:lead.attr,skill=alt?lead.altSkill:lead.skill;
-  const blocked=alt&&!witnessPresent(g,lead)?"Testigo fuera de horario; el examen documental sigue disponible.":method==="document"?documentReason(g,lead,14):null;
+  const blocked=alt?(witnessContextReason(g,lead,14)||(!witnessPresent(g,lead)?"Testigo fuera de horario; el examen documental sigue disponible.":null)):method==="document"?documentReason(g,lead,14):null;
   return window.VTM_STORY?.decisionLabel?.({label,attr,skill,difficulty,minutes:14,successRisk:0,failureRisk:alt?4:2,forecast:blocked?null:bridge?.forecast?.(attr,skill,difficulty,0),blocked})||label+" ("+attr+" + "+skill+")"+(blocked?" · "+blocked:"");
  }
  function protectionLabel(g,lead,label,choice){
@@ -581,12 +603,13 @@ window.VTM_CONSPIRACY=(()=>{
     if(!proved&&at(g,lead.place)&&!s.attempts[g.clock.night+":"+lead.id]){
      opts.push({label:investigationLabel(g,lead,"document","Examinar pruebas · "+lead.title),
       disabled:!!documentReason(g,lead,14),action:documentAction(g,lead.id)});
-     opts.push({label:investigationLabel(g,lead,"witness","Entrevistar testigo · "+lead.title),disabled:!witnessPresent(g,lead),
-      action:()=>investigate(g,lead.id,"witness")});
+     opts.push({label:investigationLabel(g,lead,"witness","Entrevistar testigo · "+lead.title),disabled:!witnessPresent(g,lead)||!!witnessContextReason(g,lead,14),
+      action:witnessAction(g,lead.id,"witness",token=>investigate(g,lead.id,"witness",token))});
     }
+    if(proved&&at(g,lead.place)&&witnessContextReason(g,lead,12))body+="Para hablar con la fuente: "+witnessContextReason(g,lead,12)+"\n";
     if(proved&&at(g,lead.place)&&!witnessDecisionReason(g,lead.id)){
-     opts.push({label:protectionLabel(g,lead,"Proteger una fuente · "+lead.title,"protect"),action:()=>protect(g,lead.id,"protect")});
-     opts.push({label:protectionLabel(g,lead,"Presionar a la fuente · "+lead.title,"pressure"),action:()=>protect(g,lead.id,"pressure")});
+     opts.push({label:protectionLabel(g,lead,"Proteger una fuente · "+lead.title,"protect"),action:witnessAction(g,lead.id,"protect",token=>protect(g,lead.id,"protect",token))});
+     opts.push({label:protectionLabel(g,lead,"Presionar a la fuente · "+lead.title,"pressure"),action:witnessAction(g,lead.id,"pressure",token=>protect(g,lead.id,"pressure",token))});
     }
    }
    if(count(g,s.chapter)>=chapter.threshold)
@@ -614,14 +637,15 @@ window.VTM_CONSPIRACY=(()=>{
       body+="○ "+lead.title+" · "+lead.place+" · pendiente\n";
       if(here&&!s.attempts[g.clock.night+":"+lead.id]){
        opts.push({label:investigationLabel(g,lead,"document","Retomar examen · "+lead.title),disabled:!!documentReason(g,lead,14),action:documentAction(g,lead.id)});
-       opts.push({label:investigationLabel(g,lead,"witness","Retomar entrevista · "+lead.title),disabled:!witnessPresent(g,lead),action:()=>investigate(g,lead.id,"witness")});
+       opts.push({label:investigationLabel(g,lead,"witness","Retomar entrevista · "+lead.title),disabled:!witnessPresent(g,lead)||!!witnessContextReason(g,lead,14),action:witnessAction(g,lead.id,"witness",token=>investigate(g,lead.id,"witness",token))});
       }
      }else if(!s.credits["witness:"+lead.id]){
       body+="✓ "+lead.title+" · "+lead.place+" · "+(decision?.status==="retry"?"protección pendiente de nuevo intento":"testigo disponible para proteger")+"\n";
      }
+     if(proved&&here&&witnessContextReason(g,lead,12))body+="Para hablar con la fuente: "+witnessContextReason(g,lead,12)+"\n";
      if(proved&&here&&!witnessDecisionReason(g,lead.id)){
-      opts.push({label:protectionLabel(g,lead,"Proteger una fuente anterior · "+lead.title,"protect"),action:()=>protect(g,lead.id,"protect")});
-      opts.push({label:protectionLabel(g,lead,"Presionar a una fuente anterior · "+lead.title,"pressure"),action:()=>protect(g,lead.id,"pressure")});
+      opts.push({label:protectionLabel(g,lead,"Proteger una fuente anterior · "+lead.title,"protect"),action:witnessAction(g,lead.id,"protect",token=>protect(g,lead.id,"protect",token))});
+      opts.push({label:protectionLabel(g,lead,"Presionar a una fuente anterior · "+lead.title,"pressure"),action:witnessAction(g,lead.id,"pressure",token=>protect(g,lead.id,"pressure",token))});
      }
     }
    }
@@ -629,11 +653,11 @@ window.VTM_CONSPIRACY=(()=>{
     opts.push({label:"Resguardar el expediente · Investigación (20 min, una vez esta noche)",action:()=>secureRecords(g)});
    if(s.chapter===4)body+="\nAntes de elegir final: regresá al Elíseo con permiso. Para una presentación pública necesitás dos testigos protegidos y presión inferior a 75; podés volver a las fuentes si faltan garantías.";
   }
-  for(const lead of LEADS){const r=witnessReaction(g,lead.id);if(!r)continue;if(r.available||r.aftermath){body+="\n"+r.name+" · "+r.mood+": "+r.text+"\n";if(r.aftermath)opts.push({label:"Hablar sobre las consecuencias · "+r.name,action:()=>witnessConversation(g,lead.id,"aftermath")});else{opts.push({label:"Escuchar sin exigir nada · "+r.name,action:()=>witnessConversation(g,lead.id,"listen")});opts.push({label:"Ofrecer garantías · "+r.name+" (Empatía)",action:()=>witnessConversation(g,lead.id,"reassure")});}}}
+  for(const lead of LEADS){const r=witnessReaction(g,lead.id);if(!r)continue;if(r.available||r.aftermath){body+="\n"+r.name+" · "+r.mood+": "+r.text+"\n";if(r.aftermath)opts.push({label:"Hablar sobre las consecuencias · "+r.name,action:witnessAction(g,lead.id,"aftermath",token=>witnessConversation(g,lead.id,"aftermath",token))});else{opts.push({label:"Escuchar sin exigir nada · "+r.name,action:witnessAction(g,lead.id,"listen",token=>witnessConversation(g,lead.id,"listen",token))});opts.push({label:"Ofrecer garantías · "+r.name+" (Empatía)",action:witnessAction(g,lead.id,"reassure",token=>witnessConversation(g,lead.id,"reassure",token))});}}}
   if(!s.ending)for(const lead of LEADS.filter(x=>x.act<=Math.min(s.chapter,3))){
    const night=g.clock.night;
    for(const p of disciplinePaths(g,lead.id)){const token=p.id==="chaos"?documentContext(g,lead.id,p.id):null;opts.push({label:window.VTM_STORY?.decisionLabel?.({label:p.label+" · "+p.discipline+" "+p.rank,attr:p.attr,skill:p.skill,difficulty:clamp(p.difficulty+(s.pressure>=75?1:0),4,10),minutes:p.minutes,blood:p.cost,forecast:bridge?.forecast?.(p.attr,p.skill,clamp(p.difficulty+(s.pressure>=75?1:0),4,10),0)})||p.label,action:()=>{if(bridge.getGame()===g&&g.clock.night===night)investigateDiscipline(g,lead.id,p.id,token);}});}
-   for(const p of protectionPowers(g,lead.id))opts.push({label:window.VTM_STORY?.decisionLabel?.({label:p.label+" · "+lead.title,attr:p.attr,skill:p.skill,difficulty:p.difficulty,minutes:p.minutes,blood:p.cost,forecast:bridge?.forecast?.(p.attr,p.skill,p.difficulty,0),note:"requiere confianza · protección voluntaria"})||p.label,action:()=>{if(bridge.getGame()===g&&g.clock.night===night)protectDiscipline(g,lead.id,p.id);}});
+   for(const p of protectionPowers(g,lead.id))opts.push({label:window.VTM_STORY?.decisionLabel?.({label:p.label+" · "+lead.title,attr:p.attr,skill:p.skill,difficulty:p.difficulty,minutes:p.minutes,blood:p.cost,forecast:bridge?.forecast?.(p.attr,p.skill,p.difficulty,0),note:"requiere confianza · protección voluntaria"})||p.label,action:witnessAction(g,lead.id,p.id,token=>{if(bridge.getGame()===g&&g.clock.night===night)protectDiscipline(g,lead.id,p.id,token);})});
   }
   opts.push({label:"Cerrar",action:()=>{}});
   bridge?.ask?.(s.ending?"El destino del Principado":"Crónicas de París · "+chapter.name,body+(incapacitated(g)?"\n\n"+incapacityText:""),
