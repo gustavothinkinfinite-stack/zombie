@@ -1427,7 +1427,7 @@
       opts.push({label:"Retirarte sin intervenir · 5 min",action:()=>{if(!current())return;const r=CITY.resolveSurveillance(game,"avoid");if(r)askMenu("Señal registrada",r.summary,[{label:"Continuar",action:()=>{}}],"OBSERVACIÓN");}});
      }
      const fauna=game.district==="tuneles"&&note==="desague"?SU.faunaOptions?.(game):null;
-     if(fauna)opts.push(...fauna.options);
+     if(fauna){opts.push(...fauna.options);const communion=CONSP?.communionOption?.(game,"start");if(communion)opts.push(communion);}
      opts.push({label:"Continuar el recorrido",action:()=>{}});
      askMenu(found.detail.title,found.detail.text+(fauna?.text?"\n\n"+fauna.text:"")+(seen?"\n\nYa observaste este rincón del barrio.":"")+(spatial?"\n\n"+spatial:"")+(signal?"\n\n"+signal.label+" · "+signal.message:"")+(warning?"\n\n"+warning+" No confirma una identidad.":""),opts,"EXPLORACIÓN · "+T.byId[game.district].name.toUpperCase());
    }
@@ -1688,6 +1688,7 @@
    const mainHere=!!q&&q.place===location.id&&!game.readyReport;
    const dupontHere=game.activeQuest==="archivos"&&!game.readyReport&&["policia","stjuly","hemeroteca"].includes(location.id);
    const actions=postVerdictAt();
+   if(location.id==="tuneles"){const communion=CONSP?.communionOption?.(game,"finish");if(communion)actions.push(communion);}
    if(location.id==="hemeroteca"&&ST.archiveWalkReady?.(game)&&!game.conspiracy.attempts?.[game.clock.night+":prensa"]){const reason=CONSP.archiveWalkReason(game);actions.push({label:"Cotejar las ediciones observadas · Inteligencia + Academicismo · 18 min"+(reason?" · "+reason:""),disabled:!!reason,action:CONSP.archiveWalkAction(game)});}
    if(location.id==="elysee")actions.push({label:"Participar en la corte de Pierre Duvalier",action:COURTUI.page});
    if(game.embraced&&["policia","stjuly","passy","tuneles"].includes(location.id))actions.push({label:"Contrastar irregularidades documentales para la corte",action:()=>COURTUI.archive(location.id)});
