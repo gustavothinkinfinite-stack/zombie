@@ -34,6 +34,8 @@ window.VTM_CASE_INTERIORS=(()=>{
    ]
   })
  });
+ // Garage markers are floor approaches; semantic spots/ranges remain untouched.
+ const garageVisual=Object.freeze({"car":{"x":137,"y":195},"ledger":{"x":344,"y":245},"camera":{"x":300,"y":92},"service":{"x":435,"y":201}});
  const byId=id=>places[id]||null;
  function nearest(g){
   const p=byId(g?.scene);
@@ -66,11 +68,12 @@ window.VTM_CASE_INTERIORS=(()=>{
   rect(c,211,279,58,20,"#111018");rect(c,218,280,44,16,"#6a5263");
   rect(c,222,284,36,2,"#ba9c91");name(c,title,240,296,"#f0d8ba",8);
  }
- function mark(c,s,ready,time){
+ function mark(c,s,ready,time,visual=null){
   const pulse=(Math.sin(time*3+s.x/43)+1)*.12;
-  rect(c,s.x-4,s.y-26,8,8,ready?"#b6c58c":"#d9b081");
-  rect(c,s.x-2,s.y-24,4,4,"#25212b");
-  if(c.globalAlpha!==undefined){c.globalAlpha=.65+pulse;name(c,s.name.toUpperCase().slice(0,22),s.x,s.y-31,"#e0d2c7",7);c.globalAlpha=1;}
+  const x=visual?.x??s.x,y=visual?.y??s.y-22;
+  rect(c,x-4,y-4,8,8,ready?"#b6c58c":"#d9b081");
+  rect(c,x-2,y-2,4,4,"#25212b");
+  if(c.globalAlpha!==undefined){c.globalAlpha=.65+pulse;name(c,s.name.toUpperCase().slice(0,22),visual&&x>400?Math.min(x,426):x,y-9,"#e0d2c7",7);c.globalAlpha=1;}
  }
  function apartment(c){
   floor(c,"#3a313a","#433942");
@@ -131,7 +134,7 @@ window.VTM_CASE_INTERIORS=(()=>{
   const p=byId(id);if(!p)return false;
   c.save?.();
   const noir=window.VTM_NOIR_INTERIORS?.draw(c,id)===true;
-  if(noir){const A=window.VTM_NOIR_INTERIORS;A.title(c,p.title.toUpperCase());A.door(c,240,278,"SALIR");for(const s of p.spots){const disabled=s.id==="bapthiste"&&!(game?.combat?.records?.bapthiste==="won"&&!game?.elizabeth?.bapthisteOutcome);if(s.id!=="exit"&&!disabled){A.marker(c,s.x,s.y-8,"?");c.save();c.font="6.5px Georgia";c.textAlign="center";c.fillStyle="#ebd9b8";c.fillText(s.name,s.x,s.y-17);c.restore();}}c.restore?.();return true;}
+  if(noir){const A=window.VTM_NOIR_INTERIORS;A.title(c,p.title.toUpperCase());A.door(c,240,278,"SALIR");for(const s of p.spots){const disabled=s.id==="bapthiste"&&!(game?.combat?.records?.bapthiste==="won"&&!game?.elizabeth?.bapthisteOutcome);if(s.id!=="exit"&&!disabled){const v=id==="case-garage"?garageVisual[s.id]:null,x=v?.x??s.x,y=v?.y??s.y-8;A.marker(c,x,y,"?");c.save();c.font="6.5px Georgia";c.textAlign=v&&x>400?"right":"center";c.fillStyle="#ebd9b8";c.fillText(s.name,v&&x>400?461:x,y-9);c.restore();}}c.restore?.();return true;}
   if(id==="case-apartment")apartment(c);
   else if(id==="case-garage")garage(c);
   else hideout(c,game);
@@ -140,7 +143,7 @@ window.VTM_CASE_INTERIORS=(()=>{
   door(c,"SALIR");
   for(const s of p.spots){
    const disabledBoss=s.id==="bapthiste"&&!(game?.combat?.records?.bapthiste==="won"&&!game?.elizabeth?.bapthisteOutcome);
-   if(s.id!=="exit"&&!disabledBoss)mark(c,s,false,time);
+   if(s.id!=="exit"&&!disabledBoss)mark(c,s,false,time,id==="case-garage"?garageVisual[s.id]:null);
   }
   c.restore?.();return true;
  }
