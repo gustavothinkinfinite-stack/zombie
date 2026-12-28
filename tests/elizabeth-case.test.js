@@ -54,6 +54,10 @@ test("pruebas, confrontación, cierre y audiencia persisten sin duplicarse",()=>
  assert.ok(E.canConfront(g));
  assert.ok(E.report(g,"sheriff"));
  assert.equal(E.report(g,"sheriff"),null);
+ // Load real physical and schedule providers at the audience boundary; earlier unit cases isolate ELI reducers.
+ for(const f of ["vtm-urban-layout.js","vtm-npcs.js","vtm-arcs.js"])vm.runInNewContext(fs.readFileSync(path.join(root,f),"utf8"),{window},{filename:f});
+ assert.equal(E.court(g,"inquiry"),false,"No audience outside the Elíseo");
+ g.scene="venue";g.venue=g.district="elysee";g.clock.minutes=1320;g.access={elysee:true};const anchor=window.VTM_URBAN_LAYOUT.rooms["venue:elysee"].anchors.npc;Object.assign(g,{x:anchor.x,y:anchor.y});assert.equal(window.VTM_NPCS.nearby(g)?.role,"npc");assert.equal(E.hearingReason(g),null);
  assert.equal(E.court(g,"inquiry"),true);
  assert.equal(E.court(g,"inquiry"),false);
  assert.equal(E.hunters(g),true);
