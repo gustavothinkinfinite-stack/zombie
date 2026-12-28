@@ -1688,7 +1688,7 @@
    const mainHere=!!q&&q.place===location.id&&!game.readyReport;
    const dupontHere=game.activeQuest==="archivos"&&!game.readyReport&&["policia","stjuly","hemeroteca"].includes(location.id);
    const actions=postVerdictAt();
-   if(location.id==="hemeroteca"&&ST.archiveWalkReady?.(game)&&!game.conspiracy.attempts?.[game.clock.night+":prensa"]){const owner=game,night=game.clock.night;actions.push({label:"Cotejar las ediciones observadas · Inteligencia + Academicismo · 18 min",action:()=>{if(game===owner&&game.clock.night===night&&ST.archiveWalkReady(game))CONSP.investigate(game,"prensa","archive-walk");}});}
+   if(location.id==="hemeroteca"&&ST.archiveWalkReady?.(game)&&!game.conspiracy.attempts?.[game.clock.night+":prensa"]){const reason=CONSP.archiveWalkReason(game);actions.push({label:"Cotejar las ediciones observadas · Inteligencia + Academicismo · 18 min"+(reason?" · "+reason:""),disabled:!!reason,action:CONSP.archiveWalkAction(game)});}
    if(location.id==="elysee")actions.push({label:"Participar en la corte de Pierre Duvalier",action:COURTUI.page});
    if(game.embraced&&["policia","stjuly","passy","tuneles"].includes(location.id))actions.push({label:"Contrastar irregularidades documentales para la corte",action:()=>COURTUI.archive(location.id)});
    if(location.id==="saintdenis"&&POL.witnessAftermath?.(game)?.available)actions.push({label:"Los testigos de Saint-Denis · escuchar consecuencias",action:POLUI.witnessFollowup});

@@ -97,6 +97,7 @@ jobs:
           node tools/browser-garage-gh1-probe.cjs
           node tools/browser-conspiracy-documents-probe.cjs
           node tools/browser-conspiracy-witnesses-probe.cjs
+          node tools/browser-archivewalk-time-probe.cjs
           node tools/browser-mobile-access-probe.cjs
           node tools/browser-noir-interiors.cjs
           node tools/browser-surveillance-probe.cjs
@@ -198,6 +199,7 @@ jobs:
             browser-garage-gh1-probe.json
             browser-conspiracy-documents-probe.json
             browser-conspiracy-witnesses-probe.json
+            browser-archivewalk-time-probe.json
             mobile-audit*.json
             mobile-audit*.png
             browser-noir-interiors.json
