@@ -21,7 +21,7 @@ for(const [ending,recipient,prelim,follow,operational] of modes){
  venue("policia");assert.equal(E.attempt(g,"police",true).success,true);assert.match(E.nextObjective(g),/Passy/);
  venue("passy");assert.ok(E.report(g,recipient));assert.equal(E.report(g,"sheriff"),null);assert.equal(g.elizabeth.outcome,recipient);
  if(ending!=="council"){g.embraced=true;g.mechanics.blood=10;assert.ok(S.beginInitialDisciplines(g));assert.ok(S.editInitialDiscipline(g,"Auspex"));assert.ok(S.editInitialDiscipline(g,"Presencia"));assert.ok(S.editInitialDiscipline(g,"Celeridad"));assert.ok(S.commitInitialDisciplines(g));}else assert.equal(g.embraced,false);
- venue("elysee");g.clock.minutes=1190;assert.match(E.hearingReason(g),/horario/);g.clock.minutes=1380;assert.equal(E.hearingReason(g),null);
+ venue("elysee");assert.match(E.hearingReason(g),/Guardiana/);assert.equal(E.court(g,"inquiry"),false);venue("elysee","npc");g.clock.minutes=1190;assert.match(E.hearingReason(g),/horario/);g.clock.minutes=1380;assert.equal(E.hearingReason(g),null);
  assert.equal(E.court(g,ending==="council"?"custody":ending==="shadows"?"witness":"inquiry"),true);
  venue("tuneles");assert.equal(E.hunters(g),true);assert.match(H.nextObjective(g),/preliminares/);
  for(const source of H.scenes){venue(source.place);if(source.id==="refugio"){assert.equal(H.attempt(g,source.id,bad).success,false);assert.equal(H.attempt(g,source.id,good),null);next();}assert.equal(H.attempt(g,source.id,good).success,true);}
