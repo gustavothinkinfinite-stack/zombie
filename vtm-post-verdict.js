@@ -122,7 +122,10 @@ window.VTM_POST_VERDICT=(()=>{
  function why(g,c,s,kind,id,desc){
   if(invalidState(g,c.id)||!s||s.status!=="active"||!ending(g))return "El capítulo no está activo.";
   if(g.combat?.active||g.mechanics?.health===0||window.VTM_STORY?.initialDisciplinesPending?.(g))return "Primero resolvé tu situación y recuperate.";
-  if(!Number.isInteger(g.clock?.night)||!Number.isFinite(g.clock?.minutes))return "No se conoce la hora actual.";
+  const m=g.clock?.minutes;
+  if(!Number.isInteger(g.clock?.night)||g.clock.night<1||!Number.isInteger(m)||m<0||m>=1440||(m>=360&&m<1080))return "No hay una hora nocturna válida.";
+  const now=m<720?m+1440:m;
+  if(now+desc.minutes>1800)return "No quedan "+desc.minutes+" minutos completos antes del amanecer.";
   const found=context(g),proof=verified(c,s);
   if(found.place!==desc.place||found.role!==desc.role||desc.npc&&found.npc!==desc.npc)return "Acercate al interlocutor o al área de consulta correspondiente.";
   if(desc.npc){const left=remaining(desc.npc,g.clock);if(left<0)return "El interlocutor no está presente en este horario.";if(left<desc.minutes)return "No queda tiempo suficiente antes de que termine la atención.";}
@@ -138,11 +141,17 @@ window.VTM_POST_VERDICT=(()=>{
   }
   return null;
  }
+ const planOwners=new WeakMap();
+ function contextStamp(g){
+  const here=context(g);
+  return JSON.stringify([g.scene??null,g.venue??null,g.district??null,g.x??null,g.y??null,here.place,here.role,here.npc,ending(g)]);
+ }
  function plan(g,id,kind,key,method){
   const c=getChapter(id);if(!c)return null;
   const desc=descriptor(c,kind,key,method);if(!desc)return null;
   const reason=why(g,c,state(g,id),kind,key,desc);
-  return {chapter:id,kind,key,method,night:g.clock?.night,minute:g.clock?.minutes,label:desc.label,reason,attr:desc.attr||null,skill:desc.skill||null,difficulty:desc.difficulty||null,minutes:desc.minutes,blood:desc.powerRef?.cost||0,power:desc.powerRef?{discipline:desc.powerRef.discipline,rank:desc.powerRef.rank}:null,voice:desc.voice};
+  const result={chapter:id,kind,key,method,night:g.clock?.night,minute:g.clock?.minutes,label:desc.label,reason,attr:desc.attr||null,skill:desc.skill||null,difficulty:desc.difficulty||null,minutes:desc.minutes,blood:desc.powerRef?.cost||0,power:desc.powerRef?{discipline:desc.powerRef.discipline,rank:desc.powerRef.rank}:null,voice:desc.voice,contextStamp:contextStamp(g)};
+  planOwners.set(result,g);return result;
  }
  function choices(g,id){
   const c=getChapter(id),s=state(g,id);if(!c||s?.status!=="active"||invalidState(g,id))return [];
@@ -154,9 +163,15 @@ window.VTM_POST_VERDICT=(()=>{
   for(const [key,o] of Object.entries(c.closures))if(o.place===here.place&&o.role===here.role&&(!o.npc||o.npc===here.npc))out.push(plan(g,id,"closure",key,key));
   return out;
  }
+ function currentPlan(g,expected){
+  if(!expected||planOwners.get(expected)!==g||expected.contextStamp!==contextStamp(g))return null;
+  const fresh=plan(g,expected.chapter,expected.kind,expected.key,expected.method);
+  if(!fresh||fresh.reason||fresh.night!==expected.night||fresh.minute!==expected.minute)return null;
+  return fresh;
+ }
  function resolve(g,expected,roll){
-  const fresh=expected&&plan(g,expected.chapter,expected.kind,expected.key,expected.method);
-  if(!fresh||fresh.reason||fresh.night!==expected.night||fresh.minute!==expected.minute||fresh.attr&&typeof roll?.success!=="boolean")return null;
+  const fresh=currentPlan(g,expected);
+  if(!fresh||fresh.attr&&typeof roll?.success!=="boolean")return null;
   const c=getChapter(fresh.chapter),s=state(g,fresh.chapter),d=descriptor(c,fresh.kind,fresh.key,fresh.method),success=!fresh.attr||roll.success===true;
   // XP always uses the existing story module; do not finalize if its state service is unavailable.
   if(fresh.kind==="closure"&&success&&!window.VTM_STORY?.init)return null;
@@ -178,5 +193,5 @@ window.VTM_POST_VERDICT=(()=>{
   }
   return {success,minutes:d.minutes,blood,message:success?d.success:d.failure,xp,relation,relationName,complete:s.status==="done"};
  }
- return Object.freeze({summary,begin,choices,plan,resolve,ids:Object.freeze(Object.keys(chapters))});
+ return Object.freeze({summary,begin,choices,plan,currentPlan,resolve,ids:Object.freeze(Object.keys(chapters))});
 })();
