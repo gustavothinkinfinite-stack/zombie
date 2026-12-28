@@ -38,6 +38,7 @@ window.VTM_NOIR_ATMOSPHERE=(()=>{
   if(g.character?.clan==="Brujah"&&window.VTM_URBAN_LAYOUT?.rooms?.["Brujah:"+g.scene]){if(g.scene==="study")return [[121,105,44],[245,164,43],[379,88,35],[119,42,50]];if(g.scene==="quarters")return [[318,177,43],[256,70,55],[240,278,23]];}
   if(g.scene==="study")return g.character?.clan==="Ventrue"&&window.VTM_URBAN_LAYOUT?.rooms?.["Ventrue:study"]?[[92,70,40],[388,70,40],[260,190,42],[240,65,55]]:[[132,113,55],[220,198,43],[344,120,45]];
   if(g.scene==="quarters")return [[240,79,65],[420,111,47]];
+  if(g.scene==="sidevenue"&&g.sidevenue==="passy-anticuario"&&window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:passy-anticuario"])return [[310,87,45],[136,151,42],[370,170,40],[244,188,40]];
   if(g.scene==="sidevenue"&&g.sidevenue==="hemeroteca-libreria")return [[87,76,38],[391,76,38],[235,80,40],[155,155,32]];
   if(g.scene==="venue"&&g.venue==="hemeroteca"&&window.VTM_URBAN_LAYOUT?.rooms?.["venue:hemeroteca"])return [[102,132,43],[240,143,45],[378,132,43],[240,65,50]];
   if(g.scene==="venue"&&g.venue==="passy"&&window.VTM_URBAN_LAYOUT?.rooms?.["venue:passy"])return [[260,102,39],[101,156,39],[383,146,34],[112,232,26],[139,36,36],[341,36,36]];
