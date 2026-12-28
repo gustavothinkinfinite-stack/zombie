@@ -1,0 +1,20 @@
+{
+  "vtm-noir-interiors.js": [
+    [
+      "function threshold(c,key,x){const a=entries.get(key);if(key!==\"Toreador:house\"||a?.state!==\"ready\"||!a.rectified||!c?.drawImage)return false;c.drawImage(a.rectified,376,534,208,66,x-27,267,54,33);return true;}",
+      "function threshold(c,key,x){const a=entries.get(key);if(![\"Toreador:house\",\"Ventrue:house\"].includes(key)||a?.state!==\"ready\"||!a.rectified||!c?.drawImage)return false;if(key===\"Toreador:house\"){c.drawImage(a.rectified,376,534,208,66,x-27,267,54,33);return true;}\n // Ventrue already has painted side doorways. Only undo the narrow lower-side rectification for these portals; furniture, rear walls and central exit unchanged.\n const left=x===44;if(!left&&x!==436)return false;\n const sx=left?[0,45,120,531]:[1076,1498,1545,1586],dx=left?[0,17,68,153]:[329,426,463,480],sy=[733,915,992],dy=[211,285,300];\n const side=left?\"left\":\"right\",w=dx.at(-1)-dx[0],h=89;if(!a.ventruePortals)a.ventruePortals=Object.create(null);\n if(!a.ventruePortals[side]){const cv=document.createElement(\"canvas\");cv.width=w*2;cv.height=h*2;const q=cv.getContext(\"2d\");if(!q)return false;q.imageSmoothingEnabled=true;for(let i=0;i<sx.length-1;i++)for(let j=0;j<sy.length-1;j++)q.drawImage(a.img,sx[i],sy[j],sx[i+1]-sx[i],sy[j+1]-sy[j],(dx[i]-dx[0])*2,(dy[j]-211)*2,(dx[i+1]-dx[i])*2,(dy[j+1]-dy[j])*2);a.ventruePortals[side]=cv;}\n c.drawImage(a.ventruePortals[side],dx[0],211,w,h);return true;}"
+    ]
+  ],
+  "vtm-graphics.js": [
+    [
+      "if(clan===\"Toreador\"&&A.threshold?.(c,key,44)&&A.threshold(c,key,436))",
+      "if((clan===\"Toreador\"||clan===\"Ventrue\")&&A.threshold?.(c,key,44)&&A.threshold(c,key,436))"
+    ]
+  ],
+  "vtm-game.js": [
+    [
+      "game.scene===\"house\"&&game.character.clan===\"Toreador\"",
+      "game.scene===\"house\"&&(game.character.clan===\"Toreador\"||game.character.clan===\"Ventrue\")"
+    ]
+  ]
+}

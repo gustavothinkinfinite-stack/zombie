@@ -1,0 +1,37 @@
+{
+  "pairs": 56,
+  "samples": 35529,
+  "markers": 72,
+  "dom": {
+    "x": 249.18440237676216,
+    "y": 154.17310878027087
+  },
+  "otherPixelIdentical": [
+    "Toreador",
+    "Tremere",
+    "Nosferatu",
+    "Brujah",
+    "Gangrel",
+    "Malkavian"
+  ],
+  "backgroundDiff": {
+    "diff": 91505,
+    "unexpected": 0,
+    "bounds": [
+      0,
+      422,
+      946,
+      593
+    ]
+  },
+  "fallback": "failed WebP, legacy SVG still available",
+  "hashes": {
+    "basePlate": "f7d2e64e5907536dc69610aada4507c5b0149c5d0c03958c3ff4d8d007e0e058",
+    "interiorsBefore": "714292582792e263ddfe393ff856047bc5cef7f334f0cf1af4b8818ab1ea57b6",
+    "interiorsAfter": "8dd79608e42331947a3bfc88b22c3a276fd0d0bb92da5f33d7b5a1e6de1efa10",
+    "graphicsBefore": "cefdf30bd4f3b7f56cfecdb16ce5831216b9f5d335e723b7df89beab38d73699",
+    "graphicsAfter": "413ac602016b72529470f7751982b0fb583569aac28eb279ebbf930944907e4a",
+    "gameBefore": "a0ba61e31ce46dd209fe6c9bde2af8d8780718c571f8605e3cb64182c0781cd0",
+    "gameAfter": "3ceac2d0866379da40c8469931efd1b5f180c10adda175f2ce5826edd60ba7b9"
+  }
+}
