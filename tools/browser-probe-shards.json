@@ -28,7 +28,8 @@
       "tools/browser-ep47-legacy-audience-probe.cjs",
       "tools/browser-c34a-public-verdict-probe.cjs",
       "tools/browser-gangrel-residence-probe.cjs",
-      "tools/browser-c38a-frenzy-probe.cjs"
+      "tools/browser-c38a-frenzy-probe.cjs",
+      "tools/browser-toreador-salon-probe.cjs"
     ],
     "g2": [
       "tools/browser-title-probe.cjs",

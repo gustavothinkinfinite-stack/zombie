@@ -59,6 +59,8 @@ window.VTM_NOIR_INTERIORS=(()=>{
  function door(c,x,y,label){
    marker(c,x,y,"↧");c.save();c.fillStyle="#e8d0a9";c.textAlign="center";c.font="bold 7px Georgia";c.fillText(label,x,y+13);c.restore();
  }
+ // Reuse the same original doorway texture in the two existing front-wall accesses. No collider or route changes.
+ function threshold(c,key,x){const a=entries.get(key);if(key!=="Toreador:house"||a?.state!=="ready"||!a.rectified||!c?.drawImage)return false;c.drawImage(a.rectified,376,534,208,66,x-27,267,54,33);return true;}
  function title(c,label){c.save();c.textAlign="center";c.font="10px Georgia";c.fillStyle="#dfc7a5";c.fillText(label,240,22);c.restore();}
- return Object.freeze({draw,active:()=>ready&&!!current,clear:()=>{current=null;ready=false;},marker,door,title,status:key=>ensure(key)?.state||"unavailable"});
+ return Object.freeze({draw,threshold,active:()=>ready&&!!current,clear:()=>{current=null;ready=false;},marker,door,title,status:key=>ensure(key)?.state||"unavailable"});
 })();
