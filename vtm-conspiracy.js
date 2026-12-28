@@ -248,12 +248,92 @@ window.VTM_CONSPIRACY=(()=>{
   const now=documentContext(g,id,method);
   return bridge?.getGame?.()===g&&Object.keys(t).every(k=>t[k]===now[k]);
  }
+ // La percepción de la fauna y la corroboración del registro son dos acciones distintas.
+ const communionPower=supernaturalPaths.find(p=>p.id==="communion");
+ const communionLead=BY_ID.sendero;
+ const communionId="sendero";
+ const nightMinute=g=>{const m=g?.clock?.minutes;return Number.isInteger(m)&&m>=0&&m<1440&&(m>=1080||m<360)?(m<360?m+1440:m):null;};
+ function communionBase(g){
+  const s=g?.conspiracy;
+  if(!s?.started||s.ending||s.clues?.sendero?.confirmed||s.chapter<1)return "Esta fuente no está pendiente.";
+  if(!g.access?.elysee)return "Necesitás conservar el permiso de la investigación.";
+  if(!g.embraced||(g.character?.disciplines?.Animalismo||0)<4||!(g.mechanics?.health>0)||g.combat?.active||window.VTM_STORY?.initialDisciplinesPending?.(g))return "Requiere Animalismo IV y estar en condiciones de actuar.";
+  if(!Number.isInteger(g.clock?.night)||g.clock.night<1||nightMinute(g)===null)return "No hay una noche válida.";
+  return null;
+ }
+ function communionStartReason(g){
+  const base=communionBase(g);if(base)return base;
+  const F=window.VTM_FAUNA;
+  if(!F?.context(g)||F.view(g).state!=="rest")return "Acercate al desagüe de los Túneles cuando haya ratas a la vista.";
+  if(g.conspiracy.attempts?.[g.clock.night+":sendero"]||!circleAvailable(g,communionPower))return "Ya trabajaste esta fuente o usaste este círculo esta noche.";
+  if((g.mechanics.blood||0)<2)return "Necesitás 2 Vitae.";
+  if(1800-nightMinute(g)<32)return "Necesitás al menos 32 minutos: 20 de investigación y 12 de acceso al recinto, más el recorrido.";
+  return null;
+ }
+ function communionPending(g){
+  const p=g?.conspiracy?.communion;
+  return p&&g.access?.elysee===true&&g.conspiracy?.started&&!g.conspiracy?.ending&&p.night===g.clock?.night&&p.source===communionId&&p.method==="communion"&&p.spent===2&&Number.isInteger(p.at)&&p.at>=1080&&p.at<=1768&&g.conspiracy?.attempts?.[p.night+":sendero"]===true&&g.mechanics?.powerHistory?.[circleKey(g,communionPower)]===true&&!g.conspiracy?.clues?.sendero?.confirmed?p:null;
+ }
+ function communionFinishReason(g){
+  const base=communionBase(g);if(base)return base;
+  const p=communionPending(g);if(!p)return "No hay una percepción de fauna pendiente de esta noche.";
+  if(nightMinute(g)<p.at+22)return "Primero completá la percepción y el acceso al recinto.";
+  return documentReason(g,communionLead,10);
+ }
+ function communionCurrent(g,method,token){
+  if(!g||!token||typeof token!=="object"||Array.isArray(token)||bridge?.getGame?.()!==g)return false;
+  const now=documentContext(g,communionId,method),keys=Object.keys(now);
+  return Object.keys(token).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(token,k)&&token[k]===now[k]);
+ }
+ function beginCommunion(g,token){
+  if(!communionCurrent(g,"communion-start",token))return {error:"La percepción quedó desactualizada."};
+  const reason=communionStartReason(g);if(reason)return {error:reason};
+  const s=init(g),night=g.clock.night,at=nightMinute(g),p=communionPower;
+  s.attempts[night+":sendero"]=true;
+  spendCircle(g,p);
+  const difficulty=clamp(p.difficulty+(s.pressure>=75?1:0),4,10),roll=bridge?.roll?.(p.attr,p.skill,difficulty)||{success:false,dice:[]};
+  if(roll.success){
+   s.communion={night,at,source:communionId,method:"communion",spent:2};
+   record(g,"Comunión · percepción obtenida; falta cotejar el registro de mantenimiento.");
+   bridge?.advance?.(10);bridge?.save?.();bridge?.refresh?.();
+   bridge?.ask?.("Una percepción, aún no una prueba","Reconocés el entorno desde la fauna. Acercate a la mesa de consulta de los Túneles esta misma noche para contrastar el registro (10 min restantes, sin otro coste). Si no llegás, no recuperarás la Vitae.",[{label:"Continuar",action:()=>{}}],"CONSPIRACIÓN · ANIMALISMO IV");
+   return {success:true,pending:true,cost:2,minutes:10};
+  }
+  s.pressure=clamp(s.pressure+6,0,100);
+  record(g,"Comunión · intento inconcluso.");
+  bridge?.advance?.(20);bridge?.save?.();bridge?.refresh?.();
+  bridge?.ask?.("Percepción inconclusa",p.failure+" El coste de 2 Vitae y 20 minutos permanece. Podés volver otra noche.",[{label:"Continuar",action:()=>{}}],"CONSPIRACIÓN · ANIMALISMO IV");
+  return {success:false,cost:2,minutes:20};
+ }
+ function finishCommunion(g,token){
+  if(!communionCurrent(g,"communion-finish",token))return {error:"El cotejo quedó desactualizado."};
+  const reason=communionFinishReason(g);if(reason)return {error:reason};
+  const s=init(g),night=g.clock.night;
+  s.clues.sendero={confirmed:true,night,method:"discipline:communion",quality:2};
+  delete s.communion;
+  const px=award(g,"clue:sendero",2);
+  record(g,communionLead.title+" · Animalismo: contraste corroborado.");
+  bridge?.advance?.(10);bridge?.save?.();bridge?.refresh?.();
+  bridge?.ask?.("Prueba incorporada",communionPower.text+" Referencia documental corroborada."+(px?" +"+px+" PX.":""),[{label:"Revisar las pistas",action:menu}],"CONSPIRACIÓN · ANIMALISMO IV");
+  return {success:true,id:communionId,method:"discipline:communion",px,cost:0,minutes:10};
+ }
+ function communionOption(g,phase){
+  if(phase==="start"){
+   if(!g?.conspiracy?.started||g.conspiracy.ending||g.conspiracy.clues?.sendero?.confirmed||!g.embraced||(g.character?.disciplines?.Animalismo||0)<4||!window.VTM_FAUNA?.context(g))return null;
+   const reason=communionStartReason(g),token=documentContext(g,communionId,"communion-start");
+   return {label:"Comunión de Espíritus · Animalismo IV · 2 Vitae · 20 min en dos fases (+ acceso/recorrido)"+(reason?" · "+reason:""),disabled:!!reason,action:()=>beginCommunion(g,token)};
+  }
+  if(!communionPending(g)||g.scene!=="venue"||g.venue!=="tuneles"||window.VTM_NPCS?.nearby?.(g)?.role!=="workfield")return null;
+  const reason=communionFinishReason(g),token=documentContext(g,communionId,"communion-finish");
+  return {label:"Cotejar el registro tras la comunión · 10 min restantes · sin Vitae adicional"+(reason?" · "+reason:""),disabled:!!reason,action:()=>finishCommunion(g,token)};
+ }
  function disciplinePaths(g,id){
   const s=init(g),lead=BY_ID[id];
   if(!s.started||s.ending||!lead||lead.act>Math.min(s.chapter,3)||!at(g,lead.place)||has(g,id)||s.attempts[g.clock.night+":"+id]||!g.embraced||g.combat?.active||!(g.mechanics?.health>0)||window.VTM_STORY?.initialDisciplinesPending?.(g))return[];
-  return supernaturalPaths.filter(p=>p.lead===id&&(p.id!=="chaos"||!documentReason(g,lead,p.minutes))&&(g.character?.disciplines?.[p.discipline]||0)>=p.rank&&(g.mechanics?.blood||0)>=p.cost&&circleAvailable(g,p));
+  return supernaturalPaths.filter(p=>p.id!=="communion"&&p.lead===id&&(p.id!=="chaos"||!documentReason(g,lead,p.minutes))&&(g.character?.disciplines?.[p.discipline]||0)>=p.rank&&(g.mechanics?.blood||0)>=p.cost&&circleAvailable(g,p));
  }
  function investigateDiscipline(g,id,pathId,token){
+  if(pathId==="communion")return {error:"La comunión requiere fauna presente y cotejo físico del registro."};
   if(pathId==="chaos"&&!documentCurrent(g,id,pathId,token))return {error:"La consulta quedó desactualizada."};
   const p=disciplinePaths(g,id).find(x=>x.id===pathId);if(!p)return {error:"El poder o la fuente no están disponibles."};
   const s=init(g),lead=BY_ID[id],night=g.clock.night;
@@ -541,6 +621,7 @@ window.VTM_CONSPIRACY=(()=>{
   return {success:true,ending:choice,px};
  }
  function nextObjective(g){
+  if(communionPending(g)&&!g.conspiracy.ending)return "Falta cotejar el registro de mantenimiento en la mesa de consulta de los Túneles esta noche (10 min).";
   const s=init(g);if(!s.started)return allowed(g)||"Podés abrir la investigación del Principado.";if(s.ending)return "Desenlace registrado; las otras misiones y relaciones siguen activas.";
   if(s.chapter<4){const missing=ACTS[s.chapter].threshold-count(g,s.chapter);return missing>0?"Contrastá "+missing+" fuente(s) más del acto "+s.chapter+": "+LEADS.filter(x=>x.act===s.chapter&&!has(g,x.id)).map(x=>x.title+" ("+x.place+")").join("; ")+".":"Ya podés cerrar el acto "+s.chapter+" desde el expediente.";}
   if(!canReadRevelation(g))return "Revisá y completá las fuentes de los actos anteriores antes de corroborar la revelación.";
@@ -601,6 +682,7 @@ window.VTM_CONSPIRACY=(()=>{
   let body=chapter.intro+"\n\n"+chapter.name+
    "\nPruebas por acto: "+p.counts.join(" / ")+" · testigos protegidos "+p.protected+
    " · presión "+p.pressure+"/100 · apoyos: "+(p.support.join(", ")||"ninguno")+".\n\n";
+  if(communionPending(g)&&!s.ending)body+="Percepción de fauna pendiente: cotejá el registro en la mesa de consulta de los Túneles esta noche (10 min).\n\n";
   if(s.ending){
    body=canReadRevelation(g)?ENDINGS[s.ending].text+"\n\n"+SECRETS.report+"\n\nTu final está registrado. Las otras misiones de París siguen activas.":"Tu final anterior sigue registrado. No quedan suficientes referencias en este guardado para reconstruir la revelación. Las otras misiones de París siguen activas.";
   }else if(s.chapter<=3){
@@ -673,5 +755,5 @@ window.VTM_CONSPIRACY=(()=>{
     incapacitated(g)?[{label:"Cerrar",action:()=>{}}]:opts,"FASE XXI · LA CONSPIRACIÓN");
  }
  return Object.freeze({LEADS,ACTS,ENDINGS,bind,init,start,tick,count,secured,supporters,
-  investigate,documentReason,archiveWalkReason,archiveWalkAction,disciplinePaths,investigateDiscipline,protect,protectionPowers,protectDiscipline,nextObjective,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,proofComplete,canReadRevelation,recheckFinale,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
+  investigate,documentReason,archiveWalkReason,archiveWalkAction,communionOption,communionStartReason,communionFinishReason,communionPending,beginCommunion,finishCommunion,disciplinePaths,investigateDiscipline,protect,protectionPowers,protectDiscipline,nextObjective,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,proofComplete,canReadRevelation,recheckFinale,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
 })();
