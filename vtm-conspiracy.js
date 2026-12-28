@@ -228,12 +228,32 @@ window.VTM_CONSPIRACY=(()=>{
  const circleKey=(g,p)=>g.clock.night+"|"+p.discipline+"|"+p.rank;
  function circleAvailable(g,p){return !g.mechanics?.powerHistory?.[circleKey(g,p)];}
  function spendCircle(g,p){const m=g.mechanics;m.powerHistory=m.powerHistory||{};m.powerHistory[circleKey(g,p)]=true;m.blood-=p.cost;}
+ // Los documentos tienen un punto material de consulta: la misma ancla usada por la escena.
+ function documentReason(g,lead,minutes=14){
+  if(!lead)return "Fuente desconocida.";
+  if(g?.scene!=="venue"||g.venue!==lead.place||window.VTM_NPCS?.nearby?.(g)?.role!=="workfield")
+   return "Acercate a la mesa de consulta del recinto de "+lead.place+".";
+  const m=g.clock?.minutes;
+  if(!Number.isInteger(m)||m<0||m>=1440||(m>=360&&m<1080))return "No hay tiempo nocturno para consultar esta fuente.";
+  const now=m<720?m+1440:m;
+  if(now+minutes>1800)return "No quedan "+minutes+" minutos completos antes del amanecer.";
+  return null;
+ }
+ function documentContext(g,id,method){
+  return {owner:g,id,method,night:g.clock.night,minute:g.clock.minutes,scene:g.scene,district:g.district,venue:g.venue,x:g.x,y:g.y,role:window.VTM_NPCS?.nearby?.(g)?.role||null,permit:!!g.access?.elysee};
+ }
+ function documentCurrent(g,id,method,t){
+  if(!t)return true;
+  const now=documentContext(g,id,method);
+  return bridge?.getGame?.()===g&&Object.keys(t).every(k=>t[k]===now[k]);
+ }
  function disciplinePaths(g,id){
   const s=init(g),lead=BY_ID[id];
   if(!s.started||s.ending||!lead||lead.act>Math.min(s.chapter,3)||!at(g,lead.place)||has(g,id)||s.attempts[g.clock.night+":"+id]||!g.embraced||g.combat?.active||!(g.mechanics?.health>0)||window.VTM_STORY?.initialDisciplinesPending?.(g))return[];
-  return supernaturalPaths.filter(p=>p.lead===id&&(g.character?.disciplines?.[p.discipline]||0)>=p.rank&&(g.mechanics?.blood||0)>=p.cost&&circleAvailable(g,p));
+  return supernaturalPaths.filter(p=>p.lead===id&&(p.id!=="chaos"||!documentReason(g,lead,p.minutes))&&(g.character?.disciplines?.[p.discipline]||0)>=p.rank&&(g.mechanics?.blood||0)>=p.cost&&circleAvailable(g,p));
  }
- function investigateDiscipline(g,id,pathId){
+ function investigateDiscipline(g,id,pathId,token){
+  if(pathId==="chaos"&&!documentCurrent(g,id,pathId,token))return {error:"La consulta quedó desactualizada."};
   const p=disciplinePaths(g,id).find(x=>x.id===pathId);if(!p)return {error:"El poder o la fuente no están disponibles."};
   const s=init(g),lead=BY_ID[id],night=g.clock.night;
   s.attempts[night+":"+id]=true;
@@ -261,7 +281,8 @@ window.VTM_CONSPIRACY=(()=>{
   if(method==="archive-walk"&&lead.id==="prensa")return "Las observaciones de ambos lugares orientaron el cotejo de las ediciones. La fotografía y la fecha discrepantes quedaron corroboradas por los ejemplares, no por rumores.";
   return supernaturalPaths.find(p=>method==="discipline:"+p.id&&p.lead===lead.id)?.text||lead.proof;
  }
- function investigate(g,id,method="document"){
+ function investigate(g,id,method="document",token){
+  if(method==="document"&&!documentCurrent(g,id,method,token))return {error:"La consulta quedó desactualizada."};
   if(incapacitated(g))return {error:incapacityText};
   const s=init(g),lead=BY_ID[id];
   if(!s.started||s.ending||!lead||lead.act>Math.min(s.chapter,3)||g.combat?.active)return {error:"La fuente no está disponible en este capítulo."};
@@ -269,6 +290,7 @@ window.VTM_CONSPIRACY=(()=>{
   if(has(g,id))return {error:"Esta prueba ya está incorporada al dossier."};
   if(!["document","witness","archive-walk"].includes(method))return {error:"Método desconocido."};
   const physical=method==="archive-walk";
+  if(method==="document"){const reason=documentReason(g,lead,14);if(reason)return {error:reason};}
   if(physical&&(id!=="prensa"||!window.VTM_STORY?.archiveWalkReady?.(g)))return {error:"Necesitás acercarte a la mesa de trabajo después de observar ambos lugares."};
   if(method==="witness"&&!witnessPresent(g,lead))return {error:"El testigo no está atendiendo en este horario. Podés examinar documentos si están disponibles."};
   const key=g.clock.night+":"+id;if(s.attempts[key])return {error:"Ya trabajaste esta pista esta noche."};
@@ -524,7 +546,7 @@ window.VTM_CONSPIRACY=(()=>{
  }
  function investigationLabel(g,lead,method,label){
   const alt=method==="witness",difficulty=clamp(lead.dif+(init(g).pressure>=75?1:0),4,10),attr=alt?lead.altAttr:lead.attr,skill=alt?lead.altSkill:lead.skill;
-  const blocked=alt&&!witnessPresent(g,lead)?"Testigo fuera de horario; el examen documental sigue disponible.":null;
+  const blocked=alt&&!witnessPresent(g,lead)?"Testigo fuera de horario; el examen documental sigue disponible.":method==="document"?documentReason(g,lead,14):null;
   return window.VTM_STORY?.decisionLabel?.({label,attr,skill,difficulty,minutes:14,successRisk:0,failureRisk:alt?4:2,forecast:blocked?null:bridge?.forecast?.(attr,skill,difficulty,0),blocked})||label+" ("+attr+" + "+skill+")"+(blocked?" · "+blocked:"");
  }
  function protectionLabel(g,lead,label,choice){
@@ -532,6 +554,7 @@ window.VTM_CONSPIRACY=(()=>{
   const bonus=choice==="protect"?(window.VTM_STORY?.nightBonus?.(g,"witness:"+lead.id)||0):0;
   return window.VTM_STORY?.decisionLabel?.({label,attr,skill,difficulty,minutes:12,forecast:bridge?.forecast?.(attr,skill,difficulty,bonus),note:choice==="pressure"?"Exp. base +8 · presión +15 y rechazo":"garantía voluntaria"+(bonus?" · preparación +1 dado":"")})||label;
  }
+ function documentAction(g,id){const token=documentContext(g,id,"document");return ()=>investigate(g,id,"document",token);}
  function menu(){
   const g=bridge?.getGame?.();if(!g)return;
   const s=init(g),p=summary(g),opts=[];
@@ -557,7 +580,7 @@ window.VTM_CONSPIRACY=(()=>{
     const meeting=witnessMeeting(g,lead);if(meeting&&!meeting.present)body+="Testigo disponible desde noche "+meeting.night+" a las "+String(Math.floor(meeting.target/60)).padStart(2,"0")+":00. El examen documental sigue disponible.\n\n";
     if(!proved&&at(g,lead.place)&&!s.attempts[g.clock.night+":"+lead.id]){
      opts.push({label:investigationLabel(g,lead,"document","Examinar pruebas · "+lead.title),
-      action:()=>investigate(g,lead.id,"document")});
+      disabled:!!documentReason(g,lead,14),action:documentAction(g,lead.id)});
      opts.push({label:investigationLabel(g,lead,"witness","Entrevistar testigo · "+lead.title),disabled:!witnessPresent(g,lead),
       action:()=>investigate(g,lead.id,"witness")});
     }
@@ -590,7 +613,7 @@ window.VTM_CONSPIRACY=(()=>{
      if(!proved){
       body+="○ "+lead.title+" · "+lead.place+" · pendiente\n";
       if(here&&!s.attempts[g.clock.night+":"+lead.id]){
-       opts.push({label:investigationLabel(g,lead,"document","Retomar examen · "+lead.title),action:()=>investigate(g,lead.id,"document")});
+       opts.push({label:investigationLabel(g,lead,"document","Retomar examen · "+lead.title),disabled:!!documentReason(g,lead,14),action:documentAction(g,lead.id)});
        opts.push({label:investigationLabel(g,lead,"witness","Retomar entrevista · "+lead.title),disabled:!witnessPresent(g,lead),action:()=>investigate(g,lead.id,"witness")});
       }
      }else if(!s.credits["witness:"+lead.id]){
@@ -609,7 +632,7 @@ window.VTM_CONSPIRACY=(()=>{
   for(const lead of LEADS){const r=witnessReaction(g,lead.id);if(!r)continue;if(r.available||r.aftermath){body+="\n"+r.name+" · "+r.mood+": "+r.text+"\n";if(r.aftermath)opts.push({label:"Hablar sobre las consecuencias · "+r.name,action:()=>witnessConversation(g,lead.id,"aftermath")});else{opts.push({label:"Escuchar sin exigir nada · "+r.name,action:()=>witnessConversation(g,lead.id,"listen")});opts.push({label:"Ofrecer garantías · "+r.name+" (Empatía)",action:()=>witnessConversation(g,lead.id,"reassure")});}}}
   if(!s.ending)for(const lead of LEADS.filter(x=>x.act<=Math.min(s.chapter,3))){
    const night=g.clock.night;
-   for(const p of disciplinePaths(g,lead.id))opts.push({label:window.VTM_STORY?.decisionLabel?.({label:p.label+" · "+p.discipline+" "+p.rank,attr:p.attr,skill:p.skill,difficulty:clamp(p.difficulty+(s.pressure>=75?1:0),4,10),minutes:p.minutes,blood:p.cost,forecast:bridge?.forecast?.(p.attr,p.skill,clamp(p.difficulty+(s.pressure>=75?1:0),4,10),0)})||p.label,action:()=>{if(bridge.getGame()===g&&g.clock.night===night)investigateDiscipline(g,lead.id,p.id);}});
+   for(const p of disciplinePaths(g,lead.id)){const token=p.id==="chaos"?documentContext(g,lead.id,p.id):null;opts.push({label:window.VTM_STORY?.decisionLabel?.({label:p.label+" · "+p.discipline+" "+p.rank,attr:p.attr,skill:p.skill,difficulty:clamp(p.difficulty+(s.pressure>=75?1:0),4,10),minutes:p.minutes,blood:p.cost,forecast:bridge?.forecast?.(p.attr,p.skill,clamp(p.difficulty+(s.pressure>=75?1:0),4,10),0)})||p.label,action:()=>{if(bridge.getGame()===g&&g.clock.night===night)investigateDiscipline(g,lead.id,p.id,token);}});}
    for(const p of protectionPowers(g,lead.id))opts.push({label:window.VTM_STORY?.decisionLabel?.({label:p.label+" · "+lead.title,attr:p.attr,skill:p.skill,difficulty:p.difficulty,minutes:p.minutes,blood:p.cost,forecast:bridge?.forecast?.(p.attr,p.skill,p.difficulty,0),note:"requiere confianza · protección voluntaria"})||p.label,action:()=>{if(bridge.getGame()===g&&g.clock.night===night)protectDiscipline(g,lead.id,p.id);}});
   }
   opts.push({label:"Cerrar",action:()=>{}});
@@ -617,5 +640,5 @@ window.VTM_CONSPIRACY=(()=>{
     incapacitated(g)?[{label:"Cerrar",action:()=>{}}]:opts,"FASE XXI · LA CONSPIRACIÓN");
  }
  return Object.freeze({LEADS,ACTS,ENDINGS,bind,init,start,tick,count,secured,supporters,
-  investigate,disciplinePaths,investigateDiscipline,protect,protectionPowers,protectDiscipline,nextObjective,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,proofComplete,canReadRevelation,recheckFinale,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
+  investigate,documentReason,disciplinePaths,investigateDiscipline,protect,protectionPowers,protectDiscipline,nextObjective,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,proofComplete,canReadRevelation,recheckFinale,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
 })();
