@@ -50,7 +50,46 @@ window.VTM_PRINCIPADO=(()=>{
   }
   return s;
  }
- function present(g,t){return (g.scene==="venue"&&g.venue===t.place)||(g.scene==="district"&&g.district===t.place);}
+ const dialogueSources={stjuly:"isabelle",tuneles:"ingrid"};
+ function timeReason(g,minutes,npc){
+  const m=g?.clock?.minutes;
+  if(!Number.isInteger(m)||m<0||m>=1440||(m>=360&&m<1080))return "No hay tiempo nocturno válido para esta consulta.";
+  const now=m<720?m+1440:m;
+  if(now+minutes>1800)return "No queda tiempo suficiente antes del amanecer.";
+  if(npc){
+   const A=window.VTM_ARCS,h=A?.schedules?.[npc];
+   if(!h||!A.presence(npc,g.clock))return "El interlocutor no atiende en este horario.";
+   const end=(h.end<=h.start?h.end+24:h.end)*60;
+   if(now+minutes>end)return "No quedan "+minutes+" minutos completos de atención.";
+  }
+  return null;
+ }
+ function physicalReason(g,place,role,npc,minutes){
+  const N=window.VTM_NPCS;
+  if(g?.scene!=="venue"||g.venue!==place||N?.nearby?.(g)?.role!==role||npc&&N?.byLocation?.[place]?.id!==npc)
+   return role==="npc"?"Acercate al interlocutor de "+(N?.environments?.[place]?.label||place)+".":"Acercate a la mesa de consulta de "+(N?.environments?.[place]?.label||place)+".";
+  return timeReason(g,minutes,npc);
+ }
+ function sourceReason(g,t){
+  if(!t)return "Fuente desconocida.";
+  const npc=dialogueSources[t.id];
+  return physicalReason(g,t.place,npc?"npc":"workfield",npc,12);
+ }
+ function present(g,t){return !sourceReason(g,t);}
+ function audienceReason(g){
+  if(!g.access?.elysee)return "Necesitás permiso de acceso al Elíseo.";
+  return physicalReason(g,"elysee","npc","guardiana",16);
+ }
+ function capture(g){return {owner:g,night:g.clock.night,minute:g.clock.minutes,scene:g.scene,district:g.district,venue:g.venue,x:g.x,y:g.y,role:window.VTM_NPCS?.nearby?.(g)?.role||null};}
+ function current(g,t){
+  if(!t)return true;
+  const now=capture(g);
+  return (!bridge?.getGame||bridge.getGame()===g)&&Object.keys(t).every(k=>t[k]===now[k]);
+ }
+ function invoke(g,t,fn){
+  if(!current(g,t)){return {error:"La situación cambió. Volvé a elegir la acción."};}
+  return fn();
+ }
  function count(g){return THREADS.filter(t=>init(g).threads[t.id].confirmed).length;}
  function record(g,message){const s=init(g);s.history.unshift("Noche "+g.clock.night+": "+message);s.history=s.history.slice(0,20);bridge?.log?.(message);}
  function start(g){
@@ -61,12 +100,13 @@ window.VTM_PRINCIPADO=(()=>{
  }
  const sourceDifficulty=(g,t)=>Math.max(4,t.difficulty-(window.VTM_PARKER_POLITICS?.prologueBonus?.(g,t.place)||0));
  const submissionDifficulty=g=>Math.max(4,7-(window.VTM_PARKER_POLITICS?.prologueBonus?.(g,"elysee")||0));
- const guardianaPresent=g=>window.VTM_ARCS?.presence?.("guardiana",g.clock)??true;
  const guardianaMeeting=g=>window.VTM_ARCS?.waitPlan?.("guardiana",g.clock)||null;
- function investigate(g,id){
+ function investigate(g,id,token){
+  if(!current(g,token))return {error:"La situación cambió. Volvé a elegir la acción."};
   if(incapacitated(g))return {error:incapacityText};
   const s=init(g),t=byId[id];
-  if(!s.accepted||!t||!present(g,t)||s.threads[id].confirmed||g.combat?.active)return {error:"No podés seguir esa pista aquí."};
+  if(!s.accepted||!t||s.threads[id].confirmed||g.combat?.active)return {error:"No podés seguir esa pista aquí."};
+  const reason=sourceReason(g,t);if(reason)return {error:reason};
   const marker=g.clock.night+":"+id;
   if(s.attempts[marker])return {error:"Ya investigaste esa fuente esta noche."};
   s.attempts[marker]=true;
@@ -92,14 +132,15 @@ window.VTM_PRINCIPADO=(()=>{
     [{label:"Seguir investigando",action:menu}],"DOSSIER DEL PRINCIPADO");
   return {success:found,thread:id,found:count(g)};
  }
- function submit(g){
+ function submit(g,token){
+  if(!current(g,token))return {error:"La situación cambió. Volvé a elegir la acción."};
   if(incapacitated(g))return {error:incapacityText};
   const s=init(g);
   if(!s.accepted||s.dossier)return {error:"No hay un nuevo dossier pendiente."};
   if(count(g)<3)return {error:"Necesitás al menos tres fuentes independientes."};
   if(!(g.scene==="venue"&&g.venue==="elysee"&&g.access?.elysee)||g.combat?.active)
    return {error:"El informe sólo puede entregarse en el Elíseo con permiso de acceso."};
-  if(!guardianaPresent(g))return {error:"La Guardiana no atiende en este horario."};
+  const reason=audienceReason(g);if(reason)return {error:reason};
   if(s.informedNight===g.clock.night)return {error:"Ya solicitaste una revisión esta noche."};
   s.informedNight=g.clock.night;
   const roll=bridge?.roll?.("Carisma","Etiqueta",submissionDifficulty(g))||{success:false,dice:[]};
@@ -123,7 +164,7 @@ window.VTM_PRINCIPADO=(()=>{
   const s=init(g);if(s.dossier)return "Dossier entregado: podés abrir la investigación de la conspiración del Principado.";
   if(!s.accepted)return "Abrí el expediente de coincidencias documentales, si querés iniciar esta investigación independiente.";
   const missing=3-count(g);if(missing>0)return "Necesitás "+missing+" fuente(s) más; revisá "+THREADS.filter(t=>!s.threads[t.id].confirmed).map(t=>t.context).join(", ")+ ".";
-  const meeting=guardianaMeeting(g);return "Entregá el dossier en el Elíseo con permiso"+(meeting&&!meeting.present?" · Guardiana: noche "+meeting.night+" a las "+String(Math.floor(meeting.target/60)).padStart(2,"0")+":00":"")+". Si la presentación falla, intentá otra noche.";
+  const meeting=guardianaMeeting(g);return "Entregá el dossier en el Elíseo con permiso"+(meeting&&!meeting.present?" · Guardiana: noche "+meeting.night+" a las "+String(Math.floor(meeting.target/60)).padStart(2,"0")+":00":"")+". Acercate a la Guardiana y reservá 16 minutos de atención. Si la presentación falla, intentá otra noche.";
  }
  function summary(g){
   const s=init(g);
@@ -135,20 +176,20 @@ window.VTM_PRINCIPADO=(()=>{
  function menu(){
   const g=bridge?.getGame?.();if(!g)return;
   const s=init(g),progress=summary(g);
-  const options=[];
-  if(!s.accepted)options.push({label:"Comenzar a contrastar registros de París",action:()=>{start(g);menu();}});
+  const options=[],token=capture(g);
+  if(!s.accepted)options.push({label:"Comenzar a contrastar registros de París",action:()=>invoke(g,token,()=>{start(g);menu();})});
   else for(const t of THREADS){
    const key=g.clock.night+":"+t.id;
-   if(!s.threads[t.id].confirmed&&present(g,t))
-    options.push({label:"Investigar: "+t.name+" · "+t.attr+" + "+t.skill+" (dif. "+sourceDifficulty(g,t)+")"+(sourceDifficulty(g,t)<t.difficulty?" · referencia EP/47":""),
-      disabled:!!s.attempts[key],action:()=>investigate(g,t.id)});
+   if(!s.threads[t.id].confirmed&&(g.venue===t.place||g.district===t.place))
+    options.push({label:"Investigar: "+t.name+" · "+t.attr+" + "+t.skill+" (dif. "+sourceDifficulty(g,t)+")"+(sourceDifficulty(g,t)<t.difficulty?" · referencia EP/47":"")+(sourceReason(g,t)?" · "+sourceReason(g,t):""),
+      detail:s.attempts[key]?"Ya intentaste esta fuente esta noche.":sourceReason(g,t),disabled:!!s.attempts[key]||!!sourceReason(g,t),action:()=>invoke(g,token,()=>investigate(g,t.id,token))});
   }
   if(!s.dossier&&count(g)>=3&&g.scene==="venue"&&g.venue==="elysee"&&g.access?.elysee)
-   options.push({label:"Presentar el dossier a la Guardiana · Carisma + Etiqueta (dif. "+submissionDifficulty(g)+")"+(submissionDifficulty(g)<7?" · referencia EP/47":""),
-    disabled:s.informedNight===g.clock.night||!guardianaPresent(g),action:()=>submit(g)});
+   options.push({label:"Presentar el dossier a la Guardiana · Carisma + Etiqueta (dif. "+submissionDifficulty(g)+")"+(submissionDifficulty(g)<7?" · referencia EP/47":"")+(audienceReason(g)?" · "+audienceReason(g):""),
+    detail:s.informedNight===g.clock.night?"Ya presentaste una solicitud esta noche.":audienceReason(g),disabled:s.informedNight===g.clock.night||!!audienceReason(g),action:()=>invoke(g,token,()=>submit(g,token))});
   options.push({label:"Cerrar",action:()=>{}});
   const report=THREADS.map(t=>(s.threads[t.id].confirmed?"✓ ":"○ ")+t.name+
-   " · "+t.context+"\n"+(s.threads[t.id].confirmed?t.success:t.premise)).join("\n\n");
+   " · "+t.context+"\n"+(s.threads[t.id].confirmed?t.success:t.premise+"\n"+(dialogueSources[t.id]?"Consultá al interlocutor en horario.":"Consultá los documentos en la mesa."))).join("\n\n");
   bridge?.ask?.("Crónica del Principado · El expediente de las coincidencias",
    "Prólogo de investigación documental. Las fechas y firmas discrepantes podrían no tener un origen común: no hay todavía una acusación fundamentada.\n\n"+
    "Fuentes corroboradas: "+progress.found+"/"+progress.total+
@@ -156,5 +197,5 @@ window.VTM_PRINCIPADO=(()=>{
    "\n\n"+report+"\n\n"+nextObjective(g)+(incapacitated(g)?"\n\n"+incapacityText:""),
    incapacitated(g)?[{label:"Cerrar",action:()=>{}}]:options,"CONSPIRACIÓN · PRÓLOGO");
  }
- return Object.freeze({THREADS,bind,init,present,start,count,investigate,submit,summary,nextObjective,menu,sourceDifficulty,submissionDifficulty,version:"20.2"});
+ return Object.freeze({THREADS,bind,init,present,start,count,investigate,submit,summary,nextObjective,menu,sourceDifficulty,submissionDifficulty,sourceReason,audienceReason,version:"20.3"});
 })();
