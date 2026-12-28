@@ -134,16 +134,17 @@ window.VTM_CASE_ACTORS=(()=>{
   for(const def of actors){
    const a=def.state;
    const shade=def.kind==="boss"?"#b9737d":def.kind==="fugitive"?"#a3aeb9":"#d0baa0";
-   const noir=window.VTM_NOIR_INTERIORS?.active();
-   if(!noir){c.fillStyle="#080a14aa";c.fillRect(Math.round(a.x)-11,Math.round(a.y)+16,22,5);}
-   if(graphics?.character)graphics.character(c,a.x,a.y,{npc:{id:def.id,name:def.name,color:def.color,skin:def.skin,hair:def.hair},clan:def.kind==="boss"?"Brujah":"Toreador",facing:a.mode==="retreat"?"right":"down",walking:a.mode!=="watch"&&a.mode!=="wary",cycle:time,time,interiorScale:noir,hideNoirName:true});
+   const noir=window.VTM_NOIR_INTERIORS?.active(),grounded=g.scene==="case-garage";
+   if(!noir){c.fillStyle="#080a14aa";c.fillRect(Math.round(a.x)-11,Math.round(a.y)+(grounded?-2:16),22,5);}
+   if(graphics?.character)graphics.character(c,a.x,a.y,{npc:{id:def.id,name:def.name,color:def.color,skin:def.skin,hair:def.hair},clan:def.kind==="boss"?"Brujah":"Toreador",facing:a.mode==="retreat"?"right":"down",walking:a.mode!=="watch"&&a.mode!=="wary",cycle:time,time,interiorScale:noir,groundAnchor:grounded,hideNoirName:true});
    else{
-    c.fillStyle=def.color;c.fillRect(Math.round(a.x)-7,Math.round(a.y),14,19);
-    c.fillStyle=def.skin;c.fillRect(Math.round(a.x)-5,Math.round(a.y)-12,10,11);
+    const y=Math.round(a.y)-(grounded?19:0);c.fillStyle=def.color;c.fillRect(Math.round(a.x)-7,y,14,19);
+    c.fillStyle=def.skin;c.fillRect(Math.round(a.x)-5,y-12,10,11);
    }
-   if(!noir){c.fillStyle="#17151dcc";c.fillRect(Math.round(a.x)-42,Math.round(a.y)-33,84,12);}
-   c.textAlign="center";c.font=noir?"7px Georgia":"bold 8px monospace";c.fillStyle=shade;c.fillText(def.name,Math.round(a.x),Math.round(a.y)-24);
-   if(a.mode==="wary"||a.mode==="retreat"){c.fillStyle="#dc9873";c.fillRect(Math.round(a.x)-2,Math.round(a.y)-40,5,5);}
+   const labelY=Math.round(a.y)-(grounded?44:24),labelX=grounded?Math.max(42,Math.min(438,Math.round(a.x))):Math.round(a.x);
+   if(!noir){c.fillStyle="#17151dcc";c.fillRect(labelX-42,labelY-9,84,12);}
+   c.textAlign="center";c.font=noir?"7px Georgia":"bold 8px monospace";c.fillStyle=shade;c.fillText(def.name,labelX,labelY);
+   if(a.mode==="wary"||a.mode==="retreat"){c.fillStyle="#dc9873";c.fillRect(Math.round(a.x)-2,labelY-16,5,5);}
   }
  }
  const CHECKS={
