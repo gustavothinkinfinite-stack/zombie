@@ -97,6 +97,7 @@ jobs:
             browser-conspiracy-witnesses-probe.json
             browser-archivewalk-time-probe.json
             browser-communion-context-probe.json
+            browser-ventrue-salon-probe.json
             mobile-audit*.json
             mobile-audit*.png
             browser-noir-interiors.json
