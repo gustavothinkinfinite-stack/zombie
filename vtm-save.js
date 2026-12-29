@@ -13,7 +13,10 @@ window.VTM_SAVE=(()=>{
   return record(g)&&record(g.character)&&
    ["attr","attributes","skills","virtues"].every(k=>!Object.prototype.hasOwnProperty.call(g.character,k)||record(g.character[k]))&&
    ["disciplines","backgrounds"].every(k=>optional(g.character,k,record))&&
-   ["story","arc","mechanics","vitae","economy","court","elizabeth","parkerPolitics","clock","cityPos","npcRelations"].every(k=>optional(g,k,record))&&
+   ["story","arc","vitae","economy","court","elizabeth","parkerPolitics","clock","cityPos","npcRelations"].every(k=>optional(g,k,record))&&
+   // Los mapas de recursos deben admitir escritura durante la migración.
+   // Los campos ausentes/nulos de versiones antiguas siguen siendo válidos.
+   optional(g,"mechanics",m=>record(m)&&optional(m,"tokens",record)&&optional(m,"used",record))&&
    optional(g,"history",strings)&&optional(g,"parkerDossier",p=>record(p)&&optional(p,"collected",strings)&&optional(p,"linked",strings)&&optional(p,"verdict",v=>typeof v==="string"));
  }
  function parse(raw,clans){

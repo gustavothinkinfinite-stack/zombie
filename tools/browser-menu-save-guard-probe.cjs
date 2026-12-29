@@ -96,8 +96,58 @@ const key="cronicas-paris-ghoul-v1",url="http://127.0.0.1:4173/";
   assert.deepEqual(errors,[]);
   report.resumedNight=resumed.clock.night;
   report.resumedHistoryPreserved=true;
-  report.ok=true;
   await a.screenshot({path:"rework-c42-menu-save-resumed.png"});
+  // Valid JSON may still contain invalid nested engine state. Use the
+  // actual game-produced save above as a backup and damage only the
+  // synthetic primary. Recovery must require consent and preserve bytes.
+  report.nestedMechanicsRecovery=[];
+  for(const layout of [{id:"pc",viewport:{width:1280,height:900}},{id:"mobile",viewport:{width:390,height:844},hasTouch:true,isMobile:true}]){
+   const testContext=await browser.newContext({viewport:layout.viewport,hasTouch:!!layout.hasTouch,isMobile:!!layout.isMobile,reducedMotion:"reduce"}),p=await testContext.newPage();observe(p);
+   try{
+    await p.addInitScript(k=>{
+     const original=Storage.prototype.setItem;window.__nestedQAWrites=[];
+     Storage.prototype.setItem=function(name,...args){if(this===localStorage&&[k,k+"-backup"].includes(name))window.__nestedQAWrites.push(name);return original.call(this,name,...args);};
+    },key);
+    const writeLog=()=>p.evaluate(()=>[...window.__nestedQAWrites]);
+    await p.goto(url,{waitUntil:"load"});
+    const backupRaw=JSON.stringify(resumed);
+    const bad={...resumed,clock:{...resumed.clock,night:resumed.clock.night+1},mechanics:{...resumed.mechanics,tokens:"QA dato dañado"}};
+    const badRaw=JSON.stringify(bad);
+    await p.evaluate(({k,badRaw,backupRaw})=>{localStorage.setItem(k,badRaw);localStorage.setItem(k+"-backup",backupRaw);},{k:key,badRaw,backupRaw});
+    await p.reload({waitUntil:"load"});
+    let canceled="";
+    p.once("dialog",async d=>{canceled=d.message();await d.dismiss();});
+    await p.locator("#continueGame").click();assert.match(canceled,/respaldo válida/);
+    assert(await p.locator("#welcome").isVisible());
+    const life=async()=>p.evaluate(()=>{
+     window.dispatchEvent(new Event("blur"));
+     const own=Object.getOwnPropertyDescriptor(document,"hidden");Object.defineProperty(document,"hidden",{configurable:true,value:true});
+     try{document.dispatchEvent(new Event("visibilitychange"));}finally{if(own)Object.defineProperty(document,"hidden",own);else delete document.hidden;}
+    });
+    await life();assert.deepEqual(await read(p),{primary:badRaw,backup:backupRaw});assert.deepEqual(await writeLog(),[]);
+    let accepted="";
+    p.once("dialog",async d=>{accepted=d.message();await d.accept();});
+    await resume(p);assert.match(accepted,/respaldo válida/);
+    assert.match(await p.locator("#stageClock").innerText(),/NOCHE 5/);
+    const after=await read(p);assert.equal(JSON.parse(after.primary).clock.night,resumed.clock.night);assert.equal(after.backup,backupRaw);assert.deepEqual(await writeLog(),[key]);
+    assert.equal(JSON.parse(after.primary).mechanics.health,resumed.mechanics.health);
+    await p.screenshot({path:"rework-c42-nested-save-"+layout.id+"-recovered.png"});
+    await menu(p);
+    // Unknown runtime failure during migration, injected only in this
+    // disposable QA page. Incomplete in-memory state must never be saved.
+    const prior=await read(p),priorWrites=await writeLog();
+    await p.evaluate(()=>{const original=VTM_MECHANICS.init;window.__qaRestoreMechanics=()=>{VTM_MECHANICS.init=original;};VTM_MECHANICS.init=g=>{g.history.unshift("QA carga parcial");throw Error("QA migration failure");};});
+    await p.locator("#continueGame").click();
+    assert(await p.locator("#welcome").isVisible());assert.match(await p.locator("#portable-save-status").innerText(),/No se pudo abrir.*No se guardará una carga incompleta/);
+    await life();assert.deepEqual(await read(p),prior);assert.deepEqual(await writeLog(),priorWrites);
+    await p.screenshot({path:"rework-c42-nested-save-"+layout.id+"-fail-closed.png"});
+    await p.evaluate(()=>window.__qaRestoreMechanics());await resume(p);
+    assert.equal(await p.locator("#portable-save-status").textContent(),"");
+    report.nestedMechanicsRecovery.push({layout:layout.id,cancelNoWrites:true,backupPreserved:true,recoveredNight:JSON.parse(after.primary).clock.night,unknownFailureNoWrites:true,retryLoaded:true});
+   }finally{await testContext.close();}
+  }
+  assert.deepEqual(errors,[]);
+  report.ok=true;
  }catch(e){
   report.error=String(e);
   if(a)await a.screenshot({path:"rework-c42-menu-save-failure-a.png"}).catch(()=>{});
