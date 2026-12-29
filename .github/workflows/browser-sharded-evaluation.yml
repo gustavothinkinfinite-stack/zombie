@@ -103,6 +103,7 @@ jobs:
             browser-tremere-salon-probe.json
             browser-postverdict-window-probe.json
             browser-menu-save-guard-probe.json
+            browser-portable-export-recovery-probe.json
             browser-hunt-dawn-window-probe.json
             mobile-audit*.json
             mobile-audit*.png

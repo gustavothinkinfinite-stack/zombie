@@ -44,9 +44,21 @@ window.VTM_PORTABLE_SAVE=(()=>{
   return text;
  }
  function exportStored(storage,key,clans){
-  const result=window.VTM_SAVE?.load(storage,key,clans);
+  const saver=window.VTM_SAVE,result=saver?.load(storage,key,clans);
   if(!result)throw Error("No hay una partida válida para exportar.");
-  return {text:serialize(result.game,clans),fromBackup:result.fromBackup};
+  try{return {text:serialize(result.game,clans),fromBackup:result.fromBackup};}
+  catch(primaryError){
+   // El formato portátil es más estricto que la lectura local histórica.
+   // Si el principal no se puede exportar, la copia válida no debe quedar
+   // inaccesible. No recuperar ni modificar ninguna entrada al descargar.
+   if(!result.fromBackup){
+    try{
+     const backup=saver.parse(storage.getItem(saver.backupKey(key)),clans);
+     if(backup)return {text:serialize(backup,clans),fromBackup:true};
+    }catch{}
+   }
+   throw primaryError;
+  }
  }
  function archiveKey(key){return key+"-import-previous";}
  // Require an explicit, successful preflight supplied by the game integration.
