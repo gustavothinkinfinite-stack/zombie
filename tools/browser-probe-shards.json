@@ -35,7 +35,8 @@
       "tools/browser-archivewalk-time-probe.cjs",
       "tools/browser-ventrue-salon-probe.cjs",
       "tools/browser-tremere-salon-probe.cjs",
-      "tools/browser-postverdict-window-probe.cjs"
+      "tools/browser-postverdict-window-probe.cjs",
+      "tools/browser-cafe-lanternes-probe.cjs"
     ],
     "g2": [
       "tools/browser-title-probe.cjs",
