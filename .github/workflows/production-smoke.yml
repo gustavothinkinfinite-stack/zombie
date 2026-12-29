@@ -8,40 +8,38 @@ on:
 permissions:
   contents: read
 
+# Avoid overlapping load-test bursts from concurrent main pushes or manual runs.
+# Do not cancel a running verification; a superseded queued run is not a pass.
+concurrency:
+  group: cronicas-paris-production-smoke
+  cancel-in-progress: false
+
+env:
+  GAME_URL: https://wheat-chough-542895.hostingersite.com/
+
 jobs:
-  hostinger:
-    name: Probar Crónicas de París en Hostinger
+  integrity:
+    name: Verificar huellas críticas de Hostinger
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    env:
-      GAME_URL: https://wheat-chough-542895.hostingersite.com/
     steps:
       - name: Obtener las pruebas del repositorio
         timeout-minutes: 20
         uses: actions/checkout@v4
-      - name: Configurar Node.js
-        timeout-minutes: 5
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Instalar Playwright
-        timeout-minutes: 5
-        run: npm install --no-save --no-package-lock playwright@1.55.0
-      - name: Preparar Chromium
-        timeout-minutes: 10
-        run: npx playwright install chromium --with-deps
       - name: Esperar la revisión publicada y comprobar huellas críticas
         timeout-minutes: 20
         shell: bash
         run: |
           python3 - <<'PY'
           import hashlib
-          from concurrent.futures import ThreadPoolExecutor
           from html.parser import HTMLParser
           import json
           import os
           import time
           import urllib.request
+          import urllib.error
+          import socket
+          from email.utils import parsedate_to_datetime
           from datetime import datetime, timezone
           from pathlib import Path
           from urllib.parse import quote, unquote, urlsplit
@@ -90,72 +88,240 @@ jobs:
               name: hashlib.sha256(Path("index.html" if name == "/" else name).read_bytes()).hexdigest()
               for name in files
           }
-          results = []
-          passed = False
-          def check_file(name, attempt):
-              item = {"file": name, "expected_sha256": expected[name]}
+
+          # Pace across all requests, including initial/final public root.
+          # One synchronous request in flight; at most two starts per second.
+          # Stop before the existing 20-minute step timeout so a diagnostic
+          # can still be uploaded. Never shorten a server Retry-After.
+          deadline = time.monotonic() + 18 * 60
+          next_start = 0.0
+          retry_after_limit = 120
+          transient_status = {408, 429, 502, 503, 504}
+          history = []
+          latest = {}
+          final_root = None
+          initial_root = None
+
+          class BudgetExceeded(Exception):
+              pass
+
+          def retry_after_seconds(value):
+              if not value:
+                  return 0
+              try:
+                  return max(0, int(value))
+              except (TypeError, ValueError):
+                  try:
+                      stamp = parsedate_to_datetime(value)
+                      if stamp.tzinfo is None:
+                          return 0
+                      return max(0, (stamp - datetime.now(timezone.utc)).total_seconds())
+                  except (ValueError, TypeError, OverflowError):
+                      return 0
+
+          def request_slot():
+              global next_start
+              now = time.monotonic()
+              start = max(now, next_start)
+              if start + 8 > deadline:
+                  raise BudgetExceeded("Presupuesto de verificación agotado.")
+              if start > now:
+                  time.sleep(start - now)
+              next_start = time.monotonic() + 0.5
+
+          def cooldown(item, attempt, default):
+              global next_start
+              requested = retry_after_seconds(item.get("retry_after"))
+              if requested > retry_after_limit:
+                  raise BudgetExceeded("Retry-After del servidor excede la espera acotada; no se reintentará antes de lo indicado.")
+              delay = max(default, requested)
+              until = time.monotonic() + delay
+              if until + 8 > deadline:
+                  raise BudgetExceeded("No hay presupuesto para respetar la espera de reintento.")
+              next_start = max(next_start, until)
+
+          def check_file(name, attempt, phase):
+              request_slot()
+              item = {"file": name, "expected_sha256": expected[name],
+                      "attempt": attempt, "phase": phase, "transient": False}
               url = base if name == "/" else base + quote(name) + "?cp_verify=" + revision[:12] + "-" + str(attempt)
               try:
                   request = urllib.request.Request(
                       url, headers={"Cache-Control": "no-cache",
                                     "Pragma": "no-cache",
-                                    "User-Agent": "CronicasParis-CI/1.0"}
-                  )
+                                    "User-Agent": "CronicasParis-CI/1.0"})
                   with urllib.request.urlopen(request, timeout=8) as response:
                       body = response.read()
                       item["status"] = response.status
                   item["served_sha256"] = hashlib.sha256(body).hexdigest()
                   item["match"] = item["status"] == 200 and item["served_sha256"] == expected[name]
+                  if not item["match"]:
+                      item["error"] = "La huella o el estado HTTP no coincide."
+              except urllib.error.HTTPError as exc:
+                  item.update(status=exc.code, match=False, error=str(exc),
+                              transient=exc.code in transient_status)
+                  if exc.headers.get("Retry-After"):
+                      item["retry_after"] = exc.headers["Retry-After"]
+                  exc.close()
+              except (urllib.error.URLError, TimeoutError, ConnectionError, socket.gaierror) as exc:
+                  reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+                  item.update(match=False, error=str(exc),
+                              transient=isinstance(reason, (TimeoutError, ConnectionError, socket.gaierror)))
               except Exception as exc:
-                  item["match"] = False
-                  item["error"] = str(exc)
+                  item.update(match=False, error=str(exc))
+              history.append(item.copy())
               return item
 
-          # Let Hostinger finish the deployment before requesting all resources.
-          # Check the exact URL that Chromium will open, without cache-buster.
-          for attempt in range(1, 9):
-              root = check_file("/", attempt)
-              print("Raíz intento", attempt, "—", "coincide" if root["match"] else "pendiente", flush=True)
-              if root["match"]:
-                  break
-              if attempt < 8:
-                  time.sleep(12)
-          if not root["match"]:
-              report = {"commit": revision, "site": base, "result": "deployment_pending",
-                        "scope": "Raíz aún no coincide con main; navegador y demás huellas no ejecutados.",
-                        "files": [root]}
+          scope = f"{len(files)} recursos publicados (raíz pública, index.html, JS/CSS locales referenciados y todos los SVG de assets/); no demuestra identidad de otros archivos ni del commit completo."
+          def report(result, reason=None, root_only=False):
+              rows = ([initial_root] if initial_root else []) if root_only else [
+                  latest.get(name, {"file": name, "expected_sha256": expected[name], "match": False,
+                                    "error": "No comprobado en esta ejecución."}) for name in files
+              ]
+              data = {"checked_at": datetime.now(timezone.utc).isoformat(),
+                      "commit": revision, "site": base, "result": result,
+                      "attempts": max((x["attempt"] for x in history if x["phase"] == "integrity"), default=0),
+                      "files": rows, "attempt_history": history,
+                      "initial_root": initial_root, "final_root": final_root,
+                      "scope": "Raíz aún no coincide con main; navegador y demás huellas no ejecutados." if root_only else scope}
+              if reason:
+                  data["reason"] = reason
               Path("hostinger-integrity-report.json").write_text(
-                  json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-              raise SystemExit("Hostinger aún no sirve la revisión esperada en su raíz.")
-          for attempt in range(1, 5):
-              with ThreadPoolExecutor(max_workers=5) as executor:
-                  results = list(executor.map(lambda name: check_file(name, attempt), files))
-              passed = all(item["match"] for item in results)
-              # Preserve the last completed round if the step is interrupted.
-              Path("hostinger-integrity-report.json").write_text(
-                  json.dumps({"commit": revision, "site": base, "result": "pending",
-                              "attempts": attempt, "files": results}, ensure_ascii=False, indent=2) + "\n",
-                  encoding="utf-8")
-              print("Intento", attempt, "—", sum(item["match"] for item in results),
-                    "/", len(files), "archivos coincidentes", flush=True)
-              if passed:
-                  break
-              if attempt < 4:
-                  time.sleep(20)
-          report = {
-              "checked_at": datetime.now(timezone.utc).isoformat(),
-              "commit": revision, "site": base, "attempts": attempt,
-              "result": "match" if passed else "mismatch", "files": results,
-              "scope": f"{len(files)} recursos publicados (raíz pública, index.html, JS/CSS locales referenciados y todos los SVG de assets/); no demuestra identidad de otros archivos ni del commit completo.",
-          }
-          Path("hostinger-integrity-report.json").write_text(
-              json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-          )
-          for item in results:
-              print(("OK" if item["match"] else "DIFERENCIA") + ": " + item["file"] +
-                    (": " + item.get("error", "") if not item["match"] else ""))
-          if not passed:
-              raise SystemExit("Hostinger no coincide con los archivos críticos de main.")
+                  json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+          try:
+              # Existing deployment-readiness poll: an old root may legitimately
+              # precede deployment. Once the root matches, any hash mismatch
+              # in the integrity pass is permanent for THIS run, not retried.
+              for attempt in range(1, 9):
+                  initial_root = check_file("/", attempt, "readiness")
+                  report("pending", root_only=True)
+                  print("Raíz intento", attempt, "—", "coincide" if initial_root["match"] else "pendiente", flush=True)
+                  if initial_root["match"]:
+                      break
+                  if attempt < 8:
+                      cooldown(initial_root, attempt, 12)
+              if not initial_root["match"]:
+                  report("deployment_pending", root_only=True)
+                  raise SystemExit("Hostinger aún no sirve la revisión esperada en su raíz.")
+
+              # Only transient failures are pending. Every permanent mismatch
+              # remains in the report and fails the gate, even if other files
+              # match. Do not request already verified files again.
+              pending = list(files)
+              for attempt in range(1, 5):
+                  retry = []
+                  for name in pending:
+                      item = check_file(name, attempt, "integrity")
+                      latest[name] = item
+                      report("pending")
+                      if not item["match"] and item["transient"]:
+                          if attempt < 4:
+                              retry.append(name)
+                          # Pause the global stream even before the next
+                          # distinct resource, rather than flooding a 429.
+                          cooldown(item, attempt, min(60, 15 * 2 ** (attempt - 1)))
+                  print("Intento", attempt, "—", sum(item["match"] for item in latest.values()),
+                        "/", len(files), "archivos coincidentes; pendientes transitorios:", len(retry), flush=True)
+                  pending = retry
+                  if not pending:
+                      break
+              if not all(latest.get(name, {}).get("match", False) for name in files):
+                  report("mismatch", "Una o más huellas o lecturas no se verificaron.")
+                  for item in latest.values():
+                      if not item["match"]:
+                          print("DIFERENCIA:", item["file"], item.get("error", ""), flush=True)
+                  raise SystemExit("Hostinger no coincide con los archivos críticos de main.")
+
+              # Check exact browser root once more: all hashes must match and
+              # the revision must still be current. Retry ONLY transient I/O.
+              for attempt in range(1, 5):
+                  final_root = check_file("/", attempt, "final_root")
+                  report("pending")
+                  if final_root["match"] or not final_root["transient"] or attempt == 4:
+                      break
+                  cooldown(final_root, attempt, min(60, 15 * 2 ** (attempt - 1)))
+              if not final_root["match"]:
+                  report("mismatch", "La raíz final no pudo verificarse.")
+                  raise SystemExit("La raíz cambió o no respondió al finalizar la verificación.")
+
+              report("match")
+              for name in files:
+                  print("OK:", name, flush=True)
+              print("OK: raíz final verificada", flush=True)
+          except BudgetExceeded as exc:
+              report("mismatch", str(exc), root_only=not initial_root or not initial_root["match"])
+              raise SystemExit(str(exc))
+          PY
+      - name: Guardar diagnóstico de integridad
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostinger-integrity-diag
+          path: hostinger-integrity-report.json
+          if-no-files-found: warn
+
+  hostinger:
+    name: Probar Crónicas de París en Hostinger
+    needs: integrity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Obtener las pruebas del repositorio
+        timeout-minutes: 20
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        timeout-minutes: 5
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar Playwright
+        timeout-minutes: 5
+        run: npm install --no-save --no-package-lock playwright@1.55.0
+      - name: Preparar Chromium
+        timeout-minutes: 10
+        run: npx playwright install chromium --with-deps
+      - name: Recuperar el informe exacto de integridad
+        uses: actions/download-artifact@v4
+        with:
+          name: hostinger-integrity-diag
+      - name: Separar la carga de navegador de las comprobaciones HTTP
+        timeout-minutes: 3
+        run: sleep 90
+      - name: Revalidar la raíz exacta antes de Chromium
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import urllib.request
+          from pathlib import Path
+
+          integrity = json.loads(Path("hostinger-integrity-report.json").read_text(encoding="utf-8"))
+          expected = hashlib.sha256(Path("index.html").read_bytes()).hexdigest()
+          base = os.environ["GAME_URL"].rstrip("/") + "/"
+          revision = os.environ["GITHUB_SHA"]
+          if (integrity.get("commit") != revision or integrity.get("result") != "match"
+                  or not (integrity.get("final_root") or {}).get("match")
+                  or integrity["final_root"].get("expected_sha256") != expected
+                  or integrity["final_root"].get("served_sha256") != expected
+                  or not integrity.get("files") or not all(r.get("match") for r in integrity["files"])):
+              raise SystemExit("No existe informe íntegro para la revisión exacta.")
+          result = {"commit": revision, "expected_sha256": expected, "match": False}
+          try:
+              req = urllib.request.Request(base, headers={"Cache-Control":"no-cache",
+                  "Pragma":"no-cache","User-Agent":"CronicasParis-CI/1.0"})
+              with urllib.request.urlopen(req, timeout=8) as response:
+                  result["status"] = response.status
+                  result["served_sha256"] = hashlib.sha256(response.read()).hexdigest()
+              result["match"] = result["status"] == 200 and result["served_sha256"] == expected
+          except Exception as exc:
+              result["error"] = str(exc)
+          Path("browser-root-report.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          if not result["match"]:
+              raise SystemExit("La raíz pública cambió o no respondió antes de Chromium.")
           PY
       - name: Recorrer la versión pública en navegador aislado
         timeout-minutes: 5
@@ -171,4 +337,5 @@ jobs:
             browser-smoke-failure.png
             paris-map-preview.png
             hostinger-integrity-report.json
+            browser-root-report.json
           if-no-files-found: warn
