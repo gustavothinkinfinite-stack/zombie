@@ -125,25 +125,35 @@ window.VTM_POLITICS=(()=>{
   history(g,{type:"task",npc:id,reason:"Aceptaste el encargo: "+PLAYERS[id].errand.title});
   return {ok:true,...PLAYERS[id].errand};
  }
+ // El encargo y su seguimiento usan la misma zona de trabajo ya existente.
+ // El Libro orienta hasta ella; no sustituye una consulta física ni su duración.
+ function witnessWorkReason(g,minutes){
+  if(!g?.embraced||g.combat?.active||!(g.mechanics?.health>0)||window.VTM_STORY?.initialDisciplinesPending?.(g))return "Primero resolvé tu situación y recuperate.";
+  if(g.scene!=="venue"||g.venue!=="saintdenis"||window.VTM_NPCS?.nearby?.(g)?.role!=="workfield")return "Acercate al punto de investigación de Saint-Denis.";
+  const n=g.clock?.night,m=g.clock?.minutes;
+  if(!Number.isInteger(n)||n<1||!Number.isInteger(m)||m<0||m>=1440||m>=360&&m<1080||(m<360?360-m:1800-m)<minutes)return "No quedan "+minutes+" minutos completos antes del amanecer.";
+  return null;
+ }
  function tasksAt(g,place){
   if(!g.embraced||g.combat?.active)return [];
   const p=init(g);
   return Object.entries(p.errands).filter(([id,task])=>task.status==="active"&&PLAYERS[id]?.errand.target===place)
    .map(([id,task])=>({id,title:PLAYERS[id].errand.title,description:PLAYERS[id].errand.mission,
     skill:PLAYERS[id].errand.skill,attr:PLAYERS[id].errand.attr,difficulty:PLAYERS[id].errand.difficulty,
-    blocked:task.attemptNight===g.clock.night?"Ya intentaste resolverlo esta noche":null}));
+    blocked:task.attemptNight===g.clock.night?"Ya intentaste resolverlo esta noche":id==="lucien"?witnessWorkReason(g,14):null}));
  }
  function investigationPaths(g,id){
-  const n=PLAYERS[id],task=init(g).errands[id];if(!n||task?.status!=="active"||task.attemptNight===g.clock.night||g.scene!=="venue"||g.venue!==n.errand.target||!g.embraced||g.combat?.active||g.mechanics?.health===0||window.VTM_STORY?.initialDisciplinesPending?.(g))return[];
+  const n=PLAYERS[id],task=id==="lucien"?g?.politics?.errands?.[id]:init(g).errands[id];if(!n||task?.status!=="active"||task.attemptNight===g.clock.night||g.scene!=="venue"||g.venue!==n.errand.target||!g.embraced||g.combat?.active||g.mechanics?.health===0||window.VTM_STORY?.initialDisciplinesPending?.(g))return[];
   const paths=[{id:"ordinary",label:"Escuchar relatos y contrastar discrepancias",attr:n.errand.attr,skill:n.errand.skill,difficulty:n.errand.difficulty,minutes:14,cost:0}];
   if(id==="lucien"&&task.chapter==="testigos-v2"){
    if((g.character.disciplines?.Presencia||0)>=1)paths.push({id:"presence",label:"Presencia · abrir un diálogo respetuoso",attr:"Carisma",skill:"Empatía",difficulty:6,minutes:20,cost:1});
    if((g.character.disciplines?.Auspex||0)>=1)paths.push({id:"auspex",label:"Auspex · contrastar detalles percibidos con los testimonios",attr:"Percepción",skill:"Investigación",difficulty:6,minutes:20,cost:1});
    if((g.character.disciplines?.Animalismo||0)>=1)paths.push({id:"animalism",label:"Animalismo · buscar indicios ambientales y contrastarlos con vecinos",attr:"Carisma",skill:"Trato con Animales",difficulty:7,minutes:20,cost:1});
   }
-  return paths.filter(x=>(Number(g.mechanics?.blood)||0)>=x.cost);
+  return paths.filter(x=>(Number(g.mechanics?.blood)||0)>=x.cost&&(id!=="lucien"||!witnessWorkReason(g,x.minutes)));
  }
  function investigate(g,id,roll,pathId="ordinary"){
+  const reason=id==="lucien"?witnessWorkReason(g,pathId==="ordinary"?14:20):null;if(reason)return {error:reason};
   const p=init(g),n=PLAYERS[id],task=p.errands[id];
   if(!n||!g.embraced||g.combat?.active||!task||task.status!=="active")return {error:"No tenés ese encargo"};
   if(g.scene!=="venue"||g.venue!==n.errand.target)return {error:"Debés investigar el lugar indicado"};
@@ -196,7 +206,7 @@ window.VTM_POLITICS=(()=>{
   if(!witnessAftermath(g)?.available)return[];
   return [{id:"listen",label:"Escuchar cómo quedó el barrio · 25 min",attr:"Carisma",skill:"Empatía",difficulty:6,minutes:25,will:0},
    ...(g.mechanics?.will>=1?[{id:"responsibility",label:"Asumir la tarea comunitaria · 20 min · 1 Voluntad",attr:"Carisma",skill:"Liderazgo",difficulty:6,minutes:20,will:1}]:[]),
-   {id:"close",label:"Dar por concluido el encargo, sin más compromiso",minutes:0,will:0}];
+   {id:"close",label:"Dar por concluido el encargo, sin más compromiso",minutes:0,will:0}].filter(o=>o.id==="close"||!witnessWorkReason(g,o.minutes));
  }
  function resolveWitnessAftermath(g,choice,roll){
   const opt=witnessAftermathChoices(g).find(x=>x.id===choice);if(!opt)return null;
@@ -334,10 +344,11 @@ window.VTM_POLITICS=(()=>{
    if(!Object.prototype.hasOwnProperty.call(PLAYERS,id)||!["active","ready"].includes(q?.status))continue;
    const npc=PLAYERS[id],ready=q.status==="ready",place=ready?npc.place:npc.errand.target;
    rows.push({kind:"errand",npc:id,name:npc.name,place,ready,title:npc.errand.title,
-    status:ready?"listo para informar":q.attemptNight===n?"ya intentado esta noche":"en curso",canAct:!!g.embraced&&g.scene==="venue"&&g.venue===place&&(ready?present(g,id):q.attemptNight!==n),meeting:ready?meetingPlan(g,id):null,
+    status:ready?"listo para informar":q.attemptNight===n?"ya intentado esta noche":"en curso",canAct:!!g.embraced&&g.scene==="venue"&&g.venue===place&&(ready?present(g,id):id==="lucien"?investigationPaths(g,id).length>0:q.attemptNight!==n),meeting:ready?meetingPlan(g,id):null,
+    ...(!ready&&id==="lucien"?{guidance:witnessWorkReason(g,14)}:{}),
     dueNight:rows.find(r=>r.kind==="debt"&&r.npc===id)?.dueNight??null});
   }
-  const follow=witnessAftermath(g);if(follow?.status==="awaiting")rows.push({kind:"followup",npc:"lucien",name:PLAYERS.lucien.name,place:"saintdenis",title:"Los testigos de Saint-Denis",status:n<follow.night?"regresá la próxima noche":"escuchar consecuencias",canAct:follow.available,dueNight:null});
+  const follow=witnessAftermath(g);if(follow?.status==="awaiting")rows.push({kind:"followup",npc:"lucien",name:PLAYERS.lucien.name,place:"saintdenis",title:"Los testigos de Saint-Denis",status:n<follow.night?"regresá la próxima noche":"escuchar consecuencias",canAct:follow.available,closeOnly:follow.available&&!witnessAftermathChoices(g).some(o=>o.id!=="close"),guidance:follow.available?witnessWorkReason(g,20):null,dueNight:null});
   return rows.sort((a,b)=>(a.dueNight??Infinity)-(b.dueNight??Infinity)||(a.kind==="debt"?-1:1)-(b.kind==="debt"?-1:1)||a.name.localeCompare(b.name));
  }
  function summary(g){
@@ -346,6 +357,6 @@ window.VTM_POLITICS=(()=>{
   const active=Object.values(p.errands).filter(q=>q.status==="active"||q.status==="ready").length;
   return "Favores a cobrar "+credits+" · deudas abiertas "+pending.length+" · encargos políticos "+active+" · "+respect(g).rank;
  }
- return {PLAYERS,SERVICES,init,trust,respect,present,meetingPlan,activeDebt,canEarn,accept,tasksAt,investigationPaths,investigate,report,witnessAftermath,witnessAftermathChoices,resolveWitnessAftermath,
+ return {PLAYERS,SERVICES,init,trust,respect,present,meetingPlan,activeDebt,canEarn,accept,tasksAt,investigationPaths,investigate,report,witnessWorkReason,witnessAftermath,witnessAftermathChoices,resolveWitnessAftermath,
   availability,request,settle,compensationReason,compensation,nextNight,summary,agenda,favor,personal};
 })();
