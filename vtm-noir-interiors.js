@@ -36,6 +36,7 @@ window.VTM_NOIR_INTERIORS=(()=>{
  for(const room of ["study","quarters"])if(window.VTM_URBAN_LAYOUT?.rooms?.["Brujah:"+room])maps["Brujah:"+room]={file:"brujah-"+room+"-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:passy-anticuario"])maps["sidevenue:passy-anticuario"]={file:"passy-anticuario-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:passy-conserjeria"])maps["sidevenue:passy-conserjeria"]={file:"passy-conserjeria-pilot",direct:true};
+ if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:saintdenis-lavanderia"])maps["sidevenue:saintdenis-lavanderia"]={file:"saintdenis-lavanderia-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:stjuly-floristeria"])maps["sidevenue:stjuly-floristeria"]={file:"stjuly-floristeria-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:stjuly-cafe"])maps["sidevenue:stjuly-cafe"]={file:"stjuly-cafe-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:hemeroteca-encuadernacion"])maps["sidevenue:hemeroteca-encuadernacion"]={file:"hemeroteca-encuadernacion-pilot",direct:true};

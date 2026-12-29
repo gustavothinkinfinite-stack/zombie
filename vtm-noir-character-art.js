@@ -3,7 +3,7 @@
  * protagonist and moving actors keep the articulated renderer, never a single skin.
  */
 window.VTM_NOIR_CHARACTER_ART=(()=>{
- const assets=new Map(),files={john:"john-standing.webp",ingrid:"ingrid-standing.webp",lucien:"lucien-standing.webp",archivista:"archivista-standing.webp",guardiana:"guardiana-standing.webp",marcus:"marcus-standing.webp","domitor-toreador":"duvalier-seated.webp","domitor-ventrue":"wyndham-seated.webp","domitor-tremere":"marcus-seated.webp","domitor-nosferatu":"erebos-seated.webp","domitor-brujah":"lucien-seated.webp","domitor-gangrel":"gabriel-seated.webp","domitor-malkavian":"marianne-seated.webp",isabelle:"isabelle-standing.webp",dupont:"dupont-standing.webp","keeper-hemeroteca-libreria":"juliette-standing.webp","keeper-passy-conserjeria":"emile-standing.webp","keeper-hemeroteca-encuadernacion":"paul-dufour-standing.webp","keeper-stjuly-cafe":"nadia-morel-standing.webp","keeper-stjuly-floristeria":"camille-riviere-standing.webp"};
+ const assets=new Map(),files={john:"john-standing.webp",ingrid:"ingrid-standing.webp",lucien:"lucien-standing.webp",archivista:"archivista-standing.webp",guardiana:"guardiana-standing.webp",marcus:"marcus-standing.webp","domitor-toreador":"duvalier-seated.webp","domitor-ventrue":"wyndham-seated.webp","domitor-tremere":"marcus-seated.webp","domitor-nosferatu":"erebos-seated.webp","domitor-brujah":"lucien-seated.webp","domitor-gangrel":"gabriel-seated.webp","domitor-malkavian":"marianne-seated.webp",isabelle:"isabelle-standing.webp",dupont:"dupont-standing.webp","keeper-hemeroteca-libreria":"juliette-standing.webp","keeper-passy-conserjeria":"emile-standing.webp","keeper-hemeroteca-encuadernacion":"paul-dufour-standing.webp","keeper-stjuly-cafe":"nadia-morel-standing.webp","keeper-stjuly-floristeria":"camille-riviere-standing.webp","keeper-saintdenis-lavanderia":"malik-benali-standing.webp"};
  function idFor(o){
   if(o?.walking||o?.mapScale||o?.districtScale)return null;
   if(o?.npc?.id==="ingrid"&&o?.groundAnchor&&!o?.seated)return "ingrid";
@@ -14,6 +14,7 @@ window.VTM_NOIR_CHARACTER_ART=(()=>{
   if(o?.npc?.id==="marcus"&&o?.groundAnchor&&!o?.seated)return "marcus";
   if(o?.npc?.id==="keeper-hemeroteca-libreria"&&o?.groundAnchor)return "keeper-hemeroteca-libreria";
   if(o?.npc?.id==="keeper-passy-conserjeria"&&o?.groundAnchor&&!o?.seated)return "keeper-passy-conserjeria";
+  if(o?.npc?.id==="keeper-saintdenis-lavanderia"&&o?.groundAnchor&&!o?.seated)return "keeper-saintdenis-lavanderia";
   if(o?.npc?.id==="keeper-stjuly-floristeria"&&o?.groundAnchor&&!o?.seated)return "keeper-stjuly-floristeria";
   if(o?.npc?.id==="keeper-stjuly-cafe"&&o?.groundAnchor&&!o?.seated)return "keeper-stjuly-cafe";
   if(o?.npc?.id==="keeper-hemeroteca-encuadernacion"&&o?.groundAnchor&&!o?.seated)return "keeper-hemeroteca-encuadernacion";
