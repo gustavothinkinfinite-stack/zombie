@@ -58,7 +58,57 @@ const url="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
    await world.focus();await page.keyboard.press("e");await page.waitForFunction(()=>document.activeElement.id==="dialogTitle");
    await page.screenshot({path:"rework-dialog-"+name+".png"});await page.locator("#dialogClose").click();
    await page.waitForFunction(()=>document.activeElement.id==="world");
-   results.push({name,width,height,size,trap:true,focusReturn:true,stalePortrait:false,appearancePersisted:true});console.log("DIALOG ACCESS OK "+name);
+   // Focus is intentionally restored to the toolbar, not forcibly shifted
+   // to the map; the keyboard shortcuts advertised in the scene must work.
+   await page.locator("#characterBtn").click();await page.waitForFunction(()=>document.activeElement.id==="sheetTitle");
+   await page.keyboard.press("Escape");await page.waitForFunction(()=>document.activeElement.id==="characterBtn");
+   await page.keyboard.press("e");await page.waitForFunction(()=>document.activeElement.id==="dialogTitle");
+   await page.keyboard.press("Escape");await page.waitForFunction(()=>document.activeElement.id==="characterBtn");
+   await page.keyboard.press("Space");await page.waitForFunction(()=>document.activeElement.id==="sheetTitle");
+   await page.keyboard.press("Escape");await page.waitForFunction(()=>document.activeElement.id==="characterBtn");
+   await page.locator("#journalBtn").click();await page.waitForFunction(()=>document.activeElement.id==="journalTitle");
+   await page.keyboard.press("Escape");await page.waitForFunction(()=>document.activeElement.id==="journalBtn");
+   await page.keyboard.press("Enter");await page.waitForFunction(()=>document.activeElement.id==="journalTitle");
+   await page.keyboard.press("Escape");await page.waitForFunction(()=>document.activeElement.id==="journalBtn");
+   await page.keyboard.press("e");await page.waitForFunction(()=>document.activeElement.id==="dialogTitle");
+   await page.keyboard.press("Escape");await page.waitForFunction(()=>document.activeElement.id==="journalBtn");
+   await page.locator("#manualSaveBtn").click();await page.keyboard.press("e");await page.waitForFunction(()=>document.activeElement.id==="dialogTitle");
+   await page.keyboard.press("Escape");await page.waitForFunction(()=>document.activeElement.id==="manualSaveBtn");
+   const beforeField=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+   await page.locator("#appearanceBtn").click();await page.waitForFunction(()=>document.activeElement.id==="appearanceTitle");
+   await select.focus();
+   await page.evaluate(()=>{window.__qaSelectKey=null;window.addEventListener("keydown",e=>{if(e.key==="d")window.__qaSelectKey={tag:e.target.tagName,prevented:e.defaultPrevented};},{once:true});});
+   await page.keyboard.press("d");assert.deepEqual(await page.evaluate(()=>window.__qaSelectKey),{tag:"SELECT",prevented:false});
+   await page.locator("#appearanceCancel").click();await page.locator("#manualSaveBtn").click();
+   const afterField=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+   assert.equal(afterField.x,beforeField.x);assert.equal(afterField.y,beforeField.y);
+   // Move from each returned toolbar focus and persist the actual position.
+   // Choose a reachable direction against the real physics, not direct state writes.
+   const displacements={};
+   for(const origin of ["characterBtn","journalBtn","manualSaveBtn"]){
+   await page.locator("#"+origin).click();
+   if(origin!=="manualSaveBtn"){
+    await page.waitForFunction(id=>document.activeElement.id===id,origin==="characterBtn"?"sheetTitle":"journalTitle");
+    await page.keyboard.press("Escape");await page.waitForFunction(id=>document.activeElement.id===id,origin);
+   }
+   const beforeMove=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+   const direction=await page.evaluate(g=>{
+    const P=VTM_PHYSICS,scene=P.sceneFor(g);
+    for(const [key,dx,dy] of [["s",0,12],["d",12,0],["a",-12,0],["w",0,-12]]){
+     const next=P.slide(scene,g.x,g.y,dx,dy);
+     if(Math.hypot(next.x-g.x,next.y-g.y)>=8)return {key};
+    }
+    return null;
+   },beforeMove);
+   assert(direction,"fixture must have a clear direction for actual keyboard movement");
+   await page.keyboard.down(direction.key);await page.waitForTimeout(550);await page.keyboard.up(direction.key);
+   assert.equal(await page.evaluate(()=>document.activeElement.id),origin);
+   await page.locator("#manualSaveBtn").click();
+   const afterMove=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+   displacements[origin]=Math.hypot(afterMove.x-beforeMove.x,afterMove.y-beforeMove.y);
+   assert(displacements[origin]>3,"WASD must move after focus returns to "+origin);
+   }
+   results.push({name,width,height,size,trap:true,focusReturn:true,stalePortrait:false,appearancePersisted:true,toolbarShortcuts:true,toolbarDisplacements:displacements,nativeSpaceEnter:true,fieldKeyboardNative:true});console.log("DIALOG ACCESS OK "+name);
   }finally{await context.close();}
  }
  assert.deepEqual(errors,[]);fs.writeFileSync("browser-dialog-access-probe.json",JSON.stringify(results,null,2));console.log("DIALOG ACCESS PROBE "+JSON.stringify(results));
