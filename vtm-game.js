@@ -307,15 +307,25 @@
   if(portablePreflight)return false;
   if(!game)return false;
   saveConflict=false;
+  // El aviso de guardado es independiente del mensaje narrativo y no caduca.
+  // Evitar repetir el anuncio accesible si el autoguardado falla otra vez.
+  const status=typeof document!=="undefined"?document.getElementById?.("saveStatus"):null;
+  const feedback=message=>{
+   if(!status)return;
+   if(status.textContent!==message)status.textContent=message;
+   status.hidden=!message;
+  };
   try{
    const result=SAVER?.saveObserved(localStorage,SAVE_KEY,game,D.clans,saveBaseline);
-   if(result?.ok){saveBaseline=result.primary;return true;}
+   if(result?.ok){saveBaseline=result.primary;feedback("");return true;}
    if(result?.conflict){
     saveConflict=true;
+    feedback("La partida guardada cambió en otra pestaña. No se sobrescribió. Tus cambios en esta pestaña no están guardados. Usá Menú para volver a la versión guardada.");
     notice("La partida guardada cambió en otra pestaña. No se sobrescribió. Usá Menú para volver a la versión guardada.");
     return false;
    }
   }catch(e){}
+  feedback("No se pudo guardar en este navegador. Tu progreso actual sólo está en esta pestaña. No la cierres; probá Guardar de nuevo.");
   notice("No se pudo guardar en este navegador.");
   return false;
  }

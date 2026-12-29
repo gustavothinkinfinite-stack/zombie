@@ -194,3 +194,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 /* Backup grid also shrinks correctly on desktop. */
 #welcome .welcome-actions button{min-width:0;max-width:100%}
 #welcome #portable-save-actions button{min-width:0;width:100%}
+
+/* Estado de guardado persistente; sólo ocupa espacio si hay un fallo. */
+#play .save-status{position:sticky;top:0;z-index:25;color:#fff0df;background:#49292e;border:1px solid #d4a890;border-radius:4px;padding:7px 11px;margin:0 0 8px;font:600 12px/1.4 system-ui;overflow-wrap:anywhere}
+#play .save-status[hidden]{display:none!important}
