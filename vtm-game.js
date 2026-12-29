@@ -869,12 +869,18 @@
    const access=VITAE?.huntAccess?.(game);
    if(access){askMenu("La sed de sangre",access,[{label:"Seguir explorando",action:()=>{}},{label:"Consultar la Sangre y la Bestia",action:VITAE.menu}],"LA SANGRE · CONTEXTO");return;}
    const preview=VITAE?.huntPreview(game);
-   const approachLabel=a=>ST.decisionLabel?.({label:a.label,minutes:a.minutes+(CIV?.repressionStatus?.(game)?.extraMinutes||0),will:focus?1:0,gainMax:a.maxBlood,successRisk:a.successHeat,failureRisk:a.failureHeat,moral:a.moral||game.vitae?.frenzy?.active===true&&a.id!=="prudent"})||a.label+" · "+a.minutes+" min · sangre 1–"+a.maxBlood+(a.moral||game.vitae?.frenzy?.active===true&&a.id!=="prudent"?" · prueba de Conciencia":"");
+   const approachLabel=a=>{
+    const minutes=M.huntTiming(game,a.id).minutes;
+    return ST.decisionLabel?.({label:a.label,minutes,will:focus?1:0,gainMax:a.maxBlood,successRisk:a.successHeat,failureRisk:a.failureHeat,moral:a.moral||game.vitae?.frenzy?.active===true&&a.id!=="prudent"})||a.label+" · "+minutes+" min · sangre 1–"+a.maxBlood+(a.moral||game.vitae?.frenzy?.active===true&&a.id!=="prudent"?" · prueba de Conciencia":"");
+   };
    function postpone(){if(!current()||phase==="closed")return;phase="closed";traitsMenu();}
    function reopen(nextFocus=false){if(!current()||phase==="closed")return;phase="closed";traitsHunt(nextFocus);}
    function commit(approach,fromFrenzy=false){
     if(!current()||phase!==(fromFrenzy?"frenzy":"choice"))return;
-    if(!Object.prototype.hasOwnProperty.call(M.HUNT_APPROACHES,approach)||!game.embraced||!["paris","venue"].includes(game.scene)||M.used(game,"hunt:"+(game.venue||game.scene))||M.init(game).blood>=10||game.combat?.active)return;
+    if(!Object.prototype.hasOwnProperty.call(M.HUNT_APPROACHES,approach))return;
+    const timing=M.huntTiming(game,approach);
+    if(timing.reason){notice(timing.reason);return;}
+    if(!game.embraced||!["paris","venue"].includes(game.scene)||M.used(game,"hunt:"+(game.venue||game.scene))||M.init(game).blood>=10||game.combat?.active)return;
     if(game.vitae?.frenzy?.active&&approach==="prudent")return;
     const restriction=VITAE?.feedingRestriction(game);
     if(restriction){phase="closed";askMenu("Restricción de la sangre",restriction,[{label:"Regresar",action:traitsMenu}],"LA SANGRE");return;}
@@ -885,7 +891,7 @@
     const roll=dicePool("Percepción","Callejeo",7,cost);
     const result=M.huntResult(game,roll,approach);
     if(!result){if(cost)M.init(game).will=Math.min(game.character.willpower,M.init(game).will+cost);return;}
-    const tensionMinutes=CIV?.repressionStatus?.(game)?.extraMinutes||0;
+    const tensionMinutes=timing.extraMinutes;
     VITAE?.afterHunt(game,result,roll,Math.random,episode);
     const huntingCase=COURT.hunting(game,game.scene==="venue"?game.venue:null,{success:roll.success});
     if(huntingCase)log("La caza en otro dominio quedó anotada para su eventual revisión por la corte.");
@@ -910,7 +916,10 @@
      phase="closed";traitsHunt(false);
     }});
     const focusBlocked=focus&&(Number(game.mechanics?.will)||0)<1;
-    for(const a of preview.approaches.filter(a=>a.id!=="prudent"))options.push({label:"Continuar con la Bestia · "+approachLabel(a)+(focusBlocked?" · No queda Voluntad de enfoque.":""),disabled:focusBlocked,action:()=>commit(a.id,true)});
+    for(const a of preview.approaches.filter(a=>a.id!=="prudent")){
+     const reason=M.huntTiming(game,a.id).reason;
+     options.push({label:"Continuar con la Bestia · "+approachLabel(a)+(reason?" · "+reason:"")+(focusBlocked?" · No queda Voluntad de enfoque.":""),disabled:focusBlocked||!!reason,action:()=>commit(a.id,true)});
+    }
     if(focus)options.push({label:"Continuar sin gastar Voluntad de enfoque",action:()=>reopen(false)});
     options.push({label:"Postergar la caza",action:postpone});
     const result=(episode?.roll?"Autocontrol: ["+episode.roll.dice.join(", ")+"] · dificultad "+episode.roll.difficulty+". La Bestia se impuso. ":"La Bestia sigue alterando tus impulsos. ")+(episode?.marksAdded?"Quedó una nueva marca bestial. ":"")+(episode?.strainAdded?"La tensión de la Bestia aumentó. ":"");
@@ -919,6 +928,8 @@
    }
    function execute(approach){
     if(!current()||phase!=="choice")return;
+    const reason=M.huntTiming(game,approach).reason;
+    if(reason){notice(reason);return;}
     if(VITAE){
      episode=VITAE.huntControl(game,Math.random);
      if(episode.active){bestiaChoice();return;}
@@ -930,7 +941,7 @@
    if(game.vitae?.frenzy?.active){episode={checked:true,active:true,reused:true};bestiaChoice();return;}
    const profile=diceProfile(JSON.parse(JSON.stringify(game)),"Percepción","Callejeo",focus?1:0);
    const chances=M.huntForecast(profile.count,7,3);
-   const choices=preview.approaches.map(a=>({label:approachLabel(a),action:()=>execute(a.id)}));
+   const choices=preview.approaches.map(a=>({label:approachLabel(a)+(a.reason?" · "+a.reason:""),disabled:!!a.reason,action:()=>execute(a.id)}));
    if(!focus&&preview.will>0)choices.push({label:"Concentrarte con Voluntad · +1 dado (1 punto sólo al cazar)",action:()=>reopen(true)});
    if(focus)choices.push({label:"Cazar sin gastar Voluntad",action:()=>reopen(false)});
    choices.push({label:"Postergar la caza",action:postpone});

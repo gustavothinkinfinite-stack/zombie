@@ -30,7 +30,7 @@ assert.match(C.investigation.approaches.persuade.success,/Dupont/);assert.match(
 for(const a of Object.values(C.investigation.sources))for(const k of ["hint","success","failure"])clean(a[k]);
 const expectations={prudent:[35,1,8,2,false],normal:[25,2,12,3,false],reckless:[15,5,16,3,true]};
 for(const [key,a] of Object.entries(expectations)){
- const fixture=()=>({embraced:true,scene:"paris",clock:{night:1},character:{clan:"Toreador",willpower:4,disciplines:{},backgrounds:{}},mechanics:{blood:2,health:7,will:3}});
+ const fixture=()=>({embraced:true,scene:"paris",clock:{night:1,minutes:1260},character:{clan:"Toreador",willpower:4,disciplines:{},backgrounds:{}},mechanics:{blood:2,health:7,will:3}});
  for(const success of [true,false]){
   const g=fixture(),r=M.huntResult(g,{success,net:3},key);assert.ok(r);assert.equal(r.minutes,a[0]);assert.equal(r.exposure,a[success?1:2]);assert.equal(r.moral,a[4]);assert.equal(g.mechanics.blood,success?2+a[3]:2);assert.equal(g.mechanics.will,success?3:2);assert.equal(M.huntResult(g,{success:true,net:3},key),null);clean(r.description);assert.ok(r.description.includes("\n\n"));
  }
