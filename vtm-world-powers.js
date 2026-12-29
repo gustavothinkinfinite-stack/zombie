@@ -132,6 +132,10 @@ window.VTM_WORLD_POWERS=(()=>{
   if(g.combat?.active)return "No disponible durante el combate";
   if(rule.mode==="passive")return "Ya está activa de forma permanente";
   if(rule.mode==="contextual")return animalConsultationGuide(g);
+  // The same duration shown in the menu must fit within the current night.
+  const minute=g.clock?.minutes,remaining=Number.isInteger(minute)&&minute>=0&&minute<1440?
+   minute<360?360-minute:minute>=1080?1800-minute:0:0;
+  if(remaining<(rule.minutes||8))return "No queda tiempo suficiente antes del alba.";
   if(rule.mode==="memory"){const reason=memoryReason(g,ctx);if(reason)return reason;}
   const role=ctx.kind==="shop"?K?.nearest?.(g)?.type:ctx.kind==="venue"?window.VTM_NPCS?.nearby?.(g)?.role:null;
   if(rule.resist&&ctx.kind!=="shop")return "Requiere un interlocutor mortal";
