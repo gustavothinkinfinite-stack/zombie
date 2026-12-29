@@ -635,6 +635,10 @@ window.VTM_STORY=(()=>{
   const expected=xpPrice({clan:t.clan,disciplines:{[t.name]:t.from}},"Disciplina",t.name,true);
   return expected===t.cost?t:null;
  }
+ // El mismo alcance físico que la conversación del Domitor en el salón.
+ function domitorNearby(g){
+  return g?.scene==="house"&&Number.isFinite(g.x)&&Number.isFinite(g.y)&&Math.hypot(g.x-240,g.y-98)<62;
+ }
  function disciplineTrainingReason(g,name){
   if(!g?.embraced)return "El ghoul aún no aprende Disciplinas.";
   if(initialDisciplinesPending(g))return "Completá los tres círculos iniciales.";
@@ -647,6 +651,7 @@ window.VTM_STORY=(()=>{
   if((Number(g.mechanics?.blood)||0)<1)return "Necesitás 1 Vitae para la sesión.";
   const own=clanPowers(g).includes(name);
   if(own&&(g.scene!=="house"||!g.hasSpoken))return "Regresá a la residencia y hablá con tu Domitor.";
+  if(own&&!domitorNearby(g))return "Acercate al Domitor para iniciar la sesión supervisada.";
   if(!own&&!(["house","study","quarters"].includes(g.scene)))return "La práctica de una Disciplina ya conocida requiere el refugio.";
   return null;
  }
@@ -731,5 +736,5 @@ window.VTM_STORY=(()=>{
   return {roll,afraid:!roll.success};
  }
  function faunaView(g,options){return window.VTM_FAUNA?.view(g,options)||{state:"hidden",progress:0};}
- return {faunaView,scenes,init,migrateProgress,qualifications,incapacityReason,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,nightMinutesRemaining,nightIntent,nightChoices,selectNightIntent,nightBonus,consumeNightBonus,nightSnapshot,nightTransition,decisionLabel,decisionOutcome,archiveWalk,archiveObservation,archiveWalkReady,markArchiveWalk,archiveGuidance,spatialDiscovery,spatialNote,spatialCrossing,spatialGuidance,earlySourceReason,earlyAnchorReason,earlySourceActionReason,dupontConversationReason,earlySourcePaths,recordEarlySource,earlyObjectives,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
+ return {faunaView,scenes,init,migrateProgress,qualifications,incapacityReason,canAttempt,resolve,powerCost,creationBounds,noviceGuidance,xpPrice,improve,trainingPlan,domitorNearby,disciplineTrainingReason,startDisciplineTraining,finishTrainingReason,finishDisciplineTraining,cancelDisciplineTraining,developmentGuidance,nightMinutesRemaining,nightIntent,nightChoices,selectNightIntent,nightBonus,consumeNightBonus,nightSnapshot,nightTransition,decisionLabel,decisionOutcome,archiveWalk,archiveObservation,archiveWalkReady,markArchiveWalk,archiveGuidance,spatialDiscovery,spatialNote,spatialCrossing,spatialGuidance,earlySourceReason,earlyAnchorReason,earlySourceActionReason,dupontConversationReason,earlySourcePaths,recordEarlySource,earlyObjectives,mentorStatus,mentorContext,recordMentorReport,mentorFirst,mentorSecondOptions,mentorSecond,mentorGuidance,virtueRoll,moralTest,frenzyTest,fearTest,clanPowers,disciplineDraft,initialDisciplinesPending,beginInitialDisciplines,editInitialDiscipline,resetInitialDisciplines,commitInitialDisciplines};
 })();
