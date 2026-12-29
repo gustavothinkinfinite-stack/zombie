@@ -14,7 +14,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await page.addInitScript(k=>{const pending=sessionStorage.getItem("__courtQa");if(pending){localStorage.setItem(k,pending);sessionStorage.removeItem("__courtQa");}},key);
  const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),reload=async()=>{await page.reload({waitUntil:"load"});await page.locator("#continueGame").click();await page.evaluate(()=>Math.random=()=>.99);};
  const option=label=>page.locator("#dialogOptions button").filter({hasText:label});
- await reload();await page.locator("#world").focus();await page.keyboard.press("e");await option("Escuchar al testigo").click();
+ await reload();const ordinarySeed=await read();await page.locator("#world").focus();await page.keyboard.press("e");await option("Escuchar al testigo").click();
  const heard=await read();assert.equal(heard.cityConsequences.witnesses["bastilla:1"].speaks,true);assert.equal(heard.cityConsequences.witnesses["bastilla:1"].trust,1);
  await page.locator("#dialogClose").click();await page.locator("#stageMapExit").click();assert.equal((await read()).scene,"paris");
  await page.evaluate(key=>{const g=JSON.parse(localStorage.getItem(key)),loc=window.VTM_DATA.locations.find(x=>x.id==="elysee");g.x=(loc.x+loc.w/2)/2.1;g.y=(loc.y+loc.h/2)/2;g.cityPos={x:g.x,y:g.y};sessionStorage.setItem("__courtQa",JSON.stringify(g));},key);
@@ -25,6 +25,6 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  const resolved=await read(),corroborated=resolved.court.cases.find(x=>x.source.startsWith("city-consequences:corroborated:"));assert.equal(corroborated.status,"dismissed");assert.equal(resolved.court.cases.find(x=>x.source==="unrelated").status,"open");
  await page.locator("#dialogClose").click();await reload();await court();await option("Caso independiente QA").click();
  assert.match(await page.locator("#dialogText").innerText(),/Testimonio local contrastado de esta causa: 0 de apoyo/);
- await page.screenshot({path:"rework-court-independent.png"});const result={witness:true,corroboratedArchived:true,unrelatedOpen:true,unrelatedSupport:0,reload:true};await require("./browser-court-arbitration-check.cjs")(browser,key,errors,result);assert.deepEqual(errors,[]);fs.writeFileSync("browser-court-case-probe.json",JSON.stringify(result,null,2));console.log("OK: testimonio específico, expediente archivado y causa independiente sin compartir apoyo");console.log("COURT CASE "+JSON.stringify(result));
+ await page.screenshot({path:"rework-court-independent.png"});const result={witness:true,corroboratedArchived:true,unrelatedOpen:true,unrelatedSupport:0,reload:true};await require("./browser-court-arbitration-check.cjs")(browser,key,errors,result);await require("./browser-city-ordinary-dialogue-check.cjs")(browser,key,errors,result,ordinarySeed);assert.deepEqual(errors,[]);fs.writeFileSync("browser-court-case-probe.json",JSON.stringify(result,null,2));console.log("OK: testimonio específico, expediente archivado y causa independiente sin compartir apoyo");console.log("COURT CASE "+JSON.stringify(result));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
