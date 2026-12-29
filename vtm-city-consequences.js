@@ -477,18 +477,36 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   st.status="consumed";
   return attempt(g,"witness","Percepción","Empatía",6,d);
  }
+ // Una conversación física no puede desplazarse a otro interlocutor ni a otra noche.
+ function ordinaryDialogue(g,d,kind){
+  if((bridge?.getGame&&bridge.getGame()!==g)||g.scene!=="district"||district(g)!==d||
+     g.combat?.active||!(g.mechanics?.health>0)||window.VTM_STORY?.initialDisciplinesPending?.(g)||
+     remainingNight(g)<10||near(g)?.id!==kind)return null;
+  const witness=kind==="witness"?localWitness(g,d):null;
+  if(kind==="witness"&&!witness)return null;
+  return {night:g.clock.night,minute:g.clock.minutes,witness};
+ }
+ function ordinaryOption(g,d,kind,label,action,attr,skill,difficulty){
+  const expected=ordinaryDialogue(g,d,kind);
+  if(!expected)return null;
+  return {label,action:()=>{
+   const current=ordinaryDialogue(g,d,kind);
+   if(!current||current.night!==expected.night||current.minute!==expected.minute||current.witness!==expected.witness)return null;
+   return attempt(g,action,attr,skill,difficulty,d);
+  }};
+ }
  function reactTo(g,p){
   const d=district(g),s=state(g),base=g.clock.night+":"+d+":";
   const opts=[];
   if(p.id==="patrol"){
-   if(!s.attempts[base+"clarify"])opts.push({label:"Explicar tu presencia · Carisma + Etiqueta (dif. 7)",action:()=>attempt(g,"clarify","Carisma","Etiqueta",7,d)});
+   if(!s.attempts[base+"clarify"]){const option=ordinaryOption(g,d,"patrol","Explicar tu presencia · Carisma + Etiqueta (dif. 7)","clarify","Carisma","Etiqueta",7);if(option)opts.push(option);}
    opts.push({label:"Retirarte sin enfrentarte a la patrulla",action:()=>{}});
    bridge?.ask?.(p.title,"El agente conoce algunas denuncias locales, pero no su significado sobrenatural. Estar bajo observación no constituye una condena.",
      opts,"POLICÍA · "+d.toUpperCase());return;
   }
   if(p.id==="witness"){
    opts.push(...telepathyOptions(g,d));
-   if(!s.attempts[base+"witness"])opts.push({label:"Escuchar al testigo · Carisma + Empatía (dif. 6)",action:()=>attempt(g,"witness","Carisma","Empatía",6,d)});
+   if(!s.attempts[base+"witness"]){const option=ordinaryOption(g,d,"witness","Escuchar al testigo · Carisma + Empatía (dif. 6)","witness","Carisma","Empatía",6);if(option)opts.push(option);}
    opts.push({label:"Dejarlo continuar su camino",action:()=>{}});
    bridge?.ask?.("Testigo de "+d,"Una persona recuerda algo ocurrido en el barrio. Puede corroborar circunstancias sin conocer la existencia de Vástagos.",opts,"MEMORIA DE PARÍS");
   }

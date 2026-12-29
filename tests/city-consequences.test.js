@@ -13,7 +13,7 @@ const window={VTM_COURT:{addCase:(g,tradition,source,evidence,description)=>{
 vm.runInNewContext(fs.readFileSync(path.join(root,"vtm-city-consequences.js"),"utf8"),{window});
 const C=window.VTM_CITY_CONSEQUENCES;
 const g=(district="bastilla",night=1)=>({scene:"district",district,x:320,y:225,clock:{night,minutes:1230},
- embraced:true,exposure:0,character:{humanity:7},factions:{camarilla:0,brujah:12,nosferatu:12},
+ embraced:true,exposure:0,mechanics:{health:7},character:{humanity:7},factions:{camarilla:0,brujah:12,nosferatu:12},
  contactMemory:{"bastilla-bar":{trust:2}},history:[],flags:{}});
 const test=(label,fn)=>{fn();console.log("OK:",label);};
 test("Una partida antigua se amplía sin eliminar campos ni duplicar eventos",()=>{
