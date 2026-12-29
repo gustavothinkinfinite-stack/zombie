@@ -268,6 +268,30 @@ window.VTM_VITAE=(()=>{
   record(g,"El uso de Taumaturgia requiere un informe ante la jerarquía de la Casa.");
   return {watch:s.ritualWatch};
  }
+ // Existing Tremere obligation, settled explicitly with the physical Domitor.
+ // This plan is read-only; the same gate protects menu and execution.
+ function ritualReportPlan(g){
+  const minutes=10,night=g?.clock?.night,minute=g?.clock?.minutes;
+  const pending=clamp(Number(g?.vitae?.ritualWatch)||0,0,6);
+  const remaining=Number.isInteger(minute)&&minute>=0&&minute<1440?
+   minute<360?360-minute:minute>=1080?1800-minute:0:0;
+  const reason=!g?.embraced||g.character?.clan!=="Tremere"?"Sólo un Vástago Tremere puede presentar estos informes.":
+   window.VTM_STORY?.initialDisciplinesPending?.(g)?"Completá primero tus dones iniciales.":
+   !(pending>=1)?"No tenés informes rituales pendientes.":
+   g.combat?.active||!(g.mechanics?.health>0)?"Primero recuperate y resolvé la situación actual.":
+   !g.hasSpoken||!window.VTM_STORY?.domitorNearby?.(g)?"Acercate a Marcus von Württemberg en el salón de tu refugio.":
+   !Number.isInteger(night)||night<1||remaining<=minutes?"Necesitás diez minutos completos y terminar antes del amanecer.":
+   g.vitae?.attempts?.[night+":ritual-report"]?"Ya presentaste un informe ritual esta noche.":null;
+  return {reason,minutes,pending,night,minute,scene:g?.scene,venue:g?.venue,district:g?.district,x:g?.x,y:g?.y};
+ }
+ function completeRitualReport(g,expected){
+  const current=ritualReportPlan(g);
+  if(current.reason||!expected||expected.reason||
+    ["night","minute","scene","venue","district","x","y","pending"].some(k=>current[k]!==expected[k]))return null;
+  const s=init(g);s.attempts[current.night+":ritual-report"]=true;s.ritualWatch=Math.max(0,s.ritualWatch-1);
+  record(g,"Presentaste un informe ritual ante tu Domitor. Quedan "+s.ritualWatch+" pendientes.");
+  return {minutes:current.minutes,pending:s.ritualWatch};
+ }
  function summary(g){
   const s=init(g);if(!s)return "Sin estado vampírico.";
   if(!g.embraced)return "Ghoul: las restricciones vampíricas se activan tras el Abrazo.";
@@ -298,9 +322,11 @@ window.VTM_VITAE=(()=>{
   bridge?.ask?.("La Sangre y la Bestia",
    "Estado: "+summary(g)+"\nSangre "+(m(g).blood||0)+"/10 · Voluntad "+(m(g).will||0)+"/"+g.character.willpower+
    " · Humanidad "+g.character.humanity+"/10.\n\nDebilidad del clan: "+CANON[s.clan]+
+   (g.embraced&&s.clan==="Tremere"?"\n\nInformes rituales pendientes: "+s.ritualWatch+"."+(s.ritualWatch>0?
+    " Acercate a tu Domitor Marcus von Württemberg en el salón del refugio para presentar uno por noche (10 min, antes del amanecer)."+(ritualReportPlan(g).reason?" "+ritualReportPlan(g).reason:""):""):"")+
    "\n\nÚltimos hechos:\n"+(s.history.slice(0,5).map(x=>"• "+x).join("\n")||"Sin acontecimientos."),
    choices,"FASE XX · SISTEMA VAMPÍRICO");
  }
  return Object.freeze({CLANS,CHOICES,CANON,bind,init,nightly,frenzy,terror,calm,
-  feedingRestriction,huntPreview,huntSignal,huntAccess,huntControl,huntCalmReason,setTaste,afterHunt,weakness,observeBeauty,ritual,summary,menu,version:"20.1"});
+  feedingRestriction,huntPreview,huntSignal,huntAccess,huntControl,huntCalmReason,setTaste,afterHunt,weakness,observeBeauty,ritual,ritualReportPlan,completeRitualReport,summary,menu,version:"20.1"});
 })();
