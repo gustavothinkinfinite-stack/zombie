@@ -193,6 +193,11 @@ window.VTM_CITY_LIFE=(()=>{
    rect(c,x-3,y-32,6,2,info.open?"#c0d1aa":"#d6a99f");
   }
  }
+ // Measured interiors can choose the same small visitor loops around their real aisle.
+ function shopCustomerPosition(g,shop,time,i){
+  const p=time*(3+i*.8)+i*37+g.clock.night*11,anchor=window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:"+shop.id]?.customers?.[i]||{x:[151,180,311,342][i],y:247};
+  return{x:anchor.x+Math.sin(p*.14)*8,y:anchor.y+Math.sin(p*.2+i)*4,p};
+ }
  function shopDraw(c,g,time=0){
   if(g?.scene!=="sidevenue")return;
   const shop=window.VTM_SHOPS?.byId[g.sidevenue],info=shopState(g,shop);
@@ -201,8 +206,7 @@ window.VTM_CITY_LIFE=(()=>{
   if(!layout)rect(c,238,57,4,4,info.open?"#83a584":"#a56a74");
   // Clientela distinta del encargado; itinerarios modestos entre dos vitrinas.
   for(let i=0;i<info.customers;i++){
-   const p=time*(3+i*.8)+i*37+g.clock.night*11,x=[151,180,311,342][i]+Math.sin(p*.14)*8;
-   const y=247+Math.sin(p*.2+i)*4;
+   const {x,y,p}=shopCustomerPosition(g,shop,time,i);
    const coat=["#69556d","#63717b","#77635a","#637064"][i];
    const facing=Math.cos(p*.14)>0?"right":"left",walking=Math.abs(Math.cos(p*.14))>.22;
    if(window.VTM_NOIR_CIVILIANS?.draw(c,x,y,{variant:i+shop.side,scale:.76,groundAnchor:!!layout,legacyOffset:9,walking,facing,cycle:time*.7+i}))continue;
@@ -215,8 +219,7 @@ window.VTM_CITY_LIFE=(()=>{
   const shop=window.VTM_SHOPS?.byId[g.sidevenue],state=shopState(g,shop);
   if(!shop||!state?.open)return null;
   const entries=Array.from({length:state.customers},(_,i)=>{
-   const p=time*(3+i*.8)+i*37+g.clock.night*11;
-   const x=[151,180,311,342][i]+Math.sin(p*.14)*8,y=247+Math.sin(p*.2+i)*4;
+   const {x,y}=shopCustomerPosition(g,shop,time,i);
    return {id:shop.id+":customer:"+i,name:"Cliente nocturno",x,y,d:Math.hypot(g.x-x,g.y-y)};
   });
   return entries.filter(x=>x.d<=range).sort((a,b)=>a.d-b.d)[0]||null;
