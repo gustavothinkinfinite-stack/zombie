@@ -285,14 +285,25 @@ window.VTM_COURT=(()=>{
   const c=init(g);
   return Object.entries(DISPUTES).map(([id,d])=>({id,...d,proof:evidence(g,id),status:c.disputes[id]?.status||"pending"}));
  }
+ const ARBITRATION_MINUTES=22;
+ function arbitrationReason(g,id,approach){
+  if(!g?.embraced||g.scene!=="venue"||g.venue!=="elysee"||!g.access?.elysee)return "El arbitraje requiere comparecer ante la corte.";
+  if(g.combat?.active||g.mechanics?.health===0||g.initialDisciplines?.status==="pending")return "Primero recuperate, completá el Abrazo o terminá el combate.";
+  if(!g.court?.recognized)return "Debés completar primero tu presentación formal ante el príncipe.";
+  if(!Object.prototype.hasOwnProperty.call(DISPUTES,id))return "Disputa inexistente.";
+  const state=g.court?.disputes?.[id];
+  if(state?.status==="settled")return "Esta disputa ya fue resuelta.";
+  if(state?.attemptNight===g.clock?.night)return "Ya defendiste tu posición sobre este asunto esta noche.";
+  if(!["mediate","document","accuse"].includes(approach))return "Argumento desconocido.";
+  const A=window.VTM_ARCS,h=A?.schedules?.guardiana,m=g.clock?.minutes;
+  if(!h||!Number.isInteger(m)||m<0||m>=1440||!A.presence("guardiana",g.clock))return "La Guardiana no atiende en este horario.";
+  const now=m<720?m+1440:m,end=(h.end<=h.start?h.end+24:h.end)*60;
+  if(now+ARBITRATION_MINUTES>end)return "No quedan "+ARBITRATION_MINUTES+" minutos completos de atención.";
+  return null;
+ }
  function arbitrate(g,id,approach,roll){
-  if(!g.embraced||g.scene!=="venue"||g.venue!=="elysee"||!g.access?.elysee)return {error:"El arbitraje requiere comparecer ante la corte"};
-  if(!init(g).recognized)return {error:"Debés completar primero tu presentación formal ante el príncipe"};
+  const reason=arbitrationReason(g,id,approach);if(reason)return {error:reason};
   const c=init(g),d=DISPUTES[id],state=c.disputes[id]||{};
-  if(!d)return {error:"Disputa inexistente"};
-  if(state.status==="settled")return {error:"Esta disputa ya fue resuelta"};
-  if(state.attemptNight===g.clock.night)return {error:"Ya defendiste tu posición sobre este asunto esta noche"};
-  if(!["mediate","document","accuse"].includes(approach))return {error:"Argumento desconocido"};
   if(!roll||typeof roll.net!=="number"||!Array.isArray(roll.dice))return {error:"Falta una tirada"};
   const proof=evidence(g,id);
   state.attemptNight=g.clock.night;
@@ -333,5 +344,5 @@ window.VTM_COURT=(()=>{
    " · anomalías documentadas "+c.research.fragments.length+"/4";
  }
  return {TRADITIONS:T,DISPUTES,PETITIONS,HUNT_DOMAINS,init,addCase,exposureReview,hunting,evidence,
-  canAudience,petitionReason,apologyTarget,audience,hearable,trialReason,documentSupport,trial,archiveFragment,disputeOptions,arbitrate,summary,huntingPreview};
+  canAudience,petitionReason,apologyTarget,audience,hearable,trialReason,documentSupport,trial,archiveFragment,disputeOptions,ARBITRATION_MINUTES,arbitrationReason,arbitrate,summary,huntingPreview};
 })();

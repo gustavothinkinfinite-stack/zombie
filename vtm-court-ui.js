@@ -168,21 +168,31 @@ window.VTM_COURT_UI=(()=>{
  function dispute(id){
   const g=game(),d=C.DISPUTES[id],proof=C.evidence(g,id);
   if(!d||!inCourt(g))return;
+  const owner=g,night=g.clock.night,minute=g.clock.minutes;
+  const option=(method,label,attr,skill,difficulty)=>{
+   const reason=C.arbitrationReason(g,id,method);
+   return {label:label+" · "+C.ARBITRATION_MINUTES+" min"+(reason?" · "+reason:""),disabled:!!reason,action:()=>{
+    if(reason||game()!==owner||g.clock.night!==night||g.clock.minutes!==minute)return;
+    return arbitrate(id,method,attr,skill,difficulty);
+   }};
+  };
   ask(d.title,
    d.objective+"\n\nPartes: "+d.parties+
    "\n\nPruebas disponibles ("+proof.score+"): "+(proof.items.join("; ")||"Todavía no reuniste indicios verificables.")+
    "\n\nMediar requiere al menos una fuente; presentar pruebas requiere dos; formular una acusación grave, tres.",
-   [{label:"Mediar entre las partes · Carisma + Etiqueta (dif. 6)",action:()=>arbitrate(id,"mediate","Carisma","Etiqueta",6)},
-    {label:"Presentar un expediente contrastado · Inteligencia + Investigación (dif. 7)",action:()=>arbitrate(id,"document","Inteligencia","Investigación",7)},
-    {label:"Formular una acusación formal · Manipulación + Política (dif. 8) — alto riesgo",action:()=>arbitrate(id,"accuse","Manipulación","Política",8)},
+   [option("mediate","Mediar entre las partes · Carisma + Etiqueta (dif. 6)","Carisma","Etiqueta",6),
+    option("document","Presentar un expediente contrastado · Inteligencia + Investigación (dif. 7)","Inteligencia","Investigación",7),
+    option("accuse","Formular una acusación formal · Manipulación + Política (dif. 8) — alto riesgo","Manipulación","Política",8),
     {label:"Reunir más pruebas antes de intervenir",action:disputes}],
    "AUDIENCIA DE ARBITRAJE");
  }
  function arbitrate(id,method,attr,skill,difficulty){
-  const g=game(),roll=api.roll(attr,skill,difficulty);
+  const g=game(),reason=C.arbitrationReason(g,id,method);
+  if(reason){ask("Arbitraje no disponible",reason,[{label:"Regresar",action:disputes}],"PROTOCOLO");return;}
+  const roll=api.roll(attr,skill,difficulty);
   const r=C.arbitrate(g,id,method,roll);
   if(r.error)return;
-  save("Arbitraje de "+C.DISPUTES[id].title+": "+(r.success?"acuerdo":"sin resolución")+".",22);
+  save("Arbitraje de "+C.DISPUTES[id].title+": "+(r.success?"acuerdo":"sin resolución")+".",C.ARBITRATION_MINUTES);
   ask(r.success?"Decisión de Duvalier":"La corte exige cautela",
    r.description+"\n\n"+attr+" + "+skill+" ["+roll.dice.join(", ")+"] · "+
    roll.net+" éxitos · pruebas útiles: "+r.evidence+
