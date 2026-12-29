@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const window={};for(const file of ["vtm-mechanics.js","vtm-court.js","vtm-vitae.js"])vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"..",file),"utf8"),{window});
 const M=window.VTM_MECHANICS,V=window.VTM_VITAE,C=window.VTM_COURT;
-function sample(){return {embraced:true,scene:"venue",venue:"stjuly",clock:{night:8},character:{clan:"Brujah",willpower:5,humanity:7},mechanics:{blood:2,will:5,used:{}},court:{recognized:false,permits:{}},elizabeth:{hunters:true}}}
+function sample(){return {embraced:true,scene:"venue",venue:"stjuly",clock:{night:8,minutes:1260},character:{clan:"Brujah",willpower:5,humanity:7},mechanics:{blood:2,will:5,used:{}},court:{recognized:false,permits:{}},elizabeth:{hunters:true}}}
 const g=sample(),before=JSON.stringify(g),p=V.huntPreview(g);
 assert.equal(JSON.stringify(g),before);assert.equal(p.allowed,true);assert.equal(p.requiresReview,true);assert.match(p.warnings.join(" "),/Bestia|Ventrue|seguimiento/);
 assert.ok(C.huntingPreview(g,g.venue).hospitality);g.court.permits.stjuly=8;assert.equal(V.huntPreview(g).requiresReview,false);g.clock.night++;assert.equal(V.huntPreview(g).requiresReview,true);

@@ -100,6 +100,7 @@ jobs:
             browser-ventrue-salon-probe.json
             browser-postverdict-window-probe.json
             browser-menu-save-guard-probe.json
+            browser-hunt-dawn-window-probe.json
             mobile-audit*.json
             mobile-audit*.png
             browser-noir-interiors.json

@@ -175,6 +175,17 @@ window.VTM_MECHANICS=(()=>{
   normal:Object.freeze({label:"Caza habitual",minutes:25,successHeat:2,failureHeat:12,maxBlood:3,difficulty:7,moral:false}),
   reckless:Object.freeze({label:"Ceder a la urgencia de la Bestia",minutes:15,successHeat:5,failureHeat:16,maxBlood:3,difficulty:7,moral:true})
  });
+ // Duración completa del intento, incluyendo la presión local, sin alterar estado.
+ // Igual que las consultas del Principado: acabar exactamente al alba es válido.
+ function huntTiming(g,approach){
+  if(!Object.prototype.hasOwnProperty.call(HUNT_APPROACHES,approach))return {minutes:0,extraMinutes:0,reason:"Enfoque de caza desconocido."};
+  const a=HUNT_APPROACHES[approach],m=g?.clock?.minutes;
+  const extraMinutes=window.VTM_CITY_CONSEQUENCES?.repressionStatus?.(g)?.extraMinutes||0;
+  const minutes=a.minutes+extraMinutes;
+  if(!Number.isInteger(m)||m<0||m>=1440||(m>=360&&m<1080))return {minutes,extraMinutes,reason:"No hay tiempo nocturno válido para cazar."};
+  const now=m<360?m+1440:m;
+  return {minutes,extraMinutes,reason:now+minutes>1800?"No quedan "+minutes+" minutos completos antes del amanecer.":null};
+ }
  // Distribución exacta del motor de dados, sin RNG ni consumo de ventajas.
  function huntForecast(pool,difficulty,maxBlood){
   const n=clamp(Math.floor(Number(pool)||1),1,40),diff=clamp(Math.floor(Number(difficulty)||7),2,10),cap=clamp(Math.floor(Number(maxBlood)||3),1,3);
@@ -190,6 +201,7 @@ window.VTM_MECHANICS=(()=>{
   // A conscious commitment while the Beast is active has the same single moral check as recklessness.
   // Hunger or resisting/postponing the impulse alone does not trigger it.
   if(underFrenzy&&approach==="prudent")return null;
+  if(huntTiming(game,approach).reason)return null;
   const moral=a.moral||underFrenzy;
   const m=init(game),key="hunt:"+(game.venue||game.scene);
   if(!game.embraced||m.health===0||!["paris","venue"].includes(game.scene)||game.combat?.active||used(game,key)||m.blood===10||window.VTM_VITAE?.feedingRestriction?.(game))return null;
@@ -242,5 +254,5 @@ window.VTM_MECHANICS=(()=>{
    " · Ventajas: pistas "+t.pista+", cobertura "+t.cobertura+", influencia "+t.influencia+", preparación "+t.preparacion+
    (m.power?" · "+m.power.name+" ("+m.power.charges+" tiradas)":"");
  }
- return {actions:A,backgrounds:B,powers:POWERS,init,used,allowed,modifiers,actionResult,backgroundResult,powerResult,huntResult,huntForecast,HUNT_APPROACHES,refugeRecoveryReason,refugeRecovery,ghoulRest,nextNight,summary,reward,mark};
+ return {actions:A,backgrounds:B,powers:POWERS,init,used,allowed,modifiers,actionResult,backgroundResult,powerResult,huntResult,huntTiming,huntForecast,HUNT_APPROACHES,refugeRecoveryReason,refugeRecovery,ghoulRest,nextNight,summary,reward,mark};
 })();

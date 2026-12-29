@@ -197,8 +197,10 @@ window.VTM_VITAE=(()=>{
    else costs.push("Caza en un local: la exposición puede producir avisos y testigos del barrio. Si los incidentes se repiten en varias noches y la tensión no cede, puede aparecer una silueta desconocida; no es una identidad comprobada.");
    if(g.elizabeth?.hunters===true)warnings.push("Ya investigaste vigilancia humana: si aumenta la exposición, las señales de seguimiento pueden intensificarse. No prueba identidades.");
   }
+  const approaches=Object.entries(window.VTM_MECHANICS?.HUNT_APPROACHES||{}).map(([id,a])=>({id,...a,reason:window.VTM_MECHANICS.huntTiming(g,id).reason}));
+  if(!blocked&&approaches.length&&approaches.every(a=>a.reason))blocked="No queda tiempo para completar ningún enfoque de caza antes del amanecer.";
   return {allowed:!blocked,blocked,blood,will,place,domain:context.domain||null,requiresReview:!!context.requiresReview,warnings,costs,
-   approaches:Object.entries(window.VTM_MECHANICS?.HUNT_APPROACHES||{}).map(([id,a])=>({id,...a}))};
+   approaches};
  }
  function feedingRestriction(g){
   if(!g?.embraced||g.character?.clan!=="Ventrue")return null;
