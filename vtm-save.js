@@ -24,23 +24,47 @@ window.VTM_SAVE=(()=>{
     Object.prototype.hasOwnProperty.call(clans||{},data.character.clan)?data:null;
   }catch(e){return null;}
  }
- function save(storage,key,game,clans){
+ function write(storage,key,game,clans,expectedPrimary){
+  const guarded=expectedPrimary!==undefined;
+  const failure=()=>({ok:false}),conflict=()=>({ok:false,conflict:true});
   try{
    const payload=JSON.stringify(game);
-   if(!parse(payload,clans))return false;
+   if(!parse(payload,clans))return failure();
    const current=storage.getItem(key);
+   if(guarded&&current!==expectedPrimary)return conflict();
    const oldBackup=storage.getItem(backupKey(key));
    // Si el principal está dañado, jamás duplicar ese daño en el respaldo.
    // Si el respaldo ya es válido, conservarlo para una futura recuperación.
    const backup=parse(current,clans)?current:(parse(oldBackup,clans)?null:payload);
    if(backup!==null&&backup!==oldBackup){
+    if(guarded&&storage.getItem(key)!==expectedPrimary)return conflict();
     storage.setItem(backupKey(key),backup);
-    if(storage.getItem(backupKey(key))!==backup)return false;
+    if(storage.getItem(backupKey(key))!==backup)return failure();
    }
+   // Revalida antes de escribir. localStorage no ofrece una transacción
+   // atómica entre pestañas; evita escrituras obsoletas, no fusiona estados.
+   if(guarded&&storage.getItem(key)!==expectedPrimary)return conflict();
    // Escritura al final: si falla preparar el respaldo no se toca el principal.
    storage.setItem(key,payload);
-   return storage.getItem(key)===payload;
-  }catch(e){return false;}
+   return storage.getItem(key)===payload?{ok:true,primary:payload}:failure();
+  }catch(e){return failure();}
+ }
+ function save(storage,key,game,clans){return write(storage,key,game,clans).ok;}
+ function saveObserved(storage,key,game,clans,expectedPrimary){
+  if(expectedPrimary!==null&&typeof expectedPrimary!=="string")return {ok:false};
+  return write(storage,key,game,clans,expectedPrimary);
+ }
+ function snapshot(storage,key){
+  try{return {primary:storage.getItem(key),backup:storage.getItem(backupKey(key))};}catch{return null;}
+ }
+ function loadObserved(storage,key,clans){
+  try{
+   const raw=storage.getItem(key),primary=parse(raw,clans);
+   if(primary)return {game:primary,fromBackup:false,primary:raw};
+   const backup=parse(storage.getItem(backupKey(key)),clans);
+   if(backup)return {game:backup,fromBackup:true,primary:raw};
+  }catch{}
+  return null;
  }
  function load(storage,key,clans){
   try{
@@ -57,5 +81,5 @@ window.VTM_SAVE=(()=>{
    return !!(storage.getItem(key)||storage.getItem(backupKey(key)));
   }catch(e){return null;}
  }
- return Object.freeze({backupKey,parse,save,load,hasSavedData});
+ return Object.freeze({backupKey,parse,save,load,hasSavedData,saveObserved,loadObserved,snapshot});
 })();
