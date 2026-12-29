@@ -64,7 +64,9 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
    c.lastTick=Math.max(1,Math.min(now,Math.floor(Number(c.lastTick)||now)));
    c.stage=["quiet","warning","pressure"].includes(c.stage)?c.stage:"quiet";
    // No se infiere una cacería de una barra antigua: sólo nuevos incidentes registrados.
-   c.feedingNights=Array.isArray(c.feedingNights)?[...new Set(c.feedingNights.filter(n=>Number.isInteger(n)&&n>=1&&n<=now&&n>=now-3))].sort((a,b)=>a-b).slice(-2):[];
+   // Conservá las dos noches previas que acreditan un episodio y, si existe,
+   // el incidente de la noche actual. Una nueva caza no cancela el seguimiento.
+   c.feedingNights=Array.isArray(c.feedingNights)?[...new Set(c.feedingNights.filter(n=>Number.isInteger(n)&&n>=1&&n<=now&&n>=now-3))].sort((a,b)=>a-b).slice(-3):[];
    c.feedingWatchNight=Number.isInteger(c.feedingWatchNight)&&c.feedingWatchNight===now?now:0;
    if(c.points<2){c.stage="quiet";c.warningNight=0;}
   }
@@ -97,9 +99,15 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
   const points=(roll.success?(result.approach==="reckless"?2:0):(result.approach==="reckless"?3:2))+(domainCase?1:0);
   const recorded=recordPressure(g,d,"hunt",points);
   if(recorded&&valid.has(d)&&(!roll.success||result.approach==="reckless")){
-   const c=state(g).repression.cells[d];c.feedingNights=[...new Set([...c.feedingNights,g.clock.night])].slice(-2);
+   const c=state(g).repression.cells[d];c.feedingNights=[...new Set([...c.feedingNights,g.clock.night])].slice(-3);
   }
   return recorded;
+ }
+ // The current night's incident is evidence for a later night, not the
+ // second previous incident required for today's observed consequence.
+ function priorFeedingPair(c,n){
+  return Number.isInteger(n)&&n>=2&&Array.isArray(c?.feedingNights)&&c.feedingNights.includes(n-1)&&
+   c.feedingNights.some(previous=>Number.isInteger(previous)&&previous>=Math.max(1,n-3)&&previous<n-1);
  }
  function pressureTick(g,s,notes){
   const n=g.clock.night,p=s.repression;
@@ -117,7 +125,7 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
     const msg="La tensión en "+d+" se consolidó: los vínculos piden una explicación y los asuntos nocturnos requieren más tiempo. No se ha confirmado quién vigila.";
     if(push(s,"pressure:stage:"+d+":"+n,n,msg))notes.push(msg);
    }
-   if(valid.has(d)&&c.stage==="pressure"&&c.points>=4&&c.warningNight<n&&c.feedingNights.length>=2&&c.feedingNights.includes(n-1)&&!c.feedingWatchNight){
+   if(valid.has(d)&&c.stage==="pressure"&&c.points>=4&&c.warningNight<n&&priorFeedingPair(c,n)&&!c.feedingWatchNight){
     c.feedingWatchNight=n;
     const msg="Las noticias de los incidentes recientes de "+d+" han dejado inquietud. Podría haber una silueta desconocida esta noche; no hay identificación ni acusación probada.";
     if(push(s,"pressure:feeding-watch:"+d+":"+n,n,msg))notes.push(msg);
@@ -127,7 +135,7 @@ window.VTM_CITY_CONSEQUENCES=(()=>{
  // Lectura sin mutar; la noche ya registró la consecuencia, aun si después baja la tensión.
  function feedingWatchSource(g){
   const d=g?.district,n=g?.clock?.night,c=g?.cityConsequences?.repression?.cells?.[d];
-  if(g?.scene!=="district"||!valid.has(d)||!Number.isInteger(n)||n<2||c?.feedingWatchNight!==n||!Array.isArray(c.feedingNights)||!c.feedingNights.includes(n-1)||!c.feedingNights.some(previous=>Number.isInteger(previous)&&previous>=Math.max(1,n-3)&&previous<n-1))return null;
+  if(g?.scene!=="district"||!valid.has(d)||c?.feedingWatchNight!==n||!priorFeedingPair(c,n))return null;
   return {night:n-1,district:d,origin:"feeding-pressure"};
  }
  function communityResolution(g,d,source,heatRelief=0){
