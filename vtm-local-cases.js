@@ -112,6 +112,10 @@ window.VTM_LOCAL_CASES=(()=>{
   if(!game.embraced||game.initialDisciplines?.status==="pending"||Number(game.character?.disciplines?.[route.discipline]||0)<route.rank)return "No conocés este poder.";
   if(game.mechanics?.health===0)return "Estás incapacitado; necesitás recuperarte."
   if(game.scene!=="sidevenue"||game.sidevenue!==shop.id||game.combat?.active)return "Necesitás estar en ese establecimiento.";
+  // El poder actúa sobre la fuente física que representa: una persona u objeto.
+  const role=window.VTM_SHOPS?.nearest?.(game)?.type;
+  if(route.discipline==="Presencia"&&role!=="clerk")return "Acercate al encargado para conversar.";
+  if(route.discipline==="Auspex"&&!["clue","shelf"].includes(role))return "Acercate al objeto del mostrador o la estantería.";
   const p=atShop(game,shop);
   if(!p?.eligible||p.blockedUntil||p.priorEvidence)return "Esta fuente ya fue investigada o está pendiente otra noche.";
   if((Number(game.mechanics?.blood)||0)<route.cost)return "No queda Vitae suficiente.";

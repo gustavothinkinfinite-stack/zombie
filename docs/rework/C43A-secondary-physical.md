@@ -1,0 +1,5 @@
+# C43A — Contacto físico de las disciplinas secundarias
+
+La alternativa de Presencia requiere acercarse al encargado; la de Auspex III requiere el objeto del mostrador o la estantería. Antes se permitía usar cualquiera desde todo el establecimiento, incluso al interactuar con la fuente opuesta. El guard de menú y el motor vuelven a verificar contexto y objetivo antes de la tirada; el menú capturado no puede ejecutarse sobre otra partida, noche o minuto. La vía ordinaria, evidencia, coste, límites, textos de resultado y canon permanecen intactos. El alcance es únicamente 11 alternativas existentes, no añade fuentes, tramas o poderes.
+
+Prueba RED/GREEN en Node extrae las funciones del menú y el viaje de resolución del juego, usa roles físicos reales (layout si existe y puntos legacy), verifica las once rutas. Regresión de fuentes y expedientes existentes con posiciones válidas. El probe Chromium se integra en el probe de Disciplinas contextual ya exigido, prueba entrada PC y toque móvil, fuente equivocada/correcta, callback separado del contexto y persistencia al recargar. No cambia cantidad ni contrato de probes preexistentes.
