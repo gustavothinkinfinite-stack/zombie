@@ -104,6 +104,7 @@ jobs:
           node tools/browser-postverdict-window-probe.cjs
           node tools/browser-menu-save-guard-probe.cjs
           node tools/browser-portable-export-recovery-probe.cjs
+          node tools/browser-active-tab-save-conflict-probe.cjs
           node tools/browser-hunt-dawn-window-probe.cjs
           node tools/browser-mobile-access-probe.cjs
           node tools/browser-noir-interiors.cjs
@@ -215,6 +216,7 @@ jobs:
             browser-postverdict-window-probe.json
             browser-menu-save-guard-probe.json
             browser-portable-export-recovery-probe.json
+            browser-active-tab-save-conflict-probe.json
             browser-hunt-dawn-window-probe.json
             mobile-audit*.json
             mobile-audit*.png

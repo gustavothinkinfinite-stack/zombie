@@ -302,11 +302,20 @@
   clone.disciplines={};
   delete clone.free;return clone;
  }
- let portablePreflight=false;
+ let portablePreflight=false,saveBaseline,saveConflict=false;
  function save(){
   if(portablePreflight)return false;
   if(!game)return false;
-  try{if(SAVER?.save(localStorage,SAVE_KEY,game,D.clans))return true;}catch(e){}
+  saveConflict=false;
+  try{
+   const result=SAVER?.saveObserved(localStorage,SAVE_KEY,game,D.clans,saveBaseline);
+   if(result?.ok){saveBaseline=result.primary;return true;}
+   if(result?.conflict){
+    saveConflict=true;
+    notice("La partida guardada cambió en otra pestaña. No se sobrescribió. Usá Menú para volver a la versión guardada.");
+    return false;
+   }
+  }catch(e){}
   notice("No se pudo guardar en este navegador.");
   return false;
  }
@@ -315,6 +324,15 @@
    const result=SAVER?.load(localStorage,SAVE_KEY,D.clans)||null;
    loadedFromBackup=!!result?.fromBackup;
    return result?.game||null;
+  }catch(e){loadedFromBackup=false;return null;}
+ }
+ function loadForEntry(){
+  try{
+   const result=SAVER?.loadObserved(localStorage,SAVE_KEY,D.clans)||null;
+   loadedFromBackup=!!result?.fromBackup;
+   if(!result)return null;
+   saveBaseline=result.primary;saveConflict=false;
+   return result.game;
   }catch(e){loadedFromBackup=false;return null;}
  }
  function log(message){
@@ -426,11 +444,13 @@
  }
  function confirmNewStory(){
   // Comprobar incluso partidas antiguas o ilegibles: nunca sobrescribirlas sin permiso.
-  let existing=null;
-  try{existing=SAVER?.hasSavedData(localStorage,SAVE_KEY);}catch(e){}
-  if(existing===null||existing===undefined)
-   return window.confirm("No se pudo comprobar el guardado anterior. Si continuás, la nueva partida podría reemplazarlo. ¿Querés continuar?");
-  return !existing||window.confirm("Ya existe una partida guardada o su respaldo. Comenzar una nueva reemplazará su progreso. ¿Querés continuar?");
+  let observed=null;
+  try{observed=SAVER?.snapshot(localStorage,SAVE_KEY)||null;}catch(e){}
+  const accepted=!observed
+   ?window.confirm("No se pudo comprobar el guardado anterior. Podés iniciar una partida, pero no se escribirá sobre datos que no pudieron comprobarse. ¿Querés continuar?")
+   :(!(observed.primary||observed.backup)||window.confirm("Ya existe una partida guardada o su respaldo. Comenzar una nueva reemplazará su progreso. ¿Querés continuar?"));
+  if(accepted){saveBaseline=observed?observed.primary:undefined;saveConflict=false;}
+  return accepted;
  }
  function startStory(){
   // La cancelación mantiene la ficha en edición y no modifica el guardado previo.
@@ -3068,7 +3088,7 @@
   document.querySelector(".character-panel")?.appendChild(details);
   $("startNew").addEventListener("click",()=>{creator=freshDraft();step=0;renderCreator();});
   $("continueGame").addEventListener("click",()=>{
-   const persisted=load();
+   const persisted=loadForEntry();
    if(!persisted){notice("No hay partida guardada recuperable.");return;}
    const recovered=loadedFromBackup;
    if(recovered&&!window.confirm("El guardado principal está ausente o dañado. Hay una copia de respaldo válida. ¿Querés recuperarla?"))return;
@@ -3116,7 +3136,15 @@
   updateFxButton();
   $("titleBtn").addEventListener("click",()=>{
    // No abandonar la partida si falló la escritura o no se puede recuperar.
-   if(!save())return;
+   if(!save()){
+    // Una partida activa obsoleta no puede sobrescribir la última guardada.
+    // Sólo salir sin guardar tras consentimiento explícito y copia recuperable.
+    if(saveConflict&&load()&&window.confirm("Otra pestaña modificó la partida guardada. ¿Volver al menú para cargarla? Se perderán los cambios sin guardar de esta pestaña.")){
+     if(!load()){notice("La versión guardada dejó de ser recuperable. Seguís en esta partida.");return;}
+     stopWalking();game=null;saveBaseline=undefined;saveConflict=false;show("welcome");$("continueGame").disabled=false;
+    }
+    return;
+   }
    if(!load()){
     notice("No se pudo verificar el guardado. Seguís en la partida para evitar perder el progreso.");
     return;

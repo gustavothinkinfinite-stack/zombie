@@ -18,7 +18,7 @@ function pressMenu({saved,restored}){
   assert.equal(type,"click");click=fn;
  }}:id==="continueGame"?button:null;
  const context={
-  game:{version:1,character:{clan:"Toreador"}},
+  game:{version:1,character:{clan:"Toreador"}},saveConflict:false,
   $,save:()=>{calls.push("save");return saved;},
   load:()=>{calls.push("load");return restored;},
   stopWalking:()=>calls.push("stopWalking"),
@@ -65,7 +65,7 @@ function lifecycleTest(denied=false){
  const b={version:1,character:{clan:"Toreador",name:"B"},history:["B"],clock:{night:2}};
  let click,blur,hidden;
  const context={
-  game:a,
+  game:a,saveConflict:false,
   $:id=>id==="titleBtn"?{addEventListener:(_,fn)=>click=fn}:{disabled:true},
   window:{addEventListener:(type,fn)=>{if(type==="blur")blur=fn;}},
   document:{hidden:false,addEventListener:(type,fn)=>{if(type==="visibilitychange")hidden=fn;}},

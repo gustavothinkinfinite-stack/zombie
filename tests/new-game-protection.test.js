@@ -27,7 +27,7 @@ function check(primary,backup,answer,{unavailable=false}={}){
   return answer;
  }};
  const allowed=vm.runInNewContext(guard+"\nconfirmNewStory()",{
-  localStorage,window,SAVER,SAVE_KEY:"cronicas-paris-ghoul-v1"
+  localStorage,window,SAVER,saveBaseline:undefined,saveConflict:false,SAVE_KEY:"cronicas-paris-ghoul-v1"
  });
  return{allowed,prompts,reads};
 }

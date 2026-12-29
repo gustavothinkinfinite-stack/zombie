@@ -20,7 +20,7 @@ const fixture={version:1,character:{name:"Investigadora",clan:"Toreador"},scene:
 function runSave(game,storage,portablePreflight=false){
  const notices=[];
  const saved=vm.runInNewContext(saverSource+"\nsave()",{
-  game,SAVER,portablePreflight,localStorage:storage,SAVE_KEY:"test-save",D:{clans},
+  game,SAVER,portablePreflight,saveBaseline:null,saveConflict:false,localStorage:storage,SAVE_KEY:"test-save",D:{clans},
   notice:message=>notices.push(message)
  });
  return{saved,notices};

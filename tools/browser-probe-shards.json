@@ -104,7 +104,8 @@
       "tools/browser-eli-audience-probe.cjs",
       "tools/browser-communion-context-probe.cjs",
       "tools/browser-hunt-dawn-window-probe.cjs",
-      "tools/browser-encuadernacion-probe.cjs"
+      "tools/browser-encuadernacion-probe.cjs",
+      "tools/browser-active-tab-save-conflict-probe.cjs"
     ]
   }
 }
