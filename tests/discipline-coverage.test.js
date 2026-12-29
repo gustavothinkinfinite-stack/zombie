@@ -35,7 +35,7 @@ const blockedCombat={Animalismo:[1,2,4],Auspex:[1,3,5],"Dementación":[3],"Domin
  }
 }
 assert.equal(verified,55);assert.equal(contextRejected,19);
-const focus=sample("Taumaturgia",3);delete focus.combat.active;focus.scene="study";const activated=T.cast(focus,"Taumaturgia",2,rng);assert.ok(activated.changed.focus);assert.equal(focus.mechanics.blood,5);
+const focus=sample("Taumaturgia",3);delete focus.combat.active;focus.scene="study";focus.clock.minutes=1250;const activated=T.cast(focus,"Taumaturgia",2,rng);assert.ok(activated.changed.focus);assert.equal(focus.mechanics.blood,5);
 M.modifiers(focus,"Inteligencia","Ocultismo");assert.equal(focus.mechanics.power.charges,1);
 M.modifiers(focus,"Inteligencia","Investigación");assert.equal(focus.mechanics.power,null);
 const drained=sample("Taumaturgia",4);delete drained.combat.active;assert.ok(T.cast(drained,"Taumaturgia",3,rng).error);assert.equal(drained.mechanics.blood,6);
