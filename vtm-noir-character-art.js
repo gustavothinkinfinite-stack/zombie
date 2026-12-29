@@ -3,7 +3,7 @@
  * protagonist and moving actors keep the articulated renderer, never a single skin.
  */
 window.VTM_NOIR_CHARACTER_ART=(()=>{
- const assets=new Map(),files={john:"john-standing.webp",ingrid:"ingrid-standing.webp",lucien:"lucien-standing.webp",archivista:"archivista-standing.webp",guardiana:"guardiana-standing.webp",marcus:"marcus-standing.webp","domitor-toreador":"duvalier-seated.webp","domitor-ventrue":"wyndham-seated.webp","domitor-tremere":"marcus-seated.webp","domitor-nosferatu":"erebos-seated.webp","domitor-brujah":"lucien-seated.webp","domitor-gangrel":"gabriel-seated.webp","domitor-malkavian":"marianne-seated.webp",isabelle:"isabelle-standing.webp",dupont:"dupont-standing.webp","keeper-hemeroteca-libreria":"juliette-standing.webp"};
+ const assets=new Map(),files={john:"john-standing.webp",ingrid:"ingrid-standing.webp",lucien:"lucien-standing.webp",archivista:"archivista-standing.webp",guardiana:"guardiana-standing.webp",marcus:"marcus-standing.webp","domitor-toreador":"duvalier-seated.webp","domitor-ventrue":"wyndham-seated.webp","domitor-tremere":"marcus-seated.webp","domitor-nosferatu":"erebos-seated.webp","domitor-brujah":"lucien-seated.webp","domitor-gangrel":"gabriel-seated.webp","domitor-malkavian":"marianne-seated.webp",isabelle:"isabelle-standing.webp",dupont:"dupont-standing.webp","keeper-hemeroteca-libreria":"juliette-standing.webp","keeper-passy-conserjeria":"emile-standing.webp"};
  function idFor(o){
   if(o?.walking||o?.mapScale||o?.districtScale)return null;
   if(o?.npc?.id==="ingrid"&&o?.groundAnchor&&!o?.seated)return "ingrid";
@@ -13,6 +13,7 @@ window.VTM_NOIR_CHARACTER_ART=(()=>{
   if(o?.npc?.id==="archivista"&&o?.groundAnchor&&!o?.seated)return "archivista";
   if(o?.npc?.id==="marcus"&&o?.groundAnchor&&!o?.seated)return "marcus";
   if(o?.npc?.id==="keeper-hemeroteca-libreria"&&o?.groundAnchor)return "keeper-hemeroteca-libreria";
+  if(o?.npc?.id==="keeper-passy-conserjeria"&&o?.groundAnchor&&!o?.seated)return "keeper-passy-conserjeria";
   if(o?.npc?.id==="isabelle")return "isabelle";if(o?.npc?.id==="dupont"&&o?.groundAnchor)return "dupont";
   if(o?.master&&o?.clan&&o?.seated&&!o?.npc){const id="domitor-"+String(o.clan).toLowerCase();if(files[id])return id;}
   return null;

@@ -89,6 +89,7 @@ jobs:
             browser-c39a-animalism-probe.json
             browser-toreador-salon-probe.json
             browser-p3-anticuario-probe.json
+            browser-conserjeria-probe.json
             browser-principado-anchors-probe.json
             browser-ventrue-quarters-probe.json
             browser-eli-audience-probe.json
