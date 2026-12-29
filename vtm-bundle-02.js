@@ -689,7 +689,7 @@ window.VTM_ADVANCED_TACTICS=(()=>{
 })();
 }).call(window);}catch(error){if(typeof window.reportError==="function")window.reportError(error);else setTimeout(function(){throw error;},0);}
 
-/* Source: vtm-tactics.js SHA256: 341622d649698e3ae37c9af3ad083f1df0d491b274cd63de0e7c15aa10d3f63d */
+/* Source: vtm-tactics.js SHA256: 70979426ab05615c60dddc1cfb8a0654304cc5f092e80691985c56d6cbb35105 */
 ;try{(function(){
 "use strict";
 /* V0.7: combate por turnos y poderes por círculo.
@@ -1126,7 +1126,11 @@ window.VTM_TACTICS=(()=>{
   if(name==="Auspex"&&index===1&&intent(g,"readAttack")||name==="Auspex"&&index===3&&intent(g,"readDefense"))return "La lectura anterior sigue preparada para este encuentro.";
   if(name==="Taumaturgia"&&index===3&&fight?.enemy?.vitaeTransferUsed)return "Este objetivo ya fue afectado por una transferencia de Vitae.";
   const special=specialKey(g,name,index),beast=specialRemaining(g,"beastRestraint"),distraction=specialRemaining(g,"sensoryDistraction");
-  const interrupts=["calm","social","terror","command"].includes(effect)||name==="Taumaturgia"&&index===3;
+  const pureInterrupt=["calm","social","terror","command"].includes(effect),interrupts=pureInterrupt||name==="Taumaturgia"&&index===3;
+  // El adversario sólo tiene una interrupción pendiente. No cobrar otro poder
+  // que produciría exactamente el mismo estado; la transferencia de Vitae y
+  // las intervenciones especiales conservan sus propias condiciones.
+  if(!special&&pureInterrupt&&fight.enemy.skipAttack)return "Ya hay una interrupción pendiente. Resolvé primero el siguiente intercambio.";
   if(special&&(fight.enemy.skipAttack||beast||distraction||special==="beastRestraint"&&intent(g,"readDefense")||special==="sensoryDistraction"&&intent(g,"readAttack")))return "Ya hay un efecto incompatible preparado para este encuentro. Resolvé primero el intercambio correspondiente.";
   if(!special&&((beast||distraction)&&interrupts||beast&&name==="Auspex"&&index===3||distraction&&name==="Auspex"&&index===1))return "La intervención especial pendiente no se acumula con otra interrupción o lectura de la misma acción.";
   return null;

@@ -433,7 +433,11 @@ window.VTM_TACTICS=(()=>{
   if(name==="Auspex"&&index===1&&intent(g,"readAttack")||name==="Auspex"&&index===3&&intent(g,"readDefense"))return "La lectura anterior sigue preparada para este encuentro.";
   if(name==="Taumaturgia"&&index===3&&fight?.enemy?.vitaeTransferUsed)return "Este objetivo ya fue afectado por una transferencia de Vitae.";
   const special=specialKey(g,name,index),beast=specialRemaining(g,"beastRestraint"),distraction=specialRemaining(g,"sensoryDistraction");
-  const interrupts=["calm","social","terror","command"].includes(effect)||name==="Taumaturgia"&&index===3;
+  const pureInterrupt=["calm","social","terror","command"].includes(effect),interrupts=pureInterrupt||name==="Taumaturgia"&&index===3;
+  // El adversario sólo tiene una interrupción pendiente. No cobrar otro poder
+  // que produciría exactamente el mismo estado; la transferencia de Vitae y
+  // las intervenciones especiales conservan sus propias condiciones.
+  if(!special&&pureInterrupt&&fight.enemy.skipAttack)return "Ya hay una interrupción pendiente. Resolvé primero el siguiente intercambio.";
   if(special&&(fight.enemy.skipAttack||beast||distraction||special==="beastRestraint"&&intent(g,"readDefense")||special==="sensoryDistraction"&&intent(g,"readAttack")))return "Ya hay un efecto incompatible preparado para este encuentro. Resolvé primero el intercambio correspondiente.";
   if(!special&&((beast||distraction)&&interrupts||beast&&name==="Auspex"&&index===3||distraction&&name==="Auspex"&&index===1))return "La intervención especial pendiente no se acumula con otra interrupción o lectura de la misma acción.";
   return null;
