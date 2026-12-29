@@ -117,7 +117,13 @@ window.VTM_CONSPIRACY=(()=>{
  function secured(g){return Object.values(init(g).witnesses).filter(w=>w?.protected).length;}
  function supporters(g){return Object.entries(init(g).support).filter(([,v])=>v>=1).map(([id])=>id);}
  function count(g,act){return LEADS.filter(x=>x.act===act&&has(g,x.id)).length;}
- function proofComplete(g){return [1,2,3].every(act=>{const verified=LEADS.filter(x=>x.act===act&&has(g,x.id));return verified.length>=3&&new Set(verified.map(x=>x.place)).size>=3;});}
+ function proofAct(g,act){const verified=LEADS.filter(x=>x.act===act&&has(g,x.id));return verified.length>=ACTS[act].threshold&&new Set(verified.map(x=>x.place)).size>=ACTS[act].threshold;}
+ function proofComplete(g){return [1,2,3].every(act=>proofAct(g,act));}
+ function pendingProofAct(g){const chapter=init(g)?.chapter;return [1,2,3].find(act=>act<=chapter&&!proofAct(g,act))||null;}
+ function priorProofReason(g,act){
+  const earlier=pendingProofAct(g);
+  return earlier&&earlier<act?"Faltan pruebas independientes del acto "+earlier+". Retomá sus fuentes antes de cerrar este capítulo.":null;
+ }
  function canReadRevelation(g){const s=init(g);return !!(s?.revealed&&s.chapter===4&&proofComplete(g));}
  function record(g,message){const s=init(g);s.history.unshift("Noche "+g.clock.night+": "+message);s.history=s.history.slice(0,42);bridge?.log?.(message);}
  function award(g,key,points){
@@ -525,8 +531,8 @@ window.VTM_CONSPIRACY=(()=>{
   const s=init(g),act=s.chapter,info=ACTS[act];
   if(!s.started||s.ending||act>=4)return {error:"No hay acto pendiente de cerrar."};
   if(count(g,act)<info.threshold)return {error:"Necesitás tres pruebas independientes en este acto."};
-  const distinct=new Set(LEADS.filter(x=>x.act===act&&has(g,x.id)).map(x=>x.place));
-  if(distinct.size<3)return {error:"Las pruebas deben proceder de tres lugares diferentes."};
+  if(!proofAct(g,act))return {error:"Las pruebas deben proceder de tres lugares diferentes."};
+  const earlier=priorProofReason(g,act);if(earlier)return {error:earlier};
   const complete=act===3;
   s.chapter=act+1;
   const px=award(g,"act:"+act,3);
@@ -623,8 +629,10 @@ window.VTM_CONSPIRACY=(()=>{
  function nextObjective(g){
   if(communionPending(g)&&!g.conspiracy.ending)return "Falta cotejar el registro de mantenimiento en la mesa de consulta de los Túneles esta noche (10 min).";
   const s=init(g);if(!s.started)return allowed(g)||"Podés abrir la investigación del Principado.";if(s.ending)return "Desenlace registrado; las otras misiones y relaciones siguen activas.";
+  const pending=pendingProofAct(g);
+  if(pending&&pending<s.chapter)return "Retomá las fuentes independientes pendientes del acto "+pending+": "+LEADS.filter(x=>x.act===pending&&!has(g,x.id)).map(x=>x.title+" ("+x.place+")").join("; ")+".";
   if(s.chapter<4){const missing=ACTS[s.chapter].threshold-count(g,s.chapter);return missing>0?"Contrastá "+missing+" fuente(s) más del acto "+s.chapter+": "+LEADS.filter(x=>x.act===s.chapter&&!has(g,x.id)).map(x=>x.title+" ("+x.place+")").join("; ")+".":"Ya podés cerrar el acto "+s.chapter+" desde el expediente.";}
-  if(!canReadRevelation(g))return "Revisá y completá las fuentes de los actos anteriores antes de corroborar la revelación.";
+  if(!canReadRevelation(g))return "Ya reuniste las referencias independientes. Revisá el expediente para corroborar la revelación, sin repetir recompensas.";
   const meeting=window.VTM_ARCS?.waitPlan?.("guardiana",g.clock);return "Regresá al Elíseo con permiso para elegir desenlace"+(meeting&&!meeting.present?" · próxima atención de la Guardiana noche "+meeting.night+" a las "+String(Math.floor(meeting.target/60)).padStart(2,"0")+":00":"")+". Protegé testigos si querés presentar el caso públicamente; otros destinos tienen requisitos distintos.";
  }
  function summary(g){
@@ -703,9 +711,11 @@ window.VTM_CONSPIRACY=(()=>{
      opts.push({label:protectionLabel(g,lead,"Presionar a la fuente · "+lead.title,"pressure"),action:witnessAction(g,lead.id,"pressure",token=>protect(g,lead.id,"pressure",token))});
     }
    }
-   if(count(g,s.chapter)>=chapter.threshold)
-    opts.push({label:s.chapter===3?"Comparar todas las pruebas de identidad":"Concluir este acto y abrir el siguiente",
-     action:()=>closeAct(g)});
+   if(count(g,s.chapter)>=chapter.threshold){
+    const act=s.chapter,reason=priorProofReason(g,act);
+    opts.push({label:(act===3?"Comparar todas las pruebas de identidad":"Concluir este acto y abrir el siguiente")+(reason?" · "+reason:""),disabled:!!reason,
+     action:()=>{if(!reason&&bridge?.getGame?.()===g&&init(g).chapter===act)closeAct(g);}});
+   }
   }else{
    if(canReadRevelation(g))body+=SECRETS.identity+"\n\n";else{
     body+="El expediente anterior no conserva todas las referencias necesarias para formular una acusación. Volvé a las fuentes pendientes.\n\n";
@@ -755,5 +765,5 @@ window.VTM_CONSPIRACY=(()=>{
     incapacitated(g)?[{label:"Cerrar",action:()=>{}}]:opts,"FASE XXI · LA CONSPIRACIÓN");
  }
  return Object.freeze({LEADS,ACTS,ENDINGS,bind,init,start,tick,count,secured,supporters,
-  investigate,documentReason,archiveWalkReason,archiveWalkAction,communionOption,communionStartReason,communionFinishReason,communionPending,beginCommunion,finishCommunion,disciplinePaths,investigateDiscipline,protect,protectionPowers,protectDiscipline,nextObjective,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,proofComplete,canReadRevelation,recheckFinale,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
+  investigate,documentReason,archiveWalkReason,archiveWalkAction,communionOption,communionStartReason,communionFinishReason,communionPending,beginCommunion,finishCommunion,disciplinePaths,investigateDiscipline,protect,protectionPowers,protectDiscipline,nextObjective,witnessDecisionReason,witnessReaction,witnessConversation,publicReaction,secureRecords,closeAct,proofComplete,pendingProofAct,canReadRevelation,recheckFinale,finaleAvailable,conclude,summary,journal,menu,version:"21.1"});
 })();

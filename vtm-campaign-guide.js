@@ -48,9 +48,11 @@ window.VTM_CAMPAIGN_GUIDE=(()=>{
    const objective=c.objective;
    let place=null,role=null;
    if(c.chapter===4&&c.revealed){place="elysee";role="npc";}
-   else if(c.chapter<4&&c.counts?.[c.chapter-1]<C.ACTS[c.chapter]?.threshold){
-    // Existing objective already lists currently available places. No extra secret titles.
-    const lead=C.LEADS.find(l=>l.act===c.chapter&&objective.includes(l.title+" ("+l.place+")"));place=lead?.place;role="investigación";
+   else{
+    // Older interrupted saves may require a source from a previous act.
+    const pending=C.pendingProofAct?.(x);
+    const lead=pending?C.LEADS.find(l=>l.act===pending&&objective.includes(l.title+" ("+l.place+")")):null;
+    if(lead){place=lead.place;role="investigación";}
    }
    add("consp","Principado · acto "+c.chapter,objective,"consp",place,role,true);
   }else if(c?.ending)closed.push("Desenlace del Principado registrado");
