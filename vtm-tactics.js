@@ -417,7 +417,12 @@ window.VTM_TACTICS=(()=>{
   if(name==="Taumaturgia"&&index===2){
    if(fight)return "La concentración personal requiere estar fuera de combate.";
    const refuge=["house","study","quarters"].includes(g.scene),work=g.scene==="venue"&&window.VTM_NPCS?.nearby?.(g)?.role==="workfield";
-   return refuge||work?null:"Regresá al refugio o acercate a una zona de trabajo para concentrar la Vitae.";
+   if(!refuge&&!work)return "Regresá al refugio o acercate a una zona de trabajo para concentrar la Vitae.";
+   // Unlike lasting world effects, preparation charges expire on the dawn transition.
+   // Finishing at exactly 06:00 would pay for two charges that disappear immediately.
+   const minute=g.clock?.minutes,remaining=Number.isInteger(minute)&&minute>=0&&minute<1440?
+    minute<360?360-minute:minute>=1080?1800-minute:0:0;
+   return remaining<=8?"La concentración necesita ocho minutos y terminar antes del amanecer para conservar sus dos cargas.":null;
   }
   if(name==="Animalismo"&&index===0)return "Consultá fauna concreta en los Túneles: nota del desagüe o situación del recinto. Esta ficha no crea una pista.";
   if(effect==="intel")return "Necesitás una fuente contextual: usá Disciplinas aplicadas a lugares o la acción de investigación pertinente. Este catálogo no crea pistas por sí solo.";

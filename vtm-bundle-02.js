@@ -689,7 +689,7 @@ window.VTM_ADVANCED_TACTICS=(()=>{
 })();
 }).call(window);}catch(error){if(typeof window.reportError==="function")window.reportError(error);else setTimeout(function(){throw error;},0);}
 
-/* Source: vtm-tactics.js SHA256: 70979426ab05615c60dddc1cfb8a0654304cc5f092e80691985c56d6cbb35105 */
+/* Source: vtm-tactics.js SHA256: e8b52c6ef8b70c180a0c92b4e45359b46fa899cfe126181b856c95b5792d9e52 */
 ;try{(function(){
 "use strict";
 /* V0.7: combate por turnos y poderes por círculo.
@@ -1110,7 +1110,12 @@ window.VTM_TACTICS=(()=>{
   if(name==="Taumaturgia"&&index===2){
    if(fight)return "La concentración personal requiere estar fuera de combate.";
    const refuge=["house","study","quarters"].includes(g.scene),work=g.scene==="venue"&&window.VTM_NPCS?.nearby?.(g)?.role==="workfield";
-   return refuge||work?null:"Regresá al refugio o acercate a una zona de trabajo para concentrar la Vitae.";
+   if(!refuge&&!work)return "Regresá al refugio o acercate a una zona de trabajo para concentrar la Vitae.";
+   // Unlike lasting world effects, preparation charges expire on the dawn transition.
+   // Finishing at exactly 06:00 would pay for two charges that disappear immediately.
+   const minute=g.clock?.minutes,remaining=Number.isInteger(minute)&&minute>=0&&minute<1440?
+    minute<360?360-minute:minute>=1080?1800-minute:0:0;
+   return remaining<=8?"La concentración necesita ocho minutos y terminar antes del amanecer para conservar sus dos cargas.":null;
   }
   if(name==="Animalismo"&&index===0)return "Consultá fauna concreta en los Túneles: nota del desagüe o situación del recinto. Esta ficha no crea una pista.";
   if(effect==="intel")return "Necesitás una fuente contextual: usá Disciplinas aplicadas a lugares o la acción de investigación pertinente. Este catálogo no crea pistas por sí solo.";
@@ -1239,7 +1244,7 @@ window.VTM_TACTICS=(()=>{
 })();
 }).call(window);}catch(error){if(typeof window.reportError==="function")window.reportError(error);else setTimeout(function(){throw error;},0);}
 
-/* Source: vtm-tactics-ui.js SHA256: e34f0c4f1113cd1b6dab937b136e0188140712fe3ae2a1a98f995ad9823fe4a5 */
+/* Source: vtm-tactics-ui.js SHA256: 4abf3e9c0233202e17ceb7838f0ed57c0bb1ab485b738c643ea668c586adfceb */
 ;try{(function(){
 "use strict";
 /* Control de combate, sangre y poderes en las escenas. Requiere VTM_TACTICS y VTM_STORY. */
@@ -1417,13 +1422,13 @@ window.VTM_TACTICS_UI=(()=>{
    choices,"PODERES POR NIVEL");
  }
  function powersOf(name){
-  const game=g(),available=E.catalog(game,name),night=game.clock.night,encounter=game.combat?.active?.encounterId||null,round=game.combat?.active?.round||null,scene=game.scene,venue=game.venue;
+  const game=g(),available=E.catalog(game,name),night=game.clock.night,minute=game.clock.minutes,encounter=game.combat?.active?.encounterId||null,round=game.combat?.active?.round||null,scene=game.scene,venue=game.venue;
   const options=available.map((p,i)=>{
    const opposed=!!game.combat?.active&&(["command","terror","social","read","calm"].includes(p.effect)||name==="Taumaturgia"&&p.level===4);
    const reason=p.passive?null:p.used?"Ya utilizado en su período":!p.available?(p.reason||"Reserva de Vitae insuficiente"):null;
    const baseRisk=name==="Taumaturgia"&&p.level>=4?8:p.effect==="terror"?6:0;
    const inv=p.invocation?.npc?p.invocation:null,forecast=inv?{dice:inv.dice,chance:Math.round(M.huntForecast(inv.dice,inv.difficulty,3).success*100)}:null;
-   return {label:S.decisionLabel?.({label:"Nivel "+p.level+" · "+p.label+(inv?" · "+inv.npc.name:""),blood:p.cost,passive:p.passive,resisted:opposed,blocked:reason,attr:p.turnAction?"Resistencia":inv?"Carisma":null,skill:p.turnAction?"Supervivencia":inv?"Expresión":null,difficulty:p.turnAction?7:inv?.difficulty,forecast,minutes:p.turnAction?7:inv?.minutes||p.minutes,note:p.turnAction?"acción completa del turno; fallo consume Vitae, no otorga victoria":inv?"audiencia voluntaria; éxito habilita una solicitud; fallo gasta Vitae sin audiencia":opposed?"tirada enfrentada · exposición base +"+baseRisk+"/+4":p.passive?null:"activación directa"+(baseRisk?" · exposición base +"+baseRisk:"")})||p.label+" · "+p.cost+" Sangre"+(reason?" · "+reason:""),disabled:p.used||!p.available,action:()=>{const now=g();if(now===game&&now.clock.night===night&&now.scene===scene&&now.venue===venue&&(now.combat?.active?.encounterId||null)===encounter&&(now.combat?.active?.round||null)===round)p.turnAction?battleRound(p.turnAction):cast(name,i);}};
+   return {label:S.decisionLabel?.({label:"Nivel "+p.level+" · "+p.label+(inv?" · "+inv.npc.name:""),blood:p.cost,passive:p.passive,resisted:opposed,blocked:reason,attr:p.turnAction?"Resistencia":inv?"Carisma":null,skill:p.turnAction?"Supervivencia":inv?"Expresión":null,difficulty:p.turnAction?7:inv?.difficulty,forecast,minutes:p.turnAction?7:inv?.minutes||p.minutes,note:p.turnAction?"acción completa del turno; fallo consume Vitae, no otorga victoria":inv?"audiencia voluntaria; éxito habilita una solicitud; fallo gasta Vitae sin audiencia":opposed?"tirada enfrentada · exposición base +"+baseRisk+"/+4":p.passive?null:"activación directa"+(baseRisk?" · exposición base +"+baseRisk:"")})||p.label+" · "+p.cost+" Sangre"+(reason?" · "+reason:""),disabled:p.used||!p.available,action:()=>{const now=g();if(now===game&&now.clock.night===night&&(!(name==="Taumaturgia"&&p.level===3)||now.clock.minutes===minute)&&now.scene===scene&&now.venue===venue&&(now.combat?.active?.encounterId||null)===encounter&&(now.combat?.active?.round||null)===round)p.turnAction?battleRound(p.turnAction):cast(name,i);}};
   });
   options.push({label:"Regresar",action:powersMenu});
   detail("Disciplina: "+name,
