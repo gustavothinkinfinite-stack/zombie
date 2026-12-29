@@ -3,6 +3,8 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
+const entryModules=require("../tools/build-entry-bundles.cjs").readManifest(root).groups.flatMap(g=>g.sources);
+const entryPrecedes=(a,b)=>entryModules.includes(a)&&entryModules.includes(b)&&entryModules.indexOf(a)<entryModules.indexOf(b);
 for(const file of ["vtm-shops.js","vtm-physics.js","vtm-reactive-city.js"])
  vm.runInNewContext(fs.readFileSync(path.join(root,file),"utf8"),{window},{filename:file});
 const R=window.VTM_REACTIVE_CITY,P=window.VTM_PHYSICS,K=window.VTM_SHOPS;
@@ -105,8 +107,8 @@ test("Objetos y PNJ están a distancia alcanzable y sin colisiones",()=>{
 test("Integración con el motor anterior y pruebas del proyecto",()=>{
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  const main=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8");
- assert.ok(html.indexOf("vtm-reactive-city.js?")>0);
- assert.ok(html.indexOf("vtm-reactive-city.js?")<html.indexOf("vtm-game.js?"));
+ assert.ok(entryModules.includes("vtm-reactive-city.js"));
+ assert.ok(entryPrecedes("vtm-reactive-city.js","vtm-game.js"));
  assert.match(html, /<span class="brand-version">RPG NARRATIVO · EN DESARROLLO<\/span>/);
  for(const needle of ["REACT.init(game)","REACT.tick(game","REACT?.interact(game)","REACT.shopChoices(game,shop)","REACT.draw(g,game","REACT.menu","REACT.summary(game)"]){
   assert.ok(main.includes(needle),needle);

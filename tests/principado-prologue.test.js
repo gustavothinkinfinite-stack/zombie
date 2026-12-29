@@ -3,6 +3,8 @@
  * Fase XXI preliminar: sólo un dossier contrastado, sin revelar la conspiración. */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
+const entryModules=require("../tools/build-entry-bundles.cjs").readManifest(root).groups.flatMap(g=>g.sources);
+const entryPrecedes=(a,b)=>entryModules.includes(a)&&entryModules.includes(b)&&entryModules.indexOf(a)<entryModules.indexOf(b);
 window.VTM_STORY={init:g=>{g.story=g.story||{xp:0,totalXp:0};return g.story;}};
 for(const f of ["vtm-urban-layout.js","vtm-npcs.js","vtm-arcs.js","vtm-principado.js"])vm.runInNewContext(fs.readFileSync(path.join(root,f),"utf8"),{window});
 const at=(g,id)=>{g.scene="venue";g.venue=id;const role=["stjuly","tuneles","elysee"].includes(id)?"npc":"workfield",a=window.VTM_URBAN_LAYOUT.rooms["venue:"+id].anchors[role];Object.assign(g,{x:a.x,y:a.y});assert.equal(window.VTM_NPCS.nearby(g)?.role,role);return g};
@@ -84,8 +86,8 @@ run("El hilo es serializable y no altera la partida anterior",()=>{
 run("El juego y los scripts incluyen el prólogo sin cambiar la clave de guardado",()=>{
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8"),
   game=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8");
- assert.ok(html.includes("vtm-principado.js?"));
- assert.ok(html.indexOf("vtm-principado.js?")<html.indexOf("vtm-game.js?"));
+ assert.ok(entryModules.includes("vtm-principado.js"));
+ assert.ok(entryPrecedes("vtm-principado.js","vtm-game.js"));
  assert.ok(game.includes("PRINC.init(game)"));
  assert.ok(game.includes("PRINC.menu"));
  assert.ok(game.includes("PRINC.summary(game)"));

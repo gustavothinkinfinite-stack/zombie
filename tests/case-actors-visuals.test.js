@@ -3,6 +3,8 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
+const entryModules=require("../tools/build-entry-bundles.cjs").readManifest(root).groups.flatMap(g=>g.sources);
+const entryPrecedes=(a,b)=>entryModules.includes(a)&&entryModules.includes(b)&&entryModules.indexOf(a)<entryModules.indexOf(b);
 const files=["vtm-case-interiors.js","vtm-physics.js","vtm-case-visuals.js","vtm-case-actors.js","vtm-elizabeth.js"];
 for(const f of files)vm.runInNewContext(fs.readFileSync(path.join(root,f),"utf8"),{window},{filename:f});
 const P=window.VTM_PHYSICS,CI=window.VTM_CASE_INTERIORS,V=window.VTM_CASE_VISUALS,A=window.VTM_CASE_ACTORS;
@@ -62,7 +64,7 @@ test("Orden de carga, integración con el motor y etiquetas",()=>{
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  const code=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8");
  for(const file of ["vtm-case-visuals.js","vtm-case-actors.js"])
-  assert.ok(html.indexOf(file)<html.indexOf("vtm-game.js")&&html.includes(file));
+  assert.ok(entryPrecedes(file,"vtm-game.js"));
  assert.match(html, /<span class="brand-version">RPG NARRATIVO · EN DESARROLLO/, "La portada identifica el RPG en desarrollo");
  for(const method of ["ACT.init(game,P)","ACT.ensure(game,id,P)","ACT.step(game,dt,P)","ACT.draw(g,game,visualTime,G)","VIS.draw(g,game.scene,visualTime,game,effectsEnabled)","ACT.talk(actor.id)"])assert.ok(code.includes(method),method);
  assert.ok(!fs.readFileSync(path.join(root,"vtm-case-actors.js"),"utf8").includes("Etienne es una impostora"));

@@ -2,6 +2,8 @@
 /* node tests/city-life.test.js */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
+const entryModules=require("../tools/build-entry-bundles.cjs").readManifest(root).groups.flatMap(g=>g.sources);
+const entryPrecedes=(a,b)=>entryModules.includes(a)&&entryModules.includes(b)&&entryModules.indexOf(a)<entryModules.indexOf(b);
 for(const f of ["vtm-shops.js","vtm-districts.js","vtm-reactive-districts.js","vtm-contacts.js","vtm-city-life.js"])vm.runInNewContext(fs.readFileSync(path.join(root,f),"utf8"),{window},{filename:f});
 const C=window.VTM_CITY_LIFE,S=window.VTM_SHOPS,D=window.VTM_DISTRICTS;
 const test=(label,fn)=>{fn();console.log("OK:",label);};
@@ -298,8 +300,8 @@ test("La vigilancia civil surge por exposición o sospecha sin revelar cazadores
 test("El guardado original y las rutas de entrada a comercios permanecen",()=>{
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  const source=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8");
- assert.ok(html.indexOf('src="vtm-city-life.js?')>0);
- assert.ok(html.indexOf('src="vtm-city-life.js?')<html.indexOf('src="vtm-game.js?'));
+ assert.ok(entryModules.includes("vtm-city-life.js"));
+ assert.ok(entryPrecedes("vtm-city-life.js","vtm-game.js"));
  assert.match(html, /<span class="brand-version">RPG NARRATIVO · EN DESARROLLO/, "La portada identifica el RPG en desarrollo");
  for(const mark of ["CITY.init(game)","CITY.tick(game)","CITY.districtDraw","CITY.shopDraw","CITY?.interactShop","CITY.bulletin","cityRealSeconds"])assert.ok(source.includes(mark),mark);
  assert.ok(source.includes('SAVE_KEY="cronicas-paris-ghoul-v1"'));

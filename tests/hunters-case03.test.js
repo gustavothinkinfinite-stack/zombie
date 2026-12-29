@@ -2,6 +2,8 @@
 /* XXVII-D: Caso 03, investigación documental con información incompleta. */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
+const entryModules=require("../tools/build-entry-bundles.cjs").readManifest(root).groups.flatMap(g=>g.sources);
+const entryPrecedes=(a,b)=>entryModules.includes(a)&&entryModules.includes(b)&&entryModules.indexOf(a)<entryModules.indexOf(b);
 for(const file of ["vtm-urban-layout.js","vtm-npcs.js","vtm-arcs.js","vtm-hunters-case.js","vtm-save.js"])
  vm.runInNewContext(fs.readFileSync(path.join(root,file),"utf8"),{window},{filename:file});
 const CASE=window.VTM_HUNTERS_CASE,SAVE=window.VTM_SAVE;
@@ -100,7 +102,7 @@ test("Menú del Caso 03 usa tiradas, minutos y guardado sin convertir rumores en
 });
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const engine=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8");
-assert.ok(html.indexOf("vtm-hunters-case.js?")<html.indexOf("vtm-game.js?"));
+assert.ok(entryPrecedes("vtm-hunters-case.js","vtm-game.js"));
 assert.ok(engine.includes("HCASE.menu"));
 assert.ok(engine.includes("HCASE.bind("));
 assert.ok(engine.includes("Caso 03 · Los cazadores de la noche"));

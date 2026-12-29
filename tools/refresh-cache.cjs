@@ -57,6 +57,15 @@ if (require.main === module) {
     try {
       const root = path.resolve(__dirname, "..");
       const index = path.join(root, "index.html");
+      // El cache de un paquete sólo sirve si reproduce las fuentes exactas.
+      // --write regenera primero; --check nunca escribe y falla si está viejo.
+      if (fs.existsSync(path.join(root, "entry-bundles.json"))) {
+        const bundles = require("./build-entry-bundles.cjs").build(root,{write:arg==="--write"});
+        if (bundles.stale && arg!=="--write") {
+          throw Error("Paquetes de entrada desactualizados: " + bundles.out.filter(x=>x.stale).map(x=>x.file).join(", "));
+        }
+        console.log(bundles.sources + " fuentes; " + bundles.groups + " scripts; " + bundles.stale + " paquetes por actualizar.");
+      }
       const before = fs.readFileSync(index, "utf8");
       const result = refresh(before, root);
       if (arg === "--write" && result.updated) fs.writeFileSync(index, result.html, "utf8");

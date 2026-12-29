@@ -3,6 +3,8 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,"..");
+const entryModules=require("../tools/build-entry-bundles.cjs").readManifest(root).groups.flatMap(g=>g.sources);
+const entryPrecedes=(a,b)=>entryModules.includes(a)&&entryModules.includes(b)&&entryModules.indexOf(a)<entryModules.indexOf(b);
 const cases=[];
 const window={VTM_COURT:{addCase:(g,tradition,source,evidence,description)=>{
  cases.push({tradition,source,evidence,description});
@@ -117,7 +119,7 @@ test("Carga de scripts y enlaces al motor sin alterar la clave del guardado",()=
  const main=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8");
  const world=fs.readFileSync(path.join(root,"vtm-world-powers-ui.js"),"utf8");
  assert.match(html, /<span class="brand-version">RPG NARRATIVO · EN DESARROLLO<\/span>/);
- assert.ok(html.indexOf("vtm-city-consequences.js?")<html.indexOf("vtm-game.js?"));
+ assert.ok(entryPrecedes("vtm-city-consequences.js","vtm-game.js"));
  for(const symbol of ["CIV.init(game)","CIV.tick(game)","CIV.exposure(game","CIV.menu","CIV.draw(g,game","CIV?.interact(game)","observedPower:"])
   assert.ok(main.includes(symbol),symbol);
  assert.ok(world.includes("bridge.observedPower?.(result.name||name,result)"));

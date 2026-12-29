@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "groups": [
+    {
+      "file": "vtm-urban-layout.js",
+      "sources": [
+        "vtm-urban-layout.js"
+      ],
+      "direct": true
+    },
+    {
+      "file": "vtm-bundle-01.js",
+      "sources": [
+        "vtm-data.js",
+        "vtm-content.js",
+        "vtm-npcs.js",
+        "vtm-arcs.js",
+        "vtm-appearance.js",
+        "vtm-art-polish.js",
+        "vtm-painted-avatar.js",
+        "vtm-urban-cars.js",
+        "vtm-noir-actors.js",
+        "vtm-noir-glyphs.js",
+        "vtm-noir-character-art.js",
+        "vtm-noir-interiors.js",
+        "vtm-noir-city-map.js",
+        "vtm-graphics.js",
+        "vtm-atlas-nav.js",
+        "vtm-physics.js",
+        "vtm-mechanics.js",
+        "vtm-ambience.js",
+        "vtm-shops.js",
+        "vtm-contacts.js",
+        "vtm-local-cases.js",
+        "vtm-noir-backplate.js",
+        "vtm-districts.js",
+        "vtm-story.js"
+      ]
+    },
+    {
+      "file": "vtm-bundle-02.js",
+      "sources": [
+        "vtm-fauna.js",
+        "vtm-fauna-capabilities.js",
+        "vtm-noir-fauna.js",
+        "vtm-main-learning.js",
+        "vtm-story-ui.js",
+        "vtm-equipment.js",
+        "vtm-advanced-tactics.js",
+        "vtm-tactics.js",
+        "vtm-tactics-ui.js",
+        "vtm-economy.js",
+        "vtm-economy-ui.js",
+        "vtm-world-powers.js",
+        "vtm-world-powers-ui.js",
+        "vtm-case-interiors.js",
+        "vtm-case-visuals.js",
+        "vtm-case-actors.js",
+        "vtm-noir-civilians.js",
+        "vtm-city-life.js",
+        "vtm-reactive-city.js",
+        "vtm-reactive-districts.js",
+        "vtm-elizabeth.js"
+      ]
+    },
+    {
+      "file": "vtm-bundle-03.js",
+      "sources": [
+        "vtm-save.js",
+        "vtm-politics.js",
+        "vtm-politics-ui.js",
+        "vtm-court.js",
+        "vtm-court-ui.js",
+        "vtm-vitae.js",
+        "vtm-principado.js",
+        "vtm-conspiracy.js",
+        "vtm-city-consequences.js",
+        "vtm-stealth-chase.js",
+        "vtm-parker-politics.js",
+        "vtm-parker-dossier.js",
+        "vtm-hunters.js"
+      ]
+    },
+    {
+      "file": "vtm-bundle-04.js",
+      "sources": [
+        "vtm-hunters-case.js",
+        "vtm-portable-save.js",
+        "vtm-portable-ui.js",
+        "vtm-noir-portraits.js",
+        "vtm-noir-tension.js",
+        "vtm-noir-scenes.js",
+        "vtm-noir-atmosphere.js",
+        "vtm-dialog-access.js",
+        "vtm-noir-transitions.js",
+        "vtm-post-verdict.js",
+        "vtm-ambient-audio.js",
+        "vtm-audio-ui.js",
+        "vtm-notebook.js",
+        "vtm-noir-rumbo.js"
+      ]
+    },
+    {
+      "file": "vtm-noir-roll.js",
+      "sources": [
+        "vtm-noir-roll.js"
+      ],
+      "direct": true
+    },
+    {
+      "file": "vtm-bundle-05.js",
+      "sources": [
+        "vtm-campaign-guide.js"
+      ]
+    },
+    {
+      "file": "vtm-game.js",
+      "sources": [
+        "vtm-game.js"
+      ],
+      "direct": true
+    }
+  ]
+}

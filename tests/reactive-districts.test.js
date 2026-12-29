@@ -2,6 +2,8 @@
 /* node tests/reactive-districts.test.js — Fase XVII */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
+const entryModules=require("../tools/build-entry-bundles.cjs").readManifest(root).groups.flatMap(g=>g.sources);
+const entryPrecedes=(a,b)=>entryModules.includes(a)&&entryModules.includes(b)&&entryModules.indexOf(a)<entryModules.indexOf(b);
 for(const file of ["vtm-shops.js","vtm-districts.js","vtm-physics.js","vtm-save.js","vtm-reactive-districts.js"]){
  vm.runInNewContext(fs.readFileSync(path.join(root,file),"utf8"),{window},{filename:file});
 }
@@ -107,8 +109,8 @@ test("Persistencia local sin reemplazar el formato de partidas de Vampiro",()=>{
 test("Carga de módulos, integración de menús y prueba automática CI",()=>{
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  const game=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8");
- assert.ok(html.indexOf("vtm-reactive-districts.js?")>0);
- assert.ok(html.indexOf("vtm-reactive-districts.js?")<html.indexOf("vtm-game.js?"));
+ assert.ok(entryModules.includes("vtm-reactive-districts.js"));
+ assert.ok(entryPrecedes("vtm-reactive-districts.js","vtm-game.js"));
  assert.match(html, /<span class="brand-version">RPG NARRATIVO · EN DESARROLLO<\/span>/);
  for(const phrase of ["REGION.init(game)","REGION.tick(game","REGION?.interact(game)","REGION.shopChoices(game,shop)","REGION.draw(g,game,visualTime)","REGION.overview(game)"])
   assert.ok(game.includes(phrase),phrase);

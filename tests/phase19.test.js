@@ -2,6 +2,8 @@
 /* node tests/phase19.test.js — Fase XIX, regresión determinista. */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
+const entryModules=require("../tools/build-entry-bundles.cjs").readManifest(root).groups.flatMap(g=>g.sources);
+const entryPrecedes=(a,b)=>entryModules.includes(a)&&entryModules.includes(b)&&entryModules.indexOf(a)<entryModules.indexOf(b);
 for(const file of ["vtm-equipment.js","vtm-advanced-tactics.js","vtm-tactics.js","vtm-physics.js","vtm-city-consequences.js","vtm-stealth-chase.js"])
  vm.runInNewContext(fs.readFileSync(path.join(root,file),"utf8"),{window},{filename:file});
 const ADV=window.VTM_ADVANCED_TACTICS,T=window.VTM_TACTICS,P=window.VTM_PHYSICS,C=window.VTM_CITY_CONSEQUENCES,CHASE=window.VTM_STEALTH_CHASE,SAVE_KEY="cronicas-paris-ghoul-v1";
@@ -110,9 +112,9 @@ run("Las rutas de combate, persecución y UI cargan antes del motor principal",(
  main=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8"),
  ui=fs.readFileSync(path.join(root,"vtm-tactics-ui.js"),"utf8");
  assert.match(html, /<span class="brand-version">RPG NARRATIVO · EN DESARROLLO<\/span>/);
- for(const file of ["vtm-advanced-tactics.js","vtm-stealth-chase.js"])assert.ok(html.includes(file+"?"));
- assert.ok(html.indexOf("vtm-advanced-tactics.js?")<html.indexOf("vtm-tactics.js?"));
- assert.ok(html.indexOf("vtm-stealth-chase.js?")<html.indexOf("vtm-game.js?"));
+ for(const file of ["vtm-advanced-tactics.js","vtm-stealth-chase.js"])assert.ok(entryModules.includes(file));
+ assert.ok(entryPrecedes("vtm-advanced-tactics.js","vtm-tactics.js"));
+ assert.ok(entryPrecedes("vtm-stealth-chase.js","vtm-game.js"));
  assert.ok(main.includes("CHASE.step(game,dt,P"));
  assert.ok(main.includes('k==="c"'));
  assert.ok(main.includes('keys.has("shift")'));

@@ -3,6 +3,8 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
+const entryModules=require("../tools/build-entry-bundles.cjs").readManifest(root).groups.flatMap(g=>g.sources);
+const entryPrecedes=(a,b)=>entryModules.includes(a)&&entryModules.includes(b)&&entryModules.indexOf(a)<entryModules.indexOf(b);
 for(const file of ["vtm-case-interiors.js","vtm-physics.js","vtm-npcs.js","vtm-arcs.js","vtm-elizabeth.js","vtm-tactics.js"]){
  vm.runInNewContext(fs.readFileSync(path.join(root,file),"utf8"),{window},{filename:file});
 }
@@ -60,8 +62,8 @@ test("refugio requiere pruebas, y Bapthiste tiene combate individual",()=>{
 test("scripts cargados antes del motor, salvado y UI conectados",()=>{
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  const code=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8");
- assert.ok(html.indexOf('src="vtm-case-interiors.js?')<html.indexOf('src="vtm-elizabeth.js?'));
- assert.ok(html.indexOf('src="vtm-elizabeth.js?')<html.indexOf('src="vtm-game.js?'));
+ assert.ok(entryPrecedes("vtm-case-interiors.js","vtm-elizabeth.js"));
+ assert.ok(entryPrecedes("vtm-elizabeth.js","vtm-game.js"));
  for(const name of ["enterCaseInterior","leaveCaseInterior","caseInteriorInteract","drawCaseInterior","caseAfterBattle","ELI.investigate","CI.nearest","bapthisteOutcome:caseAfterBattle"]){
   assert.ok(code.includes(name),name);
  }

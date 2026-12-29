@@ -23,15 +23,18 @@ function verify(root){
  }
  const assets=[...html.matchAll(/<(script|link)\b[^>]*?(?:src|href)\s*=\s*["']([^"']+)["'][^>]*>/gi)].map(m=>m[2].split("?")[0]).filter(v=>/\.(?:js|css)$/i.test(v)&&!/^https?:|^\/\//.test(v));
  assert.equal(new Set(assets).size,assets.length,"Recursos duplicados");
- const before=(a,b)=>assert.ok(assets.includes(a)&&assets.includes(b)&&assets.indexOf(a)<assets.indexOf(b),"Orden de dependencia: "+a+" → "+b);
+ const hasManifest=fs.existsSync(path.join(root,"entry-bundles.json"));
+ const order=hasManifest?require("./build-entry-bundles.cjs").readManifest(root).groups.flatMap(g=>g.sources):assets;
+ if(hasManifest)assert.equal(require("./build-entry-bundles.cjs").build(root).stale,0,"Paquetes de entrada desactualizados");
+ const before=(a,b)=>assert.ok(order.includes(a)&&order.includes(b)&&order.indexOf(a)<order.indexOf(b),"Orden de dependencia: "+a+" → "+b);
  before("vtm-data.js","vtm-game.js");before("vtm-physics.js","vtm-game.js");before("vtm-districts.js","vtm-game.js");before("vtm-save.js","vtm-game.js");
- if(assets.includes("vtm-portable-save.js")){
+ if(order.includes("vtm-portable-save.js")){
   before("vtm-save.js","vtm-portable-save.js");before("vtm-portable-save.js","vtm-portable-ui.js");before("vtm-portable-ui.js","vtm-game.js");
   for(const id of ["portable-save-actions","portable-save-export","portable-save-import","portable-save-previous","portable-save-file","portable-save-status"])assert.ok(ids.includes(id),"Importación: falta ID "+id);
  }
- if(assets.includes("vtm-noir-backplate.js"))before("vtm-noir-backplate.js","vtm-districts.js");
+ if(order.includes("vtm-noir-backplate.js"))before("vtm-noir-backplate.js","vtm-districts.js");
  const literals=new Set();
- for(const rel of assets){
+ for(const rel of new Set([...assets,...order])){
   file(rel);
   const raw=read(rel);
   for(const token of raw.matchAll(/["']((?:assets|art-prototype)\/[a-z0-9_./-]+\.(?:svg|png|jpe?g|webp|avif|woff2?|mp3|ogg))["']/gi)){file(token[1]);literals.add(token[1]);}
@@ -63,7 +66,7 @@ function verify(root){
    routes++;
   }
  }
- return {entrypointResources:assets.length,uniqueDomIds:ids.length,literalAssets:literals.size,canonDistricts:CANON_DISTRICTS.length,verifiedRoutes:routes,world:WORLD};
+ return {entrypointResources:assets.length,sourceModules:order.filter(n=>n.endsWith(".js")).length,uniqueDomIds:ids.length,literalAssets:literals.size,canonDistricts:CANON_DISTRICTS.length,verifiedRoutes:routes,world:WORLD};
 }
 if(require.main===module){try{console.log(JSON.stringify(verify(process.argv[2]||path.resolve(__dirname,"..")),null,2));}catch(e){console.error(e.message);process.exitCode=1;}}
 module.exports={verify};

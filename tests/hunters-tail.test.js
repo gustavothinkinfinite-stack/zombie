@@ -2,6 +2,8 @@
 /* Fase XXVII-B: vigilancia móvil no identificada, independiente de la policía. */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
+const entryModules=require("../tools/build-entry-bundles.cjs").readManifest(root).groups.flatMap(g=>g.sources);
+const entryPrecedes=(a,b)=>entryModules.includes(a)&&entryModules.includes(b)&&entryModules.indexOf(a)<entryModules.indexOf(b);
 for(const file of ["vtm-physics.js","vtm-hunters.js","vtm-save.js"])
  vm.runInNewContext(fs.readFileSync(path.join(root,file),"utf8"),{window},{filename:file});
 const H=window.VTM_HUNTERS,P=window.VTM_PHYSICS,SAVE=window.VTM_SAVE;
@@ -182,8 +184,8 @@ check("El guardado principal y el respaldo conservan el seguimiento sin alterar 
 });
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const game=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8");
-assert.ok(html.indexOf("vtm-stealth-chase.js?")<html.indexOf("vtm-hunters.js?"));
-assert.ok(html.indexOf("vtm-hunters.js?")<html.indexOf("vtm-game.js?"));
+assert.ok(entryPrecedes("vtm-stealth-chase.js","vtm-hunters.js"));
+assert.ok(entryPrecedes("vtm-hunters.js","vtm-game.js"));
 assert.ok(game.includes("HUNTERS.step(game,dt,P"));
 assert.ok(game.includes("HUNTERS.draw(g,game"));
 console.log("OK: Fase XXVII-B — seguimiento físico evitable, sin cazadores revelados");

@@ -3,6 +3,8 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
+const entryModules=require("../tools/build-entry-bundles.cjs").readManifest(root).groups.flatMap(g=>g.sources);
+const entryPrecedes=(a,b)=>entryModules.includes(a)&&entryModules.includes(b)&&entryModules.indexOf(a)<entryModules.indexOf(b);
 for(const file of ["vtm-mechanics.js","vtm-vitae.js"])
  vm.runInNewContext(fs.readFileSync(path.join(root,file),"utf8"),{window},{filename:file});
 const M=window.VTM_MECHANICS,V=window.VTM_VITAE;
@@ -116,7 +118,7 @@ run("Los módulos están integrados y el formato de partida existente se conserv
  const main=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8");
  const ui=fs.readFileSync(path.join(root,"vtm-story-ui.js"),"utf8");
  assert.match(html, /<span class="brand-version">RPG NARRATIVO · EN DESARROLLO<\/span>/);
- assert.ok(html.indexOf("vtm-vitae.js?")<html.indexOf("vtm-game.js?"));
+ assert.ok(entryPrecedes("vtm-vitae.js","vtm-game.js"));
  for(const term of ["VITAE.init(game)","VITAE?.feedingRestriction(game)","VITAE?.weakness(subject,attribute,skill)","VITAE.menu",
  "VITAE?.observeBeauty(game)","VITAE?.afterHunt(game","VITAE?.frenzy(game","SAVE_KEY=\"cronicas-paris-ghoul-v1\""])
   assert.ok(main.includes(term),term);

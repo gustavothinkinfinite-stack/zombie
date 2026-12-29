@@ -4,6 +4,8 @@
  */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={},cases=[];
+const entryModules=require("../tools/build-entry-bundles.cjs").readManifest(root).groups.flatMap(g=>g.sources);
+const entryPrecedes=(a,b)=>entryModules.includes(a)&&entryModules.includes(b)&&entryModules.indexOf(a)<entryModules.indexOf(b);
 window.VTM_STORY={init:g=>{g.story=g.story||{xp:0,totalXp:0};return g.story;}};
 window.VTM_COURT={addCase:(g,tradition,source,evidence,description)=>{
  cases.push({tradition,source,evidence,description});
@@ -153,8 +155,8 @@ run("El orden de carga y los menús integran la fase sin cambiar la clave del gu
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  const game=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8");
  assert.match(html, /<span class="brand-version">RPG NARRATIVO · EN DESARROLLO<\/span>/);
- assert.ok(html.indexOf("vtm-principado.js?")<html.indexOf("vtm-conspiracy.js?"));
- assert.ok(html.indexOf("vtm-conspiracy.js?")<html.indexOf("vtm-game.js?"));
+ assert.ok(entryPrecedes("vtm-principado.js","vtm-conspiracy.js"));
+ assert.ok(entryPrecedes("vtm-conspiracy.js","vtm-game.js"));
  for(const needle of ["CONSP.init(game)","CONSP.tick(game)","CONSP.menu","CONSP.journal(game)","CONSP.summary(game)"])
   assert.ok(game.includes(needle),needle);
  assert.ok(game.includes('SAVE_KEY="cronicas-paris-ghoul-v1"'));

@@ -76,6 +76,21 @@ jobs:
 
           assets = EntrypointAssets()
           assets.feed(Path("index.html").read_text(encoding="utf-8"))
+          # Bundles reduce browser requests, but never reduce the deployment
+          # integrity scope: verify each original source PLUS each bundle.
+          if Path("entry-bundles.json").is_file():
+              import re
+              entry = json.loads(Path("entry-bundles.json").read_text(encoding="utf-8"))
+              groups = entry["groups"]
+              sources = [n for group in groups for n in group["sources"]]
+              scripts = {n for n in assets.paths if n.endswith(".js")}
+              if (entry.get("schema") != 1 or len(groups) != 8
+                      or {group["file"] for group in groups} != scripts
+                      or len(sources) < 76 or len(sources) != len(set(sources))
+                      or any(not re.fullmatch(r"vtm-[a-z0-9-]+\.js", n)
+                             or n.startswith("vtm-bundle-") or not Path(n).is_file() for n in sources)):
+                  raise ValueError("Manifiesto de fuentes de entrada inválido.")
+              assets.paths.update(sources)
           svg_files = sorted(
               path.as_posix() for path in Path("assets").rglob("*.svg") if path.is_file()
           )
@@ -123,7 +138,7 @@ jobs:
               "checked_at": datetime.now(timezone.utc).isoformat(),
               "commit": revision, "site": base, "attempts": attempt,
               "result": "match" if passed else "mismatch", "files": results,
-              "scope": f"{len(files)} recursos publicados (index.html, JS/CSS locales referenciados y todos los SVG de assets/); no demuestra identidad de otros archivos ni del commit completo.",
+              "scope": f"{len(files)} recursos publicados (index.html, JS/CSS locales referenciados, fuentes originales declaradas y todos los SVG de assets/); no demuestra identidad de otros archivos ni del commit completo.",
           }
           Path("hostinger-integrity-report.json").write_text(
               json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
