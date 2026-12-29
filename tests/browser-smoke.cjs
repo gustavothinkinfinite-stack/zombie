@@ -11,7 +11,8 @@ const base=process.env.GAME_URL||"http://127.0.0.1:4173/";
 const key="cronicas-paris-ghoul-v1";
 // La comparación pública habitual usa URLs sin caché; esta comprobación observa
 // los bytes que Chromium recibió realmente con las URLs normales de index.html.
-const verifyBrowserAssets=Boolean(process.env.GAME_URL);
+const entryBundleManifest=fs.existsSync("entry-bundles.json")?JSON.parse(fs.readFileSync("entry-bundles.json","utf8")):null;
+const verifyBrowserAssets=Boolean(process.env.GAME_URL)||!!entryBundleManifest;
 const expectedBrowserAssets=new Map();
 if(verifyBrowserAssets){
  const html=fs.readFileSync("index.html","utf8");
@@ -35,9 +36,10 @@ if(verifyBrowserAssets){
  const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});
  const page=await context.newPage();
  const errors=[],httpFailures=[],checks=[];
- const browserAssetResponses=new Map();
+ const browserAssetResponses=new Map(),initialResourceRequests=[];
  const startedAt=new Date().toISOString();
  page.on("pageerror",e=>errors.push(String(e)));
+ page.on("request",r=>{const u=new URL(r.url());if(u.origin===new URL(base).origin&&/\.(?:js|css)$/i.test(u.pathname))initialResourceRequests.push(u.href);});
  page.on("response",response=>{
    if(expectedBrowserAssets.has(response.url()))browserAssetResponses.set(response.url(),response);
    if(response.status()>=400&&/\.(?:js|css)(?:\?|$)/.test(response.url()))
@@ -54,12 +56,45 @@ if(verifyBrowserAssets){
    checks,errors,httpFailures,error:error?String(error):null
  });
  try{
+  if(entryBundleManifest){
+   await check("Un error real de módulo agrupado sigue siendo un error de Chromium",async()=>{
+    const os=require("node:os"),path=require("node:path"),{chunk}=require("../tools/build-entry-bundles.cjs");
+    const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"paris-bundle-browser-error-"));
+    try{
+     fs.writeFileSync(path.join(tmp,"vtm-test-a.js"),'"use strict"; window.__qaStrictThis=this===window; throw Error("QA bundle module failure");');
+     fs.writeFileSync(path.join(tmp,"vtm-test-b.js"),'window.__qaNextModule=true;');
+     const generated=chunk(tmp,{sources:["vtm-test-a.js","vtm-test-b.js"]}).toString();
+     for(const fallback of [false,true]){
+      const isolated=await browser.newContext();
+      try{
+       const probe=await isolated.newPage();
+       const reported=probe.waitForEvent("pageerror",{predicate:e=>e.message.includes("QA bundle module failure"),timeout:10000});
+       const disable=fallback?'<script>Object.defineProperty(window,"reportError",{value:undefined,configurable:true});</script>':"";
+       await probe.setContent(disable+'<script>'+generated+'</script>');
+       await reported;
+       assert.deepEqual(await probe.evaluate(()=>[window.__qaStrictThis,window.__qaNextModule]),[true,true]);
+      }finally{await isolated.close();}
+     }
+    }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+   });
+  }
   await page.goto(base,{waitUntil:"load"});
   await check("La portada identifica el RPG en desarrollo",async()=>{
    assert.match(await page.locator(".brand-version").innerText(),/RPG NARRATIVO · EN DESARROLLO/);
    assert.match(await page.title(),/Crónicas de París/);
    assert.equal(errors.length,0,errors.join("\n"));
   });
+  if(entryBundleManifest){
+   await check("La entrada agrupada no solicita fuentes individuales",async()=>{
+    const groups=entryBundleManifest.groups,sources=groups.flatMap(g=>g.sources);
+    assert.equal(groups.length,8);
+    assert.deepEqual(groups.filter(g=>g.direct).map(g=>g.file),["vtm-urban-layout.js","vtm-noir-roll.js","vtm-game.js"]);assert.equal(new Set(sources).size,sources.length);assert.ok(sources.length>=76);
+    assert.equal(groups.at(-1).file,"vtm-game.js");
+    assert.deepEqual([...initialResourceRequests].sort(),[...expectedBrowserAssets.keys()].sort(),"Cada JS/CSS de entrada debe solicitarse una vez; no se permite una ráfaga de fuentes individuales.");
+    assert.equal(initialResourceRequests.filter(u=>/\.js$/.test(new URL(u).pathname)).length,groups.length);
+    console.log("Entrada agrupada: "+sources.length+" fuentes; "+initialResourceRequests.length+" solicitudes iniciales JS/CSS.");
+   });
+  }
   if(verifyBrowserAssets){
    await check("Chromium carga los JS/CSS publicados, sin saltarse la caché",async()=>{
     const differences=[];

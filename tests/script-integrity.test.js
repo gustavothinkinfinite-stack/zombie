@@ -23,12 +23,18 @@ const versionedFile = url => {
 };
 assert.ok(scripts.length > 0, "La página debe cargar los módulos del juego");
 
-const modules = scripts.map(src => {
+const entries = scripts.map(src => {
   assert.match(src, /^[\w-]+\.js(?:\?[^"#]*)?$/, `Script no local o ruta inesperada: ${src}`);
   const file = versionedFile(src);
   assert.ok(fs.existsSync(path.join(root, file)), `Falta el archivo ${file}`);
   return file;
 });
+assert.equal(new Set(entries).size, entries.length, "No cargar dos veces un paquete o módulo directo");
+const bundled=require("../tools/build-entry-bundles.cjs");
+const manifest=bundled.readManifest(root);
+assert.equal(bundled.build(root).stale,0,"Los paquetes deben contener las fuentes exactas");
+assert.deepEqual(entries,manifest.groups.map(g=>g.file),"Orden de scripts reales");
+const modules=manifest.groups.flatMap(g=>g.sources);
 assert.equal(new Set(modules).size, modules.length, "No cargar dos veces un mismo módulo");
 const engineIndex = modules.indexOf("vtm-game.js");
 assert.ok(engineIndex >= 0, "Falta el motor principal");

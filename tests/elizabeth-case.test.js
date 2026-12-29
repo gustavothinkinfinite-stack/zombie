@@ -5,6 +5,8 @@ const fs=require("node:fs");
 const path=require("node:path");
 const vm=require("node:vm");
 const root=path.resolve(__dirname,"..");
+const entryModules=require("../tools/build-entry-bundles.cjs").readManifest(root).groups.flatMap(g=>g.sources);
+const entryPrecedes=(a,b)=>entryModules.includes(a)&&entryModules.includes(b)&&entryModules.indexOf(a)<entryModules.indexOf(b);
 const window={};
 vm.runInNewContext(fs.readFileSync(path.join(root,"vtm-elizabeth.js"),"utf8"),{window},{filename:"vtm-elizabeth.js"});
 const E=window.VTM_ELIZABETH;
@@ -75,8 +77,8 @@ test("no se filtra el secreto de la Senescal al contenido visible",()=>{
 test("integración: carga de script y accesos de acciones/diario",()=>{
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  const code=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8");
- assert.ok(html.includes('src="vtm-elizabeth.js?'));
- assert.ok(html.indexOf('src="vtm-elizabeth.js?')<html.indexOf('src="vtm-game.js?'));
+ assert.ok(entryModules.includes("vtm-elizabeth.js"));
+ assert.ok(entryPrecedes("vtm-elizabeth.js","vtm-game.js"));
  for(const needle of ["ELI.init(game)","ELI.bind(","ELI.atPlace(","ELI.menu","ELI.summary(game)"])assert.ok(code.includes(needle),needle);
 });
 console.log("OK: Elizabeth Parker — suite completa");

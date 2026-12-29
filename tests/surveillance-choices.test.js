@@ -2,6 +2,8 @@
 /* XXVII-A: avisos investigables, retirada segura y memoria entre noches. */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,".."),window={};
+const entryModules=require("../tools/build-entry-bundles.cjs").readManifest(root).groups.flatMap(g=>g.sources);
+const entryPrecedes=(a,b)=>entryModules.includes(a)&&entryModules.includes(b)&&entryModules.indexOf(a)<entryModules.indexOf(b);
 for(const filename of ["vtm-shops.js","vtm-contacts.js","vtm-city-life.js","vtm-save.js"])
  vm.runInNewContext(fs.readFileSync(path.join(root,filename),"utf8"),{window},{filename});
 const CITY=window.VTM_CITY_LIFE,SAVE=window.VTM_SAVE;
@@ -98,5 +100,5 @@ test("Respaldo recupera vigilancia y no reejecuta penalidades",()=>{
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const engine=fs.readFileSync(path.join(root,"vtm-game.js"),"utf8");
 assert.ok(engine.includes("CITY.bind({getGame:()=>game,ask:askMenu,roll:dicePool,exposure"));
-assert.ok(html.indexOf("vtm-city-life.js?")<html.indexOf("vtm-game.js?"));
+assert.ok(entryPrecedes("vtm-city-life.js","vtm-game.js"));
 console.log("OK: XXVII-A — vigilancia investigable, evitable y persistente");

@@ -52,6 +52,18 @@ def digest(b): return hashlib.sha256(b).hexdigest()
 def collect(revision):
     names={"index.html"}
     p=Entry();p.feed((ROOT/"index.html").read_text(encoding="utf8")); names.update(p.names)
+    # The demo preserves editable original JavaScript sources as well as
+    # generated entry bundles; they are not extra browser requests.
+    manifest=ROOT/"entry-bundles.json"
+    if manifest.is_file():
+        entry=json.loads(manifest.read_text(encoding="utf8"))
+        groups=entry["groups"]
+        if entry["schema"]!=1 or {g["file"] for g in groups}!={n for n in p.names if n.endswith(".js")}:
+            raise ValueError("Mismatched bundle entrypoint manifest")
+        sources=[n for g in groups for n in g["sources"]]
+        if len(sources)!=len(set(sources)) or any(not re.fullmatch(r"vtm-[a-z0-9-]+\.js",n) or n.startswith("vtm-bundle-") for n in sources):
+            raise ValueError("Unsafe or duplicate bundle source")
+        names.add("entry-bundles.json"); names.update(sources)
     # Keep original PNG sources in GitHub; the runtime-only demo can use the
     # matching WebP when the entrypoint scripts/styles do not reference PNG.
     runtime_text="\n".join((ROOT/n).read_text(encoding="utf8") for n in sorted(names))
