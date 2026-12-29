@@ -13,5 +13,6 @@ await require("./browser-secondary-physical-check.cjs")(browser,key,errors,check
 await require("./browser-world-power-time-check.cjs")(browser,key,errors,checks);
 await require("./browser-pending-interruption-check.cjs")(browser,key,errors,checks);
 await require("./browser-focus-dawn-check.cjs")(browser,key,errors,checks);
+await require("./browser-ritual-report-check.cjs")(browser,key,errors,checks);
 assert.deepEqual(errors,[]);fs.writeFileSync("browser-discipline-context-gates-probe.json",JSON.stringify(checks,null,2));console.log("DISCIPLINE CONTEXT GATES "+JSON.stringify(checks));
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

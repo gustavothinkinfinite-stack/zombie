@@ -755,6 +755,19 @@
   else if(bond?.stage==="done")choices.push({label:"Recordar el vínculo con tu Domitor",action:()=>askMenu("Tu vínculo",ST.mentorGuidance(game),[{label:"Continuar",action:()=>{}}],"DOMITOR")});
   if(game.appreciation>=100&&!game.embraced)choices.push({label:"Solicitar el Abrazo",action:offerEmbrace});
   if(game.readyReport)choices.push({label:"Informar del encargo concluido",action:reportQuest});
+  // The ritual obligation is separate from completed campaign assignments.
+  if(game.embraced&&game.character.clan==="Tremere"&&VITAE?.ritualReportPlan){
+   const owner=game,plan=VITAE.ritualReportPlan(game);
+   if(plan.pending>=1)choices.push({label:"Presentar un informe ritual · "+plan.minutes+" min · "+plan.pending+" pendiente(s)"+(plan.reason?" · "+plan.reason:""),
+    disabled:!!plan.reason,action:()=>{
+     if(game!==owner)return;
+     const result=VITAE.completeRitualReport(game,plan);if(!result)return;
+     log("Presentaste un informe ritual ante tu Domitor.");
+     advanceClock(result.minutes);hud();save();
+     askMenu("Informe ritual presentado","Tu Domitor recibió el informe. Cumpliste una de tus obligaciones rituales. Informes pendientes: "+result.pending+".",
+      [{label:"Continuar",action:()=>{}}],"RESPONSABILIDAD TREMERE");
+    }});
+  }
   if(!game.activeQuest&&!game.readyReport)choices.push({label:"Solicitar un nuevo encargo",action:requestQuest});
   if(game.activeQuest&&!game.readyReport)choices.push({label:"Pedir instrucciones sobre el encargo",action:()=>{const q=questObj(game.activeQuest);askMenu("Instrucciones",q.summary,[{label:"Entendido. Partiré ahora.",action:()=>{}}],"ENCARGO ACTIVO");}});
   choices.push({label:"Preguntar por la corte de París",action:()=>askMenu("El Principado de París",
