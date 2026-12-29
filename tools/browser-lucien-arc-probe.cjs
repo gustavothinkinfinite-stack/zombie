@@ -22,7 +22,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
     assert.ok((await read()).politics.debts.some(d=>d.npc==="lucien"&&d.status==="open"));await option("Continuar la conversación").click();
    }
    await option("Ofrecer un servicio a cambio de un favor").click();await option("Empezar la investigación").click();
-   assert.equal((await read()).politics.errands.lucien.status,"active");
+   const active=await read();assert.equal(active.politics.errands.lucien.status,"active");
    await position("saintdenis");await interact();await option("Servicio político: Testigos sin intimidación").click();
    const ordinary=option("Escuchar relatos y contrastar discrepancias");assert.equal(await ordinary.isEnabled(),true);await ordinary.click();
    await page.locator("#dialogTitle").filter({hasText:"Pruebas recuperadas"}).waitFor();const prepared=await read();assert.equal(prepared.politics.errands.lucien.status,"ready");assert.equal(prepared.mechanics.blood,initial.mechanics.blood);await option("Continuar").click();
@@ -35,7 +35,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
    const before=await read();await option("Escuchar cómo quedó el barrio").click();await page.locator("#dialogTitle").filter({hasText:"La ciudad recuerda"}).waitFor();const after=await read();
    assert.equal(after.politics.errands.lucien.followup.status,"reconciled");assert.equal(after.politics.credits.lucien,reported.politics.credits.lucien);assert.equal(after.story.xp,reported.story.xp);assert.equal(after.npcRelations.lucien,Math.min(3,before.npcRelations.lucien+1));assert.equal(after.cityConsequences.repression.sources["community:saintdenis:lucien-followup"],true);
    await page.screenshot({path:"rework-lucien-"+mode+".png"});await option("Continuar").click();await reload();await interact();assert.equal(await option("Los testigos de Saint-Denis · escuchar consecuencias").count(),0,"No repeated epilogue after reload");
-   results.push({mode,credit:after.politics.credits.lucien,followup:"reconciled",night:after.clock.night,oneTime:true});console.log("LUCIEN ARC OK "+mode);
+   const physicalContext=mode==="credit"?await require("./browser-political-witness-context-check.cjs")(browser,key,errors,active,reported):null;results.push({mode,credit:after.politics.credits.lucien,followup:"reconciled",night:after.clock.night,oneTime:true,...(physicalContext?{physicalContext}:{})});console.log("LUCIEN ARC OK "+mode);
   }finally{await context.close();}
  }
  assert.deepEqual(errors,[]);fs.writeFileSync("browser-lucien-arc-probe.json",JSON.stringify(results,null,2));console.log("LUCIEN ARC "+JSON.stringify(results));

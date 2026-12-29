@@ -19,19 +19,20 @@ window.VTM_POLITICS_UI=(()=>{
   }).join("\n");
   const recent=data.history.slice(0,8).map(h=>"Noche "+h.night+": "+(P.PLAYERS[h.npc]?.name||"Corte")+" — "+h.reason).join("\n");
   const agenda=P.agenda(game),placeName=id=>D.locations.find(x=>x.id===id)?.name||id;
+  const night=game.clock.night,minute=game.clock.minutes,scene=game.scene,venue=game.venue,current=()=>g()===game&&game.clock.night===night&&game.clock.minutes===minute&&game.scene===scene&&game.venue===venue;
   const options=[];
   for(const row of agenda){
    if(row.kind==="debt"&&row.canSettle)options.push({label:"Saldar ahora la deuda con "+row.name,action:()=>settle(row.npc)});
    if(row.kind==="debt"&&row.canCompensate)options.push({label:"Proponer compensación a "+row.name,action:()=>compensationMenu(row.npc)});
-   if(row.kind==="followup"&&row.canAct)options.push({label:"Volver a escuchar a los vecinos de Saint-Denis",action:witnessFollowup});
+   if(row.kind==="followup"&&row.canAct)options.push({label:row.closeOnly?"Consultar el cierre del compromiso en Saint-Denis":"Volver a escuchar a los vecinos de Saint-Denis",action:()=>{if(current())witnessFollowup();}});
    if(row.kind==="errand"&&row.canAct){
     if(row.ready)options.push({label:"Informar del encargo a "+row.name,action:()=>npcMenu(row.npc)});
-    else options.push({label:"Investigar ahora: "+row.title,action:()=>investigate(row.npc)});
+    else options.push({label:"Investigar ahora: "+row.title,action:()=>{if(row.npc!=="lucien"||current())investigate(row.npc);}});
    }
   }
   options.push({label:"Cerrar el libro",action:()=>{}});
   const schedule=row=>row.meeting&&!row.meeting.present?" · próxima atención noche "+row.meeting.night+" a las "+String(Math.floor(row.meeting.target/60)).padStart(2,"0")+":00":"";
-  const upcoming=agenda.map(row=>(row.kind==="debt"?row.name+" · "+row.status+" · noche "+row.dueNight+" · "+placeName(row.place)+" · "+row.task:row.title+" · "+row.status+" · "+placeName(row.place))+schedule(row)).join("\n");
+  const upcoming=agenda.map(row=>(row.kind==="debt"?row.name+" · "+row.status+" · noche "+row.dueNight+" · "+placeName(row.place)+" · "+row.task:row.title+" · "+row.status+" · "+placeName(row.place))+schedule(row)+(row.guidance?" · "+row.guidance:"")).join("\n");
   dialog("Libro de favores y deudas",
    "Prestigio social local: "+rep.rank+" ("+rep.score+"). No equivale a un cargo formal de la Camarilla.\n\n"+
    "Prioridades de la noche:\n"+(upcoming||"No tenés obligaciones activas.")+"\n\n"+credits+"\n\nMovimientos recientes:\n"+(recent||"No se han establecido compromisos.")+
@@ -83,10 +84,10 @@ window.VTM_POLITICS_UI=(()=>{
  function investigate(id,path=null){
   const game=g(),n=P.PLAYERS[id],task=P.tasksAt(game,game.venue).find(t=>t.id===id);
   if(!task||task.blocked)return;
-  const paths=P.investigationPaths(game,id),time=game.clock.night,place=game.venue;
-  if(!path&&id==="lucien"&&P.init(game).errands[id]?.chapter==="testigos-v2"){
+  const paths=P.investigationPaths(game,id),time=game.clock.night,minute=game.clock.minutes,place=game.venue,scene=game.scene;
+  if(!path&&id==="lucien"){
    return dialog(task.title,"Los vecinos de Saint-Denis hablan en voz baja. Uno recuerda el altercado; otro duda de las versiones que circulan. Nadie quiere repetir acusaciones sin fundamento. El objetivo de Lucien es corroborar la secuencia, no decidir culpabilidades. Cada vía comparte un intento por noche.",
-    [...paths.map(o=>({label:o.label+" · "+o.attr+" + "+o.skill+" (dif. "+o.difficulty+") · "+o.minutes+" min"+(o.cost?" · "+o.cost+" Vitae":""),action:()=>{if(g()===game&&game.clock.night===time&&game.venue===place)investigate(id,o.id);}})),{label:"Dejarlo para otra noche",action:()=>{}}],"TESTIGOS SIN INTIMIDACIÓN");
+    [...paths.map(o=>({label:o.label+" · "+o.attr+" + "+o.skill+" (dif. "+o.difficulty+") · "+o.minutes+" min"+(o.cost?" · "+o.cost+" Vitae":""),action:()=>{if(g()===game&&game.clock.night===time&&game.clock.minutes===minute&&game.scene===scene&&game.venue===place&&P.investigationPaths(game,id).some(x=>x.id===o.id))investigate(id,o.id);}})),{label:"Dejarlo para otra noche",action:()=>{}}],"TESTIGOS SIN INTIMIDACIÓN");
   }
   const selected=paths.find(o=>o.id===(path||"ordinary"));if(!selected)return;
   const roll=bridge.roll(selected.attr,selected.skill,selected.difficulty);
@@ -102,10 +103,10 @@ window.VTM_POLITICS_UI=(()=>{
  }
  function witnessFollowup(){
   const game=g(),state=P.witnessAftermath(game);if(!state?.available)return;
-  const night=game.clock.night;
-  dialog("Los testigos de Saint-Denis","Volviste después de entregar el informe. Una persona recuerda que la escuchaste; otra todavía teme que sus palabras se conviertan en una acusación. No estás obligado a continuar. Podés dedicar tiempo a recomponer el vínculo sin obtener nuevos favores.",
+  const night=game.clock.night,minute=game.clock.minutes,scene=game.scene,venue=game.venue;
+  dialog("Los testigos de Saint-Denis","Volviste después de entregar el informe. Una persona recuerda que la escuchaste; otra todavía teme que sus palabras se conviertan en una acusación. No estás obligado a continuar. Podés dedicar tiempo a recomponer el vínculo sin obtener nuevos favores. Escuchar requiere 25 minutos; asumir una tarea, 20 minutos y 1 Voluntad. "+(P.witnessWorkReason(game,20)||""),
    [...P.witnessAftermathChoices(game).map(o=>({label:o.label,action:()=>{
-    if(g()!==game||game.clock.night!==night||!P.witnessAftermath(game)?.available)return;
+    if(g()!==game||game.clock.night!==night||game.clock.minutes!==minute||game.scene!==scene||game.venue!==venue||!P.witnessAftermathChoices(game).some(x=>x.id===o.id))return;
     const r=P.resolveWitnessAftermath(game,o.id,o.id==="close"?null:bridge.roll(o.attr,o.skill,o.difficulty));if(!r)return;
     bridge.log(r.message);if(r.minutes)bridge.advance(r.minutes);persist();
     dialog("La ciudad recuerda",r.message,[{label:"Continuar",action:()=>{}}],"EPÍLOGO · SAINT-DENIS");
