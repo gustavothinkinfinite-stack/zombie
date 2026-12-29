@@ -71,7 +71,8 @@
       "tools/browser-garage-gh1-probe.cjs",
       "tools/browser-conspiracy-witnesses-probe.cjs",
       "tools/browser-menu-save-guard-probe.cjs",
-      "tools/browser-portable-export-recovery-probe.cjs"
+      "tools/browser-portable-export-recovery-probe.cjs",
+      "tools/browser-floristeria-probe.cjs"
     ],
     "g3": [
       "tests/browser-smoke.cjs",
