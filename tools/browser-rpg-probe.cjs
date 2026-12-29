@@ -147,6 +147,7 @@ const origin="http://127.0.0.1:4173/",key="cronicas-paris-ghoul-v1";
    checks.push({scenario:"Ghoul a Vástago",declinePreserved:true,partialDraftReload:true,exactlyThree:true,nightVitae:9,noDoubleCharge:true});
    console.log("OK: rechazo o aceptación Abrazo, borrador 2/3 persistente, confirmación exacta, descanso consume una Vitae sin duplicar");
   });
+  checks.push({scenario:"Capacidad de servicios comerciales",...await require("./browser-market-capacity-check.cjs")(browser,errors)});
   assert.equal(errors.length,0,errors.join("\n"));
   fs.writeFileSync("browser-rpg-probe.json",JSON.stringify({result:"passed",checks,errors},null,2)+"\n");
  }catch(e){fs.writeFileSync("browser-rpg-probe.json",JSON.stringify({result:"failed",checks,errors,error:String(e)},null,2)+"\n");throw e;}
