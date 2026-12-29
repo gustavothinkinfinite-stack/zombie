@@ -2281,7 +2281,7 @@
     G.character(g,x,y,{master:type==="master",npc,clan:npc?.clan||game.character.clan,
       embraced:!!game.embraced,facing:type==="player"?(game.facing||"down"):"down",
       walking:type==="player"&&!!game.walking,cycle:game.walkCycle||0,time:visualTime,
-      mapScale:game.scene==="paris",districtScale:game.scene==="district",streetScale:pilotStreet(),groundAnchor:!!pilotRoom()||(type==="player"&&(game.scene==="case-garage"||(game.scene==="house"&&(game.character.clan==="Toreador"||game.character.clan==="Ventrue")))),interiorScale:["house","study","quarters","venue"].includes(game.scene)||!!CI?.byId(game.scene),seated:type==="master"&&game.scene==="house"&&window.VTM_NOIR_INTERIORS?.status(game.character.clan+":house")==="ready",
+      mapScale:game.scene==="paris",districtScale:game.scene==="district",streetScale:pilotStreet(),groundAnchor:!!pilotRoom()||(type==="player"&&(game.scene==="case-garage"||(game.scene==="house"&&(game.character.clan==="Toreador"||game.character.clan==="Ventrue"||game.character.clan==="Tremere")))),interiorScale:["house","study","quarters","venue"].includes(game.scene)||!!CI?.byId(game.scene),seated:type==="master"&&game.scene==="house"&&window.VTM_NOIR_INTERIORS?.status(game.character.clan+":house")==="ready",
       appearance:type==="player"?game.character.appearance:null});
     return;
   }

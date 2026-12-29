@@ -62,7 +62,13 @@ window.VTM_NOIR_INTERIORS=(()=>{
    marker(c,x,y,"↧");c.save();c.fillStyle="#e8d0a9";c.textAlign="center";c.font="bold 7px Georgia";c.fillText(label,x,y+13);c.restore();
  }
  // Reuse the same original doorway texture in the two existing front-wall accesses. No collider or route changes.
- function threshold(c,key,x){const a=entries.get(key);if(!["Toreador:house","Ventrue:house"].includes(key)||a?.state!=="ready"||!a.rectified||!c?.drawImage)return false;if(key==="Toreador:house"){c.drawImage(a.rectified,376,534,208,66,x-27,267,54,33);return true;}
+ function threshold(c,key,x){const a=entries.get(key);if(!["Toreador:house","Ventrue:house","Tremere:house"].includes(key)||a?.state!=="ready"||!a.rectified||!c?.drawImage)return false;if(key==="Toreador:house"){c.drawImage(a.rectified,376,534,208,66,x-27,267,54,33);return true;}
+ if(key==="Tremere:house"){
+ const left=x===44;if(!left&&x!==436)return false;
+ const sx=left?[0,50,108,535]:[1092,1490,1548,1586],dx=left?[0,17,68,153]:[329,426,463,480],sy=left?[693+173/75,866,992]:[700,866,992],dy=[211,285,300];
+ const side=left?"left":"right",w=dx.at(-1)-dx[0],h=89;if(!a.tremerePortals)a.tremerePortals=Object.create(null);
+ if(!a.tremerePortals[side]){const cv=document.createElement("canvas");cv.width=w*2;cv.height=h*2;const q=cv.getContext("2d");if(!q)return false;q.imageSmoothingEnabled=true;for(let i=0;i<sx.length-1;i++)for(let j=0;j<sy.length-1;j++)q.drawImage(a.img,sx[i],sy[j],sx[i+1]-sx[i],sy[j+1]-sy[j],(dx[i]-dx[0])*2,(dy[j]-211)*2,(dx[i+1]-dx[i])*2,(dy[j+1]-dy[j])*2);a.tremerePortals[side]=cv;}
+ c.drawImage(a.tremerePortals[side],dx[0],211,w,h);return true;}
  // Ventrue already has painted side doorways. Only undo the narrow lower-side rectification for these portals; furniture, rear walls and central exit unchanged.
  const left=x===44;if(!left&&x!==436)return false;
  const sx=left?[0,45,120,531]:[1076,1498,1545,1586],dx=left?[0,17,68,153]:[329,426,463,480],sy=[733,915,992],dy=[211,285,300];

@@ -98,6 +98,7 @@ jobs:
             browser-archivewalk-time-probe.json
             browser-communion-context-probe.json
             browser-ventrue-salon-probe.json
+            browser-tremere-salon-probe.json
             browser-postverdict-window-probe.json
             browser-menu-save-guard-probe.json
             browser-hunt-dawn-window-probe.json
