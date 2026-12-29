@@ -16,6 +16,7 @@ function fixture(clan,n=3){return {embraced:true,clock:{night:2,minutes:1215},sc
 let g=fixture("Ventrue");g.x=350;g.y=146;g.character.disciplines={Dominación:1,Fortaleza:1,Presencia:1};g.initialDisciplines={status:"complete"};M.init(g);VITAE.init(g);
 let choices=[],output="",minutes=0,roll=null,exposure=0,illustration=null,huntRecords=0;
 const ctx={game:g,M,VITAE,ST,window:{VTM_NOIR_SCENES:{present:key=>illustration=key}},COURT:{hunting:()=>null},CIV:{repressionStatus:()=>({extraMinutes:3}),recordHunt:()=>huntRecords++},Math:Object.create(Math),askMenu:(_t,b,o)=>{output=b;choices=o;},notice:()=>{},traitsMenu:()=>{},log:()=>{},exposure:n=>exposure+=n,advanceClock:n=>minutes+=n,hud:()=>{},save:()=>{},traitsResult:(_t,_r,d)=>roll=d};
+window.VTM_CITY_CONSEQUENCES=ctx.CIV; // Shared pressure provider for the engine and extracted UI callback.
 ctx.Math.random=()=>.91;
 vm.runInNewContext(code+"\ntraitsHunt()",ctx);assert.match(output,/1 dados · probabilidad de éxito 40%/);const snapshot=JSON.stringify(g);
 choices.find(x=>x.label.startsWith("Concentrarte")).action();assert.equal(JSON.stringify(g),snapshot);assert.match(output,/2 dados · probabilidad de éxito 56%/);
