@@ -49,6 +49,9 @@ const key="cronicas-paris-ghoul-v1",url="http://127.0.0.1:4173/";
     assert.deepEqual(await read(b),written);assert.equal(await writes(),count);
     assert.match(await night(a),/NOCHE 4/);
     result.activeLifecycleNoWrites=true;
+    const banner=a.locator("#saveStatus");
+    assert(await banner.isVisible());assert.match(await banner.innerText(),/otra pestaña.*No se sobrescribió/);
+    assert.equal(await banner.getAttribute("role"),"alert");
     // B intentionally leaves its game after the active-active test to avoid
     // its own ordinary blur writes invalidating the following byte comparison.
     await menu(b);const latest=await read(b);assert.equal(JSON.parse(latest.primary).clock.night,5);
@@ -66,8 +69,32 @@ const key="cronicas-paris-ghoul-v1",url="http://127.0.0.1:4173/";
     const resumed=JSON.parse((await read(a)).primary);
     assert.equal(resumed.clock.night,5);assert(resumed.history.some(x=>x.includes("Descansaste hasta el inicio de la noche 5")));
     assert.deepEqual(errors,[]);
-    result.explicitCancelRetained=true;result.approvedMenuRecovered=true;result.resumedNight=5;result.ok=true;
+    result.explicitCancelRetained=true;result.approvedMenuRecovered=true;result.resumedNight=5;
     await a.screenshot({path:"rework-active-tab-"+layout.id+"-resumed.png",fullPage:false});
+    assert.equal(await banner.isVisible(),false,"verified recovery clears previous warning");
+    // Simulate quota/storage denial after a valid save, without changing
+    // any real user data. Actual rest handler emits ordinary story feedback.
+    await a.evaluate(k=>{
+     const original=Storage.prototype.setItem;
+     window.__qaRestoreSaveWrite=()=>{Storage.prototype.setItem=original};
+     Storage.prototype.setItem=function(name,...args){if(this===localStorage&&[k,k+"-backup"].includes(name))throw new DOMException("QA write denied","QuotaExceededError");return original.call(this,name,...args);};
+    },key);
+    const beforeFail=await read(a);
+    await a.locator("#restNightBtn").click();await choice(a,"Descansar y avanzar una noche").click();
+    assert.match(await night(a),/NOCHE 6/);assert.deepEqual(await read(a),beforeFail);
+    assert.match(await banner.innerText(),/No se pudo guardar.*No la cierres/);
+    assert.doesNotMatch(await a.locator("#notice").innerText(),/No se pudo guardar/,"story feedback remains independent");
+    // In vertical mobile the rest button may be far below the canvas.
+    // A persistent sticky warning must be visible without scrolling up.
+    const bounds=await banner.evaluate(e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:innerWidth,height:innerHeight};});
+    assert(bounds.top>=-1&&bounds.bottom<=bounds.height+1&&bounds.left>=-1&&bounds.right<=bounds.width+1,JSON.stringify(bounds));
+    await a.screenshot({path:"rework-active-tab-"+layout.id+"-persistent-save-warning.png",fullPage:false});
+    await a.waitForTimeout(5000);assert(await banner.isVisible(),"warning persists beyond narrative toast");
+    await a.evaluate(()=>window.__qaRestoreSaveWrite());
+    await a.locator("#manualSaveBtn").click();assert.equal(await banner.isVisible(),false);
+    assert.equal(JSON.parse((await read(a)).primary).clock.night,6);
+    assert.deepEqual(errors,[]);
+    result.persistedSaveWarning=true;result.quotaRetrySavedNight=6;result.ok=true;
    }catch(e){result.error=String(e);result.pageErrors=errors;await a.screenshot({path:"rework-active-tab-"+layout.id+"-failure.png"}).catch(()=>{});throw e;}
    finally{results.push(result);fs.writeFileSync("browser-active-tab-save-conflict-probe.json",JSON.stringify(results,null,2)+"\n");console.log(JSON.stringify(result));await context.close();}
   }
