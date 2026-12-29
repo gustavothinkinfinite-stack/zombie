@@ -25,6 +25,6 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  const resolved=await read(),corroborated=resolved.court.cases.find(x=>x.source.startsWith("city-consequences:corroborated:"));assert.equal(corroborated.status,"dismissed");assert.equal(resolved.court.cases.find(x=>x.source==="unrelated").status,"open");
  await page.locator("#dialogClose").click();await reload();await court();await option("Caso independiente QA").click();
  assert.match(await page.locator("#dialogText").innerText(),/Testimonio local contrastado de esta causa: 0 de apoyo/);
- await page.screenshot({path:"rework-court-independent.png"});assert.deepEqual(errors,[]);fs.writeFileSync("browser-court-case-probe.json",JSON.stringify({witness:true,corroboratedArchived:true,unrelatedOpen:true,unrelatedSupport:0,reload:true},null,2));console.log("OK: testimonio específico, expediente archivado y causa independiente sin compartir apoyo");
+ await page.screenshot({path:"rework-court-independent.png"});const result={witness:true,corroboratedArchived:true,unrelatedOpen:true,unrelatedSupport:0,reload:true};await require("./browser-court-arbitration-check.cjs")(browser,key,errors,result);assert.deepEqual(errors,[]);fs.writeFileSync("browser-court-case-probe.json",JSON.stringify(result,null,2));console.log("OK: testimonio específico, expediente archivado y causa independiente sin compartir apoyo");console.log("COURT CASE "+JSON.stringify(result));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
