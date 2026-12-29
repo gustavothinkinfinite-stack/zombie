@@ -3,6 +3,8 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const window={};for(const f of ["vtm-shops.js","vtm-local-cases.js","vtm-reactive-districts.js","vtm-reactive-city.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",f),"utf8"),{window});
 const S=window.VTM_SHOPS,L=window.VTM_LOCAL_CASES,R=window.VTM_REACTIVE_DISTRICTS,B=window.VTM_REACTIVE_CITY;
 let g={scene:"sidevenue",sidevenue:"passy-anticuario",clock:{night:2,minutes:1310},embraced:true,character:{disciplines:{Auspex:3,Presencia:1,Celeridad:2}},mechanics:{blood:8},localClues:[]};
+function place(role){const a=window.VTM_URBAN_LAYOUT?.rooms["sidevenue:"+g.sidevenue]?.anchors[role]||{clerk:{x:240,y:104},clue:{x:130,y:143}}[role];g.x=a.x;g.y=a.y;assert.equal(S.nearest(g)?.type,role)}
+place("clue");
 const first=S.byId[g.sidevenue],route=L.alternatives.find(a=>a.shop===first.id);
 assert.equal(route.discipline,"Auspex");assert.equal(L.alternativeReason(g,first,route),null);
 g.scene="district";assert.equal(L.useAlternative(g,first,route,{success:true}),null);assert.equal(g.mechanics.blood,8);g.scene="sidevenue";
@@ -11,7 +13,7 @@ g=JSON.parse(JSON.stringify(g));assert.equal(L.useAlternative(g,first,route,{suc
 g.clock.night++;const hit=L.useAlternative(g,first,route,{success:true});assert.equal(hit.count,1);assert.equal(g.mechanics.blood,6);
 g=JSON.parse(JSON.stringify(g));assert.equal(L.init(g).objetos.methods[first.id],"Auspex");
 assert.equal(L.useAlternative(g,first,route,{success:true}),null);assert.equal(L.progress(g,"objetos").count,1);
-g.sidevenue="passy-conserjeria";const social=S.byId[g.sidevenue],pr=L.alternatives.find(a=>a.shop===social.id);
+g.sidevenue="passy-conserjeria";place("clerk");const social=S.byId[g.sidevenue],pr=L.alternatives.find(a=>a.shop===social.id);
 assert.equal(pr.discipline,"Presencia");assert.equal(L.useAlternative(g,social,pr,{success:true}).count,1);assert.equal(L.progress(g,"entregas").count,1);
 g.character.disciplines.Auspex=1;g.sidevenue="hemeroteca-encuadernacion";assert.ok(L.alternativeReason(g,S.byId[g.sidevenue],L.alternatives.find(a=>a.shop===g.sidevenue)));
 let exposure=0,minutes=0,dialog;

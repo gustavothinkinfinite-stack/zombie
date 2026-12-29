@@ -1209,9 +1209,9 @@
  function investigateLocalCase(shop,route=null){
    if(game?.mechanics?.health===0){notice("Estás incapacitado. Podés consultar el diario y retomar la pesquisa después.");return;}
    if(!CASES)return;
+   if(route&&CASES.alternativeReason(game,shop,route))return;
    const status=CASES.atShop(game,shop);
    if(!status?.eligible||status.blockedUntil)return;
-   if(route&&CASES.alternativeReason(game,shop,route))return;
    const prior=status.priorEvidence;
    const difficulty=H?.inquiryDifficulty(game,shop)||7;
    const roll=prior?null:route?dicePool(route.attr,route.skill,route.discipline==="Presencia"?Math.max(route.difficulty,difficulty):route.difficulty):dicePool("Percepción","Investigación",difficulty);
@@ -1246,8 +1246,12 @@
      {label:"Cerrar expediente: "+p.title,action:()=>localCaseConclusions(p.id)}
    ];
    if(p.eligible){const options=[{label:"Contrastar indicios: "+p.title+" ("+(p.count+1)+"/"+p.total+")",disabled:p.blockedUntil,action:()=>investigateLocalCase(shop)}];
+     const owner=game,night=game.clock.night,minute=game.clock.minutes;
      for(const route of CASES.alternatives||[]){if(route.shop!==shop.id||!game.embraced||(game.character.disciplines?.[route.discipline]||0)<route.rank)continue;
-      const reason=CASES.alternativeReason(game,shop,route);options.push({label:route.label+" · "+route.discipline+" "+route.rank+" · "+route.cost+" Vitae"+(reason?" · "+reason:""),disabled:!!reason,action:()=>investigateLocalCase(shop,route)});}
+      const reason=CASES.alternativeReason(game,shop,route);options.push({label:route.label+" · "+route.discipline+" "+route.rank+" · "+route.cost+" Vitae"+(reason?" · "+reason:""),disabled:!!reason,action:()=>{
+       if(reason||game!==owner||game.clock.night!==night||game.clock.minutes!==minute||CASES.alternativeReason(game,shop,route))return;
+       investigateLocalCase(shop,route);
+      }});}
      return options;
    }
    return[];
