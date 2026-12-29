@@ -15,9 +15,9 @@ window.VTM_WORLD_POWERS_UI=(()=>{
   if(!ctx){bridge.ask("Sin objetivo sobrenatural",
     "Necesitás estar dentro de un establecimiento, en un lugar de investigación o recorriendo un barrio para aplicar estos poderes.",
     [{label:"Regresar",action:bridge.actions}],"DISCIPLINAS");return;}
-  const night=game.clock.night,catalog=W.catalog(game),guidance=catalog.filter(rule=>rule.mode==="contextual").map(rule=>rule.label+": "+rule.reason),opts=catalog.filter(rule=>rule.mode!=="contextual").map(rule=>({
+  const night=game.clock.night,minute=game.clock.minutes,catalog=W.catalog(game),guidance=catalog.filter(rule=>rule.mode==="contextual").map(rule=>rule.label+": "+rule.reason),opts=catalog.filter(rule=>rule.mode!=="contextual").map(rule=>({
    label:window.VTM_STORY?.decisionLabel?.({label:(rule.discipline?rule.name:rule.name+" "+(game.character.disciplines[rule.name]||0))+" · "+rule.label,attr:rule.attr,skill:rule.skill,difficulty:rule.difficulty,forecast:!rule.reason&&rule.attr?bridge.forecast?.(rule.attr,rule.skill,rule.difficulty):null,resisted:!!rule.resist,minutes:rule.minutes||8,blood:rule.cost,successRisk:rule.successRisk,failureRisk:rule.failureRisk,moral:rule.moral,passive:rule.mode==="passive",blocked:rule.mode==="passive"?null:rule.reason})||rule.name+" · "+rule.label+" · "+rule.cost+" Sangre"+(rule.reason?" · "+rule.reason:""),
-   disabled:!!rule.reason,action:()=>{const now=bridge.getGame();if(now===game&&now.clock.night===night&&W.context(now)?.id===ctx.id)perform(rule.name);}
+   disabled:!!rule.reason,action:()=>{const now=bridge.getGame(),current=W.context(now);if(now===game&&now.clock.night===night&&now.clock.minutes===minute&&current?.kind===ctx.kind&&current.id===ctx.id)perform(rule.name);}
   }));
   opts.push({label:"Volver a acciones sin usar Vitae",action:bridge.actions});
   opts.push({label:"Cerrar",action:()=>{}});

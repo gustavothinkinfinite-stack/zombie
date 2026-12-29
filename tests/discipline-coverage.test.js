@@ -42,7 +42,7 @@ const drained=sample("Taumaturgia",4);delete drained.combat.active;assert.ok(T.c
 const target=sample("Taumaturgia",4),transfer=T.cast(target,"Taumaturgia",3,rng);assert.equal(transfer.changed.restored,3);assert.equal(target.mechanics.blood,7);assert.equal(target.combat.active.enemy.skipAttack,true);target.clock.night++;assert.ok(T.cast(target,"Taumaturgia",3,rng).error);
 const resisted=sample("Taumaturgia",4),fail=T.cast(resisted,"Taumaturgia",3,()=>.01);assert.equal(fail.resisted,true);assert.equal(resisted.mechanics.blood,4);assert.equal(resisted.combat.active.enemy.vitaeTransferUsed,undefined);
 let contexts=0;for(const name of names){
- const g=sample(name,1);delete g.combat.active;
+ const g=sample(name,1);delete g.combat.active;g.clock.minutes=1320;
  const work=window.VTM_URBAN_LAYOUT.rooms["venue:passy"]?.anchors.workfield||{x:130,y:143};g.x=work.x;g.y=work.y;if(["Dementación","Dominación","Presencia"].includes(name)){g.scene="sidevenue";g.sidevenue="stjuly-cafe";const cafe=window.VTM_URBAN_LAYOUT.rooms["sidevenue:stjuly-cafe"];assert(cafe);g.x=cafe.anchors.clerk.x;g.y=cafe.anchors.clerk.y;assert.equal(window.VTM_SHOPS.nearest(g)?.type,"clerk");if(name==="Presencia"){const away={...g,...cafe.anchors.clue};assert.equal(window.VTM_SHOPS.nearest(away)?.type,"clue");assert.match(W.available(away,name),/Acercate primero al encargado/);}}
  const context=W.context(g);assert.ok(context,name+" context");
  if(name==="Fortaleza"){assert.match(W.available(g,name),/permanente/);contexts++;continue;}
