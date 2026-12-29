@@ -89,6 +89,7 @@ jobs:
           node tools/browser-c39a-animalism-probe.cjs
           node tools/browser-toreador-salon-probe.cjs
           node tools/browser-p3-anticuario-probe.cjs
+          node tools/browser-conserjeria-probe.cjs
           node tools/browser-principado-anchors-probe.cjs
           node tools/browser-ventrue-quarters-probe.cjs
           node tools/browser-eli-audience-probe.cjs
@@ -197,6 +198,7 @@ jobs:
             browser-c39a-animalism-probe.json
             browser-toreador-salon-probe.json
             browser-p3-anticuario-probe.json
+            browser-conserjeria-probe.json
             browser-principado-anchors-probe.json
             browser-ventrue-quarters-probe.json
             browser-eli-audience-probe.json
