@@ -3098,13 +3098,22 @@
   document.querySelector(".character-panel")?.appendChild(details);
   $("startNew").addEventListener("click",()=>{creator=freshDraft();step=0;renderCreator();});
   $("continueGame").addEventListener("click",()=>{
-   const persisted=loadForEntry();
-   if(!persisted){notice("No hay partida guardada recuperable.");return;}
+   const persisted=loadForEntry(),status=$("portable-save-status");
+   if(!persisted){if(status)status.textContent="No hay partida guardada recuperable.";notice("No hay partida guardada recuperable.");return;}
    const recovered=loadedFromBackup;
    if(recovered&&!window.confirm("El guardado principal está ausente o dañado. Hay una copia de respaldo válida. ¿Querés recuperarla?"))return;
    game=persisted;
-   const saved=enterGame();
-   if(recovered&&saved)notice("Se recuperó la última copia válida de tu partida.");
+   try{
+    const saved=enterGame();
+    if(recovered&&saved)notice("Se recuperó la última copia válida de tu partida.");
+   }catch(e){
+    // Una migración incompleta nunca debe quedar activa en el menú ni
+    // exponerse a los autoguardados de blur/visibilitychange.
+    game=null;saveBaseline=undefined;saveConflict=false;stopWalking();show("welcome");
+    if(status)status.textContent="No se pudo abrir la partida. No se guardará una carga incompleta; conservá tus archivos de respaldo.";
+    return;
+   }
+   if(status)status.textContent="";
    if(ST.initialDisciplinesPending(game))disciplineCeremony();
   });
   $("previousStep").addEventListener("click",()=>{if(step>0){step--;renderCreator();}});
