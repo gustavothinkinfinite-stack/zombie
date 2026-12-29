@@ -4,7 +4,7 @@ const window={};for(const f of ["vtm-data.js","vtm-save.js","vtm-mechanics.js","
 const D=window.VTM_DATA,S=window.VTM_SAVE,M=window.VTM_MECHANICS,ST=window.VTM_STORY,T=window.VTM_TACTICS,E=window.VTM_ELIZABETH;
 const storage=new Map(),shim={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},key="cronicas-paris-ghoul-v1";
 let g;
-function start(clan,disciplines,embraced=true){g={version:1,embraced,scene:"house",hasSpoken:true,clock:{night:1,minutes:1230},character:{clan,backgrounds:{Recursos:2},willpower:5,humanity:7,virtues:{Autocontrol:3,Coraje:3},attr:{Destreza:3,Astucia:3,Fuerza:3,Resistencia:3},skills:{Pelea:3,Atletismo:3},disciplines},initialDisciplines:{status:embraced?"complete":null},mechanics:{blood:7,health:7,will:5},factions:{camarilla:0,brujah:0},access:{elysee:true},exposure:20,story:{xp:25,totalXp:30}};M.init(g);ST.init(g);}
+function start(clan,disciplines,embraced=true){g={version:1,embraced,scene:"house",x:240,y:155,hasSpoken:true,clock:{night:1,minutes:1230},character:{clan,backgrounds:{Recursos:2},willpower:5,humanity:7,virtues:{Autocontrol:3,Coraje:3},attr:{Destreza:3,Astucia:3,Fuerza:3,Resistencia:3},skills:{Pelea:3,Atletismo:3},disciplines},initialDisciplines:{status:embraced?"complete":null},mechanics:{blood:7,health:7,will:5},factions:{camarilla:0,brujah:0},access:{elysee:true},exposure:20,story:{xp:25,totalXp:30}};M.init(g);ST.init(g);}
 function save(){assert.ok(S.save(shim,key,g,D.clans));g=S.load(shim,key,D.clans).game;}
 function night(){g.clock.night++;g.clock.minutes=1230;M.nextNight(g);save();}
 start("Toreador",{Auspex:1,Presencia:1,Celeridad:1});g.scene="paris";assert.match(ST.disciplineTrainingReason(g,"Auspex"),/residencia/);g.scene="house";
