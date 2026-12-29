@@ -3175,7 +3175,12 @@
     $("sheetModal").classList.add("hidden");$("journalModal").classList.add("hidden");closeAppearance();
     stopWalking();if(ST.initialDisciplinesPending(game))disciplineCeremony();return;
    }
-   if(["INPUT","SELECT","TEXTAREA","BUTTON","A"].includes(e.target?.tagName)||e.target?.isContentEditable)return;
+   if(["INPUT","SELECT","TEXTAREA"].includes(e.target?.tagName)||e.target?.isContentEditable)return;
+   // Mantener el foco accesible del botón tras cerrar una ficha o un diario.
+   // WASD/flechas y los atajos sin activación nativa siguen jugando; Espacio
+   // y Enter permanecen reservados para activar el control enfocado.
+   if(["BUTTON","A"].includes(e.target?.tagName)&&!["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright","shift","e","c"].includes(k))return;
+   if(e.ctrlKey||e.altKey||e.metaKey)return;
    if(!game||$("play").classList.contains("hidden")||overlayOpen())return;
    if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
    keys.add(k);if(e.repeat)return;
