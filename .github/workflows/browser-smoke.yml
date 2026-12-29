@@ -99,6 +99,7 @@ jobs:
           node tools/browser-communion-context-probe.cjs
           node tools/browser-ventrue-salon-probe.cjs
           node tools/browser-postverdict-window-probe.cjs
+          node tools/browser-menu-save-guard-probe.cjs
           node tools/browser-mobile-access-probe.cjs
           node tools/browser-noir-interiors.cjs
           node tools/browser-surveillance-probe.cjs
@@ -204,6 +205,7 @@ jobs:
             browser-communion-context-probe.json
             browser-ventrue-salon-probe.json
             browser-postverdict-window-probe.json
+            browser-menu-save-guard-probe.json
             mobile-audit*.json
             mobile-audit*.png
             browser-noir-interiors.json
