@@ -93,6 +93,7 @@ jobs:
           node tools/browser-encuadernacion-probe.cjs
           node tools/browser-cafe-lanternes-probe.cjs
           node tools/browser-floristeria-probe.cjs
+          node tools/browser-lavanderia-probe.cjs
           node tools/browser-principado-anchors-probe.cjs
           node tools/browser-ventrue-quarters-probe.cjs
           node tools/browser-eli-audience-probe.cjs
@@ -207,6 +208,7 @@ jobs:
             browser-encuadernacion-probe.json
             browser-cafe-lanternes-probe.json
             browser-floristeria-probe.json
+            browser-lavanderia-probe.json
             browser-principado-anchors-probe.json
             browser-ventrue-quarters-probe.json
             browser-eli-audience-probe.json

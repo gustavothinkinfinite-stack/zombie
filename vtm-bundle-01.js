@@ -998,14 +998,14 @@ window.VTM_NOIR_GLYPHS=(()=>{
 })();
 }).call(window);}catch(error){if(typeof window.reportError==="function")window.reportError(error);else setTimeout(function(){throw error;},0);}
 
-/* Source: vtm-noir-character-art.js SHA256: b55c5e16f82d6938ba1232478fa68f72022ceb93bff4626d12b6a75fc5e0eb3d */
+/* Source: vtm-noir-character-art.js SHA256: ce842da0b961f3d54ed09a4e8bcf90545d4d59c465f2b480096b9ef1dd44791d */
 ;try{(function(){
 "use strict";
 /* Painted full-body cutouts for fixed, known characters. The customizable
  * protagonist and moving actors keep the articulated renderer, never a single skin.
  */
 window.VTM_NOIR_CHARACTER_ART=(()=>{
- const assets=new Map(),files={john:"john-standing.webp",ingrid:"ingrid-standing.webp",lucien:"lucien-standing.webp",archivista:"archivista-standing.webp",guardiana:"guardiana-standing.webp",marcus:"marcus-standing.webp","domitor-toreador":"duvalier-seated.webp","domitor-ventrue":"wyndham-seated.webp","domitor-tremere":"marcus-seated.webp","domitor-nosferatu":"erebos-seated.webp","domitor-brujah":"lucien-seated.webp","domitor-gangrel":"gabriel-seated.webp","domitor-malkavian":"marianne-seated.webp",isabelle:"isabelle-standing.webp",dupont:"dupont-standing.webp","keeper-hemeroteca-libreria":"juliette-standing.webp","keeper-passy-conserjeria":"emile-standing.webp","keeper-hemeroteca-encuadernacion":"paul-dufour-standing.webp","keeper-stjuly-cafe":"nadia-morel-standing.webp","keeper-stjuly-floristeria":"camille-riviere-standing.webp"};
+ const assets=new Map(),files={john:"john-standing.webp",ingrid:"ingrid-standing.webp",lucien:"lucien-standing.webp",archivista:"archivista-standing.webp",guardiana:"guardiana-standing.webp",marcus:"marcus-standing.webp","domitor-toreador":"duvalier-seated.webp","domitor-ventrue":"wyndham-seated.webp","domitor-tremere":"marcus-seated.webp","domitor-nosferatu":"erebos-seated.webp","domitor-brujah":"lucien-seated.webp","domitor-gangrel":"gabriel-seated.webp","domitor-malkavian":"marianne-seated.webp",isabelle:"isabelle-standing.webp",dupont:"dupont-standing.webp","keeper-hemeroteca-libreria":"juliette-standing.webp","keeper-passy-conserjeria":"emile-standing.webp","keeper-hemeroteca-encuadernacion":"paul-dufour-standing.webp","keeper-stjuly-cafe":"nadia-morel-standing.webp","keeper-stjuly-floristeria":"camille-riviere-standing.webp","keeper-saintdenis-lavanderia":"malik-benali-standing.webp"};
  function idFor(o){
   if(o?.walking||o?.mapScale||o?.districtScale)return null;
   if(o?.npc?.id==="ingrid"&&o?.groundAnchor&&!o?.seated)return "ingrid";
@@ -1016,6 +1016,7 @@ window.VTM_NOIR_CHARACTER_ART=(()=>{
   if(o?.npc?.id==="marcus"&&o?.groundAnchor&&!o?.seated)return "marcus";
   if(o?.npc?.id==="keeper-hemeroteca-libreria"&&o?.groundAnchor)return "keeper-hemeroteca-libreria";
   if(o?.npc?.id==="keeper-passy-conserjeria"&&o?.groundAnchor&&!o?.seated)return "keeper-passy-conserjeria";
+  if(o?.npc?.id==="keeper-saintdenis-lavanderia"&&o?.groundAnchor&&!o?.seated)return "keeper-saintdenis-lavanderia";
   if(o?.npc?.id==="keeper-stjuly-floristeria"&&o?.groundAnchor&&!o?.seated)return "keeper-stjuly-floristeria";
   if(o?.npc?.id==="keeper-stjuly-cafe"&&o?.groundAnchor&&!o?.seated)return "keeper-stjuly-cafe";
   if(o?.npc?.id==="keeper-hemeroteca-encuadernacion"&&o?.groundAnchor&&!o?.seated)return "keeper-hemeroteca-encuadernacion";
@@ -1041,7 +1042,7 @@ window.VTM_NOIR_CHARACTER_ART=(()=>{
 })();
 }).call(window);}catch(error){if(typeof window.reportError==="function")window.reportError(error);else setTimeout(function(){throw error;},0);}
 
-/* Source: vtm-noir-interiors.js SHA256: 6cf2c059278e5db0bac5fe08e2cd29cd0f9169ca6782deb868041d2557f398e0 */
+/* Source: vtm-noir-interiors.js SHA256: 593518856b522655c3a133c2e8822161788c798d7776069454a87e40b311fb2e */
 ;try{(function(){
 "use strict";
 /* Original interior maps, rectified to existing vtm-physics furniture rectangles.
@@ -1081,6 +1082,7 @@ window.VTM_NOIR_INTERIORS=(()=>{
  for(const room of ["study","quarters"])if(window.VTM_URBAN_LAYOUT?.rooms?.["Brujah:"+room])maps["Brujah:"+room]={file:"brujah-"+room+"-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:passy-anticuario"])maps["sidevenue:passy-anticuario"]={file:"passy-anticuario-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:passy-conserjeria"])maps["sidevenue:passy-conserjeria"]={file:"passy-conserjeria-pilot",direct:true};
+ if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:saintdenis-lavanderia"])maps["sidevenue:saintdenis-lavanderia"]={file:"saintdenis-lavanderia-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:stjuly-floristeria"])maps["sidevenue:stjuly-floristeria"]={file:"stjuly-floristeria-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:stjuly-cafe"])maps["sidevenue:stjuly-cafe"]={file:"stjuly-cafe-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:hemeroteca-encuadernacion"])maps["sidevenue:hemeroteca-encuadernacion"]={file:"hemeroteca-encuadernacion-pilot",direct:true};
