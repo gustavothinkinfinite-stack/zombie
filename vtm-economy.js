@@ -80,6 +80,13 @@ window.VTM_ECONOMY=(()=>{
   if(e.purchases[id==="rumor"?key:night+"|"+key])return "Sin más existencias esta noche";
   const trust=game.localPlaces?.[shop.id]?.decision;
   if(trust==="pressure"&&(id==="favor"||id==="cover"))return "El encargado no quiere colaborar";
+  // These services sell a fixed number of advantages, not a partially usable bundle.
+  // Use the existing capacity of three per type; purchase reuses this same guard.
+  if(id==="cover"||id==="favor"){
+   const tokens=M.init(game).tokens;
+   if(id==="cover"&&3-tokens.cobertura<2)return "Cobertura "+tokens.cobertura+"/3: necesitás espacio para dos ventajas";
+   if(id==="favor"&&3-tokens.influencia<1)return "Influencia "+tokens.influencia+"/3: necesitás espacio para una ventaja";
+  }
   return null;
  }
  function price(game,shop,id){
@@ -112,7 +119,10 @@ window.VTM_ECONOMY=(()=>{
   if(id==="rumor"){
    game.localClues=game.localClues||[];
    if(!game.localClues.includes(shop.id))game.localClues.push(shop.id);
-   M.reward(game,"pista",1);result+=" "+shop.clue+" Ganaste una ventaja de pista.";
+   // Information is useful independently of a generic clue advantage at its cap.
+   const before=M.init(game).tokens.pista;
+   M.reward(game,"pista",1);result+=" "+shop.clue;
+   if(game.mechanics.tokens.pista>before)result+=" Ganaste una ventaja de pista.";
   }else if(id==="cover"){
    M.reward(game,"cobertura",2);result+=" Obtuviste dos ventajas de cobertura.";
   }else if(id==="favor"){
