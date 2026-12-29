@@ -66,7 +66,8 @@
       "tools/browser-c39a-animalism-probe.cjs",
       "tools/browser-p3-anticuario-probe.cjs",
       "tools/browser-garage-gh1-probe.cjs",
-      "tools/browser-conspiracy-witnesses-probe.cjs"
+      "tools/browser-conspiracy-witnesses-probe.cjs",
+      "tools/browser-menu-save-guard-probe.cjs"
     ],
     "g3": [
       "tests/browser-smoke.cjs",

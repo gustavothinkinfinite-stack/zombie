@@ -3106,7 +3106,7 @@
     notice("No se pudo verificar el guardado. Seguís en la partida para evitar perder el progreso.");
     return;
    }
-   stopWalking();show("welcome");$("continueGame").disabled=false;
+   stopWalking();game=null;show("welcome");$("continueGame").disabled=false;
   });
   $("touchUse").addEventListener("click",interact);
   $("touchSprint")?.addEventListener("click",()=>{if(!pilotStreet()||overlayOpen()||game.combat?.active)return;touchSprint=!touchSprint;updateTouchSprint();});

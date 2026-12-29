@@ -99,6 +99,7 @@ jobs:
             browser-communion-context-probe.json
             browser-ventrue-salon-probe.json
             browser-postverdict-window-probe.json
+            browser-menu-save-guard-probe.json
             mobile-audit*.json
             mobile-audit*.png
             browser-noir-interiors.json
