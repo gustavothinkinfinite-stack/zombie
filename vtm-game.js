@@ -727,14 +727,14 @@
  function questObj(id){return D.quests.find(q=>q.id===id);}
  function askMenu(title,text,choices,label="CONVERSACIÓN",presentation=null){
   window.VTM_NOIR_ROLL?.reset(document);let presentedChoice=false;
-  window.VTM_NOIR_SCENES?.clear();stopWalking();dialogOpen=true;$("dialog").classList.remove("hidden");$("dialogEyebrow").textContent=label;$("dialogTitle").textContent=title;$("dialogText").textContent=text;
+  window.VTM_NOIR_SCENES?.clear();stopWalking();const menuToken={};askMenu.token=menuToken;dialogOpen=true;$("dialog").classList.remove("hidden");$("dialogEyebrow").textContent=label;$("dialogTitle").textContent=title;$("dialogText").textContent=text;
   $("portraitPanel").classList.add("hidden");
   document.querySelector(".dialogue-shell")?.classList.remove("has-portrait");
   const target=$("dialogOptions");target.innerHTML="";
   for(const choice of choices){
    const b=document.createElement("button");b.textContent=choice.label;
    if(choice.disabled)b.disabled=true;
-   b.addEventListener("click",()=>{closeDialog();choice.action?.();});
+   b.addEventListener("click",()=>{if(choice.requireCurrent&&(choice.disabled||askMenu.token!==menuToken))return;closeDialog();choice.action?.();});
    target.appendChild(b);
    if(choice.noirDecision&&window.VTM_NOIR_ROLL?.presentChoice(b,choice.noirDecision))presentedChoice=true;
   }
@@ -743,18 +743,20 @@
   const presentedResult=presentation?.result&&window.VTM_NOIR_ROLL?.presentResult(document,presentation.result);
   if(presentedChoice||presentedResult)window.VTM_NOIR_ROLL?.resetScroll(document);
  }
- function closeDialog(){window.VTM_NOIR_ROLL?.reset(document);window.VTM_NOIR_SCENES?.clear();$("dialog").classList.add("hidden");dialogOpen=false;keys.clear();walkTarget=null;}
+ function closeDialog(){askMenu.token=null;window.VTM_NOIR_ROLL?.reset(document);window.VTM_NOIR_SCENES?.clear();$("dialog").classList.add("hidden");dialogOpen=false;keys.clear();walkTarget=null;}
  function addAppreciation(n,why){game.appreciation=clamp(game.appreciation+n,0,100);log((n>=0?"+":"")+n+" aprecio · "+why);hud();save();}
  function speak(){
-  if(!game.hasSpoken){game.hasSpoken=true;log("Has hablado con tu Domitor por primera vez.");save();}
+  if(!game)return;
+  const service=domitorServiceContext();
+  if(!game.hasSpoken&&!service.reason){game.hasSpoken=true;log("Has hablado con tu Domitor por primera vez.");save();}
   const clan=D.clans[game.character.clan],name=clan.master,voice=D.domitorDialogue[game.character.clan];
   const choices=[];
-  if(game.embraced)choices.push({label:"Aprender Disciplinas con tu Domitor",action:SU.training});
+  if(game.embraced)choices.push(domitorServiceOption(service,"Aprender Disciplinas con tu Domitor",SU.training));
   const bond=ST.mentorStatus?.(game);
-  if(bond&&bond.stage!=="done")choices.push({label:bond.stage==="first"?"Hablar de tu vínculo después del Abrazo":"Retomar el compromiso con tu Domitor",disabled:!bond.available,action:mentorBondMenu});
-  else if(bond?.stage==="done")choices.push({label:"Recordar el vínculo con tu Domitor",action:()=>askMenu("Tu vínculo",ST.mentorGuidance(game),[{label:"Continuar",action:()=>{}}],"DOMITOR")});
-  if(game.appreciation>=100&&!game.embraced)choices.push({label:"Solicitar el Abrazo",action:offerEmbrace});
-  if(game.readyReport)choices.push({label:"Informar del encargo concluido",action:reportQuest});
+  if(bond&&bond.stage!=="done")choices.push(domitorServiceOption(service,bond.stage==="first"?"Hablar de tu vínculo después del Abrazo":"Retomar el compromiso con tu Domitor",mentorBondMenu,bond.available?null:"No está disponible esta noche."));
+  else if(bond?.stage==="done")choices.push(domitorServiceOption(service,"Recordar el vínculo con tu Domitor",()=>askMenu("Tu vínculo",ST.mentorGuidance(game),[{label:"Continuar",action:()=>{}}],"DOMITOR")));
+  if(game.appreciation>=100&&!game.embraced)choices.push(domitorServiceOption(service,"Solicitar el Abrazo",offerEmbrace));
+  if(game.readyReport)choices.push(domitorServiceOption(service,"Informar del encargo concluido",reportQuest));
   // The ritual obligation is separate from completed campaign assignments.
   if(game.embraced&&game.character.clan==="Tremere"&&VITAE?.ritualReportPlan){
    const owner=game,plan=VITAE.ritualReportPlan(game);
@@ -768,15 +770,17 @@
       [{label:"Continuar",action:()=>{}}],"RESPONSABILIDAD TREMERE");
     }});
   }
-  if(!game.activeQuest&&!game.readyReport)choices.push({label:"Solicitar un nuevo encargo",action:requestQuest});
-  if(game.activeQuest&&!game.readyReport)choices.push({label:"Pedir instrucciones sobre el encargo",action:()=>{const q=questObj(game.activeQuest);askMenu("Instrucciones",q.summary,[{label:"Entendido. Partiré ahora.",action:()=>{}}],"ENCARGO ACTIVO");}});
-  choices.push({label:"Preguntar por la corte de París",action:()=>askMenu("El Principado de París",
-   voice.brief+"\n\nPierre Duvalier rige el Principado. Lord Thomas Wyndham ejerce como Sheriff y Etienne Moreau ocupa el cargo de Senescal. Respetá la Mascarada.",
-   [{label:"Comprendo las reglas de la corte",action:()=>{
-     if(!game.flags.courtBriefed){game.flags.courtBriefed=true;addAppreciation(1,"Atendiste la primera lección de protocolo.");}
-     else{log("Repasaste el protocolo de la corte.");save();}
-   }}],"LA CAMARILLA")});
-  if(!game.flags.formalGreeting)choices.push({label:"Saludar con el protocolo adecuado · Carisma + Etiqueta",action:()=>{
+  if(!game.activeQuest&&!game.readyReport)choices.push(domitorServiceOption(service,"Solicitar un nuevo encargo",requestQuest));
+  if(game.activeQuest&&!game.readyReport)choices.push(domitorServiceOption(service,"Pedir instrucciones sobre el encargo",()=>{const q=questObj(game.activeQuest);if(!q||game.readyReport)return;askMenu("Instrucciones",q.summary,[{label:"Entendido. Partiré ahora.",action:()=>{}}],"ENCARGO ACTIVO");}));
+  choices.push(domitorServiceOption(service,"Preguntar por la corte de París",()=>{
+   const lesson=domitorServiceContext();
+   askMenu("El Principado de París",voice.brief+"\n\nPierre Duvalier rige el Principado. Lord Thomas Wyndham ejerce como Sheriff y Etienne Moreau ocupa el cargo de Senescal. Respetá la Mascarada.",
+   [domitorServiceOption(lesson,"Comprendo las reglas de la corte",()=>{
+    if(!game.flags.courtBriefed){game.flags.courtBriefed=true;addAppreciation(1,"Atendiste la primera lección de protocolo.");}
+    else{log("Repasaste el protocolo de la corte.");save();}
+   })],"LA CAMARILLA");
+  }));
+  if(!game.flags.formalGreeting)choices.push(domitorServiceOption(service,"Saludar con el protocolo adecuado · Carisma + Etiqueta",()=>{
    game.flags.formalGreeting=true;
    const r=dicePool("Carisma","Etiqueta",6);
    const n=r.success?4:-2;
@@ -784,9 +788,9 @@
    askMenu(D.clans[game.character.clan].master,r.success?
     voice.greet:voice.falter,
     [{label:"Entendido.",action:()=>{}}],"PRUEBA SOCIAL · DADOS: "+r.dice.join(", "));
-  }});
+  }));
   if(game.exposure>=25&&game.flags.exposureHelpNight!==game.clock.night){
-   choices.push({label:"Pedir ayuda para contener los rumores sobre tus actos",action:()=>{
+   choices.push(domitorServiceOption(service,"Pedir ayuda para contener los rumores sobre tus actos",()=>{
      game.flags.exposureHelpNight=game.clock.night;
      const test=dicePool("Inteligencia","Subterfugio",7),successful=test.success;
      exposure(successful?-24:7,successful?"Se ocultaron rastros comprometedores.":"Intentar encubrir los hechos creó nuevas sospechas.");
@@ -795,9 +799,9 @@
        "Un intermediario logra desviar la atención sobre tu actividad. Tu maestro, sin embargo, te exige mayor cuidado.":
        "El intento de encubrimiento no convence a los testigos. Tu maestro no va a repetir esta ayuda durante la misma noche.",
        [{label:"Asumir las consecuencias",action:()=>{}}],"MASQUERADA · DADOS "+test.dice.join(", "));
-   }});
+   }));
   }
-  if(!game.flags.readTheRoom)choices.push({label:"Observar el ánimo del maestro · Percepción + Empatía",action:()=>{
+  if(!game.flags.readTheRoom)choices.push(domitorServiceOption(service,"Observar el ánimo del maestro · Percepción + Empatía",()=>{
    game.flags.readTheRoom=true;
    const r=dicePool("Percepción","Empatía",6);
    const text=r.success?"Su silencio oculta preocupación. Los movimientos de la prensa inquietan a la corte; un expediente se ha vuelto importante.":
@@ -805,32 +809,49 @@
    log("Intentaste comprender los motivos de tu Domitor.");save();
    askMenu("Los gestos del poder",text+"\nTirada: "+r.dice.join(", ")+" · "+r.net+" éxitos netos.",
      [{label:"Guardar la impresión",action:()=>{}}],"PERCEPCIÓN");
-  }});
-  choices.push({label:"Responder de forma desafiante",action:()=>{addAppreciation(-4,"Una insolencia delante del maestro.");askMenu(name,voice.defy,[{label:"Retirarme.",action:()=>{}}],"REPRIMENDA");}});
+  }));
+  choices.push(domitorServiceOption(service,"Responder de forma desafiante",()=>{addAppreciation(-4,"Una insolencia delante del maestro.");askMenu(name,voice.defy,[{label:"Retirarme.",action:()=>{}}],"REPRIMENDA");}));
   askMenu(name,clan.opening,choices,"TU DOMITOR · "+game.character.clan.toUpperCase());
  }
+ function domitorServiceReason(){
+  if(!ST.domitorNearby(game))return "Acercate al Domitor en el salón de tu refugio.";
+  if(!(game.mechanics?.health>0))return "Estás incapacitado. Primero necesitás recuperarte.";
+  if(game.combat?.active||ST.initialDisciplinesPending?.(game))return "Primero resolvé tus acciones pendientes.";
+  return null;
+ }
+ function domitorServiceContext(){
+  const owner=game,character=game?.character,clan=character?.clan,night=game?.clock?.night,minute=game?.clock?.minutes,x=game?.x,y=game?.y;
+  const revision=domitorServiceContext.revision=(domitorServiceContext.revision||0)+1;
+  let used=false;
+  return {reason:domitorServiceReason(),current:()=>!used&&domitorServiceContext.revision===revision&&game===owner&&game?.character===character&&character?.clan===clan&&game?.clock?.night===night&&game?.clock?.minutes===minute&&game?.x===x&&game?.y===y&&!domitorServiceReason(),consume:()=>{used=true;}};
+ }
+ function domitorServiceOption(context,label,action,extraReason=null){
+  const reason=context.reason||extraReason;
+  return {label:label+(reason?" · "+reason:""),disabled:!!reason,requireCurrent:true,action:()=>{if(reason||!context.current())return;context.consume();return action();}};
+ }
  function mentorBondMenu(){
-  const owner=game,status=ST.mentorStatus?.(game);if(!status)return;
+  const status=ST.mentorStatus?.(game),service=domitorServiceContext();if(!status||service.reason)return;
   if(!status.available){askMenu("Tu vínculo",ST.mentorGuidance(game)||"Regresá a la residencia cuando puedas hablar tras completar los dones iniciales.",[{label:"Continuar",action:()=>{}}],"DOMITOR");return;}
-  const n=game.clock.night,c=status.config,opts=[],current=()=>game===owner&&game.clock.night===n&&ST.mentorStatus(game)?.available;
+  const c=status.config,opts=[],current=()=>ST.mentorStatus(game)?.available;
   const resolve=(result)=>{if(!result)return;log(result.message);advanceClock(result.minutes);hud();save();askMenu("El peso de una promesa",result.message+(result.reference?"\n\n"+favorDescription(result.reference):""),[{label:"Continuar",action:()=>{}}],"VÍNCULO PERSONAL");};
   if(status.stage==="first"){
    const labels=c.group==="court"?["Aceptar la responsabilidad del protocolo","Defender mi independencia política"]:c.group==="knowledge"?["Aceptar contrastar mis certezas","Conservar mi criterio sin comprometerme"]:["Aceptar la responsabilidad ante otros","Defender mi autonomía"];
-   opts.push({label:labels[0]+" · compromiso voluntario",action:()=>{if(current())resolve(ST.mentorFirst(game,"responsibility"));}});
-   opts.push({label:labels[1]+" · sin obligación nueva",action:()=>{if(current())resolve(ST.mentorFirst(game,"independence"));}});
+   opts.push(domitorServiceOption(service,labels[0]+" · compromiso voluntario",()=>{if(current())resolve(ST.mentorFirst(game,"responsibility"));}));
+   opts.push(domitorServiceOption(service,labels[1]+" · sin obligación nueva",()=>{if(current())resolve(ST.mentorFirst(game,"independence"));}));
    opts.push({label:"No hablar de esto todavía",action:()=>{}});
    askMenu(c.theme,c.question+"\n\n"+ST.mentorContext(game)+"\nPodés aceptar o no; esto no modifica tu condición de Vástago ni crea una deuda de la Corte.",opts,"VÍNCULO TRAS EL ABRAZO");return;
   }
   for(const o of ST.mentorSecondOptions(game)){
    let forecast="";
    if(o.attr){const profile=diceProfile(JSON.parse(JSON.stringify(game)),o.attr,o.skill,o.bonus||0);forecast=" · "+profile.count+" dados · "+Math.round(M.huntForecast(profile.count,o.difficulty,3).success*100)+"%";}
-   opts.push({label:o.label+" · "+o.minutes+" min"+forecast,action:()=>{if(current())resolve(ST.mentorSecond(game,o.id,o.id==="decline"?null:dicePool(o.attr,o.skill,o.difficulty,o.bonus||0)));}});
+   opts.push(domitorServiceOption(service,o.label+" · "+o.minutes+" min"+forecast,()=>{if(current())resolve(ST.mentorSecond(game,o.id,o.id==="decline"?null:dicePool(o.attr,o.skill,o.difficulty,o.bonus||0)));}));
   }
   opts.push({label:"Posponer hasta otra noche",action:()=>{}});
   askMenu(c.theme,(status.commitment==="pending"?"Aceptaste una obligación personal. No es un favor formal; podés cumplirla o renunciar.":"Volviste por decisión propia, sin ninguna obligación de favor.")+"\n"+c.service+" puede reforzar el vínculo. Podés volver otra noche si necesitás preparar tu respuesta.",opts,"VÍNCULO TRAS EL ABRAZO");
  }
  function requestQuest(){
   if(!game||game.activeQuest||game.readyReport)return;
+  const service=domitorServiceContext();if(service.reason){notice(service.reason);return;}
   const owner=game,expectedIndex=game.questIndex;
   const choices=D.quests.filter(q=>!game.arc.outcome||!["archivos","prensa"].includes(q.id));
   const index=game.arc.outcome?Math.max(0,game.questIndex-1):game.questIndex;
@@ -840,8 +861,8 @@
   const route=q.id==="archivos"?" Primero reuní dos de las tres fuentes (comisaría, St. July, hemeroteca); después hablá con Dupont en la hemeroteca y regresá al Domitor.":" Deberás desplazarte hasta "+D.locations.find(l=>l.id===q.place).name+".";
   askMenu("Un encargo para "+game.character.name,
    D.domitorDialogue[game.character.clan].assign+"\n\n"+q.summary+route+"\n\nTu forma de actuar determinará el aprecio de tu Domitor.",
-   [{label:"Aceptar con respeto (+2 aprecio)",action:()=>{accept(2,"Aceptaste el encargo con cortesía.");if(game===owner&&game.activeQuest===q.id)notice("Salí de la residencia. "+domitorObjective());}},
-    {label:"Aceptar con arrogancia (−3 aprecio)",action:()=>accept(-3,"Tu arrogancia incomodó al Domitor.")},
+   [domitorServiceOption(service,"Aceptar con respeto (+2 aprecio)",()=>{accept(2,"Aceptaste el encargo con cortesía.");if(game===owner&&game.activeQuest===q.id)notice("Salí de la residencia. "+domitorObjective());}),
+    domitorServiceOption(service,"Aceptar con arrogancia (−3 aprecio)",()=>accept(-3,"Tu arrogancia incomodó al Domitor.")),
     {label:"Todavía no estoy listo",action:()=>{}}],"MISIÓN · "+q.kind.toUpperCase());
  }
 
@@ -2201,35 +2222,38 @@
  }
  function reportQuest(){
   if(!game?.readyReport||game.readyReport.id!==game.activeQuest)return;
+  const service=domitorServiceContext();if(service.reason){notice(service.reason);return;}
   const r=game.readyReport,owner=game,expectedIndex=game.questIndex,master=D.clans[game.character.clan].master;
-  const current=()=>game===owner&&game.scene==="house"&&!game.combat?.active&&game.questIndex===expectedIndex&&game.readyReport===r&&game.activeQuest===r.id;
+  const current=()=>game===owner&&game.questIndex===expectedIndex&&game.readyReport===r&&game.activeQuest===r.id;
   const learning=window.VTM_MAIN_LEARNING?.describe(game,r)||"";
   askMenu("Tu informe al Domitor",master+": «"+D.domitorDialogue[game.character.clan].report+"»\n\n"+r.detail+(learning?"\n\n"+learning:"")+"\n\n¿Cómo presentarás tu informe?",
-    [{label:"Informar con honestidad (aprecio "+(r.praise>=0?"+":"")+r.praise+")",action:()=>{if(current())endQuest(r.praise,"Presentaste un informe veraz.","honest");}},
-     {label:"Disimular las dificultades (arriesgado)",action:()=>{
+    [domitorServiceOption(service,"Informar con honestidad (aprecio "+(r.praise>=0?"+":"")+r.praise+")",()=>{if(current())endQuest(r.praise,"Presentaste un informe veraz.","honest");}),
+     domitorServiceOption(service,"Disimular las dificultades (arriesgado)",()=>{
       if(!current())return;
       const test=dicePool("Manipulación","Subterfugio",7),n=test.success?Math.round(r.praise*.7)-2:-19;
       const detail="Tu versión "+(test.success?"resultó convincente.":"fue cuestionada.")+" Dados: "+test.dice.join(", ")+".";
       endQuest(n,detail,"conceal");
-     }}],"INFORME FINAL");
+     })],"INFORME FINAL");
  }
  function endQuest(points,reason,reportChoice=null){
-  if(!game?.readyReport||game.scene!=="house"||game.combat?.active||game.readyReport.id!==game.activeQuest)return;
+  if(!game?.readyReport||domitorServiceReason()||game.readyReport.id!==game.activeQuest)return;
   const last=game.readyReport.id;
   if(reportChoice)ST.recordMentorReport?.(game,reportChoice,game.readyReport.success);
   const learning=window.VTM_MAIN_LEARNING?.settle(game,game.readyReport);
   if(learning?.points)log("Aprendizaje del servicio: +"+learning.points+" PX.");
   if(last){const honorarium=ECON.creditOnce(game,"main:"+game.questIndex+":"+last,points>=0?30:10,"Servicio para el Domitor");if(honorarium)log("Compensación por el encargo: +"+honorarium+" €.");}
   game.activeQuest=null;game.readyReport=null;game.questIndex++;addAppreciation(points,reason);
+  const nextService=domitorServiceContext();
   askMenu("Una sentencia del maestro",reason+(learning?.points?"\n\nAprendizaje +"+learning.points+" PX · disponibles "+game.story.xp+".":"")+(game.appreciation>=100&&!game.embraced?"\n\nHas ganado su favor. El Abrazo es ahora una posibilidad, nunca una obligación.":"\n\nTodavía quedan pruebas por superar."),
-    [{label:game.appreciation>=100&&!game.embraced?"Hablar del Abrazo":"Continuar mi servicio",action:()=>{if(game.appreciation>=100&&!game.embraced)offerEmbrace();}}],"APRECIO "+game.appreciation+" / 100");
+    [game.appreciation>=100&&!game.embraced?domitorServiceOption(nextService,"Hablar del Abrazo",offerEmbrace):{label:"Continuar mi servicio",action:()=>{}}],"APRECIO "+game.appreciation+" / 100");
   save();
  }
  function offerEmbrace(){
-  if(game.appreciation<100||game.embraced)return;
+  if(!game||game.appreciation<100||game.embraced)return;
+  const service=domitorServiceContext();if(service.reason){notice(service.reason);return;}
   const m=D.clans[game.character.clan].master;
   askMenu("El precio de la eternidad",m+" ha preparado una ceremonia privada. Aceptar significará dejar atrás tu vida mortal y entrar en el clan "+game.character.clan+". La decisión será irreversible para este personaje. Cada despertar consumirá Vitae; la Bestia, la debilidad de tu clan y la Mascarada condicionarán tus decisiones. Podrás elegir tres círculos entre "+ST.clanPowers(game).join(", ")+". Si todavía no querés aceptar, podés seguir sirviendo como ghoul.",
-  [{label:"Acepto el Abrazo y sus consecuencias",action:()=>{
+  [domitorServiceOption(service,"Acepto el Abrazo y sus consecuencias",()=>{
     if(game.appreciation<100||game.embraced)return;
     game.embraced=true;embraceFxUntil=visualTime+4;game.character.disciplines={};game.character.status="Vástago";
     M.init(game).blood=10;
@@ -2237,8 +2261,8 @@
     const vitae=VITAE?.init(game);if(vitae)vitae.lastNight=game.clock.night;
     log("Recibiste el Abrazo. Ya pertenecés al clan "+game.character.clan+".");
     save();hud();disciplineCeremony();
-   }},
-   {label:"Rechazo por ahora. Conservaré mi condición de ghoul",action:()=>{log("Pospusiste el Abrazo. Tu Domitor sigue aguardando tu decisión.");save();}}],"CEREMONIA DEL ABRAZO");
+   }),
+   domitorServiceOption(service,"Rechazo por ahora. Conservaré mi condición de ghoul",()=>{if(game.appreciation<100||game.embraced)return;log("Pospusiste el Abrazo. Tu Domitor sigue aguardando tu decisión.");save();})],"CEREMONIA DEL ABRAZO");
  }
  function disciplineCeremony(){
   if(!game||!ST.initialDisciplinesPending(game))return;
