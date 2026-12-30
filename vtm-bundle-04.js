@@ -760,13 +760,13 @@ window.VTM_PORTABLE_UI=Object.freeze({
 
 }).call(window);}catch(error){if(typeof window.reportError==="function")window.reportError(error);else setTimeout(function(){throw error;},0);}
 
-/* Source: vtm-noir-portraits.js SHA256: 9d49a3598725802e47669411b07e5c3bbd09c4c4e95cc2d97874faa0f5dc268c */
+/* Source: vtm-noir-portraits.js SHA256: 513b8582f90ed8e56b6ba3ff7121fc207f38947ead018f9bde2fd4ea734a7b8a */
 ;try{(function(){
 "use strict";
 /* Original portrait art, explicitly keyed to known identities. The prior portrait remains
  * visible until asynchronous image load succeeds. Unknown identities never borrow faces. */
 window.VTM_NOIR_PORTRAITS=(()=>{
- const files={"keeper-hemeroteca-libreria":"juliette-bernard","domitor-ventrue":"wyndham","domitor-nosferatu":"erebos","domitor-gangrel":"gabriel","domitor-malkavian":"marianne",madeleine:"madeleine",claire:"claire",vasseur:"vasseur",bapthiste:"bapthiste",watchman:"watchman",archivista:"archivista",ingrid:"ingrid",john:"john",guardiana:"guardiana","domitor-toreador":"duvalier",isabelle:"isabelle",dupont:"dupont",marcus:"marcus","domitor-tremere":"marcus",lucien:"lucien","domitor-brujah":"lucien"};
+ const files={"keeper-saintdenis-reparaciones":"hugo-perrin","keeper-hemeroteca-libreria":"juliette-bernard","domitor-ventrue":"wyndham","domitor-nosferatu":"erebos","domitor-gangrel":"gabriel","domitor-malkavian":"marianne",madeleine:"madeleine",claire:"claire",vasseur:"vasseur",bapthiste:"bapthiste",watchman:"watchman",archivista:"archivista",ingrid:"ingrid",john:"john",guardiana:"guardiana","domitor-toreador":"duvalier",isabelle:"isabelle",dupont:"dupont",marcus:"marcus","domitor-tremere":"marcus",lucien:"lucien","domitor-brujah":"lucien"};
  const cache=new Map(),requests=new WeakMap();
  function reset(canvas){
   if(!canvas)return;

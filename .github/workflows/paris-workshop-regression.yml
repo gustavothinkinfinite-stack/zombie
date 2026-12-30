@@ -1,0 +1,285 @@
+name: Regresión privada completa — Taller Saint-Denis
+
+on:
+  push:
+    branches: ['candidate/paris-visual-audit-workshop-2026-12-30']
+    paths: ['art-prototype/interiors/saintdenis-reparaciones-pilot.webp','vtm-urban-layout.js','tools/browser-workshop-probe.cjs']
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    name: Recorrer el juego en Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Descargar el juego
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar Playwright para el navegador de pruebas
+        run: npm install --no-save --no-package-lock playwright@1.55.0 jsdom@26.1.0
+      - name: Instalar Chromium y sus bibliotecas
+        run: npx playwright install chromium --with-deps
+      - name: Ejecutar prueba interactiva del juego
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/cronicas-paris-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node tools/notebook-runtime-node.cjs
+          node tools/browser-notebook-runtime-probe.cjs
+          node tools/browser-c26a-guard-probe.cjs
+          node tools/browser-noir-rumbo-probe.cjs
+          node tools/browser-noir-roll-probe.cjs
+          node tools/browser-fresh-roll-probe.cjs
+          node tools/browser-title-probe.cjs
+          node tools/browser-painted-civilians-probe.cjs
+          node tools/browser-passy-metric-probe.cjs
+          node tools/browser-tuneles-metric-probe.cjs
+          node tools/browser-tuneles-venue-probe.cjs
+          node tools/browser-policia-metric-probe.cjs
+          node tools/browser-bastilla-metric-probe.cjs
+          node tools/browser-passy-venue-probe.cjs
+          node tools/browser-elysee-venue-probe.cjs
+          node tools/browser-elysee-metric-probe.cjs
+          node tools/browser-saintdenis-metric-probe.cjs
+          node tools/browser-saintdenis-venue-probe.cjs
+          node tools/browser-policia-venue-probe.cjs
+          node tools/browser-bastilla-venue-probe.cjs
+          node tools/browser-stjuly-venue-probe.cjs
+          node tools/browser-stjuly-metric-probe.cjs
+          node tools/browser-post-verdict-probe.cjs
+          node tools/browser-post-verdict-power-probe.cjs
+          node tools/browser-game-audio-probe.cjs
+          node tools/browser-discipline-context-gates-probe.cjs
+          node tools/browser-c25a-tactical-probe.cjs
+          node tools/browser-c25b-mist-probe.cjs
+          node tools/browser-c25c-enchantment-probe.cjs
+          node tools/browser-c25d-telepathy-probe.cjs
+          node tools/browser-c25e-memory-probe.cjs
+          node tools/browser-atlas-continuity-probe.cjs
+          node tests/browser-smoke.cjs
+          node tools/browser-rework-probe.cjs
+          node tools/browser-rpg-probe.cjs
+          node tools/browser-hunt-pressure-probe.cjs
+          node tools/browser-c27a-watch-support-probe.cjs
+          node tools/browser-c28a-case03-probe.cjs
+          node tools/browser-c29a-ep47-protection-probe.cjs
+          node tools/browser-c30a-ep47-followups-probe.cjs
+          node tools/browser-c31a-fauna-probe.cjs
+          node tools/browser-c32a-local-pressure-probe.cjs
+          node tools/browser-c33a-campaign-guide-probe.cjs
+          node tools/browser-tremere-residence-probe.cjs
+          node tools/browser-c34a-public-verdict-probe.cjs
+          node tools/browser-nosferatu-residence-probe.cjs
+          node tools/browser-malkavian-residence-probe.cjs
+          node tools/browser-c36a-mask-consultation-probe.cjs
+          node tools/browser-gangrel-residence-probe.cjs
+          node tools/browser-brujah-residence-probe.cjs
+          node tools/browser-c37a-portals-probe.cjs
+          node tools/browser-c38a-frenzy-probe.cjs
+          node tools/browser-h1-markers-probe.cjs
+          node tools/browser-c39a-animalism-probe.cjs
+          node tools/browser-toreador-salon-probe.cjs
+          node tools/browser-p3-anticuario-probe.cjs
+          node tools/browser-conserjeria-probe.cjs
+          node tools/browser-encuadernacion-probe.cjs
+          node tools/browser-cafe-lanternes-probe.cjs
+          node tools/browser-floristeria-probe.cjs
+          node tools/browser-lavanderia-probe.cjs
+          node tools/browser-workshop-probe.cjs
+          node tools/browser-principado-anchors-probe.cjs
+          node tools/browser-ventrue-quarters-probe.cjs
+          node tools/browser-eli-audience-probe.cjs
+          node tools/browser-garage-gh1-probe.cjs
+          node tools/browser-conspiracy-documents-probe.cjs
+          node tools/browser-conspiracy-witnesses-probe.cjs
+          node tools/browser-archivewalk-time-probe.cjs
+          node tools/browser-communion-context-probe.cjs
+          node tools/browser-ventrue-salon-probe.cjs
+          node tools/browser-tremere-salon-probe.cjs
+          node tools/browser-postverdict-window-probe.cjs
+          node tools/browser-menu-save-guard-probe.cjs
+          node tools/browser-portable-export-recovery-probe.cjs
+          node tools/browser-active-tab-save-conflict-probe.cjs
+          node tools/browser-hunt-dawn-window-probe.cjs
+          node tools/browser-mobile-access-probe.cjs
+          node tools/browser-noir-interiors.cjs
+          node tools/browser-surveillance-probe.cjs
+          node tools/browser-dialog-access-probe.cjs
+          node tools/browser-creation-access-probe.cjs
+          node tools/browser-case-route-probe.cjs
+          node tools/browser-court-case-probe.cjs
+          node tools/browser-legacy-import-probe.cjs
+          node tools/browser-atlas-probe.cjs
+          node tools/browser-schedule-probe.cjs
+          node tools/browser-clan-residences-probe.cjs
+          node tools/browser-lucien-arc-probe.cjs
+          node tools/browser-bapthiste-probe.cjs
+          node tools/browser-development-probe.cjs
+          node tools/browser-prologue-nights-probe.cjs
+          node tools/browser-atmosphere-probe.cjs
+          node tools/browser-avatar-probe.cjs
+          node tools/browser-ep47-closure-probe.cjs
+          node tools/browser-geometry-pilot-probe.cjs
+          node tools/browser-metric-study-probe.cjs
+          node tools/browser-hemeroteca-venue-probe.cjs
+          node tools/browser-rpg-availability-probe.cjs
+          node tools/browser-hemeroteca-shop-probe.cjs
+          node tools/browser-invocation-probe.cjs
+          node tools/browser-ep47-legacy-audience-probe.cjs
+          node tools/browser-budget-probe.cjs
+      - name: Empaquetar y probar demo privada extraída
+        shell: bash
+        env:
+          DEMO_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          python3 tools/package-private-demo.py --output cronicas-demo.zip --revision "$DEMO_REVISION"
+          python3 tools/package-private-demo.py --output "$RUNNER_TEMP/cronicas-demo-repeat.zip" --revision "$DEMO_REVISION"
+          cmp cronicas-demo.zip "$RUNNER_TEMP/cronicas-demo-repeat.zip"
+          echo "ZIP reproducible byte por byte"
+          mkdir "$RUNNER_TEMP/cronicas-demo"
+          python3 tools/package-private-demo.py --verify cronicas-demo.zip --extract "$RUNNER_TEMP/cronicas-demo"
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$RUNNER_TEMP/cronicas-demo" > /tmp/cronicas-demo-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4174/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node tools/browser-demo-probe.cjs
+      - name: Guardar demo privada verificada
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cronicas-demo-privada
+          path: |
+            cronicas-demo.zip
+            cronicas-demo.zip.sha256
+          if-no-files-found: error
+      - name: Guardar diagnóstico de Chromium
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromium-local-diag
+          path: |
+            browser-smoke-report.json
+            fresh-prologue-trace.json
+            rumbo-browser-report.json
+            roll-browser-report.json
+            rumbo-*.png
+            roll-*.png
+            notebook-runtime-qa/
+            browser-c26a-guard-probe.json
+            browser-smoke-trace.zip
+            browser-smoke-failure.png
+            paris-map-preview.png
+            browser-rework-probe.json
+            browser-rpg-probe.json
+            browser-hunt-pressure-probe.json
+            browser-c27a-watch-support-probe.json
+            browser-c28a-case03-probe.json
+            browser-c29a-ep47-protection-probe.json
+            browser-c30a-ep47-followups-probe.json
+            browser-c31a-fauna-probe.json
+            browser-c32a-local-pressure-probe.json
+            browser-c33a-campaign-guide-probe.json
+            browser-tremere-residence-probe.json
+            browser-c34a-public-verdict-probe.json
+            browser-nosferatu-residence-probe.json
+            browser-malkavian-residence-probe.json
+            browser-c36a-mask-consultation-probe.json
+            browser-gangrel-residence-probe.json
+            browser-brujah-residence-probe.json
+            browser-c37a-portals-probe.json
+            browser-c38a-frenzy-probe.json
+            browser-h1-markers-probe.json
+            browser-c39a-animalism-probe.json
+            browser-toreador-salon-probe.json
+            browser-p3-anticuario-probe.json
+            browser-conserjeria-probe.json
+            browser-encuadernacion-probe.json
+            browser-cafe-lanternes-probe.json
+            browser-floristeria-probe.json
+            browser-lavanderia-probe.json
+            browser-workshop-probe.json
+            browser-principado-anchors-probe.json
+            browser-ventrue-quarters-probe.json
+            browser-eli-audience-probe.json
+            browser-garage-gh1-probe.json
+            browser-conspiracy-documents-probe.json
+            browser-conspiracy-witnesses-probe.json
+            browser-archivewalk-time-probe.json
+            browser-communion-context-probe.json
+            browser-ventrue-salon-probe.json
+            browser-tremere-salon-probe.json
+            browser-postverdict-window-probe.json
+            browser-menu-save-guard-probe.json
+            browser-portable-export-recovery-probe.json
+            browser-active-tab-save-conflict-probe.json
+            browser-hunt-dawn-window-probe.json
+            mobile-audit*.json
+            mobile-audit*.png
+            browser-noir-interiors.json
+            browser-surveillance-probe.json
+            browser-dialog-access-probe.json
+            browser-creation-access-probe.json
+            browser-case-route-probe.json
+            browser-court-case-probe.json
+            browser-legacy-import-probe.json
+            browser-atlas-probe.json
+            browser-schedule-probe.json
+            browser-clan-residences-probe.json
+            browser-lucien-arc-probe.json
+            browser-bapthiste-probe.json
+            browser-development-probe.json
+            browser-prologue-nights-probe.json
+            browser-atmosphere-probe.json
+            browser-avatar-probe.json
+            browser-ep47-closure-probe.json
+            browser-geometry-pilot-probe.json
+            browser-metric-study-probe.json
+            browser-hemeroteca-venue-probe.json
+            browser-rpg-availability-probe.json
+            browser-hemeroteca-shop-probe.json
+            browser-invocation-probe.json
+            browser-ep47-legacy-audience-probe.json
+            browser-title-probe.json
+            browser-painted-civilians-probe.json
+            browser-passy-metric-probe.json
+            browser-tuneles-metric-probe.json
+            browser-tuneles-venue-probe.json
+            browser-policia-metric-probe.json
+            browser-bastilla-metric-probe.json
+            browser-passy-venue-probe.json
+            browser-elysee-venue-probe.json
+            browser-elysee-metric-probe.json
+            browser-saintdenis-metric-probe.json
+            browser-saintdenis-venue-probe.json
+            browser-policia-venue-probe.json
+            browser-bastilla-venue-probe.json
+            browser-stjuly-venue-probe.json
+            browser-stjuly-metric-probe.json
+            browser-post-verdict-probe.json
+            browser-post-verdict-power-probe.json
+            browser-game-audio-probe.json
+            browser-discipline-context-gates-probe.json
+            browser-c25a-tactical-probe.json
+            browser-c25b-mist-probe.json
+            browser-c25c-enchantment-probe.json
+            browser-c25d-telepathy-probe.json
+            browser-c25e-memory-probe.json
+            browser-atlas-continuity-probe.json
+            browser-budget-probe.json
+            rework-*.png
+          if-no-files-found: warn

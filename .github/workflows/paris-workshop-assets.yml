@@ -1,0 +1,59 @@
+name: Conversión privada de arte original del taller
+on:
+  push:
+    branches: ['candidate/paris-visual-audit-workshop-2026-12-30']
+    paths:
+      - 'docs/rework/art-sources/saintdenis-workshop/**'
+      - '.github/workflows/paris-workshop-assets.yml'
+permissions:
+  contents: read
+jobs:
+  convert:
+    strategy:
+      fail-fast: false
+      matrix:
+        asset: [room, actor, portrait]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --break-system-packages pillow
+      - name: Convertir bytes originales y conservar proporciones
+        env:
+          ASSET: ${{ matrix.asset }}
+        run: |
+          mkdir -p converted
+          python3 - <<'PY'
+          import os,hashlib,base64,json
+          from PIL import Image,ImageOps
+          from pathlib import Path
+          n=os.environ['ASSET']
+          root=Path('docs/rework/art-sources/saintdenis-workshop')
+          src=root/('repair-workshop-original.png' if n=='room' else 'hugo-perrin-original.png')
+          raw=src.read_bytes(); im=Image.open(src)
+          info={'name':n,'source_sha256':hashlib.sha256(raw).hexdigest(),'source_mode':im.mode,'source_size':im.size}
+          if n=='room':
+           out=im.convert('RGB').resize((960,600),Image.Resampling.LANCZOS); file='saintdenis-reparaciones-pilot.webp'
+          elif n=='actor':
+           assert 'A' in im.getbands(), 'Cutout missing alpha'
+           a=im.getchannel('A'); hist=a.histogram(); info['alpha0_fraction']=hist[0]/(im.width*im.height); info['alpha_gt249_fraction']=sum(hist[250:])/(im.width*im.height); info['alpha_max']=a.getextrema()[1]
+           assert info['alpha0_fraction']>.25 and info['alpha_gt249_fraction']>.05,info
+           box=a.point(lambda x: 255 if x>32 else 0).getbbox();info['bbox_gt32']=box
+           # Technical trim only; leave 4px margin and sole entirely visible.
+           x0,y0,x1,y1=box;im=im.crop((max(0,x0-6),max(0,y0-6),min(im.width,x1+6),min(im.height,y1+4)))
+           out=ImageOps.contain(im,(540,840),Image.Resampling.LANCZOS);file='hugo-perrin-standing.webp'
+          else:
+           # Same original face, head/torso crop; no invented different person.
+           im=im.convert('RGBA');w,h=im.size
+           crop=(int(w*.20),0,int(w*.80),int(h*.48))
+           im=im.crop(crop); bg=Image.new('RGBA',im.size,(23,21,29,255));bg.alpha_composite(im);out=ImageOps.fit(bg.convert('RGB'),(432,528),Image.Resampling.LANCZOS,centering=(.5,.20));file='hugo-perrin.webp'
+          dst=Path('converted')/file;out.save(dst,'WEBP',quality=87,method=6)
+          b=dst.read_bytes();info.update(file=file,bytes=len(b),sha256=hashlib.sha256(b).hexdigest(),dimensions=out.size)
+          print("ASSET_RESULT "+json.dumps(info,sort_keys=True),flush=True)
+          enc=base64.b64encode(b).decode()
+          for i in range(0,len(enc),12000): print(f"ASSET_CHUNK {i//12000:03d} {enc[i:i+12000]}",flush=True)
+          (Path('converted')/'manifest.json').write_text(json.dumps(info,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: workshop-original-converted-${{ matrix.asset }}
+          path: converted/
