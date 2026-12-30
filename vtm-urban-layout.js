@@ -2478,12 +2478,12 @@ window.VTM_URBAN_LAYOUT=(()=>{
   "anchors": {
     "clerk": {
       "x": 235,
-      "y": 132,
+      "y": 124,
       "range": 28
     },
     "clue": {
       "x": 149,
-      "y": 169,
+      "y": 140,
       "range": 28
     },
     "shelf": {
