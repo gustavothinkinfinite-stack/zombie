@@ -34,6 +34,17 @@ jobs:
             im.thumbnail((390,175));c.paste(im,(x+(400-im.width)//2,y));d.text((x+8,y+178),p.stem,fill='#e9cdb0')
            c.save(f'visual-audit/contacto-{start//12+1}.jpg',quality=88)
           PY
+      - name: Emitir captura del taller en base64 para revisión privada
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import base64
+          from pathlib import Path
+          p=Path('visual-audit/shop-saintdenis-reparaciones.jpg')
+          if p.exists():
+           s=base64.b64encode(p.read_bytes()).decode()
+           for i in range(0,len(s),10000): print(f'WORKSHOP_SHOT {i//10000:03d} {s[i:i+10000]}')
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
