@@ -1,0 +1,8 @@
+# C58A · El servicio al Domitor necesita una conversación real
+Base C57A fe4ef89b95cf1e91c173ee0643a6c6ab3645813e.
+
+RED 72c671393a97aecbc06236116b6063e520da56ad, PR 118, Quality 52754558583/job 163279697614: una aceptación desde el despacho registró archivos, +2 aprecio y un guardado aunque no se hallaba frente al Domitor. Los otros 203 tests pasaron.
+
+Encargos, informes, gratificación, primeras impresiones, lecciones, vínculos y la decisión irreversible del Abrazo requieren el mismo alcance físico que la conversación y la formación supervisada, salud positiva y ninguna acción de combate o asignación inicial pendiente. La interfaz explica el bloqueo. Cada selección revalida identidad de partida/personaje, lugar, posición, noche/minuto y revisión de conversación; se consume una vez. Las opciones de estas conversaciones también rechazan botones de un menú cerrado o sustituido antes de cerrar el diálogo actual. Un rechazo no cambia historia, reloj, tiradas, dinero, PX, Aprecio ni estado de guardado. El informe ritual Tremere mantiene su propia validación y coste.
+
+Conservamos el recorrido de aprendizaje, la compensación, la elección de informar/disimular y optar por continuar siendo ghoul. No se añade una deuda, avance de campaña, premio ni coste nuevo. No se modifica el esquema v1. Se comprueba el flujo de creación real desde los siete clanes con posiciones de conversación corregidas en las pruebas de integración; la prueba Chromium retoma una partida mediante el botón Continuar, abre con E, fuerza opciones desactivadas y antiguas, verifica efectos exactos y recarga. Las simulaciones no sustituyen la prueba humana.

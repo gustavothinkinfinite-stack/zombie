@@ -8,7 +8,7 @@ const D=window.VTM_DATA,C=window.VTM_CONTENT,A=window.VTM_ARCS,M=window.VTM_MECH
 const store={data:{},getItem(k){return this.data[k]??null},setItem(k,v){this.data[k]=v},removeItem(k){delete this.data[k]}};
 const key="qa-new-player",source=read("vtm-game.js");
 function part(name){const a=source.indexOf(" function "+name+"("),b=source.indexOf("\n function ",a+10);assert(a>=0&&b>a,name);return source.slice(a,b)}
-const names=["buildCharacter","confirmNewStory","startStory","addAppreciation","domitorObjective","speak","requestQuest","rememberClue","researchLead","confrontDupont","reportQuest","endQuest","offerEmbrace","disciplineCeremony","diceProfile","dicePool","decisionForecast","standardQuestPlan","resolveStandardQuest","questAction","advanceClock","restUntilTomorrow","elyseeGate","observeObject","enterVenue"];
+const names=["buildCharacter","confirmNewStory","startStory","addAppreciation","domitorObjective","speak","domitorServiceReason","domitorServiceContext","domitorServiceOption","requestQuest","rememberClue","researchLead","confrontDupont","reportQuest","endQuest","offerEmbrace","disciplineCeremony","diceProfile","dicePool","decisionForecast","standardQuestPlan","resolveStandardQuest","questAction","advanceClock","restUntilTomorrow","elyseeGate","observeObject","enterVenue"];
 const creation=source.slice(source.indexOf(" const ITEMS="),source.indexOf(" function show("));
 let menu,events=[],g,confirmed=true,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function save(){g=context.game;S.save(store,key,g,D.clans);}
@@ -28,7 +28,7 @@ function fresh(clan,poor=false){
  c.backgrounds.Recursos=poor?0:3;c.backgrounds.Aliados=poor?3:0;c.backgrounds.Contactos=2;c.virtues={Conciencia:4,Autocontrol:3,Coraje:3};c.free.will=5;c.free.skills.Investigación=5;
  // Investigación starts 0 in this distribution (last group).
  assert.equal(call("freeSpent()"),15);assert.equal(call("validation(5)"),"");call("startStory()");g=context.game;
- assert.equal(g.clock.night,1);assert.equal(g.clock.minutes,1215);assert.equal(g.appreciation,0);assert(!g.hasSpoken);assert(!g.embraced);assert.equal(g.mechanics.blood,0);assert.equal(g.mechanics.health,7);assert.equal(g.economy.cash,poor?30:144);assert.match(call("domitorObjective()"),/Domitor/);assert.match(ST.noviceGuidance(g),/E,/);return g;
+ assert.equal(g.clock.night,1);assert.equal(g.clock.minutes,1215);assert.equal(g.appreciation,0);assert(!g.hasSpoken);assert(!g.embraced);assert.equal(g.mechanics.blood,0);assert.equal(g.mechanics.health,7);assert.equal(g.economy.cash,poor?30:144);assert.match(call("domitorObjective()"),/Domitor/);assert.match(ST.noviceGuidance(g),/E,/);g.x=240;g.y=155;return g;
 }
 function reload(){save();g=context.game=S.load(store,key,D.clans).game;return g;}
 function enter(id){ // Boundary harness, no claim of walking or canvas interaction.
@@ -36,7 +36,7 @@ function enter(id){ // Boundary harness, no claim of walking or canvas interacti
  if(id==="elysee"&&!g.access.elysee){call("elyseeGate()");choose("Mostrar el documento");}else call("enterVenue(D.locations.find(x=>x.id==="+JSON.stringify(id)+"))");
  const role=id==="hemeroteca"?"npc":"workfield",anchor=window.VTM_URBAN_LAYOUT?.rooms?.["venue:"+id]?.anchors?.[role]||(role==="npc"?{x:240,y:104}:{x:130,y:143});g.x=anchor.x;g.y=anchor.y;assert.equal(window.VTM_NPCS.nearby(g)?.role,role);
 }
-function leave(){call("advanceClock(5)");g.scene="house";g.venue=null;}
+function leave(){call("advanceClock(5)");g.scene="house";g.venue=null;g.x=240;g.y=155;}
 function rest(){call("restUntilTomorrow()");choose("Descansar y avanzar");}
 function askQuest(){call("speak()");choose("Solicitar un nuevo encargo");choose("Aceptar con respeto");}
 function report(){leave();call("speak()");choose("Informar del encargo concluido");choose("Informar con honestidad");}
