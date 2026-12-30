@@ -1054,11 +1054,17 @@
      choices.push({label:"Cazar · reponer Reserva de Sangre"+(huntReason?" · "+huntReason:""),disabled:!!huntReason||!["paris","venue"].includes(game.scene)||m.blood>=10||M.used(game,"hunt:"+(game.venue||game.scene))||!!VITAE?.feedingRestriction(game),action:traitsHunt});
    }
    if(game.embraced&&["house","study","quarters"].includes(game.scene)){
-    const blocked=M.refugeRecoveryReason(game);
+    const blocked=M.refugeRecoveryReason(game),owner=game,night=game.clock.night,minute=game.clock.minutes,scene=game.scene,venue=game.venue,district=game.district,x=game.x,y=game.y;
+    const version=traitsMenu.recoveryVersion=(traitsMenu.recoveryVersion||0)+1;
+    let phase="opening";
+    const current=()=>game===owner&&traitsMenu.recoveryVersion===version&&game.clock.night===night&&game.clock.minutes===minute&&game.scene===scene&&game.venue===venue&&game.district===district&&game.x===x&&game.y===y&&!M.refugeRecoveryReason(game);
     choices.push({label:"Regenerar una herida ordinaria · 1 Vitae · 18 min"+(blocked?" · "+blocked:""),disabled:!!blocked,action:()=>{
-     askMenu("Regeneración en el refugio","Regenerás un nivel de daño ordinario (letal o contundente) a cambio de un punto de Vitae y 18 minutos. El daño agravado permanece.",[
-      {label:"Consumir 1 Vitae y descansar",action:()=>{const r=M.refugeRecovery(game);if(r.error){notice(r.error);return;}log("Regeneraste una herida "+r.kind+"; consumiste un punto de Vitae.");advanceClock(r.minutes);hud();save();traitsMenu();}},
-      {label:"Conservar la sangre",action:traitsMenu}],"VITAE · CONVALECENCIA");
+     if(phase!=="opening"||!current())return;
+     phase="confirm";
+     const dawn=minute===342?" Terminás exactamente al amanecer: comienza la noche siguiente y el despertar consume otro punto de Vitae si queda disponible.":"";
+     askMenu("Regeneración en el refugio","Regenerás un nivel de daño ordinario (letal o contundente) a cambio de un punto de Vitae y 18 minutos. El daño agravado permanece."+dawn,[
+      {label:"Consumir 1 Vitae y descansar",action:()=>{if(phase!=="confirm"||!current())return;phase="closed";const r=M.refugeRecovery(game);if(r.error){notice(r.error);return;}log("Regeneraste una herida "+r.kind+"; consumiste un punto de Vitae.");advanceClock(r.minutes);hud();save();traitsMenu();}},
+      {label:"Conservar la sangre",action:()=>{phase="closed";traitsMenu();}}],"VITAE · CONVALECENCIA");
     }});
    }
    choices.push({label:"Gastar Voluntad para mejorar futuras pruebas",disabled:m.will<=0||M.used(game,"will"),action:traitsWill});
