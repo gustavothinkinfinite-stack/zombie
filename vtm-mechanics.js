@@ -222,6 +222,10 @@ window.VTM_MECHANICS=(()=>{
   if((Number.isFinite(m.health)?m.health:7)>=7)return "No hay heridas.";
   if(m.damage&&!(Number(m.damage.contundente)>0||Number(m.damage.letal)>0))return "No hay daño ordinario que regenerar.";
   if(m.used?.[game.clock.night+"|refuge-recovery"])return "Ya te regeneraste en el refugio esta noche.";
+  const minute=game.clock?.minutes;
+  if(!Number.isInteger(minute)||minute<0||minute>=1440||(minute>=360&&minute<1080))return "No hay tiempo nocturno válido para regenerarte.";
+  const now=minute<360?minute+1440:minute;
+  if(now+18>1800)return "No quedan 18 minutos completos antes del amanecer.";
   return null;
  }
  function refugeRecovery(game){

@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const window={};for(const f of ["vtm-mechanics.js","vtm-equipment.js","vtm-tactics.js","vtm-vitae.js","vtm-politics.js","vtm-hunters-case.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",f),"utf8"),{window});
 const M=window.VTM_MECHANICS,E=window.VTM_EQUIPMENT,T=window.VTM_TACTICS,V=window.VTM_VITAE,P=window.VTM_POLITICS,H=window.VTM_HUNTERS_CASE;
-const make=()=>({character:{clan:"Toreador",willpower:4,skills:{Medicina:1},attr:{},backgrounds:{}},clock:{night:3},embraced:true,scene:"venue",venue:"tuneles",npcRelations:{ingrid:2,lucien:2},factions:{nosferatu:20,brujah:20},exposure:30,mechanics:{blood:6,will:4,health:4},access:{},elizabeth:{hunters:true}});
+const make=()=>({character:{clan:"Toreador",willpower:4,skills:{Medicina:1},attr:{},backgrounds:{}},clock:{night:3,minutes:1250},embraced:true,scene:"venue",venue:"tuneles",npcRelations:{ingrid:2,lucien:2},factions:{nosferatu:20,brujah:20},exposure:30,mechanics:{blood:6,will:4,health:4},access:{},elizabeth:{hunters:true}});
 let g=make();P.init(g);g.politics.errands.ingrid={status:"done"};g.politics.credits.ingrid=0;
 assert.ok(P.request(g,"ingrid","cover","debt").ok);assert.equal(P.activeDebt(g,"ingrid").dueNight,6);
 assert.equal(P.agenda(g)[0].canCompensate,true);

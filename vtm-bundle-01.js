@@ -2250,7 +2250,7 @@ return {obstacles,canStand,nearestFree,slide,path,sceneFor,sceneInfo,version:"1.
 })();
 }).call(window);}catch(error){if(typeof window.reportError==="function")window.reportError(error);else setTimeout(function(){throw error;},0);}
 
-/* Source: vtm-mechanics.js SHA256: b1d9fb6eda8d4a6ffc346754d50bbdf64298fe1f322341071563342d2a583d2e */
+/* Source: vtm-mechanics.js SHA256: 1d120d90978f9018da6306c784ffd8ea2a336066923db81f1fa43d6d363f4538 */
 ;try{(function(){
 "use strict";
 /* Crónicas de París — motor de rasgos jugables v0.5.
@@ -2476,6 +2476,10 @@ window.VTM_MECHANICS=(()=>{
   if((Number.isFinite(m.health)?m.health:7)>=7)return "No hay heridas.";
   if(m.damage&&!(Number(m.damage.contundente)>0||Number(m.damage.letal)>0))return "No hay daño ordinario que regenerar.";
   if(m.used?.[game.clock.night+"|refuge-recovery"])return "Ya te regeneraste en el refugio esta noche.";
+  const minute=game.clock?.minutes;
+  if(!Number.isInteger(minute)||minute<0||minute>=1440||(minute>=360&&minute<1080))return "No hay tiempo nocturno válido para regenerarte.";
+  const now=minute<360?minute+1440:minute;
+  if(now+18>1800)return "No quedan 18 minutos completos antes del amanecer.";
   return null;
  }
  function refugeRecovery(game){
