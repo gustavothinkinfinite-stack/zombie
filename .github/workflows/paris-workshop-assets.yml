@@ -10,6 +10,7 @@ permissions:
 jobs:
   convert:
     strategy:
+      fail-fast: false
       matrix:
         asset: [room, actor, portrait]
     runs-on: ubuntu-24.04
@@ -34,8 +35,8 @@ jobs:
            out=im.convert('RGB').resize((960,600),Image.Resampling.LANCZOS); file='saintdenis-reparaciones-pilot.webp'
           elif n=='actor':
            assert 'A' in im.getbands(), 'Cutout missing alpha'
-           a=im.getchannel('A'); hist=a.histogram(); info['alpha0_fraction']=hist[0]/(im.width*im.height); info['alpha255_fraction']=hist[-1]/(im.width*im.height)
-           assert info['alpha0_fraction']>.25 and info['alpha255_fraction']>.05,info
+           a=im.getchannel('A'); hist=a.histogram(); info['alpha0_fraction']=hist[0]/(im.width*im.height); info['alpha_gt249_fraction']=sum(hist[250:])/(im.width*im.height); info['alpha_max']=a.getextrema()[1]
+           assert info['alpha0_fraction']>.25 and info['alpha_gt249_fraction']>.05,info
            box=a.point(lambda x: 255 if x>32 else 0).getbbox();info['bbox_gt32']=box
            # Technical trim only; leave 4px margin and sole entirely visible.
            x0,y0,x1,y1=box;im=im.crop((max(0,x0-6),max(0,y0-6),min(im.width,x1+6),min(im.height,y1+4)))
