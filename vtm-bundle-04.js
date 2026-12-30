@@ -760,13 +760,13 @@ window.VTM_PORTABLE_UI=Object.freeze({
 
 }).call(window);}catch(error){if(typeof window.reportError==="function")window.reportError(error);else setTimeout(function(){throw error;},0);}
 
-/* Source: vtm-noir-portraits.js SHA256: 119e1706cbb989153e42cf75b0c5e59abe71a598991d291cd93d923d9598b85e */
+/* Source: vtm-noir-portraits.js SHA256: 871f7d0b287e70a0cab88b96b45b95e0f3956e5bb7eeb3f7581d9da745a851be */
 ;try{(function(){
 "use strict";
 /* Original portrait art, explicitly keyed to known identities. The prior portrait remains
  * visible until asynchronous image load succeeds. Unknown identities never borrow faces. */
 window.VTM_NOIR_PORTRAITS=(()=>{
- const files={"keeper-tuneles-almacen":"mireille-roche","keeper-bastilla-bar":"sofiane-petit","keeper-policia-cafeteria":"claire-dubois","keeper-saintdenis-reparaciones":"hugo-perrin","keeper-hemeroteca-libreria":"juliette-bernard","domitor-ventrue":"wyndham","domitor-nosferatu":"erebos","domitor-gangrel":"gabriel","domitor-malkavian":"marianne",madeleine:"madeleine",claire:"claire",vasseur:"vasseur",bapthiste:"bapthiste",watchman:"watchman",archivista:"archivista",ingrid:"ingrid",john:"john",guardiana:"guardiana","domitor-toreador":"duvalier",isabelle:"isabelle",dupont:"dupont",marcus:"marcus","domitor-tremere":"marcus",lucien:"lucien","domitor-brujah":"lucien"};
+ const files={"keeper-policia-copisteria":"thierry-caron","keeper-tuneles-almacen":"mireille-roche","keeper-bastilla-bar":"sofiane-petit","keeper-policia-cafeteria":"claire-dubois","keeper-saintdenis-reparaciones":"hugo-perrin","keeper-hemeroteca-libreria":"juliette-bernard","domitor-ventrue":"wyndham","domitor-nosferatu":"erebos","domitor-gangrel":"gabriel","domitor-malkavian":"marianne",madeleine:"madeleine",claire:"claire",vasseur:"vasseur",bapthiste:"bapthiste",watchman:"watchman",archivista:"archivista",ingrid:"ingrid",john:"john",guardiana:"guardiana","domitor-toreador":"duvalier",isabelle:"isabelle",dupont:"dupont",marcus:"marcus","domitor-tremere":"marcus",lucien:"lucien","domitor-brujah":"lucien"};
  const cache=new Map(),requests=new WeakMap();
  function reset(canvas){
   if(!canvas)return;
