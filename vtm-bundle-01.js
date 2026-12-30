@@ -998,14 +998,14 @@ window.VTM_NOIR_GLYPHS=(()=>{
 })();
 }).call(window);}catch(error){if(typeof window.reportError==="function")window.reportError(error);else setTimeout(function(){throw error;},0);}
 
-/* Source: vtm-noir-character-art.js SHA256: 33602d0a4791d91e145cf143b7cff13f893a962dd81fb30cb37fa639c786eae7 */
+/* Source: vtm-noir-character-art.js SHA256: c34e8d12317836d05b6a00ef0051aae9b8bd159a10409b757e4199090fe8f1b4 */
 ;try{(function(){
 "use strict";
 /* Painted full-body cutouts for fixed, known characters. The customizable
  * protagonist and moving actors keep the articulated renderer, never a single skin.
  */
 window.VTM_NOIR_CHARACTER_ART=(()=>{
- const assets=new Map(),files={john:"john-standing.webp",ingrid:"ingrid-standing.webp",lucien:"lucien-standing.webp",archivista:"archivista-standing.webp",guardiana:"guardiana-standing.webp",marcus:"marcus-standing.webp","domitor-toreador":"duvalier-seated.webp","domitor-ventrue":"wyndham-seated.webp","domitor-tremere":"marcus-seated.webp","domitor-nosferatu":"erebos-seated.webp","domitor-brujah":"lucien-seated.webp","domitor-gangrel":"gabriel-seated.webp","domitor-malkavian":"marianne-seated.webp",isabelle:"isabelle-standing.webp",dupont:"dupont-standing.webp","keeper-hemeroteca-libreria":"juliette-standing.webp","keeper-passy-conserjeria":"emile-standing.webp","keeper-hemeroteca-encuadernacion":"paul-dufour-standing.webp","keeper-stjuly-cafe":"nadia-morel-standing.webp","keeper-stjuly-floristeria":"camille-riviere-standing.webp","keeper-saintdenis-lavanderia":"malik-benali-standing.webp","keeper-tuneles-electronica":"remi-garnier-standing.webp","keeper-bastilla-estudio":"zoe-martin-standing.webp","keeper-elysee-galeria":"anais-fournier-standing.webp","keeper-elysee-notaria":"benoit-lemaire-standing.webp","keeper-policia-copisteria":"thierry-caron-standing.webp","keeper-tuneles-almacen":"mireille-roche-standing.webp","keeper-bastilla-bar":"sofiane-petit-standing.webp","keeper-policia-cafeteria":"claire-dubois-standing.webp","keeper-saintdenis-reparaciones":"hugo-perrin-standing.webp"};
+ const assets=new Map(),files={john:"john-standing.webp",ingrid:"ingrid-standing.webp",lucien:"lucien-standing.webp",archivista:"archivista-standing.webp",guardiana:"guardiana-standing.webp",marcus:"marcus-standing.webp","domitor-toreador":"duvalier-seated.webp","domitor-ventrue":"wyndham-seated.webp","domitor-tremere":"marcus-seated.webp","domitor-nosferatu":"erebos-seated.webp","domitor-brujah":"lucien-seated.webp","domitor-gangrel":"gabriel-seated.webp","domitor-malkavian":"marianne-seated.webp",isabelle:"isabelle-standing.webp",dupont:"dupont-standing.webp","keeper-hemeroteca-libreria":"juliette-standing.webp","keeper-passy-anticuario":"margot-bellier-standing.webp","keeper-passy-conserjeria":"emile-standing.webp","keeper-hemeroteca-encuadernacion":"paul-dufour-standing.webp","keeper-stjuly-cafe":"nadia-morel-standing.webp","keeper-stjuly-floristeria":"camille-riviere-standing.webp","keeper-saintdenis-lavanderia":"malik-benali-standing.webp","keeper-tuneles-electronica":"remi-garnier-standing.webp","keeper-bastilla-estudio":"zoe-martin-standing.webp","keeper-elysee-galeria":"anais-fournier-standing.webp","keeper-elysee-notaria":"benoit-lemaire-standing.webp","keeper-policia-copisteria":"thierry-caron-standing.webp","keeper-tuneles-almacen":"mireille-roche-standing.webp","keeper-bastilla-bar":"sofiane-petit-standing.webp","keeper-policia-cafeteria":"claire-dubois-standing.webp","keeper-saintdenis-reparaciones":"hugo-perrin-standing.webp"};
  function idFor(o){
   if(o?.walking||o?.mapScale||o?.districtScale)return null;
   if(o?.npc?.id==="ingrid"&&o?.groundAnchor&&!o?.seated)return "ingrid";
@@ -1015,6 +1015,7 @@ window.VTM_NOIR_CHARACTER_ART=(()=>{
   if(o?.npc?.id==="archivista"&&o?.groundAnchor&&!o?.seated)return "archivista";
   if(o?.npc?.id==="marcus"&&o?.groundAnchor&&!o?.seated)return "marcus";
   if(o?.npc?.id==="keeper-hemeroteca-libreria"&&o?.groundAnchor)return "keeper-hemeroteca-libreria";
+  if(o?.npc?.id==="keeper-passy-anticuario"&&o?.groundAnchor&&!o?.seated)return "keeper-passy-anticuario";
   if(o?.npc?.id==="keeper-passy-conserjeria"&&o?.groundAnchor&&!o?.seated)return "keeper-passy-conserjeria";
   if(o?.npc?.id==="keeper-tuneles-electronica"&&o?.groundAnchor&&!o?.seated)return "keeper-tuneles-electronica";
   if(o?.npc?.id==="keeper-bastilla-estudio"&&o?.groundAnchor&&!o?.seated)return "keeper-bastilla-estudio";

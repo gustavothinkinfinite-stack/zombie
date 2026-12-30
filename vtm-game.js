@@ -1540,6 +1540,12 @@
  function renderSpeakerPortrait(speaker){
    if(!game)return;
    let npc=Object.values(N.byLocation).find(n=>n.name===speaker);
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="passy-anticuario"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-passy-anticuario",name:speaker,role:"Anticuaria",clan:"Humano",color:"#654454",skin:"#d1b29f",hair:"#a09a94"};
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="passy-conserjeria"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-passy-conserjeria",name:speaker,role:"Conserje",clan:"Humano",color:"#675261",skin:"#c4a28e",hair:"#4e403b"};
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="stjuly-floristeria"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-stjuly-floristeria",name:speaker,role:"Encargada de la floristería",clan:"Humano",color:"#685257",skin:"#c5a58e",hair:"#49372d"};
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="stjuly-cafe"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-stjuly-cafe",name:speaker,role:"Encargada del café",clan:"Humano",color:"#3e5b51",skin:"#d0aa90",hair:"#654333"};
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="hemeroteca-encuadernacion"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-hemeroteca-encuadernacion",name:speaker,role:"Encuadernador",clan:"Humano",color:"#665445",skin:"#c5a18e",hair:"#60514a"};
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="saintdenis-lavanderia"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-saintdenis-lavanderia",name:speaker,role:"Encargado de la lavandería",clan:"Humano",color:"#40566a",skin:"#a18065",hair:"#302b27"};
    if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="tuneles-electronica"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-tuneles-electronica",name:speaker,role:"Encargado de las reparaciones",clan:"Humano",color:"#4b463e",skin:"#c6a18a",hair:"#79716b"};
    if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="bastilla-estudio"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-bastilla-estudio",name:speaker,role:"Encargada del estudio",clan:"Humano",color:"#343f50",skin:"#cca38c",hair:"#613e34"};
    if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="elysee-galeria"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-elysee-galeria",name:speaker,role:"Encargada de la galería",clan:"Humano",color:"#3b3b40",skin:"#d1ae96",hair:"#47362c"};
@@ -1572,7 +1578,7 @@
      ctx.closePath();ctx.fill();};
    const color=npc.color||"#7d6471",skin=npc.skin||"#c9aa9c",hair=npc.hair||"#30272f";
    const isNos=npc.id==="ingrid"||npc.clan==="Nosferatu";
-   const isWoman=["isabelle","ingrid","guardiana","keeper-hemeroteca-libreria"].includes(npc.id)||npc.id==="domitor-malkavian";
+   const isWoman=["isabelle","ingrid","guardiana","madeleine","claire","keeper-hemeroteca-libreria","keeper-passy-anticuario","keeper-stjuly-floristeria","keeper-stjuly-cafe","keeper-policia-cafeteria","keeper-tuneles-almacen","keeper-elysee-galeria","keeper-bastilla-estudio"].includes(npc.id)||npc.id==="domitor-malkavian";
    const senior=["marcus","domitor-tremere","domitor-toreador","domitor-ventrue"].includes(npc.id);
    // Antiguo arco parisino y luz lateral para retratos de 144 x 176.
    p(0,0,w,h,"#171823");

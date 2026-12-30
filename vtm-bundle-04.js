@@ -760,13 +760,13 @@ window.VTM_PORTABLE_UI=Object.freeze({
 
 }).call(window);}catch(error){if(typeof window.reportError==="function")window.reportError(error);else setTimeout(function(){throw error;},0);}
 
-/* Source: vtm-noir-portraits.js SHA256: c6093b16dbc21caf6f85d5901c1e160d71d038c3365e5fd324bc41ba5dfe6f6b */
+/* Source: vtm-noir-portraits.js SHA256: 3bd1ebefab9ef257c7b8caf99db9796f94103a74c0879a1e856c16b6ddf39823 */
 ;try{(function(){
 "use strict";
 /* Original portrait art, explicitly keyed to known identities. The prior portrait remains
  * visible until asynchronous image load succeeds. Unknown identities never borrow faces. */
 window.VTM_NOIR_PORTRAITS=(()=>{
- const files={"keeper-tuneles-electronica":"remi-garnier","keeper-bastilla-estudio":"zoe-martin","keeper-elysee-galeria":"anais-fournier","keeper-elysee-notaria":"benoit-lemaire","keeper-policia-copisteria":"thierry-caron","keeper-tuneles-almacen":"mireille-roche","keeper-bastilla-bar":"sofiane-petit","keeper-policia-cafeteria":"claire-dubois","keeper-saintdenis-reparaciones":"hugo-perrin","keeper-hemeroteca-libreria":"juliette-bernard","domitor-ventrue":"wyndham","domitor-nosferatu":"erebos","domitor-gangrel":"gabriel","domitor-malkavian":"marianne",madeleine:"madeleine",claire:"claire",vasseur:"vasseur",bapthiste:"bapthiste",watchman:"watchman",archivista:"archivista",ingrid:"ingrid",john:"john",guardiana:"guardiana","domitor-toreador":"duvalier",isabelle:"isabelle",dupont:"dupont",marcus:"marcus","domitor-tremere":"marcus",lucien:"lucien","domitor-brujah":"lucien"};
+ const files={"keeper-passy-anticuario":"margot-bellier","keeper-passy-conserjeria":"emile-laurent","keeper-stjuly-floristeria":"camille-riviere","keeper-stjuly-cafe":"nadia-morel","keeper-hemeroteca-encuadernacion":"paul-dufour","keeper-saintdenis-lavanderia":"malik-benali","keeper-tuneles-electronica":"remi-garnier","keeper-bastilla-estudio":"zoe-martin","keeper-elysee-galeria":"anais-fournier","keeper-elysee-notaria":"benoit-lemaire","keeper-policia-copisteria":"thierry-caron","keeper-tuneles-almacen":"mireille-roche","keeper-bastilla-bar":"sofiane-petit","keeper-policia-cafeteria":"claire-dubois","keeper-saintdenis-reparaciones":"hugo-perrin","keeper-hemeroteca-libreria":"juliette-bernard","domitor-ventrue":"wyndham","domitor-nosferatu":"erebos","domitor-gangrel":"gabriel","domitor-malkavian":"marianne",madeleine:"madeleine",claire:"claire",vasseur:"vasseur",bapthiste:"bapthiste",watchman:"watchman",archivista:"archivista",ingrid:"ingrid",john:"john",guardiana:"guardiana","domitor-toreador":"duvalier",isabelle:"isabelle",dupont:"dupont",marcus:"marcus","domitor-tremere":"marcus",lucien:"lucien","domitor-brujah":"lucien"};
  const cache=new Map(),requests=new WeakMap();
  function reset(canvas){
   if(!canvas)return;
