@@ -37,6 +37,7 @@ window.VTM_NOIR_INTERIORS=(()=>{
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:passy-anticuario"])maps["sidevenue:passy-anticuario"]={file:"passy-anticuario-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:passy-conserjeria"])maps["sidevenue:passy-conserjeria"]={file:"passy-conserjeria-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:saintdenis-lavanderia"])maps["sidevenue:saintdenis-lavanderia"]={file:"saintdenis-lavanderia-pilot",direct:true};
+ if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:tuneles-almacen"])maps["sidevenue:tuneles-almacen"]={file:"tuneles-almacen-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:bastilla-bar"])maps["sidevenue:bastilla-bar"]={file:"bastilla-bar-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:policia-cafeteria"])maps["sidevenue:policia-cafeteria"]={file:"policia-cafeteria-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:saintdenis-reparaciones"])maps["sidevenue:saintdenis-reparaciones"]={file:"saintdenis-reparaciones-pilot",direct:true};

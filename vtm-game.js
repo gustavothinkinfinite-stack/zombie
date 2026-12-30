@@ -1540,6 +1540,7 @@
  function renderSpeakerPortrait(speaker){
    if(!game)return;
    let npc=Object.values(N.byLocation).find(n=>n.name===speaker);
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="tuneles-almacen"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-tuneles-almacen",name:speaker,role:"Encargada del almacén",clan:"Humano",color:"#414750",skin:"#c4a18e",hair:"#737877"};
    if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="bastilla-bar"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-bastilla-bar",name:speaker,role:"Encargado del bar",clan:"Humano",color:"#503a31",skin:"#a67d5c",hair:"#3a352f"};
    if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="policia-cafeteria"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-policia-cafeteria",name:speaker,role:"Encargada de la cafetería",clan:"Humano",color:"#4b5057",skin:"#c7a28e",hair:"#57534e"};
    if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="saintdenis-reparaciones"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-saintdenis-reparaciones",name:speaker,role:"Mecánico del taller",clan:"Humano",color:"#4d5f70",skin:"#c8a18b",hair:"#3b3938"};
