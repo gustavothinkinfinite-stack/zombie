@@ -1,7 +1,7 @@
 name: Auditoría visual privada de locaciones
 on:
   push:
-    branches: ['candidate/paris-visual-audit-workshop-2026-12-30']
+    branches: ['candidate/paris-visual-baseline-clean-2026-12-30']
 permissions:
   contents: read
 jobs:
@@ -33,6 +33,22 @@ jobs:
             im=Image.open(p); im.thumbnail((392,243)); x=(j%3)*400;y=(j//3)*201
             im.thumbnail((390,175));c.paste(im,(x+(400-im.width)//2,y));d.text((x+8,y+178),p.stem,fill='#e9cdb0')
            c.save(f'visual-audit/contacto-{start//12+1}.jpg',quality=88)
+          PY
+      - name: Emitir captura del taller en base64 para revisión privada
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import base64
+          from pathlib import Path
+          p=Path('visual-audit/shop-saintdenis-reparaciones.jpg')
+          if p.exists():
+           s=base64.b64encode(p.read_bytes()).decode()
+           for i in range(0,len(s),10000): print(f'WORKSHOP_SHOT {i//10000:03d} {s[i:i+10000]}')
+          from PIL import Image
+          from io import BytesIO
+          for p in sorted(Path('visual-audit').glob('contacto-*.jpg')):
+           c=Image.open(p);c.thumbnail((950,720));buf=BytesIO();c.save(buf,'JPEG',quality=72);s=base64.b64encode(buf.getvalue()).decode()
+           for i in range(0,len(s),10000): print(f'CONTACT_SHOT {p.stem} {i//10000:03d} {s[i:i+10000]}')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
