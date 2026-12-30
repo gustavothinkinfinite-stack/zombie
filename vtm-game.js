@@ -1540,6 +1540,7 @@
  function renderSpeakerPortrait(speaker){
    if(!game)return;
    let npc=Object.values(N.byLocation).find(n=>n.name===speaker);
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="policia-cafeteria"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-policia-cafeteria",name:speaker,role:"Encargada de la cafetería",clan:"Humano",color:"#4b5057",skin:"#c7a28e",hair:"#57534e"};
    if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="saintdenis-reparaciones"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-saintdenis-reparaciones",name:speaker,role:"Mecánico del taller",clan:"Humano",color:"#4d5f70",skin:"#c8a18b",hair:"#3b3938"};
    if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="hemeroteca-libreria"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-hemeroteca-libreria",name:speaker,role:"Encargada de la librería",clan:"Humano",color:"#746176",skin:"#caa691",hair:"#3b313b"};
    if(!npc){
