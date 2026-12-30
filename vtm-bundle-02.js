@@ -2042,7 +2042,7 @@ window.VTM_WORLD_POWERS_UI=(()=>{
 })();
 }).call(window);}catch(error){if(typeof window.reportError==="function")window.reportError(error);else setTimeout(function(){throw error;},0);}
 
-/* Source: vtm-case-interiors.js SHA256: 509f6b64728ce671c22735b79cab30fcf4484de81287ac1d6c1b38ad07a4a9c1 */
+/* Source: vtm-case-interiors.js SHA256: 196e1001c0720e1754f7c74dcda39b3aba13fc9931ccacc723c81dffd44ee47d */
 ;try{(function(){
 "use strict";
 /* Interiores 2D explorables del expediente Elizabeth Parker.
@@ -2176,11 +2176,44 @@ window.VTM_CASE_INTERIORS=(()=>{
   rect(c,202,198,22,13,"#d7c2a4");rect(c,235,199,24,12,"#261a22");
   if(game?.combat?.records?.bapthiste==="won")name(c,"EL BRUJAH YA NO ESTÁ EN PIE",240,133,"#cdb2b1",8);
  }
+ // Presentation only: keep hotspot markers exactly at their existing coordinates.
+ // Text may move around its own marker when a moving actor would cover it;
+ // no change to spots, ranges, actors, collision geometry, state or input.
+ function visualLabels(c,id,game=null){
+  const p=byId(id);if(!p)return [];
+  const slots=p.spots.filter(s=>s.id!=="exit"&&!(s.id==="bapthiste"&&!(game?.combat?.records?.bapthiste==="won"&&!game?.elizabeth?.bapthisteOutcome))).map(s=>{
+   const v=id==="case-garage"?garageVisual[s.id]:null;return {spot:s,x:v?.x??s.x,y:v?.y??s.y-8,right:!!(v&&v.x>400)};
+  });
+  const width=(text,size)=>{c.save?.();c.font=size+"px Georgia";const m=c.measureText?.(text)?.width;c.restore?.();return Number.isFinite(m)&&m>0?m:text.length*size*.56;};
+  const rect=(x,y,w)=>({l:x-w/2-2,r:x+w/2+2,t:y-8,b:y+1});
+  const overlap=(a,b)=>a.l<b.r&&b.l<a.r&&a.t<b.b&&b.t<a.b;
+  const grounded=id==="case-garage",occupied=slots.map(s=>({l:s.x-7,r:s.x+7,t:s.y-7,b:s.y+7}));
+  occupied.push({l:230,r:250,t:270,b:299}); // exit glyph and caption
+  const body=(x,y)=>({l:x-12,r:x+12,t:y-(grounded?40:21),b:y+(grounded?3:22)});
+  for(const a of window.VTM_CASE_ACTORS?.list?.(game)||[]){
+   const x=Math.round(a.state.x),y=Math.round(a.state.y),labelX=grounded?Math.max(42,Math.min(438,x)):x,labelY=y-(grounded?44:24);
+   occupied.push(body(x,y),rect(labelX,labelY,width(a.name,7)));
+   if(a.state.mode==="wary"||a.state.mode==="retreat")occupied.push({l:x-5,r:x+6,t:labelY-18,b:labelY-9});
+  }
+  if(Number.isFinite(game?.x)&&Number.isFinite(game?.y))occupied.push(body(game.x,game.y));
+  const cap=(x,a,b)=>Math.max(a,Math.min(b,x));
+  return slots.map(s=>{
+   const w=width(s.spot.name,6.5),base=s.right?461-w/2:s.x;
+   const candidates=[[base,s.y-9],[base,s.y+18],[s.x-w/2-12,s.y+2],[s.x+w/2+12,s.y+2],[base,s.y-23],[base,s.y+31],
+    [s.x-w/2-12,s.y-13],[s.x+w/2+12,s.y-13],[s.x-w/2-12,s.y+20],[s.x+w/2+12,s.y+20]];
+   // Try nearby rows before ever overlapping text. Marker remains at s.x/s.y.
+   for(let d=38;d<=98;d+=12)candidates.push([base,s.y-d],[base,s.y+d],[s.x-w/2-12,s.y-d],[s.x+w/2+12,s.y-d],[s.x-w/2-12,s.y+d],[s.x+w/2+12,s.y+d]);
+   let chosen=null,box=null;
+   for(const [cx,cy] of candidates){const x=cap(cx,w/2+6,474-w/2),y=cap(cy,40,264),b=rect(x,y,w);if(occupied.every(o=>!overlap(b,o))){chosen={x,y};box=b;break;}}
+   if(!chosen){const x=cap(base,w/2+6,474-w/2),y=cap(s.y-9,40,264);chosen={x,y};box=rect(x,y,w);}
+   occupied.push(box);return {id:s.spot.id,name:s.spot.name,marker:{x:s.x,y:s.y},x:chosen.x,y:chosen.y,box};
+  });
+ }
  function draw(c,id,time=0,game=null){
   const p=byId(id);if(!p)return false;
   c.save?.();
   const noir=window.VTM_NOIR_INTERIORS?.draw(c,id)===true;
-  if(noir){const A=window.VTM_NOIR_INTERIORS;A.title(c,p.title.toUpperCase());A.door(c,240,278,"SALIR");for(const s of p.spots){const disabled=s.id==="bapthiste"&&!(game?.combat?.records?.bapthiste==="won"&&!game?.elizabeth?.bapthisteOutcome);if(s.id!=="exit"&&!disabled){const v=id==="case-garage"?garageVisual[s.id]:null,x=v?.x??s.x,y=v?.y??s.y-8;A.marker(c,x,y,"?");c.save();c.font="6.5px Georgia";c.textAlign=v&&x>400?"right":"center";c.fillStyle="#ebd9b8";c.fillText(s.name,v&&x>400?461:x,y-9);c.restore();}}c.restore?.();return true;}
+  if(noir){const A=window.VTM_NOIR_INTERIORS;A.title(c,p.title.toUpperCase());A.door(c,240,278,"SALIR");for(const label of visualLabels(c,id,game)){A.marker(c,label.marker.x,label.marker.y,"?");c.save();c.font="6.5px Georgia";c.textAlign="center";c.fillStyle="#ebd9b8";c.fillText(label.name,label.x,label.y);c.restore();}c.restore?.();return true;}
   if(id==="case-apartment")apartment(c);
   else if(id==="case-garage")garage(c);
   else hideout(c,game);
@@ -2193,7 +2226,7 @@ window.VTM_CASE_INTERIORS=(()=>{
   }
   c.restore?.();return true;
  }
- return Object.freeze({places,byId,nearest,draw});
+ return Object.freeze({places,byId,nearest,visualLabels,draw});
 })();
 }).call(window);}catch(error){if(typeof window.reportError==="function")window.reportError(error);else setTimeout(function(){throw error;},0);}
 

@@ -1,0 +1,14 @@
+"use strict";const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict"),path=require("node:path"),root=path.join(__dirname,".."),window={};const ctx=vm.createContext({window});for(const f of ["vtm-case-interiors.js","vtm-case-actors.js"])vm.runInContext(fs.readFileSync(path.join(root,f),"utf8"),ctx,{filename:f});
+const C=window.VTM_CASE_INTERIORS,A=window.VTM_CASE_ACTORS,c={font:"6.5px Georgia",save(){},restore(){},measureText(t){return{width:t.length*Number.parseFloat(this.font)*.56}}},ov=(a,b)=>a.l<b.r&&b.l<a.r&&a.t<b.b&&b.t<a.b;let scenarios=0,labels=0,moved=0;
+const box=(x,y,w)=>({l:x-w/2-2,r:x+w/2+2,t:y-8,b:y+1}),body=(x,y,grounded)=>({l:x-12,r:x+12,t:y-(grounded?40:21),b:y+(grounded?3:22)});
+function scenario(id,actors,player){
+ const scene=C.byId(id),g={scene:id,caseActors:Object.fromEntries(actors.map(([def,x,y])=>[def.id,{x,y,mode:"patrol"}])),clock:{night:1},elizabeth:{status:"active"},x:player[0],y:player[1]};const before=JSON.stringify(g),layout=C.visualLabels(c,id,g);assert.equal(JSON.stringify(g),before,"visual helper is pure");
+ let expected=scene.spots.filter(s=>s.id!=="exit"&&s.id!=="bapthiste");assert.equal(layout.length,expected.length);
+ const grounded=id==="case-garage",occupied=layout.map(s=>({l:s.marker.x-7,r:s.marker.x+7,t:s.marker.y-7,b:s.marker.y+7}));occupied.push(body(g.x,g.y,grounded),{l:230,r:250,t:270,b:299});
+ for(const [def,x0,y0] of actors){const x=Math.round(x0),y=Math.round(y0);occupied.push(body(x,y,grounded),box(grounded?Math.max(42,Math.min(438,x)):x,y-(grounded?44:24),def.name.length*7*.56))}
+ const markers={"case-garage":{car:[137,195],ledger:[344,245],camera:[300,92],service:[435,201]}}[id]||{};
+ for(let i=0;i<layout.length;i++){const l=layout[i],s=expected[i];assert.equal(l.id,s.id);assert.deepEqual([l.marker.x,l.marker.y],markers[s.id]||[s.x,s.y-8],"marker unchanged");assert(l.box.l>=4&&l.box.r<=476&&l.box.t>=32&&l.box.b<=265);assert(!occupied.some(o=>ov(l.box,o)),id+" "+JSON.stringify({name:l.name,actor:actors.map(x=>x.slice(1)),player,box:l.box}));occupied.push(l.box);labels++;if(l.y!==l.marker.y-9)moved++}
+ scenarios++;
+}
+for(const [id,defs] of Object.entries(A.definitions)){const choices=defs.map(d=>[[d,d.x,d.y],...d.waypoints.map(([x,y])=>[d,x,y]),...d.waypoints.slice(1).map(([x,y],i)=>[d,(x+d.waypoints[i][0])/2,(y+d.waypoints[i][1])/2])]);const pairs=choices.length===1?choices[0].map(x=>[x]):choices[0].flatMap(a=>choices[1].map(b=>[a,b]));const players=[[240,252],[240,210],[300,140],[408,161],[138,183]];for(let y=66;y<=258;y+=24)for(let x=40;x<=440;x+=40)players.push([x,y]);for(const actors of pairs)for(const player of players)scenario(id,actors,player);}
+assert(moved>0);console.log("Case label visual-only clearance:",scenarios,"scenarios",labels,"labels",moved,"relocated, markers and save unchanged.");
