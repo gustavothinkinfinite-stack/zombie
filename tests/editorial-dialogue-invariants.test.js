@@ -1,18 +1,18 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const read=f=>fs.readFileSync(path.join(__dirname,"..",f),"utf8"),window={};
-for(const f of ["vtm-data.js","vtm-content.js","vtm-mechanics.js","vtm-elizabeth.js"])vm.runInNewContext(read(f),{window});
+for(const f of ["vtm-data.js","vtm-content.js","vtm-mechanics.js","vtm-story.js","vtm-elizabeth.js"])vm.runInNewContext(read(f),{window});
 const D=window.VTM_DATA,C=window.VTM_CONTENT,M=window.VTM_MECHANICS,E=window.VTM_ELIZABETH;
 const source=read("vtm-game.js");
 const section=(a,b)=>{const i=source.indexOf(" function "+a+"("),j=source.indexOf(" function "+b+"(",i+1);assert.ok(i>=0&&j>i);return source.slice(i,j);};
 const textSets={};
 let game,dialog,ok=true;
-const ctx={D,C,ST:{mentorStatus:()=>null},SU:{},mentorBondMenu:()=>{},offerEmbrace:()=>{},reportQuest:()=>{},requestQuest:()=>{},questObj:id=>D.quests.find(x=>x.id===id),log:()=>{},save:()=>{},addAppreciation:n=>game.appreciation+=n,askMenu:(title,body,choices)=>dialog={title,body,choices},dicePool:(a,s,d)=>{assert.equal(d,6);return{success:ok,dice:[ok?9:1],net:ok?1:0};}};
+const ctx={D,C,ST:window.VTM_STORY,SU:{},mentorBondMenu:()=>{},offerEmbrace:()=>{},reportQuest:()=>{},requestQuest:()=>{},questObj:id=>D.quests.find(x=>x.id===id),log:()=>{},save:()=>{},addAppreciation:n=>game.appreciation+=n,askMenu:(title,body,choices)=>dialog={title,body,choices},dicePool:(a,s,d)=>{assert.equal(d,6);return{success:ok,dice:[ok?9:1],net:ok?1:0};}};
 vm.createContext(ctx);vm.runInContext(section("speak","mentorBondMenu"),ctx);
 const choose=prefix=>{const o=dialog.choices.find(x=>x.label.startsWith(prefix));assert.ok(o,prefix);assert.ok(!o.disabled);o.action();};
 const clean=s=>{assert.equal(typeof s,"string");assert.ok(s.trim());assert.ok(!s.includes("\\n"));assert.doesNotMatch(s,/identidad secreta|verdad oculta|variable|fixture|motor de/i);};
 for(const [clan,data] of Object.entries(D.clans)){
- game={character:{clan,name:"Ensayo"},clock:{night:1},flags:{},appreciation:20,exposure:0,embraced:false};ctx.game=game;
+ game={character:{clan,name:"Ensayo"},clock:{night:1,minutes:1250},scene:"house",x:240,y:155,mechanics:{health:7},flags:{},appreciation:20,exposure:0,embraced:false};ctx.game=game;
  vm.runInContext("speak()",ctx);assert.equal(dialog.title,data.master);assert.equal(dialog.body,data.opening);clean(dialog.body);assert.equal(game.hasSpoken,true);
  const labels=dialog.choices.map(x=>x.label).join("|");assert.match(labels,/Solicitar un nuevo encargo/);assert.match(labels,/Saludar con el protocolo/);
  choose("Preguntar por la corte");clean(dialog.body);for(const name of ["Pierre Duvalier","Lord Thomas Wyndham","Etienne Moreau"])assert.ok(dialog.body.includes(name));
