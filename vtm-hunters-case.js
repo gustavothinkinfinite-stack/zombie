@@ -346,18 +346,21 @@ window.VTM_HUNTERS_CASE=(()=>{
  }
 
  // Una revisión de seguridad personal separa un incidente propio de evidencia sobre terceros.
- function huntReviewStatus(g){
+ function huntReviewIncident(g){
   const s=read(g),n=night(g),events=g.mechanics?.huntHistory;
   if(!unlocked(g)||!s?.evidence?.length||!Array.isArray(events))return null;
-  const last=events.slice().reverse().find(e=>Number.isInteger(e?.night)&&e.night<n&&e.night>=s.startedNight&&(e.success===false||e.approach==="reckless"));
+  return events.slice().reverse().find(e=>Number.isInteger(e?.night)&&e.night<n&&e.night>=s.startedNight&&(e.success===false||e.approach==="reckless"))||null;
+ }
+ function huntReviewStatus(g){
+  const last=huntReviewIncident(g),s=read(g),n=night(g);
   if(!last)return null;
   const here=["house","study","quarters"].includes(g.scene)&&!g.combat?.active&&!incapacity(g);
-  return {night:last.night,complete:!!s.huntReview?.complete,ready:here&&!s.huntReview?.complete&&s.huntReview?.attemptNight!==n,here,
+  return {night:last.night,complete:!!s.huntReview?.complete,ready:here&&!s.huntReview?.complete&&s.huntReview?.attemptNight!==n,here,reviewReason:sourceTimeReason(g,15),
    text:"Una caza de la noche "+last.night+" elevó el riesgo. Todavía no existe prueba de conexión con la vigilancia investigada."};
  }
  function reviewHunt(g,choice,roll){
   const status=huntReviewStatus(g);
-  if(!status?.ready||!["review","defer"].includes(choice)||choice==="review"&&typeof roll?.success!=="boolean")return null;
+  if(!status?.ready||!["review","defer"].includes(choice)||choice==="review"&&(status.reviewReason||typeof roll?.success!=="boolean"))return null;
   const s=init(g),n=night(g);
   if(choice==="defer"){
    s.huntReview={attemptNight:n,incidentNight:status.night,complete:false,choice};
@@ -571,7 +574,20 @@ window.VTM_HUNTERS_CASE=(()=>{
    }});
   }
   const review=huntReviewStatus(g);
-  if(review?.ready){for(const [choice,label] of [["review","Revisar el incidente de caza en privado · Investigación (15 min)"],["defer","Dejar pendiente la revisión hasta mañana"]])options.push({label,action:()=>{if(!current()||!huntReviewStatus(g)?.ready)return;const result=reviewHunt(g,choice,choice==="review"?api.roll("Inteligencia","Investigación",7):null);if(!result)return;if(result.minutes)api.advance?.(result.minutes);api.log?.(result.message);api.refresh?.();api.save?.();api.ask("Precaución ante la vigilancia",result.message,[{label:"Volver al expediente",action:menu}],"CASO 03 · INCIDENTE PROPIO SIN CORRELACIÓN");}});}
+  if(review?.ready){
+   const incident=huntReviewIncident(g),caseState=read(g),venue=g.venue,district=g.district,x=g.x,y=g.y;
+   for(const [choice,label] of [["review","Revisar el incidente de caza en privado · Investigación (15 min)"],["defer","Dejar pendiente la revisión hasta mañana"]]){
+    const reason=choice==="review"?review.reviewReason:null;
+    options.push({label:label+(reason?" · "+reason:""),disabled:!!reason,action:()=>{
+     if(!current()||read(g)!==caseState||huntReviewIncident(g)!==incident||g.venue!==venue||g.district!==district||g.x!==x||g.y!==y)return;
+     const now=huntReviewStatus(g);
+     if(!now?.ready||choice==="review"&&now.reviewReason)return;
+     const result=reviewHunt(g,choice,choice==="review"?api.roll("Inteligencia","Investigación",7):null);if(!result)return;
+     if(result.minutes)api.advance?.(result.minutes);api.log?.(result.message);api.refresh?.();api.save?.();
+     api.ask("Precaución ante la vigilancia",result.message,[{label:"Volver al expediente",action:menu}],"CASO 03 · INCIDENTE PROPIO SIN CORRELACIÓN");
+    }});
+   }
+  }
   options.push({label:"Cerrar expediente",action:()=>{}});
   api.ask("Caso 03 · Los cazadores de la noche",
    "Se investiga un refugio aparentemente abandonado, un vehículo de vigilancia y registros sin firma. La desaparición de su ocupante, la identidad de los observadores y la procedencia de los avisos no están demostradas."+
