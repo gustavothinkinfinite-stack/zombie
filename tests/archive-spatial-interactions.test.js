@@ -7,7 +7,7 @@ const good={success:true,net:2,dice:[9,9]},bad={success:false,net:0,dice:[1]};
 let roll=good,checks=[],ctx={D,C,N,K,P,ST,CONSP,POST:window.VTM_POST_VERDICT,game:null,visualTime:0,CITY:null,VITAE:null,H:null,REACT:null,REGION:null,ELI:null,HCASE:null,EQUIP:{OFFERS:{}},TACT:{ENEMIES:{}},POL:{tasksAt:()=>[]},SU:{},COURTUI:{},personalAtLocation:()=>[],questObj:()=>null,shopCaseChoices:()=>[],shopStatus:s=>ctx.game.localPlaces[s.id],log:()=>{},hud:()=>{},save:()=>{},advanceClock:n=>ctx.game.clock.minutes+=n,askMenu:(title,body,options)=>ctx.dialog={title,body,options},notice:()=>{},npcIsPresent:()=>true,meetNPC:()=>{},exitShop:()=>{ctx.game.scene="district";}};
 CONSP.bind({getGame:()=>ctx.game,ask:ctx.askMenu,roll:(a,b,d)=>{checks.push([a,b,d]);return roll;},advance:ctx.advanceClock,save:()=>{},refresh:()=>{},log:()=>{}});
 const file=fs.readFileSync(path.join(__dirname,"..","vtm-game.js"),"utf8");
-const clips=[["function shopInteract(){"," function civilFollowerMenu"],["function postVerdictAt(){"," function npcState"],["function venueInteract(){"," function reportQuest"]];
+const clips=[["function shopSocialReason(shop){"," function localAction("],["function shopInteract(){"," function civilFollowerMenu"],["function postVerdictAt(){"," function npcState"],["function venueInteract(){"," function reportQuest"]];
 vm.createContext(ctx);vm.runInContext(clips.map(([a,b])=>{const i=file.indexOf(a),j=file.indexOf(b,i+1);assert.ok(i>=0&&j>i);return file.slice(i,j);}).join("\n"),ctx);
 function save(){assert.ok(S.save(shim,key,ctx.game,D.clans));ctx.game=S.load(shim,key,D.clans).game;}
 function init(){

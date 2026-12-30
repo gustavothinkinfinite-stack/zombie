@@ -1192,7 +1192,14 @@
    if(!game.localPlaces[shop.id])game.localPlaces[shop.id]={entered:true,decision:null,inspected:false,met:false};
    return game.localPlaces[shop.id];
  }
+ function shopSocialReason(shop){
+   if(!game||!shop||game.scene!=="sidevenue"||game.sidevenue!==shop.id||K.nearest(game)?.type!=="clerk")return "Acercate al encargado del establecimiento.";
+   if(!(game.mechanics?.health>0))return "Estás incapacitado. Primero necesitás recuperarte.";
+   if(game.combat?.active||ST.initialDisciplinesPending?.(game))return "Primero resolvé tus acciones pendientes.";
+   return null;
+ }
  function localAction(shop,choice,mask=null){
+   if(shopSocialReason(shop)||!["help","inquire","pressure"].includes(choice))return;
    if(mask&&(choice!=="inquire"||!WORLD?.consumeMask?.(game,shop.id,mask)))return;
    const st=shopStatus(shop);
    if(st.decision)return;
@@ -1307,30 +1314,32 @@
  }
 
  function shopInteract(){
+   const version=shopInteract.socialVersion=(shopInteract.socialVersion||0)+1;
    const shop=K?.byId[game.sidevenue];if(!shop)return;
    const target=K.nearest(game);
    if(!target&&!CITY?.nearShopVisitor(game,visualTime)){notice("Acercate al mostrador, a los clientes o a la salida.");return;}
    if(target?.type==="exit"&&target.d<27){exitShop();return;}
    if(CITY?.interactShop(game,visualTime))return;
    if(target?.type==="exit"){exitShop();return;}
-   const state=shopStatus(shop);
-   const newsChoice=()=>({
-      label:"Escuchar qué se comenta esta noche",action:()=>{
+   const state=shopStatus(shop),owner=game,night=game.clock.night,minute=game.clock.minutes,x=game.x,y=game.y,district=game.district;
+   const socialReason=shopSocialReason(shop);
+   const socialCurrent=()=>game===owner&&shopInteract.socialVersion===version&&game.clock.night===night&&game.clock.minutes===minute&&game.x===x&&game.y===y&&game.district===district&&game.localPlaces?.[shop.id]===state&&!shopSocialReason(shop);
+   const socialOption=(label,action)=>({label:label+(socialReason?" · "+socialReason:""),disabled:!!socialReason,action:()=>{if(socialCurrent())return action();}});
+   const newsChoice=()=>socialOption("Escuchar qué se comenta esta noche",()=>{
         const rumor=H?.hearNews(game,shop);
         if(!rumor)return;
         log(shop.keeper+": "+rumor);hud();save();
         askMenu("Rumores del barrio",rumor,
           [{label:"Tomar nota",action:()=>{}}],"NOVEDADES NOCTURNAS");
-      }
-   });
+      });
    if(target.type==="clerk"){
-     if(!state.met){state.met=true;log("Conociste a "+shop.keeper+", encargado de "+shop.name+".");save();}
+     if(!state.met&&!socialReason){state.met=true;log("Conociste a "+shop.keeper+", encargado de "+shop.name+".");save();}
      if(state.decision){
        const follow=H?.followup(game,shop);
        if(follow){
          const labels={cover:"Pedir discreción sobre tus movimientos",introduction:"Solicitar una presentación en el barrio",
            lead:"Registrar la nueva conexión comercial",apologize:"Aclarar el malentendido",acknowledge:"Aceptar las consecuencias"};
-         const options=follow.options.map(choice=>({label:labels[choice],action:()=>{
+         const options=follow.options.map(choice=>socialOption(labels[choice],()=>{
            const effect=H.resolve(game,shop,choice);
            if(!effect)return;
            if(effect.lead){
@@ -1340,7 +1349,7 @@
            log(effect.text);
            hud();save();
            askMenu(follow.title,effect.text,[{label:"Continuar",action:()=>{}}],"CONSECUENCIAS ENTRE NOCHES");
-         }}));
+         }));
          options.unshift({label:"Consultar el mostrador y comprar o vender",action:()=>ECONUI.market(shop)});
          if(game.embraced)options.unshift({label:"Usar un poder sobrenatural ante el encargado",action:WORLDUI.menu});
          options.push(...shopCaseChoices(shop));
@@ -1376,10 +1385,10 @@
      askMenu(shop.keeper,shop.description+"\n\n"+(CITY?CITY.shopReport(game,shop)+"\n\n":"")+shop.keeper+" atiende tras el mostrador. Podés ofrecer ayuda, investigar discretamente o intentar obtener respuestas bajo presión."+
        (localContext?"\n\n"+localContext:"")+
        (game.contactIntroductions?.[shop.id]?"\n\nTraés una presentación personal.":(game.contactLeads||[]).some(item=>item.endsWith("->"+shop.id))?"\n\nConocés una referencia comercial.":""),
-       [{label:"Ofrecer ayuda y ganar confianza",action:()=>localAction(shop,"help")},
-        {label:"Preguntar con discreción (Percepción + Investigación · dificultad "+difficulty+")",action:()=>{if(game===inquiryOwner&&game.clock.night===inquiryNight&&game.scene==="sidevenue"&&game.sidevenue===shop.id&&K.nearest(game)?.type==="clerk"&&!game.combat?.active&&game.mechanics?.health!==0)localAction(shop,"inquire");}},
+       [socialOption("Ofrecer ayuda y ganar confianza",()=>localAction(shop,"help")),
+        socialOption("Preguntar con discreción (Percepción + Investigación · dificultad "+difficulty+")",()=>localAction(shop,"inquire")),
         ...(mask?[{label:"Máscara de las Mil Caras · consulta social · Carisma + Etiqueta (dif. "+(H?.inquiryDifficulty(game,shop)||7)+") · 1 Vitae · 9 min · fallo exposición +4"+(mask.reason?" · "+mask.reason:""),disabled:!!mask.reason,action:()=>{if(game===inquiryOwner&&game.clock.night===inquiryNight&&game.clock.minutes===mask.minute&&!WORLD.maskPlan(game,shop.id).reason)localAction(shop,"inquire",mask);}}]:[]),
-        {label:"Presionar al encargado (riesgo para la Mascarada)",action:()=>localAction(shop,"pressure")},
+        socialOption("Presionar al encargado (riesgo para la Mascarada)",()=>localAction(shop,"pressure")),
         {label:"Comprar o vender artículos",action:()=>ECONUI.market(shop)},
         ...(game.embraced?[{label:"Utilizar una Disciplina sobre este lugar",action:WORLDUI.menu}]:[]),
         ...((REACT&&REACT.shopChoices(game,shop))||[]),
