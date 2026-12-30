@@ -1540,6 +1540,7 @@
  function renderSpeakerPortrait(speaker){
    if(!game)return;
    let npc=Object.values(N.byLocation).find(n=>n.name===speaker);
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="elysee-notaria"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-elysee-notaria",name:speaker,role:"Encargado del estudio",clan:"Humano",color:"#293343",skin:"#c7ac99",hair:"#aaa9a8"};
    if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="policia-copisteria"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-policia-copisteria",name:speaker,role:"Encargado de la copistería",clan:"Humano",color:"#394755",skin:"#cfad97",hair:"#4d3a32"};
    if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="tuneles-almacen"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-tuneles-almacen",name:speaker,role:"Encargada del almacén",clan:"Humano",color:"#414750",skin:"#c4a18e",hair:"#737877"};
    if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="bastilla-bar"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-bastilla-bar",name:speaker,role:"Encargado del bar",clan:"Humano",color:"#503a31",skin:"#a67d5c",hair:"#3a352f"};
