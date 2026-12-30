@@ -2342,6 +2342,1238 @@ window.VTM_URBAN_LAYOUT=(()=>{
       "y": 247
     }
   ]
+},"sidevenue:tuneles-electronica":{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "actorScale": 0.83,
+  "bounds": {
+    "x": 42,
+    "y": 132,
+    "w": 397,
+    "h": 140
+  },
+  "spawn": {
+    "x": 240,
+    "y": 246
+  },
+  "door": {
+    "x": 238,
+    "y": 281,
+    "width": 45,
+    "range": 24
+  },
+  "exitApproach": {
+    "x": 238,
+    "y": 267
+  },
+  "title": "Reparación de aparatos usados",
+  "obstacles": [
+    {
+      "id": "wall-west",
+      "x": 0,
+      "y": 35,
+      "w": 42,
+      "h": 265
+    },
+    {
+      "id": "wall-east",
+      "x": 439,
+      "y": 35,
+      "w": 41,
+      "h": 265
+    },
+    {
+      "id": "wall-north",
+      "x": 42,
+      "y": 0,
+      "w": 397,
+      "h": 132
+    },
+    {
+      "id": "wall-south-west",
+      "x": 42,
+      "y": 272,
+      "w": 163,
+      "h": 28
+    },
+    {
+      "id": "wall-south-east",
+      "x": 272,
+      "y": 272,
+      "w": 167,
+      "h": 28
+    },
+    {
+      "id": "door-post-west",
+      "x": 205,
+      "y": 263,
+      "w": 11,
+      "h": 37
+    },
+    {
+      "id": "door-post-east",
+      "x": 261,
+      "y": 263,
+      "w": 11,
+      "h": 37
+    },
+    {
+      "id": "rack-electronics-west",
+      "x": 42,
+      "y": 43,
+      "w": 43,
+      "h": 194
+    },
+    {
+      "id": "bench-rear",
+      "x": 91,
+      "y": 55,
+      "w": 286,
+      "h": 77
+    },
+    {
+      "id": "work-stool-west",
+      "x": 151,
+      "y": 109,
+      "w": 32,
+      "h": 30
+    },
+    {
+      "id": "work-stool-east",
+      "x": 302,
+      "y": 109,
+      "w": 28,
+      "h": 30
+    },
+    {
+      "id": "rack-electronics-east",
+      "x": 385,
+      "y": 45,
+      "w": 54,
+      "h": 94
+    },
+    {
+      "id": "service-bench-east",
+      "x": 385,
+      "y": 132,
+      "w": 54,
+      "h": 109
+    }
+  ],
+  "anchors": {
+    "clerk": {
+      "x": 240,
+      "y": 150,
+      "range": 28
+    },
+    "clue": {
+      "x": 130,
+      "y": 151,
+      "range": 28
+    },
+    "shelf": {
+      "x": 350,
+      "y": 151,
+      "range": 28
+    }
+  },
+  "clerk": {
+    "x": 264,
+    "y": 151
+  },
+  "customers": [
+    {
+      "x": 151,
+      "y": 247
+    },
+    {
+      "x": 180,
+      "y": 247
+    },
+    {
+      "x": 311,
+      "y": 247
+    },
+    {
+      "x": 342,
+      "y": 247
+    }
+  ]
+},"sidevenue:bastilla-estudio":{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "actorScale": 0.83,
+  "bounds": {
+    "x": 41,
+    "y": 111,
+    "w": 399,
+    "h": 161
+  },
+  "spawn": {
+    "x": 240,
+    "y": 246
+  },
+  "door": {
+    "x": 238,
+    "y": 280,
+    "width": 44,
+    "range": 24
+  },
+  "exitApproach": {
+    "x": 238,
+    "y": 266
+  },
+  "title": "Estudio de música",
+  "obstacles": [
+    {
+      "id": "wall-west",
+      "x": 0,
+      "y": 35,
+      "w": 41,
+      "h": 265
+    },
+    {
+      "id": "wall-east",
+      "x": 440,
+      "y": 35,
+      "w": 40,
+      "h": 265
+    },
+    {
+      "id": "wall-north",
+      "x": 41,
+      "y": 0,
+      "w": 399,
+      "h": 111
+    },
+    {
+      "id": "wall-south-west",
+      "x": 41,
+      "y": 272,
+      "w": 164,
+      "h": 28
+    },
+    {
+      "id": "wall-south-east",
+      "x": 271,
+      "y": 272,
+      "w": 169,
+      "h": 28
+    },
+    {
+      "id": "door-post-west",
+      "x": 205,
+      "y": 263,
+      "w": 11,
+      "h": 37
+    },
+    {
+      "id": "door-post-east",
+      "x": 260,
+      "y": 263,
+      "w": 11,
+      "h": 37
+    },
+    {
+      "id": "guitar-stands",
+      "x": 46,
+      "y": 98,
+      "w": 48,
+      "h": 83
+    },
+    {
+      "id": "amplifier-west-front",
+      "x": 42,
+      "y": 180,
+      "w": 39,
+      "h": 92
+    },
+    {
+      "id": "cable-coils",
+      "x": 76,
+      "y": 200,
+      "w": 24,
+      "h": 31
+    },
+    {
+      "id": "mixing-console",
+      "x": 92,
+      "y": 70,
+      "w": 91,
+      "h": 68
+    },
+    {
+      "id": "amp-rear",
+      "x": 197,
+      "y": 82,
+      "w": 34,
+      "h": 37
+    },
+    {
+      "id": "flight-case",
+      "x": 234,
+      "y": 91,
+      "w": 25,
+      "h": 27
+    },
+    {
+      "id": "sheet-music-stand",
+      "x": 258,
+      "y": 79,
+      "w": 24,
+      "h": 42
+    },
+    {
+      "id": "microphone-stand",
+      "x": 280,
+      "y": 72,
+      "w": 24,
+      "h": 55
+    },
+    {
+      "id": "drums",
+      "x": 305,
+      "y": 71,
+      "w": 82,
+      "h": 60
+    },
+    {
+      "id": "amp-east-stack",
+      "x": 386,
+      "y": 60,
+      "w": 49,
+      "h": 84
+    },
+    {
+      "id": "guitar-east-case",
+      "x": 409,
+      "y": 116,
+      "w": 31,
+      "h": 66
+    }
+  ],
+  "anchors": {
+    "clerk": {
+      "x": 240,
+      "y": 135,
+      "range": 28
+    },
+    "clue": {
+      "x": 130,
+      "y": 158,
+      "range": 28
+    },
+    "shelf": {
+      "x": 350,
+      "y": 146,
+      "range": 28
+    }
+  },
+  "clerk": {
+    "x": 265,
+    "y": 143
+  },
+  "customers": [
+    {
+      "x": 151,
+      "y": 247
+    },
+    {
+      "x": 180,
+      "y": 247
+    },
+    {
+      "x": 311,
+      "y": 247
+    },
+    {
+      "x": 342,
+      "y": 247
+    }
+  ]
+},"sidevenue:elysee-galeria":{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "actorScale": 0.83,
+  "bounds": {
+    "x": 17,
+    "y": 99,
+    "w": 446,
+    "h": 173
+  },
+  "spawn": {
+    "x": 240,
+    "y": 219
+  },
+  "door": {
+    "x": 235,
+    "y": 281,
+    "width": 59,
+    "range": 24
+  },
+  "exitApproach": {
+    "x": 235,
+    "y": 267
+  },
+  "title": "Galería Saint-Honoré",
+  "obstacles": [
+    {
+      "id": "wall-west-top",
+      "x": 0,
+      "y": 0,
+      "w": 88,
+      "h": 145
+    },
+    {
+      "id": "wall-west-145",
+      "x": 0,
+      "y": 145,
+      "w": 77,
+      "h": 15
+    },
+    {
+      "id": "wall-west-160",
+      "x": 0,
+      "y": 160,
+      "w": 65,
+      "h": 20
+    },
+    {
+      "id": "wall-west-180",
+      "x": 0,
+      "y": 180,
+      "w": 53,
+      "h": 20
+    },
+    {
+      "id": "wall-west-200",
+      "x": 0,
+      "y": 200,
+      "w": 42,
+      "h": 20
+    },
+    {
+      "id": "wall-west-220",
+      "x": 0,
+      "y": 220,
+      "w": 30,
+      "h": 20
+    },
+    {
+      "id": "wall-west-bottom",
+      "x": 0,
+      "y": 240,
+      "w": 17,
+      "h": 60
+    },
+    {
+      "id": "wall-east-top",
+      "x": 404,
+      "y": 0,
+      "w": 76,
+      "h": 125
+    },
+    {
+      "id": "wall-east-125",
+      "x": 409,
+      "y": 125,
+      "w": 71,
+      "h": 12
+    },
+    {
+      "id": "wall-east-137",
+      "x": 420,
+      "y": 137,
+      "w": 60,
+      "h": 16
+    },
+    {
+      "id": "wall-east-153",
+      "x": 432,
+      "y": 153,
+      "w": 48,
+      "h": 19
+    },
+    {
+      "id": "wall-east-172",
+      "x": 443,
+      "y": 172,
+      "w": 37,
+      "h": 20
+    },
+    {
+      "id": "wall-east-192",
+      "x": 452,
+      "y": 192,
+      "w": 28,
+      "h": 18
+    },
+    {
+      "id": "wall-east-210",
+      "x": 460,
+      "y": 210,
+      "w": 20,
+      "h": 30
+    },
+    {
+      "id": "wall-east-bottom",
+      "x": 463,
+      "y": 240,
+      "w": 17,
+      "h": 60
+    },
+    {
+      "id": "wall-north",
+      "x": 88,
+      "y": 0,
+      "w": 316,
+      "h": 99
+    },
+    {
+      "id": "wall-south-west",
+      "x": 17,
+      "y": 260,
+      "w": 169,
+      "h": 40
+    },
+    {
+      "id": "wall-south-east",
+      "x": 283,
+      "y": 260,
+      "w": 180,
+      "h": 40
+    },
+    {
+      "id": "door-post-west",
+      "x": 186,
+      "y": 233,
+      "w": 19,
+      "h": 67
+    },
+    {
+      "id": "door-post-east",
+      "x": 264,
+      "y": 233,
+      "w": 19,
+      "h": 67
+    },
+    {
+      "id": "marble-plinth-left",
+      "x": 108,
+      "y": 85,
+      "w": 32,
+      "h": 31
+    },
+    {
+      "id": "reception-counter",
+      "x": 310,
+      "y": 75,
+      "w": 94,
+      "h": 35
+    },
+    {
+      "id": "marble-plinth-right",
+      "x": 433,
+      "y": 123,
+      "w": 38,
+      "h": 86
+    }
+  ],
+  "anchors": {
+    "clerk": {
+      "x": 240,
+      "y": 126,
+      "range": 28
+    },
+    "clue": {
+      "x": 130,
+      "y": 143,
+      "range": 28
+    },
+    "shelf": {
+      "x": 350,
+      "y": 146,
+      "range": 28
+    }
+  },
+  "clerk": {
+    "x": 264,
+    "y": 126
+  },
+  "customers": [
+    {
+      "x": 151,
+      "y": 238
+    },
+    {
+      "x": 180,
+      "y": 218
+    },
+    {
+      "x": 311,
+      "y": 238
+    },
+    {
+      "x": 342,
+      "y": 238
+    }
+  ]
+},"sidevenue:elysee-notaria":{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "actorScale": 0.83,
+  "bounds": {
+    "x": 39,
+    "y": 119,
+    "w": 402,
+    "h": 153
+  },
+  "spawn": {
+    "x": 240,
+    "y": 246
+  },
+  "door": {
+    "x": 239,
+    "y": 280,
+    "width": 44,
+    "range": 29
+  },
+  "exitApproach": {
+    "x": 239,
+    "y": 257
+  },
+  "title": "Estudio de documentos",
+  "obstacles": [
+    {
+      "id": "wall-west",
+      "x": 0,
+      "y": 33,
+      "w": 39,
+      "h": 267
+    },
+    {
+      "id": "wall-east",
+      "x": 441,
+      "y": 33,
+      "w": 39,
+      "h": 267
+    },
+    {
+      "id": "wall-north",
+      "x": 39,
+      "y": 0,
+      "w": 402,
+      "h": 119
+    },
+    {
+      "id": "wall-south-west",
+      "x": 39,
+      "y": 272,
+      "w": 166,
+      "h": 28
+    },
+    {
+      "id": "wall-south-east",
+      "x": 271,
+      "y": 272,
+      "w": 170,
+      "h": 28
+    },
+    {
+      "id": "door-post-west",
+      "x": 205,
+      "y": 263,
+      "w": 12,
+      "h": 37
+    },
+    {
+      "id": "door-post-east",
+      "x": 261,
+      "y": 263,
+      "w": 10,
+      "h": 37
+    },
+    {
+      "id": "secretary-desk",
+      "x": 55,
+      "y": 84,
+      "w": 97,
+      "h": 66
+    },
+    {
+      "id": "file-archive",
+      "x": 111,
+      "y": 65,
+      "w": 246,
+      "h": 54
+    },
+    {
+      "id": "high-file-cabinet",
+      "x": 359,
+      "y": 60,
+      "w": 42,
+      "h": 68
+    },
+    {
+      "id": "visitor-table",
+      "x": 385,
+      "y": 132,
+      "w": 54,
+      "h": 107
+    }
+  ],
+  "anchors": {
+    "clerk": {
+      "x": 240,
+      "y": 138,
+      "range": 28
+    },
+    "clue": {
+      "x": 130,
+      "y": 174,
+      "range": 28
+    },
+    "shelf": {
+      "x": 350,
+      "y": 146,
+      "range": 28
+    }
+  },
+  "clerk": {
+    "x": 264,
+    "y": 139
+  },
+  "customers": [
+    {
+      "x": 151,
+      "y": 247
+    },
+    {
+      "x": 180,
+      "y": 247
+    },
+    {
+      "x": 311,
+      "y": 247
+    },
+    {
+      "x": 342,
+      "y": 247
+    }
+  ]
+},"sidevenue:policia-copisteria":{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "actorScale": 0.83,
+  "bounds": {
+    "x": 39,
+    "y": 113,
+    "w": 402,
+    "h": 159
+  },
+  "spawn": {
+    "x": 240,
+    "y": 246
+  },
+  "door": {
+    "x": 238,
+    "y": 282,
+    "width": 49,
+    "range": 24
+  },
+  "exitApproach": {
+    "x": 238,
+    "y": 266
+  },
+  "title": "Copistería de expedientes",
+  "obstacles": [
+    {
+      "id": "wall-west",
+      "x": 0,
+      "y": 33,
+      "w": 39,
+      "h": 267
+    },
+    {
+      "id": "wall-east",
+      "x": 441,
+      "y": 33,
+      "w": 39,
+      "h": 267
+    },
+    {
+      "id": "wall-north",
+      "x": 39,
+      "y": 0,
+      "w": 402,
+      "h": 113
+    },
+    {
+      "id": "wall-south-west",
+      "x": 39,
+      "y": 272,
+      "w": 164,
+      "h": 28
+    },
+    {
+      "id": "wall-south-east",
+      "x": 274,
+      "y": 272,
+      "w": 167,
+      "h": 28
+    },
+    {
+      "id": "door-post-west",
+      "x": 203,
+      "y": 263,
+      "w": 11,
+      "h": 37
+    },
+    {
+      "id": "door-post-east",
+      "x": 263,
+      "y": 263,
+      "w": 11,
+      "h": 37
+    },
+    {
+      "id": "counter-west-rear",
+      "x": 39,
+      "y": 81,
+      "w": 75,
+      "h": 72
+    },
+    {
+      "id": "counter-west-mid",
+      "x": 39,
+      "y": 153,
+      "w": 60,
+      "h": 56
+    },
+    {
+      "id": "counter-west-front",
+      "x": 39,
+      "y": 209,
+      "w": 34,
+      "h": 62
+    },
+    {
+      "id": "industrial-copier",
+      "x": 116,
+      "y": 65,
+      "w": 57,
+      "h": 61
+    },
+    {
+      "id": "paper-cart",
+      "x": 174,
+      "y": 76,
+      "w": 32,
+      "h": 46
+    },
+    {
+      "id": "file-cabinets",
+      "x": 267,
+      "y": 56,
+      "w": 115,
+      "h": 68
+    },
+    {
+      "id": "rack-east",
+      "x": 387,
+      "y": 34,
+      "w": 54,
+      "h": 140
+    },
+    {
+      "id": "shredder",
+      "x": 406,
+      "y": 148,
+      "w": 32,
+      "h": 60
+    }
+  ],
+  "anchors": {
+    "clerk": {
+      "x": 240,
+      "y": 133,
+      "range": 28
+    },
+    "clue": {
+      "x": 130,
+      "y": 144,
+      "range": 28
+    },
+    "shelf": {
+      "x": 350,
+      "y": 147,
+      "range": 28
+    }
+  },
+  "clerk": {
+    "x": 264,
+    "y": 140
+  },
+  "customers": [
+    {
+      "x": 151,
+      "y": 247
+    },
+    {
+      "x": 180,
+      "y": 247
+    },
+    {
+      "x": 311,
+      "y": 247
+    },
+    {
+      "x": 342,
+      "y": 247
+    }
+  ]
+},"sidevenue:tuneles-almacen":{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "actorScale": 0.83,
+  "bounds": {
+    "x": 13,
+    "y": 106,
+    "w": 454,
+    "h": 169
+  },
+  "spawn": {
+    "x": 240,
+    "y": 247
+  },
+  "door": {
+    "x": 240,
+    "y": 280,
+    "width": 63,
+    "range": 24
+  },
+  "exitApproach": {
+    "x": 240,
+    "y": 267
+  },
+  "title": "Almacén subterráneo",
+  "obstacles": [
+    {
+      "id": "wall-west",
+      "x": 0,
+      "y": 55,
+      "w": 13,
+      "h": 245
+    },
+    {
+      "id": "wall-east",
+      "x": 467,
+      "y": 55,
+      "w": 13,
+      "h": 245
+    },
+    {
+      "id": "wall-north",
+      "x": 13,
+      "y": 0,
+      "w": 454,
+      "h": 106
+    },
+    {
+      "id": "wall-south-west",
+      "x": 13,
+      "y": 275,
+      "w": 184,
+      "h": 25
+    },
+    {
+      "id": "wall-south-east",
+      "x": 282,
+      "y": 275,
+      "w": 185,
+      "h": 25
+    },
+    {
+      "id": "door-post-west",
+      "x": 197,
+      "y": 263,
+      "w": 12,
+      "h": 37
+    },
+    {
+      "id": "door-post-east",
+      "x": 270,
+      "y": 263,
+      "w": 12,
+      "h": 37
+    },
+    {
+      "id": "rack-west",
+      "x": 13,
+      "y": 47,
+      "w": 55,
+      "h": 205
+    },
+    {
+      "id": "receiving-table",
+      "x": 72,
+      "y": 104,
+      "w": 93,
+      "h": 53
+    },
+    {
+      "id": "filing-lockers",
+      "x": 93,
+      "y": 59,
+      "w": 100,
+      "h": 54
+    },
+    {
+      "id": "filing-cabinet-east",
+      "x": 313,
+      "y": 75,
+      "w": 25,
+      "h": 43
+    },
+    {
+      "id": "service-desk",
+      "x": 331,
+      "y": 101,
+      "w": 73,
+      "h": 35
+    },
+    {
+      "id": "rack-east",
+      "x": 420,
+      "y": 48,
+      "w": 47,
+      "h": 209
+    },
+    {
+      "id": "pallet-trolley",
+      "x": 332,
+      "y": 149,
+      "w": 96,
+      "h": 72
+    }
+  ],
+  "anchors": {
+    "clerk": {
+      "x": 245,
+      "y": 126,
+      "range": 28
+    },
+    "clue": {
+      "x": 130,
+      "y": 173,
+      "range": 28
+    },
+    "shelf": {
+      "x": 317,
+      "y": 145,
+      "range": 28
+    }
+  },
+  "clerk": {
+    "x": 269,
+    "y": 125
+  },
+  "customers": [
+    {
+      "x": 151,
+      "y": 247
+    },
+    {
+      "x": 180,
+      "y": 247
+    },
+    {
+      "x": 311,
+      "y": 247
+    },
+    {
+      "x": 342,
+      "y": 247
+    }
+  ]
+},"sidevenue:bastilla-bar":{
+  "unitScale": 36,
+  "radius": 8,
+  "clearance": 11,
+  "actorScale": 0.83,
+  "bounds": {
+    "x": 13,
+    "y": 60,
+    "w": 454,
+    "h": 215
+  },
+  "spawn": {
+    "x": 240,
+    "y": 247
+  },
+  "door": {
+    "x": 240,
+    "y": 280,
+    "width": 68,
+    "range": 24
+  },
+  "exitApproach": {
+    "x": 240,
+    "y": 267
+  },
+  "title": "Le Verre Fêlé",
+  "obstacles": [
+    {
+      "id": "wall-west",
+      "x": 0,
+      "y": 49,
+      "w": 13,
+      "h": 251
+    },
+    {
+      "id": "wall-east",
+      "x": 467,
+      "y": 49,
+      "w": 13,
+      "h": 251
+    },
+    {
+      "id": "wall-north",
+      "x": 13,
+      "y": 0,
+      "w": 454,
+      "h": 60
+    },
+    {
+      "id": "wall-south-west",
+      "x": 13,
+      "y": 275,
+      "w": 181,
+      "h": 25
+    },
+    {
+      "id": "wall-south-east",
+      "x": 284,
+      "y": 275,
+      "w": 183,
+      "h": 25
+    },
+    {
+      "id": "door-post-west",
+      "x": 194,
+      "y": 263,
+      "w": 12,
+      "h": 37
+    },
+    {
+      "id": "door-post-east",
+      "x": 273,
+      "y": 263,
+      "w": 11,
+      "h": 37
+    },
+    {
+      "id": "table-north-west",
+      "x": 90,
+      "y": 63,
+      "w": 69,
+      "h": 42
+    },
+    {
+      "id": "table-banquette-north",
+      "x": 178,
+      "y": 60,
+      "w": 130,
+      "h": 58
+    },
+    {
+      "id": "table-west-high",
+      "x": 45,
+      "y": 86,
+      "w": 51,
+      "h": 50
+    },
+    {
+      "id": "table-west-middle",
+      "x": 35,
+      "y": 135,
+      "w": 58,
+      "h": 58
+    },
+    {
+      "id": "table-west-low",
+      "x": 27,
+      "y": 196,
+      "w": 69,
+      "h": 73
+    },
+    {
+      "id": "bar-counter-north",
+      "x": 348,
+      "y": 78,
+      "w": 119,
+      "h": 83
+    },
+    {
+      "id": "bar-counter-front",
+      "x": 369,
+      "y": 161,
+      "w": 98,
+      "h": 62
+    },
+    {
+      "id": "jukebox",
+      "x": 371,
+      "y": 39,
+      "w": 30,
+      "h": 39
+    }
+  ],
+  "anchors": {
+    "clerk": {
+      "x": 240,
+      "y": 135,
+      "range": 28
+    },
+    "clue": {
+      "x": 130,
+      "y": 143,
+      "range": 28
+    },
+    "shelf": {
+      "x": 334,
+      "y": 146,
+      "range": 28
+    }
+  },
+  "clerk": {
+    "x": 263,
+    "y": 134
+  },
+  "customers": [
+    {
+      "x": 151,
+      "y": 247
+    },
+    {
+      "x": 180,
+      "y": 247
+    },
+    {
+      "x": 311,
+      "y": 247
+    },
+    {
+      "x": 342,
+      "y": 247
+    }
+  ]
 },"sidevenue:policia-cafeteria":{
   "unitScale": 36,
   "radius": 8,
@@ -5475,6 +6707,6 @@ window.VTM_URBAN_LAYOUT=(()=>{
  }
  function drawPoliceFallback(c,l){rect(c,0,0,480,300,"#171e28");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#45494c");for(let y=l.bounds.y;y<l.bounds.y+l.bounds.h;y+=12)for(let x=l.bounds.x;x<l.bounds.x+l.bounds.w;x+=12){c.strokeStyle="#33383d70";c.strokeRect(x,y,Math.min(12,l.bounds.x+l.bounds.w-x),Math.min(12,l.bounds.y+l.bounds.h-y));}for(const o of l.obstacles){const cabinet=o.id.startsWith("archive-")||o.id.startsWith("filing-")||o.id==="display";rect(c,o.x,o.y,o.w,o.h,cabinet?"#4c5759":o.id==="workfield"?"#43524c":"#574d40");c.strokeStyle="#b0a28b";c.strokeRect(o.x,o.y,o.w,o.h);if(cabinet){const vertical=o.h>o.w;for(let a=8;a<(vertical?o.h:o.w);a+=10){c.strokeStyle="#ada38b99";if(vertical)c.strokeRect(o.x+3,o.y+a,Math.max(2,o.w-6),.7);else c.strokeRect(o.x+a,o.y+3,.7,Math.max(2,o.h-6));}}}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#a69e8a");return true;}
  function drawBastillaRoomFallback(c,l){rect(c,0,0,480,300,"#211a22");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#624a3e");for(let y=l.bounds.y;y<l.bounds.y+l.bounds.h;y+=9){c.fillStyle="#3c302955";c.fillRect(l.bounds.x,y,l.bounds.w,1);}for(const o of l.obstacles){const color=o.id==="display"?"#8d6b55":o.id==="locker-west"?"#454b51":o.id==="settee-west"?"#68413b":"#876045";rect(c,o.x,o.y,o.w,o.h,color);c.strokeStyle="#c3a783";c.lineWidth=.7;c.strokeRect(o.x+.5,o.y+.5,o.w-1,o.h-1);}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#a28a6c");return true;}
- function drawRoomFallback(c,key){const l=rooms[key];if(!l)return false;if(key==="Ventrue:quarters"){rect(c,0,0,480,300,"#181722");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#604b3c");for(let y=42;y<285;y+=18)for(let x=54;x<426;x+=24){c.strokeStyle="#302b3470";c.strokeRect(x,y,Math.min(24,426-x),Math.min(18,285-y));}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#181722":o.id==="bed"||o.id==="bench"||o.id==="desk-chair"?"#344661":"#49392d");if(!o.id.startsWith("wall-")){c.strokeStyle="#b6a17f";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}rect(c,218,10,44,31,"#263d59");rect(c,239,10,2,31,"#b5a17f");rect(c,218,24,44,2,"#b5a17f");rect(c,240-l.door.width/2,285,l.door.width,13,"#aa8f6c");return true;}if(key==="sidevenue:policia-cafeteria"){rect(c,0,0,480,300,"#24282a");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#626860");for(let y=102;y<272;y+=13)for(let x=41;x<439;x+=13){c.strokeStyle="#313c3b90";c.strokeRect(x,y,Math.min(13,439-x),Math.min(13,272-y));}for(const o of l.obstacles){const wall=/^(wall|door-post)/.test(o.id);rect(c,o.x,o.y,o.w,o.h,wall?"#343a38":o.id.startsWith("metal-table")?"#86827a":"#59605b");if(!wall){c.strokeStyle="#b6b4a1";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [86,272]){rect(c,x,23,119,55,"#293a46");rect(c,x+59,23,2,55,"#a19c81");}rect(c,41,83,398,18,"#3b5545");for(const x of [290,303,316])rect(c,x,93,7,7,"#ded9c7");rect(c,357,83,32,12,"#444d4b");rect(c,215,272,47,28,"#989078");return true;}if(key==="sidevenue:saintdenis-reparaciones"){rect(c,0,0,480,300,"#23262a");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#696158");for(let y=88;y<276;y+=27)for(let x=24;x<456;x+=38){c.strokeStyle="#4a403c55";c.strokeRect(x,y,Math.min(38,456-x),Math.min(27,276-y));}for(const o of l.obstacles){const wall=/^(wall|door-post)/.test(o.id);rect(c,o.x,o.y,o.w,o.h,wall?"#252829":o.id==="workbench"?"#76523b":"#46535c");if(!wall){c.strokeStyle="#b19f88";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [78,197,316]){rect(c,x,12,70,48,"#263c50");rect(c,x+34,12,2,48,"#866d51");}for(const x of [76,90,104,118,132])rect(c,x,93,7,6,"#9c9b90");rect(c,76,151,36,18,"#343237");for(const x of [80,106])rect(c,x,151,4,18,"#9c8870");for(let y=151;y<178;y+=7)rect(c,368,y,54,2,"#b59a73");rect(c,217,276,42,24,"#a58563");return true;}if(key==="sidevenue:saintdenis-lavanderia"){rect(c,0,0,480,300,"#2b3236");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#68685e");for(let y=l.bounds.y;y<280;y+=20)for(let x=24;x<456;x+=26){c.strokeStyle="#42484655";c.strokeRect(x,y,Math.min(26,456-x),Math.min(20,280-y));}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,/^(wall|door-post)/.test(o.id)?"#2b3236":o.id==="washer-row"||o.id==="dryer-stack"?"#718082":o.id==="linen-shelf"?"#5d6767":"#6d5140");if(!/^(wall|door-post)/.test(o.id)){c.strokeStyle="#b6b8a7";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [84,122,160]){c.beginPath();c.arc(x,82,5,0,Math.PI*2);c.fillStyle="#273c44";c.fill();c.strokeStyle="#b5bfc0";c.stroke();}rect(c,403,76,10,11,"#323d42");rect(c,76,139,22,16,"#31333a");rect(c,108,142,8,5,"#e2d4b3");for(let y=122;y<164;y+=16)rect(c,402,y,31,9,"#bdbaa5");for(const x of [72,202,332]){rect(c,x,11,76,43,"#2c4455");rect(c,x+37,11,2,43,"#a88d62");}rect(c,216,280,47,20,"#a88c68");return true;}if(key==="sidevenue:stjuly-floristeria"){rect(c,0,0,480,300,"#24302c");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#82796b");for(let y=l.bounds.y;y<274;y+=24)for(let x=16;x<464;x+=36){c.strokeStyle="#b5a99065";c.strokeRect(x,y,Math.min(36,464-x),Math.min(24,274-y));}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,/^(wall|door-post)/.test(o.id)?"#24302c":o.id.includes("bucket")?"#6a7b69":"#574a38");if(!/^(wall|door-post)/.test(o.id)){c.strokeStyle="#c0ad89";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [110,305]){rect(c,x,12,64,58,"#2d4659");rect(c,x+31,12,2,58,"#9b8b61");}rect(c,91,154,16,11,"#ddcfad");for(const x of [83,97,111,125]){rect(c,x,147,7,6,"#c7c19d");rect(c,x+2,145,4,5,"#eee5c9");}rect(c,213,274,53,26,"#a58d71");return true;}if(key==="sidevenue:stjuly-cafe"){rect(c,0,0,480,300,"#241b19");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#76614a");for(let y=l.bounds.y;y<272;y+=12){c.strokeStyle="#382c2377";c.beginPath();c.moveTo(43,y);c.lineTo(435,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,/^(wall|door-post)/.test(o.id)?"#302522":o.id==="banquette"?"#70432f":o.id.startsWith("left-table")||o.id.startsWith("right-table")?"#ac947a":"#584231");if(!/^(wall|door-post)/.test(o.id)){c.strokeStyle="#bba487";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [110,207,304]){rect(c,x,13,76,51,"#263c4e");rect(c,x+37,13,2,51,"#9b7d52");}rect(c,216,272,44,28,"#9a825d");return true;}if(key==="sidevenue:hemeroteca-encuadernacion"){rect(c,0,0,480,300,"#211f1a");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#796148");for(let y=l.bounds.y;y<284;y+=12){c.strokeStyle="#41332777";c.beginPath();c.moveTo(121,y);c.lineTo(359,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,/^(wall|door-post)/.test(o.id)?"#25291f":o.id==="paper-rack"?"#91765d":"#594331");if(!/^(wall|door-post)/.test(o.id)){c.strokeStyle="#bca989";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}rect(c,198,12,84,28,"#2b4053");rect(c,239,12,2,28,"#6e5b47");rect(c,132,85,18,29,"#282a26");rect(c,138,80,6,22,"#8c7860");rect(c,141,140,24,20,"#d6c5a7");rect(c,153,140,1,20,"#7b664e");rect(c,225,284,29,16,"#9b8160");return true;}if(key==="sidevenue:passy-conserjeria"){rect(c,0,0,480,300,"#211b1a");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#86786c");for(let y=l.bounds.y;y<281;y+=36)for(let x=l.bounds.x;x<416;x+=36){c.strokeStyle="#b2a29070";c.strokeRect(x,y,Math.min(36,416-x),Math.min(36,281-y));}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#211b1a":o.id==="counter"?"#c0ab91":o.id==="waiting-bench"?"#74684a":"#544334");if(!o.id.startsWith("wall-")){c.strokeStyle="#bca989";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}rect(c,191,12,98,23,"#23364e");rect(c,238,12,4,23,"#7b644e");rect(c,64,35,352,7,"#554239");rect(c,117,104,22,12,"#e0d2b5");rect(c,127,104,1,12,"#796549");rect(c,l.door.x-l.door.width/2,281,l.door.width,19,"#a88d67");return true;}if(key==="sidevenue:passy-anticuario"){rect(c,0,0,480,300,"#211e23");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#604a36");for(let y=42;y<285;y+=13){c.strokeStyle="#312b245c";c.beginPath();c.moveTo(64,y);c.lineTo(416,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#211e23":o.id.startsWith("display")?"#5e6460":"#493b2e");if(!o.id.startsWith("wall-")){c.strokeStyle="#b5a17c";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#ad8e60");return true;}if(key==="Brujah:study"||key==="Brujah:quarters"){rect(c,0,0,480,300,"#272022");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(":study")?"#695044":"#5d5149");for(let y=42;y<285;y+=12){c.strokeStyle="#30272470";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#272022":o.id==="bed"?"#74454b":o.id.includes("metal")||o.id==="locker"?"#46545a":"#61463b");if(!o.id.startsWith("wall-")){c.strokeStyle="#b4a28a";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}if(key.endsWith(":quarters")){rect(c,237,12,38,28,"#29425c");rect(c,254,13,3,26,"#796b5d");rect(c,238,25,36,2,"#796b5d");}rect(c,240-l.door.width/2,285,l.door.width,13,"#8e7963");return true;}if(key==="Gangrel:study"||key==="Gangrel:quarters"){rect(c,0,0,480,300,"#1b211b");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(":study")?"#565545":"#554b3b");for(let y=42;y<285;y+=12){c.strokeStyle="#292e2270";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#1b211b":o.id==="bed"?"#6b7657":"#5b4934");if(!o.id.startsWith("wall-")){c.strokeStyle="#a79c75";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}if(key.endsWith(":quarters")){rect(c,301,12,38,28,"#2b4350");rect(c,318,13,3,26,"#6c6856");rect(c,302,25,36,2,"#6c6856");}rect(c,240-l.door.width/2,285,l.door.width,13,"#8d8064");return true;}if(key==="Malkavian:study"||key==="Malkavian:quarters"){rect(c,0,0,480,300,"#28232d");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(":study")?"#665047":"#594a47");for(let y=42;y<285;y+=18){c.strokeStyle="#2e263070";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#28232d":o.id==="bed"||o.id==="settee"?"#806775":"#514037");if(!o.id.startsWith("wall-")){c.strokeStyle="#b1a08f";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}if(key.endsWith(":quarters")){rect(c,331,12,38,28,"#273b58");rect(c,348,13,3,26,"#77665a");rect(c,332,25,36,2,"#77665a");}rect(c,240-l.door.width/2,285,l.door.width,13,"#928a77");return true;}if(key==="Nosferatu:study"||key==="Nosferatu:quarters"){rect(c,0,0,480,300,"#272725");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(":study")?"#4d5850":"#615f54");for(let y=42;y<285;y+=18){c.strokeStyle="#242e2a70";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#272725":o.id==="cot"?"#6a715b":"#4d5953");if(!o.id.startsWith("wall-")){c.strokeStyle="#a39d84";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}if(key.endsWith(":quarters")){rect(c,222,23,36,13,"#282e2d");for(let i=0;i<4;i++)rect(c,224,25+i*3,32,1,"#858e82");}rect(c,240-l.door.width/2,285,l.door.width,13,"#928a77");return true;}if(key==="Tremere:study"||key==="Tremere:quarters"){rect(c,0,0,480,300,"#201b28");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(":study")?"#4a3d4e":"#59443d");for(let y=42;y<285;y+=18){c.strokeStyle="#28202b70";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#201b28":o.id==="cama"?"#795b64":"#4b3835");if(!o.id.startsWith("wall-")){c.strokeStyle="#9c887a";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}rect(c,240-l.door.width/2,285,l.door.width,13,"#92836f");return true;}if(key==="venue:bastilla")return drawBastillaRoomFallback(c,l);if(key==="venue:policia")return drawPoliceFallback(c,l);if(key==="venue:saintdenis"){rect(c,0,0,480,300,"#302e2b");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#68645b");for(let y=42;y<285;y+=43)for(let x=17;x<463;x+=55){c.strokeStyle="#4a4c48a0";c.strokeRect(x,y,Math.min(55,463-x),Math.min(43,285-y));}for(const o of l.obstacles){const metal=o.id.includes("racks")||o.id.includes("table")||o.id.includes("bench");rect(c,o.x,o.y,o.w,o.h,metal?"#4a565a":"#77644d");c.strokeStyle="#aaa18a";c.lineWidth=.7;c.strokeRect(o.x+.3,o.y+.3,o.w-.6,o.h-.6);}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#8d9389");return true;}if(key==="venue:tuneles"){rect(c,0,0,480,300,"#182429");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#4b5d5b");for(let y=42;y<285;y+=12)for(let x=17;x<463;x+=22){c.strokeStyle="#253b3b7b";c.strokeRect(x,y,Math.min(22,463-x),Math.min(12,285-y));}for(const o of l.obstacles){const p=o.id.startsWith("pipes")||o.id==="utility-cabinet",desk=o.id==="workfield"||o.id==="terminal";rect(c,o.x,o.y,o.w,o.h,p?"#516b62":desk?"#5e5343":"#514740");c.strokeStyle="#9b9277";c.lineWidth=.7;c.strokeRect(o.x+.3,o.y+.3,o.w-.6,o.h-.6);if(p){for(let z=4;z<o.w-4;z+=13)rect(c,o.x+z,o.y+5,3,o.h-10,"#344b47");}}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#969785");return true;}if(key==="venue:stjuly"){rect(c,0,0,480,300,"#241e29");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#5b453b");for(let x=20;x<463;x+=12){c.strokeStyle="#3a293352";c.beginPath();c.moveTo(x,42);c.lineTo(x,285);c.stroke();}for(const o of l.obstacles){const velvet=/banquette|chair|stool|sofa/.test(o.id);rect(c,o.x,o.y,o.w,o.h,velvet?"#713a4c":"#493233");c.strokeStyle="#b19469";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#9f8360");return true;}rect(c,0,0,480,300,"#171a25");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#655346");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#1c2524":"#392b27");c.strokeStyle="#a38a70";c.strokeRect(o.x,o.y,o.w,o.h);}rect(c,240-l.door.width/2,285,l.door.width,13,"#92755a");return true;}
+ function drawRoomFallback(c,key){const l=rooms[key];if(!l)return false;if(key==="Ventrue:quarters"){rect(c,0,0,480,300,"#181722");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#604b3c");for(let y=42;y<285;y+=18)for(let x=54;x<426;x+=24){c.strokeStyle="#302b3470";c.strokeRect(x,y,Math.min(24,426-x),Math.min(18,285-y));}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#181722":o.id==="bed"||o.id==="bench"||o.id==="desk-chair"?"#344661":"#49392d");if(!o.id.startsWith("wall-")){c.strokeStyle="#b6a17f";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}rect(c,218,10,44,31,"#263d59");rect(c,239,10,2,31,"#b5a17f");rect(c,218,24,44,2,"#b5a17f");rect(c,240-l.door.width/2,285,l.door.width,13,"#aa8f6c");return true;}if(key==="sidevenue:tuneles-electronica"){rect(c,0,0,480,300,"#242925");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#4b4d42");for(let y=132;y<272;y+=13)for(let x=42;x<439;x+=20){c.strokeStyle="#333a3280";c.strokeRect(x,y,Math.min(20,439-x),Math.min(13,272-y));}for(const o of l.obstacles){const wall=/^(wall|door-post)/.test(o.id);rect(c,o.x,o.y,o.w,o.h,wall?"#343931":o.id.startsWith("bench")||o.id.startsWith("service")?"#5d4a32":"#4b4b40");if(!wall){c.strokeStyle="#988b72";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [103,204,305]){rect(c,x,15,79,52,"#24383a");rect(c,x+39,15,2,52,"#736a53");}for(const x of [171,194,244]){rect(c,x,70,20,16,"#292f2d");rect(c,x+3,73,14,10,"#4d795f");}rect(c,216,272,45,28,"#726a50");return true;}if(key==="sidevenue:bastilla-estudio"){rect(c,0,0,480,300,"#292433");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#594332");for(let y=111;y<272;y+=10)for(let x=41;x<440;x+=37){c.strokeStyle="#33281f80";c.strokeRect(x,y,Math.min(37,440-x),Math.min(10,272-y));}rect(c,81,148,72,50,"#683e41");for(const o of l.obstacles){const wall=/^(wall|door-post)/.test(o.id);rect(c,o.x,o.y,o.w,o.h,wall?"#302632":o.id==="mixing-console"?"#61513e":o.id==="drums"?"#583a40":"#423b3b");if(!wall){c.strokeStyle="#a18c72";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [112,211,307]){rect(c,x,12,79,54,"#26384e");rect(c,x+39,12,2,54,"#796452");}for(const x of [109,117,125,133,141,149,157,165])rect(c,x,80,3,11,"#b49661");rect(c,216,272,44,28,"#796452");return true;}if(key==="sidevenue:elysee-galeria"){rect(c,0,0,480,300,"#292b32");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#aaa097");for(let x=17;x<463;x+=27)for(let y=99;y<260;y+=19){c.strokeStyle="#81766e90";c.strokeRect(x,y,Math.min(27,463-x),Math.min(19,260-y));}for(const o of l.obstacles){const wall=/^(wall|door-post)/.test(o.id);rect(c,o.x,o.y,o.w,o.h,wall?"#303239":o.id.startsWith("marble")?"#c3b7a9":"#665b50");if(!wall){c.strokeStyle="#dfd6c5";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const [x,color] of [[164,"#8e5544"],[239,"#3d6679"]]){rect(c,x,30,42,44,color);rect(c,x+19,51,21,20,"#cda85e");}for(const x of [151,222,317])rect(c,x,11,3,9,"#d8c19c");rect(c,205,260,59,40,"#877c70");return true;}if(key==="sidevenue:elysee-notaria"){rect(c,0,0,480,300,"#242023");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#58412f");for(let x=39;x<441;x+=10)for(let y=119;y<272;y+=18){c.strokeStyle="#3e2b2180";c.strokeRect(x,y,Math.min(10,441-x),Math.min(18,272-y));}rect(c,82,157,291,98,"#293449");rect(c,164,131,196,28,"#293449");c.strokeStyle="#92744f";c.strokeRect(84,159,287,94);c.strokeRect(166,133,192,24);for(const o of l.obstacles){const wall=/^(wall|door-post)/.test(o.id);rect(c,o.x,o.y,o.w,o.h,wall?"#352920":"#50382b");if(!wall){c.strokeStyle="#8e7553";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [111,210,306]){rect(c,x,12,79,55,"#283a50");rect(c,x+39,12,2,55,"#7b6954");}rect(c,217,272,44,28,"#7a6551");return true;}if(key==="sidevenue:policia-copisteria"){rect(c,0,0,480,300,"#252b29");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#4a6050");for(let y=113;y<272;y+=14)for(let x=39;x<441;x+=14){c.strokeStyle="#34483b90";c.strokeRect(x,y,Math.min(14,441-x),Math.min(14,272-y));}for(const o of l.obstacles){const wall=/^(wall|door-post)/.test(o.id);rect(c,o.x,o.y,o.w,o.h,wall?"#3f4139":o.id==="industrial-copier"?"#a19e86":o.id.startsWith("counter")?"#564334":"#656b5d");if(!wall){c.strokeStyle="#a8a58b";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [114,212,311]){rect(c,x,18,78,53,"#253648");rect(c,x+38,18,2,53,"#7a7860");}rect(c,193,22,106,5,"#b9bdb0");rect(c,214,272,49,28,"#796f5c");return true;}if(key==="sidevenue:tuneles-almacen"){rect(c,0,0,480,300,"#252b27");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#4e5246");for(let y=106;y<275;y+=12)for(let x=13;x<467;x+=28){c.strokeStyle="#272c2780";c.strokeRect(x,y,Math.min(28,467-x),Math.min(12,275-y));}for(const o of l.obstacles){const wall=/^(wall|door-post)/.test(o.id);rect(c,o.x,o.y,o.w,o.h,wall?"#333831":o.id.startsWith("rack")?"#504a3b":o.id==="pallet-trolley"?"#7a6b4f":"#66523a");if(!wall){c.strokeStyle="#9d967a";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [81,214,350]){rect(c,x,27,48,5,"#a4b8a1");rect(c,x,36,48,1,"#6e9276");}rect(c,13,63,454,7,"#252a28");rect(c,209,275,61,25,"#726e5b");return true;}if(key==="sidevenue:bastilla-bar"){rect(c,0,0,480,300,"#24211f");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#4b362b");for(let y=60;y<275;y+=10)for(let x=13;x<467;x+=37){c.strokeStyle="#241a1580";c.strokeRect(x+((y/10)%2)*6,y,Math.min(37,467-x),Math.min(10,275-y));}for(const o of l.obstacles){const wall=/^(wall|door-post)/.test(o.id);rect(c,o.x,o.y,o.w,o.h,wall?"#241e1a":o.id.startsWith("bar")?"#573827":o.id==="jukebox"?"#563b28":"#694a35");if(!wall){c.strokeStyle="#ae8e64";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [98,198,298]){rect(c,x,9,82,50,"#243746");rect(c,x+40,9,2,50,"#756756");}rect(c,183,61,121,12,"#58332f");rect(c,206,275,67,25,"#79644f");return true;}if(key==="sidevenue:policia-cafeteria"){rect(c,0,0,480,300,"#24282a");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#626860");for(let y=102;y<272;y+=13)for(let x=41;x<439;x+=13){c.strokeStyle="#313c3b90";c.strokeRect(x,y,Math.min(13,439-x),Math.min(13,272-y));}for(const o of l.obstacles){const wall=/^(wall|door-post)/.test(o.id);rect(c,o.x,o.y,o.w,o.h,wall?"#343a38":o.id.startsWith("metal-table")?"#86827a":"#59605b");if(!wall){c.strokeStyle="#b6b4a1";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [86,272]){rect(c,x,23,119,55,"#293a46");rect(c,x+59,23,2,55,"#a19c81");}rect(c,41,83,398,18,"#3b5545");for(const x of [290,303,316])rect(c,x,93,7,7,"#ded9c7");rect(c,357,83,32,12,"#444d4b");rect(c,215,272,47,28,"#989078");return true;}if(key==="sidevenue:saintdenis-reparaciones"){rect(c,0,0,480,300,"#23262a");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#696158");for(let y=88;y<276;y+=27)for(let x=24;x<456;x+=38){c.strokeStyle="#4a403c55";c.strokeRect(x,y,Math.min(38,456-x),Math.min(27,276-y));}for(const o of l.obstacles){const wall=/^(wall|door-post)/.test(o.id);rect(c,o.x,o.y,o.w,o.h,wall?"#252829":o.id==="workbench"?"#76523b":"#46535c");if(!wall){c.strokeStyle="#b19f88";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [78,197,316]){rect(c,x,12,70,48,"#263c50");rect(c,x+34,12,2,48,"#866d51");}for(const x of [76,90,104,118,132])rect(c,x,93,7,6,"#9c9b90");rect(c,76,151,36,18,"#343237");for(const x of [80,106])rect(c,x,151,4,18,"#9c8870");for(let y=151;y<178;y+=7)rect(c,368,y,54,2,"#b59a73");rect(c,217,276,42,24,"#a58563");return true;}if(key==="sidevenue:saintdenis-lavanderia"){rect(c,0,0,480,300,"#2b3236");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#68685e");for(let y=l.bounds.y;y<280;y+=20)for(let x=24;x<456;x+=26){c.strokeStyle="#42484655";c.strokeRect(x,y,Math.min(26,456-x),Math.min(20,280-y));}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,/^(wall|door-post)/.test(o.id)?"#2b3236":o.id==="washer-row"||o.id==="dryer-stack"?"#718082":o.id==="linen-shelf"?"#5d6767":"#6d5140");if(!/^(wall|door-post)/.test(o.id)){c.strokeStyle="#b6b8a7";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [84,122,160]){c.beginPath();c.arc(x,82,5,0,Math.PI*2);c.fillStyle="#273c44";c.fill();c.strokeStyle="#b5bfc0";c.stroke();}rect(c,403,76,10,11,"#323d42");rect(c,76,139,22,16,"#31333a");rect(c,108,142,8,5,"#e2d4b3");for(let y=122;y<164;y+=16)rect(c,402,y,31,9,"#bdbaa5");for(const x of [72,202,332]){rect(c,x,11,76,43,"#2c4455");rect(c,x+37,11,2,43,"#a88d62");}rect(c,216,280,47,20,"#a88c68");return true;}if(key==="sidevenue:stjuly-floristeria"){rect(c,0,0,480,300,"#24302c");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#82796b");for(let y=l.bounds.y;y<274;y+=24)for(let x=16;x<464;x+=36){c.strokeStyle="#b5a99065";c.strokeRect(x,y,Math.min(36,464-x),Math.min(24,274-y));}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,/^(wall|door-post)/.test(o.id)?"#24302c":o.id.includes("bucket")?"#6a7b69":"#574a38");if(!/^(wall|door-post)/.test(o.id)){c.strokeStyle="#c0ad89";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [110,305]){rect(c,x,12,64,58,"#2d4659");rect(c,x+31,12,2,58,"#9b8b61");}rect(c,91,154,16,11,"#ddcfad");for(const x of [83,97,111,125]){rect(c,x,147,7,6,"#c7c19d");rect(c,x+2,145,4,5,"#eee5c9");}rect(c,213,274,53,26,"#a58d71");return true;}if(key==="sidevenue:stjuly-cafe"){rect(c,0,0,480,300,"#241b19");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#76614a");for(let y=l.bounds.y;y<272;y+=12){c.strokeStyle="#382c2377";c.beginPath();c.moveTo(43,y);c.lineTo(435,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,/^(wall|door-post)/.test(o.id)?"#302522":o.id==="banquette"?"#70432f":o.id.startsWith("left-table")||o.id.startsWith("right-table")?"#ac947a":"#584231");if(!/^(wall|door-post)/.test(o.id)){c.strokeStyle="#bba487";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}for(const x of [110,207,304]){rect(c,x,13,76,51,"#263c4e");rect(c,x+37,13,2,51,"#9b7d52");}rect(c,216,272,44,28,"#9a825d");return true;}if(key==="sidevenue:hemeroteca-encuadernacion"){rect(c,0,0,480,300,"#211f1a");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#796148");for(let y=l.bounds.y;y<284;y+=12){c.strokeStyle="#41332777";c.beginPath();c.moveTo(121,y);c.lineTo(359,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,/^(wall|door-post)/.test(o.id)?"#25291f":o.id==="paper-rack"?"#91765d":"#594331");if(!/^(wall|door-post)/.test(o.id)){c.strokeStyle="#bca989";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}rect(c,198,12,84,28,"#2b4053");rect(c,239,12,2,28,"#6e5b47");rect(c,132,85,18,29,"#282a26");rect(c,138,80,6,22,"#8c7860");rect(c,141,140,24,20,"#d6c5a7");rect(c,153,140,1,20,"#7b664e");rect(c,225,284,29,16,"#9b8160");return true;}if(key==="sidevenue:passy-conserjeria"){rect(c,0,0,480,300,"#211b1a");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#86786c");for(let y=l.bounds.y;y<281;y+=36)for(let x=l.bounds.x;x<416;x+=36){c.strokeStyle="#b2a29070";c.strokeRect(x,y,Math.min(36,416-x),Math.min(36,281-y));}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#211b1a":o.id==="counter"?"#c0ab91":o.id==="waiting-bench"?"#74684a":"#544334");if(!o.id.startsWith("wall-")){c.strokeStyle="#bca989";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}rect(c,191,12,98,23,"#23364e");rect(c,238,12,4,23,"#7b644e");rect(c,64,35,352,7,"#554239");rect(c,117,104,22,12,"#e0d2b5");rect(c,127,104,1,12,"#796549");rect(c,l.door.x-l.door.width/2,281,l.door.width,19,"#a88d67");return true;}if(key==="sidevenue:passy-anticuario"){rect(c,0,0,480,300,"#211e23");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#604a36");for(let y=42;y<285;y+=13){c.strokeStyle="#312b245c";c.beginPath();c.moveTo(64,y);c.lineTo(416,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#211e23":o.id.startsWith("display")?"#5e6460":"#493b2e");if(!o.id.startsWith("wall-")){c.strokeStyle="#b5a17c";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#ad8e60");return true;}if(key==="Brujah:study"||key==="Brujah:quarters"){rect(c,0,0,480,300,"#272022");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(":study")?"#695044":"#5d5149");for(let y=42;y<285;y+=12){c.strokeStyle="#30272470";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#272022":o.id==="bed"?"#74454b":o.id.includes("metal")||o.id==="locker"?"#46545a":"#61463b");if(!o.id.startsWith("wall-")){c.strokeStyle="#b4a28a";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}if(key.endsWith(":quarters")){rect(c,237,12,38,28,"#29425c");rect(c,254,13,3,26,"#796b5d");rect(c,238,25,36,2,"#796b5d");}rect(c,240-l.door.width/2,285,l.door.width,13,"#8e7963");return true;}if(key==="Gangrel:study"||key==="Gangrel:quarters"){rect(c,0,0,480,300,"#1b211b");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(":study")?"#565545":"#554b3b");for(let y=42;y<285;y+=12){c.strokeStyle="#292e2270";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#1b211b":o.id==="bed"?"#6b7657":"#5b4934");if(!o.id.startsWith("wall-")){c.strokeStyle="#a79c75";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}if(key.endsWith(":quarters")){rect(c,301,12,38,28,"#2b4350");rect(c,318,13,3,26,"#6c6856");rect(c,302,25,36,2,"#6c6856");}rect(c,240-l.door.width/2,285,l.door.width,13,"#8d8064");return true;}if(key==="Malkavian:study"||key==="Malkavian:quarters"){rect(c,0,0,480,300,"#28232d");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(":study")?"#665047":"#594a47");for(let y=42;y<285;y+=18){c.strokeStyle="#2e263070";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#28232d":o.id==="bed"||o.id==="settee"?"#806775":"#514037");if(!o.id.startsWith("wall-")){c.strokeStyle="#b1a08f";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}if(key.endsWith(":quarters")){rect(c,331,12,38,28,"#273b58");rect(c,348,13,3,26,"#77665a");rect(c,332,25,36,2,"#77665a");}rect(c,240-l.door.width/2,285,l.door.width,13,"#928a77");return true;}if(key==="Nosferatu:study"||key==="Nosferatu:quarters"){rect(c,0,0,480,300,"#272725");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(":study")?"#4d5850":"#615f54");for(let y=42;y<285;y+=18){c.strokeStyle="#242e2a70";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#272725":o.id==="cot"?"#6a715b":"#4d5953");if(!o.id.startsWith("wall-")){c.strokeStyle="#a39d84";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}if(key.endsWith(":quarters")){rect(c,222,23,36,13,"#282e2d");for(let i=0;i<4;i++)rect(c,224,25+i*3,32,1,"#858e82");}rect(c,240-l.door.width/2,285,l.door.width,13,"#928a77");return true;}if(key==="Tremere:study"||key==="Tremere:quarters"){rect(c,0,0,480,300,"#201b28");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,key.endsWith(":study")?"#4a3d4e":"#59443d");for(let y=42;y<285;y+=18){c.strokeStyle="#28202b70";c.beginPath();c.moveTo(17,y);c.lineTo(463,y);c.stroke();}for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#201b28":o.id==="cama"?"#795b64":"#4b3835");if(!o.id.startsWith("wall-")){c.strokeStyle="#9c887a";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}}rect(c,240-l.door.width/2,285,l.door.width,13,"#92836f");return true;}if(key==="venue:bastilla")return drawBastillaRoomFallback(c,l);if(key==="venue:policia")return drawPoliceFallback(c,l);if(key==="venue:saintdenis"){rect(c,0,0,480,300,"#302e2b");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#68645b");for(let y=42;y<285;y+=43)for(let x=17;x<463;x+=55){c.strokeStyle="#4a4c48a0";c.strokeRect(x,y,Math.min(55,463-x),Math.min(43,285-y));}for(const o of l.obstacles){const metal=o.id.includes("racks")||o.id.includes("table")||o.id.includes("bench");rect(c,o.x,o.y,o.w,o.h,metal?"#4a565a":"#77644d");c.strokeStyle="#aaa18a";c.lineWidth=.7;c.strokeRect(o.x+.3,o.y+.3,o.w-.6,o.h-.6);}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#8d9389");return true;}if(key==="venue:tuneles"){rect(c,0,0,480,300,"#182429");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#4b5d5b");for(let y=42;y<285;y+=12)for(let x=17;x<463;x+=22){c.strokeStyle="#253b3b7b";c.strokeRect(x,y,Math.min(22,463-x),Math.min(12,285-y));}for(const o of l.obstacles){const p=o.id.startsWith("pipes")||o.id==="utility-cabinet",desk=o.id==="workfield"||o.id==="terminal";rect(c,o.x,o.y,o.w,o.h,p?"#516b62":desk?"#5e5343":"#514740");c.strokeStyle="#9b9277";c.lineWidth=.7;c.strokeRect(o.x+.3,o.y+.3,o.w-.6,o.h-.6);if(p){for(let z=4;z<o.w-4;z+=13)rect(c,o.x+z,o.y+5,3,o.h-10,"#344b47");}}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#969785");return true;}if(key==="venue:stjuly"){rect(c,0,0,480,300,"#241e29");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#5b453b");for(let x=20;x<463;x+=12){c.strokeStyle="#3a293352";c.beginPath();c.moveTo(x,42);c.lineTo(x,285);c.stroke();}for(const o of l.obstacles){const velvet=/banquette|chair|stool|sofa/.test(o.id);rect(c,o.x,o.y,o.w,o.h,velvet?"#713a4c":"#493233");c.strokeStyle="#b19469";c.lineWidth=.7;c.strokeRect(o.x+.4,o.y+.4,o.w-.8,o.h-.8);}rect(c,l.door.x-l.door.width/2,285,l.door.width,13,"#9f8360");return true;}rect(c,0,0,480,300,"#171a25");rect(c,l.bounds.x,l.bounds.y,l.bounds.w,l.bounds.h,"#655346");for(const o of l.obstacles){rect(c,o.x,o.y,o.w,o.h,o.id.startsWith("wall-")?"#1c2524":"#392b27");c.strokeStyle="#a38a70";c.strokeRect(o.x,o.y,o.w,o.h);}rect(c,240-l.door.width/2,285,l.door.width,13,"#92755a");return true;}
  return Object.freeze({byId,rooms,roomObjects,pathPosition,drawFallback,drawRoomFallback,version:"urban-pilot-01"});
 })();

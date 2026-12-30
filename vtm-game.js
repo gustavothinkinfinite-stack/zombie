@@ -1540,6 +1540,13 @@
  function renderSpeakerPortrait(speaker){
    if(!game)return;
    let npc=Object.values(N.byLocation).find(n=>n.name===speaker);
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="tuneles-electronica"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-tuneles-electronica",name:speaker,role:"Encargado de las reparaciones",clan:"Humano",color:"#4b463e",skin:"#c6a18a",hair:"#79716b"};
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="bastilla-estudio"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-bastilla-estudio",name:speaker,role:"Encargada del estudio",clan:"Humano",color:"#343f50",skin:"#cca38c",hair:"#613e34"};
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="elysee-galeria"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-elysee-galeria",name:speaker,role:"Encargada de la galería",clan:"Humano",color:"#3b3b40",skin:"#d1ae96",hair:"#47362c"};
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="elysee-notaria"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-elysee-notaria",name:speaker,role:"Encargado del estudio",clan:"Humano",color:"#293343",skin:"#c7ac99",hair:"#aaa9a8"};
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="policia-copisteria"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-policia-copisteria",name:speaker,role:"Encargado de la copistería",clan:"Humano",color:"#394755",skin:"#cfad97",hair:"#4d3a32"};
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="tuneles-almacen"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-tuneles-almacen",name:speaker,role:"Encargada del almacén",clan:"Humano",color:"#414750",skin:"#c4a18e",hair:"#737877"};
+   if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="bastilla-bar"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-bastilla-bar",name:speaker,role:"Encargado del bar",clan:"Humano",color:"#503a31",skin:"#a67d5c",hair:"#3a352f"};
    if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="policia-cafeteria"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-policia-cafeteria",name:speaker,role:"Encargada de la cafetería",clan:"Humano",color:"#4b5057",skin:"#c7a28e",hair:"#57534e"};
    if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="saintdenis-reparaciones"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-saintdenis-reparaciones",name:speaker,role:"Mecánico del taller",clan:"Humano",color:"#4d5f70",skin:"#c8a18b",hair:"#3b3938"};
    if(!npc&&game.scene==="sidevenue"&&game.sidevenue==="hemeroteca-libreria"&&speaker===K?.byId[game.sidevenue]?.keeper)npc={id:"keeper-hemeroteca-libreria",name:speaker,role:"Encargada de la librería",clan:"Humano",color:"#746176",skin:"#caa691",hair:"#3b313b"};

@@ -998,14 +998,14 @@ window.VTM_NOIR_GLYPHS=(()=>{
 })();
 }).call(window);}catch(error){if(typeof window.reportError==="function")window.reportError(error);else setTimeout(function(){throw error;},0);}
 
-/* Source: vtm-noir-character-art.js SHA256: 09174b7284c8d1795d71e692913da11ab1fbcadb001f178386099c1dd18c18ef */
+/* Source: vtm-noir-character-art.js SHA256: 33602d0a4791d91e145cf143b7cff13f893a962dd81fb30cb37fa639c786eae7 */
 ;try{(function(){
 "use strict";
 /* Painted full-body cutouts for fixed, known characters. The customizable
  * protagonist and moving actors keep the articulated renderer, never a single skin.
  */
 window.VTM_NOIR_CHARACTER_ART=(()=>{
- const assets=new Map(),files={john:"john-standing.webp",ingrid:"ingrid-standing.webp",lucien:"lucien-standing.webp",archivista:"archivista-standing.webp",guardiana:"guardiana-standing.webp",marcus:"marcus-standing.webp","domitor-toreador":"duvalier-seated.webp","domitor-ventrue":"wyndham-seated.webp","domitor-tremere":"marcus-seated.webp","domitor-nosferatu":"erebos-seated.webp","domitor-brujah":"lucien-seated.webp","domitor-gangrel":"gabriel-seated.webp","domitor-malkavian":"marianne-seated.webp",isabelle:"isabelle-standing.webp",dupont:"dupont-standing.webp","keeper-hemeroteca-libreria":"juliette-standing.webp","keeper-passy-conserjeria":"emile-standing.webp","keeper-hemeroteca-encuadernacion":"paul-dufour-standing.webp","keeper-stjuly-cafe":"nadia-morel-standing.webp","keeper-stjuly-floristeria":"camille-riviere-standing.webp","keeper-saintdenis-lavanderia":"malik-benali-standing.webp","keeper-policia-cafeteria":"claire-dubois-standing.webp","keeper-saintdenis-reparaciones":"hugo-perrin-standing.webp"};
+ const assets=new Map(),files={john:"john-standing.webp",ingrid:"ingrid-standing.webp",lucien:"lucien-standing.webp",archivista:"archivista-standing.webp",guardiana:"guardiana-standing.webp",marcus:"marcus-standing.webp","domitor-toreador":"duvalier-seated.webp","domitor-ventrue":"wyndham-seated.webp","domitor-tremere":"marcus-seated.webp","domitor-nosferatu":"erebos-seated.webp","domitor-brujah":"lucien-seated.webp","domitor-gangrel":"gabriel-seated.webp","domitor-malkavian":"marianne-seated.webp",isabelle:"isabelle-standing.webp",dupont:"dupont-standing.webp","keeper-hemeroteca-libreria":"juliette-standing.webp","keeper-passy-conserjeria":"emile-standing.webp","keeper-hemeroteca-encuadernacion":"paul-dufour-standing.webp","keeper-stjuly-cafe":"nadia-morel-standing.webp","keeper-stjuly-floristeria":"camille-riviere-standing.webp","keeper-saintdenis-lavanderia":"malik-benali-standing.webp","keeper-tuneles-electronica":"remi-garnier-standing.webp","keeper-bastilla-estudio":"zoe-martin-standing.webp","keeper-elysee-galeria":"anais-fournier-standing.webp","keeper-elysee-notaria":"benoit-lemaire-standing.webp","keeper-policia-copisteria":"thierry-caron-standing.webp","keeper-tuneles-almacen":"mireille-roche-standing.webp","keeper-bastilla-bar":"sofiane-petit-standing.webp","keeper-policia-cafeteria":"claire-dubois-standing.webp","keeper-saintdenis-reparaciones":"hugo-perrin-standing.webp"};
  function idFor(o){
   if(o?.walking||o?.mapScale||o?.districtScale)return null;
   if(o?.npc?.id==="ingrid"&&o?.groundAnchor&&!o?.seated)return "ingrid";
@@ -1016,6 +1016,13 @@ window.VTM_NOIR_CHARACTER_ART=(()=>{
   if(o?.npc?.id==="marcus"&&o?.groundAnchor&&!o?.seated)return "marcus";
   if(o?.npc?.id==="keeper-hemeroteca-libreria"&&o?.groundAnchor)return "keeper-hemeroteca-libreria";
   if(o?.npc?.id==="keeper-passy-conserjeria"&&o?.groundAnchor&&!o?.seated)return "keeper-passy-conserjeria";
+  if(o?.npc?.id==="keeper-tuneles-electronica"&&o?.groundAnchor&&!o?.seated)return "keeper-tuneles-electronica";
+  if(o?.npc?.id==="keeper-bastilla-estudio"&&o?.groundAnchor&&!o?.seated)return "keeper-bastilla-estudio";
+  if(o?.npc?.id==="keeper-elysee-galeria"&&o?.groundAnchor&&!o?.seated)return "keeper-elysee-galeria";
+  if(o?.npc?.id==="keeper-elysee-notaria"&&o?.groundAnchor&&!o?.seated)return "keeper-elysee-notaria";
+  if(o?.npc?.id==="keeper-policia-copisteria"&&o?.groundAnchor&&!o?.seated)return "keeper-policia-copisteria";
+  if(o?.npc?.id==="keeper-tuneles-almacen"&&o?.groundAnchor&&!o?.seated)return "keeper-tuneles-almacen";
+  if(o?.npc?.id==="keeper-bastilla-bar"&&o?.groundAnchor&&!o?.seated)return "keeper-bastilla-bar";
   if(o?.npc?.id==="keeper-policia-cafeteria"&&o?.groundAnchor&&!o?.seated)return "keeper-policia-cafeteria";
   if(o?.npc?.id==="keeper-saintdenis-reparaciones"&&o?.groundAnchor&&!o?.seated)return "keeper-saintdenis-reparaciones";
   if(o?.npc?.id==="keeper-saintdenis-lavanderia"&&o?.groundAnchor&&!o?.seated)return "keeper-saintdenis-lavanderia";
@@ -1044,7 +1051,7 @@ window.VTM_NOIR_CHARACTER_ART=(()=>{
 })();
 }).call(window);}catch(error){if(typeof window.reportError==="function")window.reportError(error);else setTimeout(function(){throw error;},0);}
 
-/* Source: vtm-noir-interiors.js SHA256: 15320aba15fd127ba3aff95f616b370ff9cb2c0d476c0fd0e968e50c26a6a7af */
+/* Source: vtm-noir-interiors.js SHA256: d13f1d7903cec0dab09611d209c581f77535afee0b7da99fafc417292c65c6f1 */
 ;try{(function(){
 "use strict";
 /* Original interior maps, rectified to existing vtm-physics furniture rectangles.
@@ -1085,6 +1092,13 @@ window.VTM_NOIR_INTERIORS=(()=>{
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:passy-anticuario"])maps["sidevenue:passy-anticuario"]={file:"passy-anticuario-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:passy-conserjeria"])maps["sidevenue:passy-conserjeria"]={file:"passy-conserjeria-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:saintdenis-lavanderia"])maps["sidevenue:saintdenis-lavanderia"]={file:"saintdenis-lavanderia-pilot",direct:true};
+ if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:tuneles-electronica"])maps["sidevenue:tuneles-electronica"]={file:"tuneles-electronica-pilot",direct:true};
+ if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:bastilla-estudio"])maps["sidevenue:bastilla-estudio"]={file:"bastilla-estudio-pilot",direct:true};
+ if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:elysee-galeria"])maps["sidevenue:elysee-galeria"]={file:"elysee-galeria-pilot",direct:true};
+ if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:elysee-notaria"])maps["sidevenue:elysee-notaria"]={file:"elysee-notaria-pilot",direct:true};
+ if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:policia-copisteria"])maps["sidevenue:policia-copisteria"]={file:"policia-copisteria-pilot",direct:true};
+ if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:tuneles-almacen"])maps["sidevenue:tuneles-almacen"]={file:"tuneles-almacen-pilot",direct:true};
+ if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:bastilla-bar"])maps["sidevenue:bastilla-bar"]={file:"bastilla-bar-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:policia-cafeteria"])maps["sidevenue:policia-cafeteria"]={file:"policia-cafeteria-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:saintdenis-reparaciones"])maps["sidevenue:saintdenis-reparaciones"]={file:"saintdenis-reparaciones-pilot",direct:true};
  if(window.VTM_URBAN_LAYOUT?.rooms?.["sidevenue:stjuly-floristeria"])maps["sidevenue:stjuly-floristeria"]={file:"stjuly-floristeria-pilot",direct:true};

@@ -1,0 +1,84 @@
+name: Auditoría visual privada — Almacén subterráneo
+on:
+  push:
+    branches: ['candidate/paris-almacen-subterraneo-2026-12-30']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.55.0
+      - run: npx playwright install chromium --with-deps
+      - name: Auditar las 57 locaciones desde Continuar
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/paris-visual-audit.log 2>&1 &
+          node tools/browser-visual-audit-workshop.cjs
+          python3 - <<'PY'
+          import os,json
+          d=json.load(open('visual-audit/report.json'));r=d['results']
+          assert d['source']==os.environ['GITHUB_SHA']
+          assert len(r)==57 and all(x['rendered'] and x['actual']==x['expected'] and x['free'] and not x.get('problem') for x in r)
+          assert not d['errors'] and not d['requests']
+          ready={x['id'] for x in r if x['loaded']=='ready' and x['active']}
+          waiting={x['id'] for x in r if x['loaded']=='unavailable'}
+          assert len(ready)==52 and waiting=={'shop-elysee-galeria','shop-elysee-notaria','shop-bastilla-estudio','shop-policia-copisteria','shop-tuneles-electronica'}
+          for id,actor,plate in [('shop-tuneles-almacen','mireille-roche-standing.webp','tuneles-almacen-pilot.webp'),('shop-bastilla-bar','sofiane-petit-standing.webp','bastilla-bar-pilot.webp'),('shop-policia-cafeteria','claire-dubois-standing.webp','policia-cafeteria-pilot.webp'),('shop-saintdenis-reparaciones','hugo-perrin-standing.webp','saintdenis-reparaciones-pilot.webp')]:
+           x=next(x for x in r if x['id']==id)
+           assert x['layout'] and x['keeper']=='ready' and 'characters/'+actor in x['keeperPainted'] and 'interiors/'+plate in x['assets'],x
+          print('PASS: 57/57, 52 painted, 5 known fallback; four new character cutouts painted; errors/requests 0')
+          PY
+      - name: Crear contactos visuales
+        if: always()
+        run: |
+          python3 -m pip install --break-system-packages pillow
+          python3 - <<'PY'
+          from PIL import Image,ImageDraw
+          from pathlib import Path
+          fs=sorted(Path('visual-audit').glob('*.jpg'))
+          for start in range(0,len(fs),12):
+           ims=fs[start:start+12];c=Image.new('RGB',(1200,3*268),'#131017');d=ImageDraw.Draw(c)
+           for j,p in enumerate(ims):
+            im=Image.open(p);im.thumbnail((390,175));x=(j%3)*400;y=(j//3)*201
+            c.paste(im,(x+(400-im.width)//2,y));d.text((x+8,y+178),p.stem,fill='#e9cdb0')
+           c.save(f'visual-audit/contacto-{start//12+1}.jpg',quality=88)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Paris-A4-warehouse-audit
+          path: visual-audit/
+  focused:
+    name: Cuatro entradas, guardado y retrato — ${{ matrix.locale }}
+    strategy:
+      fail-fast: false
+      matrix:
+        locale: [workshop, cafeteria, bar, warehouse]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.55.0
+      - run: npx playwright install chromium --with-deps
+      - name: Pruebas físicas y de entrada real
+        env:
+          LOCALE: ${{ matrix.locale }}
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/paris-shop-probe.log 2>&1 &
+          if [ "$LOCALE" = workshop ]; then node tests/workshop-saintdenis-layout.test.cjs; elif [ "$LOCALE" = cafeteria ]; then node tests/cafeteria-policia-layout.test.cjs; elif [ "$LOCALE" = bar ]; then node tests/bastilla-bar-layout.test.cjs; else node tests/tuneles-almacen-layout.test.cjs; fi
+          node "tools/browser-${LOCALE}-probe.cjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Focused-${{ matrix.locale }}-qa
+          path: |
+            browser-${{ matrix.locale }}-probe.json
+            rework-${{ matrix.locale }}-*.png
