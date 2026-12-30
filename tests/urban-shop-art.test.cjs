@@ -1,12 +1,13 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),read=p=>fs.readFileSync(path.join(__dirname,"../"+p),"utf8");
 let imgs=[],calls=[];class FakeImage{naturalWidth=960;naturalHeight=600;set src(v){this.url=v;imgs.push(this);if(v.includes("juliette-standing")||v.includes("emile-standing")||v.includes("paul-dufour-standing")||v.includes("nadia-morel-standing")||v.includes("camille-riviere-standing")||v.includes("malik-benali-standing")){this.naturalWidth=480;this.naturalHeight=840;}this.onload();}}
-const ctx={window:{},Image:FakeImage};for(const f of ["vtm-urban-layout.js","vtm-shops.js","vtm-noir-interiors.js","vtm-noir-character-art.js","vtm-noir-portraits.js"])vm.runInNewContext(read(f),ctx);
+const ctx={window:{},Image:FakeImage};for(const f of ["vtm-urban-layout.js","vtm-physics.js","vtm-shops.js","vtm-noir-interiors.js","vtm-noir-character-art.js","vtm-noir-portraits.js"])vm.runInNewContext(read(f),ctx);
 const U=ctx.window.VTM_URBAN_LAYOUT,K=ctx.window.VTM_SHOPS,I=ctx.window.VTM_NOIR_INTERIORS,A=ctx.window.VTM_NOIR_CHARACTER_ART,P=ctx.window.VTM_NOIR_PORTRAITS,l=U.rooms["sidevenue:hemeroteca-libreria"],key="hemeroteca-libreria";
 assert.equal(K.byId[key].keeper,"Juliette Bernard");assert.equal(l.unitScale,36);assert.equal(l.door.width,34);assert.equal(l.door.range,24);assert(Object.isFrozen(l.obstacles));assert.equal(l.bounds.w,340);
 const near=p=>K.nearest({scene:"sidevenue",sidevenue:key,...p});
 for(const [id,p]of Object.entries(l.anchors))assert.equal(near(p).type,id);assert.equal(near(l.door).type,"exit");assert.equal(near(l.spawn),null);assert.notEqual(l.clerk.y,l.anchors.clerk.y);
-assert.equal(K.nearest({scene:"sidevenue",sidevenue:"elysee-notaria",x:240,y:104}).type,"clerk");
+// Notary now has a measured interior: the old clerk pose was inside the painted archive.
+const Pn=ctx.window.VTM_PHYSICS,ng={scene:"sidevenue",sidevenue:"elysee-notaria",x:240,y:104},ns=Pn.sceneFor(ng);assert(!Pn.canStand(ns,ng.x,ng.y,11));const nSafe=Pn.nearestFree(ns,ng.x,ng.y);assert(Pn.canStand(ns,nSafe.x,nSafe.y,11));assert.equal(K.nearest({...ng,...nSafe}).type,"clerk");
 const close=(o,p,r)=>{const cx=Math.max(o.x,Math.min(p.x,o.x+o.w)),cy=Math.max(o.y,Math.min(p.y,o.y+o.h));return (p.x-cx)**2+(p.y-cy)**2<r*r};for(const p of [...Object.values(l.anchors),l.spawn,l.clerk,...l.customers])assert(!l.obstacles.some(o=>close(o,p,l.clearance)));
 const c=new Proxy({imageSmoothingEnabled:false},{get(o,k){if(k==="drawImage")return(...a)=>calls.push(a);if(k in o)return o[k];return()=>{}},set(o,k,v){o[k]=v;return true}});
 assert.equal(imgs.length,0);K.draw(c,{scene:"sidevenue",sidevenue:key,localClues:[]},0);assert(I.active());assert(imgs[0].url.endsWith("hemeroteca-libreria-pilot.webp"));assert.equal(calls[0][3],960);assert.equal(calls[0][4],600);assert.equal(P.known("keeper-hemeroteca-libreria"),"juliette-bernard");
